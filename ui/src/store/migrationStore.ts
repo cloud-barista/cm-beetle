@@ -215,7 +215,7 @@ interface MigrationState {
   registerConnection: (serverData: any) => Promise<void>;
   fetchRefinedInfra: (connId: string) => Promise<void>;
   fetchRefinedInfraByGroup: (sgId: string) => Promise<void>;
-  fetchSavedSourceModels: () => Promise<void>;
+  fetchSavedSourceModels: (force?: boolean) => Promise<void>;
   selectSourceModel: (model: OnpremModelEnvelope | null) => void;
   setUnsavedSourceDraft: (draft: OnpremModelEnvelope | null) => void;
   setUnsavedPlanningDraft: (draft: OnpremModelEnvelope | null) => void;
@@ -260,7 +260,7 @@ interface MigrationState {
   triggerRecommendation: (sourceInfra: OnpremInfra) => Promise<void>;
   selectCandidate: (index: number) => void;
   updateEditedCandidate: (updated: RecommendedInfra) => void;
-  fetchSavedCloudModels: () => Promise<void>;
+  fetchSavedCloudModels: (force?: boolean) => Promise<void>;
   selectCloudModel: (model: CloudModelEnvelope | null) => void;
   saveCloudModel: (name: string, description: string, version: string, cloudInfra: RecommendedInfra) => Promise<CloudModelEnvelope>;
   updateCloudModel: (id: string, name: string, description: string, version: string, cloudInfra: RecommendedInfra) => Promise<CloudModelEnvelope>;
@@ -430,6 +430,13 @@ export function calculateJobElapsedSeconds(job: { startTime?: string; elapsedSec
   return (job.elapsedSeconds || 0) + 1;
 }
 
+// Deduplicate concurrent/StrictMode mounts of artifact list fetches across tabs.
+const ARTIFACT_FETCH_DEDUP_MS = 2000;
+let sourceModelsInFlight: Promise<void> | null = null;
+let lastSourceModelsFetchAt = 0;
+let cloudModelsInFlight: Promise<void> | null = null;
+let lastCloudModelsFetchAt = 0;
+
 const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
   activeTab: 'source',
   setActiveTab: (tab) => set({ activeTab: tab }),
@@ -578,54 +585,68 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
     }
   },
 
-  fetchSavedSourceModels: async () => {
-    const builtInSamples = [SAMPLE_MIGRATION_TESTBED_MODEL, SAMPLE_9_NODE_TESTBED_MODEL, SAMPLE_15_NODE_MODEL];
-    const builtInIds = new Set(builtInSamples.map(s => s.id));
-    let allModels: OnpremModelEnvelope[] = [];
-    let userModels: OnpremModelEnvelope[] = [];
-    try {
-      const models = await artifactApi.getSourceModels();
-      userModels = models.filter((m: OnpremModelEnvelope) => !builtInIds.has(m.id));
-      allModels = [...builtInSamples, ...userModels];
-    } catch {
-      // Artifact repository unreachable: show sample models only
-      allModels = builtInSamples;
+  fetchSavedSourceModels: async (force = false) => {
+    if (!force && sourceModelsInFlight) {
+      return sourceModelsInFlight;
     }
-    const curSelected = get().selectedSourceModel;
-    const cloudLineage = get().selectedCloudModel?.lineage;
-    const lineageMatch = cloudLineage
-      ? allModels.find(m => m.id === cloudLineage.planningModelId || m.id === cloudLineage.sourceModelId)
-      : undefined;
-
-    let updatedSelected = curSelected ? (allModels.find(m => m.id === curSelected.id) || curSelected) : SAMPLE_MIGRATION_TESTBED_MODEL;
-    if (!curSelected?.isDraft && lineageMatch) {
-      updatedSelected = lineageMatch;
-    } else if (
-      (updatedSelected.id === SAMPLE_MIGRATION_TESTBED_MODEL.id || updatedSelected.id === DEFAULT_FALLBACK_SOURCE_MODEL.id) &&
-      userModels.length > 0
-    ) {
-      updatedSelected = userModels[userModels.length - 1];
+    if (!force && Date.now() - lastSourceModelsFetchAt < ARTIFACT_FETCH_DEDUP_MS) {
+      return;
     }
 
-    const curRefined = get().refinedSourceInfra;
-    const activeSgId = get().activeSgId;
-    const shouldSyncRefined =
-      !curRefined ||
-      curRefined === DEMO_SOURCE_INFRA ||
-      (!activeSgId && curRefined === SAMPLE_MIGRATION_TESTBED_INFRA) ||
-      (updatedSelected?.onpremiseInfraModel?.nodes &&
-        curRefined.nodes &&
-        curRefined.nodes.length === DEMO_SOURCE_INFRA.nodes.length &&
-        curRefined.nodes[0]?.hostname === 'ip-10-0-1-30' &&
-        updatedSelected.onpremiseInfraModel.nodes.length !== curRefined.nodes.length);
+    sourceModelsInFlight = (async () => {
+      const builtInSamples = [SAMPLE_MIGRATION_TESTBED_MODEL, SAMPLE_9_NODE_TESTBED_MODEL, SAMPLE_15_NODE_MODEL];
+      const builtInIds = new Set(builtInSamples.map(s => s.id));
+      let allModels: OnpremModelEnvelope[] = [];
+      let userModels: OnpremModelEnvelope[] = [];
+      try {
+        const models = await artifactApi.getSourceModels();
+        userModels = models.filter((m: OnpremModelEnvelope) => !builtInIds.has(m.id));
+        allModels = [...builtInSamples, ...userModels];
+      } catch {
+        // Artifact repository unreachable: show sample models only
+        allModels = builtInSamples;
+      }
+      const curSelected = get().selectedSourceModel;
+      const cloudLineage = get().selectedCloudModel?.lineage;
+      const lineageMatch = cloudLineage
+        ? allModels.find(m => m.id === cloudLineage.planningModelId || m.id === cloudLineage.sourceModelId)
+        : undefined;
 
-    set({
-      savedSourceModels: allModels,
-      selectedSourceModel: updatedSelected,
-      ...(shouldSyncRefined && updatedSelected?.onpremiseInfraModel
-        ? { refinedSourceInfra: updatedSelected.onpremiseInfraModel }
-        : {})
+      let updatedSelected = curSelected ? (allModels.find(m => m.id === curSelected.id) || curSelected) : SAMPLE_MIGRATION_TESTBED_MODEL;
+      if (!curSelected?.isDraft && lineageMatch) {
+        updatedSelected = lineageMatch;
+      } else if (
+        (updatedSelected.id === SAMPLE_MIGRATION_TESTBED_MODEL.id || updatedSelected.id === DEFAULT_FALLBACK_SOURCE_MODEL.id) &&
+        userModels.length > 0
+      ) {
+        updatedSelected = userModels[userModels.length - 1];
+      }
+
+      const curRefined = get().refinedSourceInfra;
+      const activeSgId = get().activeSgId;
+      const shouldSyncRefined =
+        !curRefined ||
+        curRefined === DEMO_SOURCE_INFRA ||
+        (!activeSgId && curRefined === SAMPLE_MIGRATION_TESTBED_INFRA) ||
+        (updatedSelected?.onpremiseInfraModel?.nodes &&
+          curRefined.nodes &&
+          curRefined.nodes.length === DEMO_SOURCE_INFRA.nodes.length &&
+          curRefined.nodes[0]?.hostname === 'ip-10-0-1-30' &&
+          updatedSelected.onpremiseInfraModel.nodes.length !== curRefined.nodes.length);
+
+      set({
+        savedSourceModels: allModels,
+        selectedSourceModel: updatedSelected,
+        ...(shouldSyncRefined && updatedSelected?.onpremiseInfraModel
+          ? { refinedSourceInfra: updatedSelected.onpremiseInfraModel }
+          : {})
+      });
+    })().finally(() => {
+      lastSourceModelsFetchAt = Date.now();
+      sourceModelsInFlight = null;
     });
+
+    return sourceModelsInFlight;
   },
 
   selectSourceModel: (model) => {
@@ -655,6 +676,7 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
       parentId,
       sourceGroupId
     });
+    lastSourceModelsFetchAt = 0;
     set({
       savedSourceModels: [...get().savedSourceModels.filter(m => m.id !== saved.id), saved],
       selectedSourceModel: saved,
@@ -676,6 +698,7 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
       parentId,
       sourceGroupId
     });
+    lastSourceModelsFetchAt = 0;
     const updatedList = get().savedSourceModels.map(m => m.id === id ? saved : m);
     set({
       savedSourceModels: updatedList,
@@ -688,6 +711,7 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
 
   deleteSourceModel: async (id) => {
     await artifactApi.deleteSourceModel(id);
+    lastSourceModelsFetchAt = 0;
     const updatedList = get().savedSourceModels.filter(m => m.id !== id);
     set({
       savedSourceModels: updatedList,
@@ -858,28 +882,42 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
     }
   },
 
-  fetchSavedCloudModels: async () => {
-    const fallbackCloudModels: CloudModelEnvelope[] = [
-      SAMPLE_MIGRATION_TESTBED_CLOUD_MODEL,
-      SAMPLE_AI_STACK_TESTBED_CLOUD_MODEL,
-    ];
-    try {
-      const models = await artifactApi.getCloudModels();
-      const userModels = models.filter((m: CloudModelEnvelope) => !isBuiltInSampleModel(m));
-      const nextList = [...fallbackCloudModels, ...userModels];
-      const curSelected = get().selectedCloudModel;
-      const isCandidateDraft = Boolean(curSelected && String(curSelected.id).startsWith('candidate-'));
-      const validSelected =
-        curSelected && (isCandidateDraft || nextList.some(m => m.id === curSelected.id))
-          ? (nextList.find(m => m.id === curSelected.id) || curSelected)
-          : null;
-      set({
-        savedCloudModels: nextList,
-        ...(curSelected !== validSelected ? { selectedCloudModel: validSelected } : {})
-      });
-    } catch {
-      set({ savedCloudModels: fallbackCloudModels });
+  fetchSavedCloudModels: async (force = false) => {
+    if (!force && cloudModelsInFlight) {
+      return cloudModelsInFlight;
     }
+    if (!force && Date.now() - lastCloudModelsFetchAt < ARTIFACT_FETCH_DEDUP_MS) {
+      return;
+    }
+
+    cloudModelsInFlight = (async () => {
+      const fallbackCloudModels: CloudModelEnvelope[] = [
+        SAMPLE_MIGRATION_TESTBED_CLOUD_MODEL,
+        SAMPLE_AI_STACK_TESTBED_CLOUD_MODEL,
+      ];
+      try {
+        const models = await artifactApi.getCloudModels();
+        const userModels = models.filter((m: CloudModelEnvelope) => !isBuiltInSampleModel(m));
+        const nextList = [...fallbackCloudModels, ...userModels];
+        const curSelected = get().selectedCloudModel;
+        const isCandidateDraft = Boolean(curSelected && String(curSelected.id).startsWith('candidate-'));
+        const validSelected =
+          curSelected && (isCandidateDraft || nextList.some(m => m.id === curSelected.id))
+            ? (nextList.find(m => m.id === curSelected.id) || curSelected)
+            : null;
+        set({
+          savedCloudModels: nextList,
+          ...(curSelected !== validSelected ? { selectedCloudModel: validSelected } : {})
+        });
+      } catch {
+        set({ savedCloudModels: fallbackCloudModels });
+      }
+    })().finally(() => {
+      lastCloudModelsFetchAt = Date.now();
+      cloudModelsInFlight = null;
+    });
+
+    return cloudModelsInFlight;
   },
 
   selectCloudModel: (model) => {
@@ -917,6 +955,7 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
       parentId: parentModel?.id,
       sourceGroupId
     });
+    lastCloudModelsFetchAt = 0;
     set({
       savedCloudModels: [...get().savedCloudModels.filter(m => m.id !== saved.id), saved],
       selectedCloudModel: saved,
@@ -933,6 +972,7 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
       parentId: parentModel?.id,
       sourceGroupId
     });
+    lastCloudModelsFetchAt = 0;
     const updatedList = get().savedCloudModels.map(m => m.id === id ? saved : m);
     set({ savedCloudModels: updatedList, selectedCloudModel: saved, hasUnsavedCloudChanges: false });
     return saved;
@@ -940,6 +980,7 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
 
   deleteCloudModel: async (id) => {
     await artifactApi.deleteCloudModel(id);
+    lastCloudModelsFetchAt = 0;
     const updated = get().savedCloudModels.filter(m => m.id !== id);
     const isDeletingSelected = get().selectedCloudModel?.id === id;
     set({
@@ -957,6 +998,7 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
     for (const model of customModels) {
       await artifactApi.deleteCloudModel(model.id);
     }
+    lastCloudModelsFetchAt = 0;
     const remaining = current.filter(m => isBuiltInSampleModel(m));
     const curSel = get().selectedCloudModel;
     const isSelectedRemoved = curSel ? !isBuiltInSampleModel(curSel) : false;
