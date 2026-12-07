@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore } from '../../store/migrationStore';
 import { TopologyMap } from './TopologyMap';
+import { TopologyFlowGraph } from './TopologyFlowGraph';
 import { MatchRateRadarChart } from './MatchRateRadarChart';
+import { CspCostComparisonChart } from './CspCostComparisonChart';
 import { OnpremNode, OnpremInfra, OnpremModelEnvelope, RecommendedInfra, CloudModelEnvelope } from '../../types/migration';
 import { Sparkles, GitBranch, Save, Layers, DollarSign, RefreshCw, Network, Server, Sliders, Cpu, ChevronDown, ChevronUp, Copy, HardDrive, X, FileText, Trash2, Loader2, Compass, ArrowRight, ArrowLeft, Plus, AlertTriangle, ShieldCheck, CheckCircle2, Globe, Target, Zap, Undo2 } from 'lucide-react';
 import { SaveRevisionModal } from '../common/SaveRevisionModal';
@@ -77,7 +80,59 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     recommendationProgress,
     recommendationError,
     namespaceId
-  } = useMigrationStore();
+  } = useMigrationStore(
+    useShallow((s) => ({
+      savedSourceModels: s.savedSourceModels,
+      selectedSourceModel: s.selectedSourceModel,
+      unsavedSourceDraft: s.unsavedSourceDraft,
+      unsavedPlanningDraft: s.unsavedPlanningDraft,
+      desiredCsp: s.desiredCsp,
+      desiredRegion: s.desiredRegion,
+      targetPairs: s.targetPairs,
+      recommendationMode: s.recommendationMode,
+      setRecommendationMode: s.setRecommendationMode,
+      cachedMultiCandidates: s.cachedMultiCandidates,
+      setCachedMultiCandidates: s.setCachedMultiCandidates,
+      cachedMultiPairs: s.cachedMultiPairs,
+      setCachedMultiPairs: s.setCachedMultiPairs,
+      recommendationLimit: s.recommendationLimit,
+      setRecommendationLimit: s.setRecommendationLimit,
+      minMatchRate: s.minMatchRate,
+      setMinMatchRate: s.setMinMatchRate,
+      recommendationCandidates: s.recommendationCandidates,
+      selectedCandidateIndex: s.selectedCandidateIndex,
+      editedCandidate: s.editedCandidate,
+      fetchSavedSourceModels: s.fetchSavedSourceModels,
+      selectSourceModel: s.selectSourceModel,
+      setDesiredCsp: s.setDesiredCsp,
+      setDesiredRegion: s.setDesiredRegion,
+      setTargetPairs: s.setTargetPairs,
+      addTargetPair: s.addTargetPair,
+      removeTargetPair: s.removeTargetPair,
+      updateTargetPair: s.updateTargetPair,
+      triggerRecommendation: s.triggerRecommendation,
+      selectCandidate: s.selectCandidate,
+      updateEditedCandidate: s.updateEditedCandidate,
+      saveCloudModel: s.saveCloudModel,
+      updateCloudModel: s.updateCloudModel,
+      deleteCloudModel: s.deleteCloudModel,
+      clearCustomCloudModels: s.clearCustomCloudModels,
+      savedCloudModels: s.savedCloudModels,
+      selectedCloudModel: s.selectedCloudModel,
+      hasUnsavedCloudChanges: s.hasUnsavedCloudChanges,
+      setHasUnsavedCloudChanges: s.setHasUnsavedCloudChanges,
+      selectCloudModel: s.selectCloudModel,
+      fetchSavedCloudModels: s.fetchSavedCloudModels,
+      tumblebugProviders: s.tumblebugProviders,
+      tumblebugRegions: s.tumblebugRegions,
+      fetchTumblebugProviders: s.fetchTumblebugProviders,
+      fetchTumblebugRegions: s.fetchTumblebugRegions,
+      clearRecommendationError: s.clearRecommendationError,
+      recommendationProgress: s.recommendationProgress,
+      recommendationError: s.recommendationError,
+      namespaceId: s.namespaceId,
+    }))
+  );
 
   const [recommendClockMs, setRecommendClockMs] = useState<number>(() => Date.now());
 
@@ -215,6 +270,7 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
 
   // Target Cloud Resource Editor tab states
   const [targetActiveTab, setTargetActiveTab] = useState<'network' | 'sshkey' | 'security' | 'compute' | 'storage' | 'nlb'>('network');
+  const [topologyViewMode, setTopologyViewMode] = useState<'structured' | 'graph'>('structured');
   // Track which node group cards are expanded in Topology (key = "subIdx-ngIdx")
   const [expandedNgCards, setExpandedNgCards] = useState<Record<string, boolean>>({});
   const toggleNgCard = (key: string) =>
@@ -1272,7 +1328,7 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     );
   };
 
-  const { isRecommending } = useMigrationStore();
+  const isRecommending = useMigrationStore((s) => s.isRecommending);
 
   useEffect(() => {
     if (!isRecommending) return;
@@ -2255,6 +2311,14 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
                         });
                       })()}
                     </div>
+
+                    {recommendationCandidates.length > 1 && (
+                      <CspCostComparisonChart
+                        candidates={recommendationCandidates}
+                        selectedIndex={selectedCandidateIndex}
+                        onSelectCandidate={selectCandidate}
+                      />
+                    )}
                   </div>
 
                   {/* Row 2: 2-Line Summary Bar */}
@@ -2364,14 +2428,42 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
 
                   <div className="w-full bg-bg-panel/40 border border-border-main/50 rounded-2xl p-5 relative min-h-[300px] flex flex-col justify-between">
                     <div>
-                      <div className="flex justify-between items-center mb-4">
+                      <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
                         <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">Topology Visualization</span>
-                        <span className="text-sm text-text-muted font-mono">{editedCandidate.targetCloud?.region} ({editedCandidate.targetCloud?.csp?.toUpperCase()})</span>
+                        <div className="flex items-center gap-3">
+                          <div className="inline-flex items-center rounded-lg border border-border-main bg-bg-input p-0.5">
+                            <button
+                              type="button"
+                              onClick={() => setTopologyViewMode('structured')}
+                              className={`px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${
+                                topologyViewMode === 'structured'
+                                  ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                                  : 'text-text-muted hover:text-text-main'
+                              }`}
+                            >
+                              Structured
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setTopologyViewMode('graph')}
+                              className={`px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${
+                                topologyViewMode === 'graph'
+                                  ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                                  : 'text-text-muted hover:text-text-main'
+                              }`}
+                            >
+                              Interactive Graph
+                            </button>
+                          </div>
+                          <span className="text-sm text-text-muted font-mono">{editedCandidate.targetCloud?.region} ({editedCandidate.targetCloud?.csp?.toUpperCase()})</span>
+                        </div>
                       </div>
                       {/* Simulated Topology Drawing */}
                       <div className="flex flex-col space-y-4 pt-4 text-sm">
-
-                        {/* VPC / VNet Container */}
+                      {topologyViewMode === 'graph' ? (
+                        <TopologyFlowGraph data={editedCandidate} />
+                      ) : (
+                        /* VPC / VNet Container */
                         <div className="border border-emerald-400 dark:border-emerald-800/40 bg-emerald-500/5 rounded-2xl p-5 relative">
                           <div className="flex flex-col md:flex-row justify-between md:items-center gap-3 mb-4 border-b border-emerald-200 dark:border-emerald-800/20 pb-3">
                             <span className="font-extrabold text-emerald-600 dark:text-emerald-400 flex items-center space-x-1.5 font-mono">
@@ -2676,6 +2768,7 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
                           );
                         })}
                       </div>
+                      )}
 
                       {/* Integrated Fine-Tuning & Saving Controls */}
                       <div className="mt-5 border-t border-border-main/30 pt-4 space-y-4">
@@ -3694,10 +3787,17 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
 
             {/* Scrollable Content Area */}
             <div className="overflow-y-auto pr-1 flex-1 space-y-4">
-              <MatchRateRadarChart
-                candidates={recommendationCandidates}
-                sourceInfra={selectedSourceModel?.onpremiseInfraModel}
-              />
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                <MatchRateRadarChart
+                  candidates={recommendationCandidates}
+                  sourceInfra={selectedSourceModel?.onpremiseInfraModel}
+                />
+                <CspCostComparisonChart
+                  candidates={recommendationCandidates}
+                  selectedIndex={selectedCandidateIndex}
+                  onSelectCandidate={selectCandidate}
+                />
+              </div>
               <div className="overflow-x-auto border border-border-main/50 rounded-xl bg-bg-panel/40">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>

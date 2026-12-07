@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore, calculateJobElapsedSeconds, ObjectStorageJobCard } from '@/store/migrationStore';
 import {
   artifactApi,
@@ -180,7 +181,19 @@ export const ObjectStorageMigration: React.FC = () => {
     removeObjectStorageJob,
     activeObjectStorageJobId,
     setActiveObjectStorageJobId
-  } = useMigrationStore();
+  } = useMigrationStore(
+    useShallow((s) => ({
+      tumblebugProviders: s.tumblebugProviders,
+      tumblebugRegions: s.tumblebugRegions,
+      fetchTumblebugProviders: s.fetchTumblebugProviders,
+      fetchTumblebugRegions: s.fetchTumblebugRegions,
+      objectStorageJobs: s.objectStorageJobs,
+      setObjectStorageJobs: s.setObjectStorageJobs,
+      removeObjectStorageJob: s.removeObjectStorageJob,
+      activeObjectStorageJobId: s.activeObjectStorageJobId,
+      setActiveObjectStorageJobId: s.setActiveObjectStorageJobId,
+    }))
+  );
   const namespaceId = (useMigrationStore.getState() as any).namespaceId || 'mig01';
 
   // Auto-restore sample job if queue was emptied

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { RecommendedInfra } from '../../types/migration';
+import { TopologyFlowGraph } from './TopologyFlowGraph';
 import { 
   Network, 
   Server, 
@@ -33,6 +34,7 @@ const getSpecHourlyCost = (specId: string): number => {
 };
 
 export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
+  const [viewMode, setViewMode] = useState<'graph' | 'structured'>('graph');
   const [expandedNgCards, setExpandedNgCards] = useState<Record<string, boolean>>({});
 
   const toggleNgCard = (key: string) => {
@@ -102,13 +104,38 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
   return (
     <div className="w-full min-h-[300px] bg-slate-50 dark:bg-slate-950 border border-border-main rounded-xl overflow-hidden relative flex flex-col">
       {/* Topology Header Bar */}
-      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-5 py-3 border-b border-border-main flex justify-between items-center z-10 shrink-0">
+      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-5 py-3 border-b border-border-main flex flex-wrap justify-between items-center gap-3 z-10 shrink-0">
         <div className="flex items-center space-x-2">
           <Network className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
           <span className="font-extrabold text-sm text-text-main">Topology Visualization</span>
         </div>
 
-        <div className="flex items-center space-x-2 font-mono text-xs">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+          <div className="inline-flex items-center rounded-lg border border-border-main bg-bg-input p-0.5 font-sans">
+            <button
+              type="button"
+              onClick={() => setViewMode('graph')}
+              className={`px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${
+                viewMode === 'graph'
+                  ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                  : 'text-text-muted hover:text-text-main'
+              }`}
+            >
+              Interactive Graph
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('structured')}
+              className={`px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${
+                viewMode === 'structured'
+                  ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                  : 'text-text-muted hover:text-text-main'
+              }`}
+            >
+              Structured
+            </button>
+          </div>
+
           {/* Estimated Monthly Cost Badge */}
           <span className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 px-3 py-1 rounded-full font-bold flex items-center space-x-1">
             <DollarSign className="w-3.5 h-3.5" />
@@ -118,13 +145,18 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
           <span className="bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 px-2.5 py-1 rounded-full font-bold">
             {nodeGroups.length} NodeGroup(s)
           </span>
-          <span className="bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-400 px-2.5 py-1 rounded-full font-bold">
+          <span className="bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-400 px-2.5 py-1 rounded-full font-bold">
             {subnets.length} Subnet(s)
           </span>
         </div>
       </div>
 
-      {/* Main Structured Architecture Container View (Tab 3 NodeGroup List Style) */}
+      {viewMode === 'graph' ? (
+        <div className="p-4">
+          <TopologyFlowGraph data={data} />
+        </div>
+      ) : (
+      /* Main Structured Architecture Container View (Tab 3 NodeGroup List Style) */
       <div className="p-5 space-y-5 font-sans text-sm">
         {/* Outer VPC / VNet Box */}
         <div className="border-2 border-emerald-400 dark:border-emerald-800/40 bg-emerald-500/5 rounded-2xl p-5 space-y-5">
@@ -445,6 +477,7 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
           })}
         </div>
       </div>
+      )}
     </div>
   );
 };

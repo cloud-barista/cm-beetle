@@ -9,7 +9,7 @@ import { MigrationExecution } from '@/components/center/MigrationExecution';
 import { Database, Sliders, Compass, Play } from 'lucide-react';
 
 export const InfrastructureMigration: React.FC = () => {
-  const { activeTab } = useMigrationStore();
+  const activeTab = useMigrationStore((s) => s.activeTab);
   const [subTab, setSubTab] = useState<'source' | 'refine' | 'design' | 'migrate'>(() => {
     if (['source', 'refine', 'design', 'migrate'].includes(activeTab)) {
       return activeTab as any;

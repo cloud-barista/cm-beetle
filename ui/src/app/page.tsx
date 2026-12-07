@@ -10,7 +10,7 @@ import { CredentialManagement } from '@/components/credential/CredentialManageme
 import { MigratedInfraManagement } from '@/components/operations/MigratedInfraManagement';
 
 export default function Home() {
-  const { activeTab } = useMigrationStore();
+  const activeTab = useMigrationStore((s) => s.activeTab);
 
   const isInfraTab = ['infra', 'source', 'refine', 'design', 'migrate'].includes(activeTab);
   const isOverviewTab = ['overview', 'operations'].includes(activeTab);

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore, DEMO_SOURCE_INFRA } from '../../store/migrationStore';
 import { SAMPLE_9_NODE_TESTBED_INFRA, SAMPLE_MIGRATION_TESTBED_INFRA } from '../../data/sample15NodeInfra';
 import { honeybeeApi } from '../../api/client';
@@ -386,7 +387,27 @@ export const SourceMetadataExtraction: React.FC<{ onNext?: () => void }> = ({ on
     fetchSourceGroups, createSourceGroup, deleteSourceGroup, refreshSourceGroup,
     registerConnection, fetchRefinedInfraByGroup, fetchSavedSourceModels, savedSourceModels,
     selectSourceModel, saveSourceModel, updateSourceModel, setUnsavedSourceDraft,
-  } = useMigrationStore();
+  } = useMigrationStore(
+    useShallow((s) => ({
+      sourceGroups: s.sourceGroups,
+      activeSgId: s.activeSgId,
+      connections: s.connections,
+      refinedSourceInfra: s.refinedSourceInfra,
+      isLoadingSource: s.isLoadingSource,
+      fetchSourceGroups: s.fetchSourceGroups,
+      createSourceGroup: s.createSourceGroup,
+      deleteSourceGroup: s.deleteSourceGroup,
+      refreshSourceGroup: s.refreshSourceGroup,
+      registerConnection: s.registerConnection,
+      fetchRefinedInfraByGroup: s.fetchRefinedInfraByGroup,
+      fetchSavedSourceModels: s.fetchSavedSourceModels,
+      savedSourceModels: s.savedSourceModels,
+      selectSourceModel: s.selectSourceModel,
+      saveSourceModel: s.saveSourceModel,
+      updateSourceModel: s.updateSourceModel,
+      setUnsavedSourceDraft: s.setUnsavedSourceDraft,
+    }))
+  );
 
   // ── Shared credentials (used in both modal & inline section) ────
   const [showSharedCreds, setShowSharedCreds] = useState(true);
