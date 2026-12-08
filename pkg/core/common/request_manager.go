@@ -12,7 +12,7 @@ limitations under the License.
 */
 
 // Package common provides common utilities for the CM-Beetle system.
-// This file (request-manager.go) manages HTTP requests:
+// This file (request_manager.go) manages HTTP requests:
 // - API Request Tracking: Tracking API requests coming into Beetle (RequestMap, RequestDetails)
 // - Internal HTTP Client: Executing API calls to Tumblebug (ExecuteHttpRequest, caching, circuit breaker)
 package common

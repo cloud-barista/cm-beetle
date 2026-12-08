@@ -592,7 +592,7 @@ func CheckSSHReady(c echo.Context) error {
 	// [Process] Perform SSH readiness check
 	log.Info().Msgf("Performing SSH readiness check (nsId: %s, infraId: %s)", nsId, infraId)
 
-	// sshCheckMinInterval (ssh-check-cooldown.go) mirrors checkTimeout; change both together.
+	// sshCheckMinInterval (ssh_check_cooldown.go) mirrors checkTimeout; change both together.
 	const checkTimeout = 30 * time.Second
 	const checkInterval = 10 * time.Second
 

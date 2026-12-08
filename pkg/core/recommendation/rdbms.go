@@ -1072,7 +1072,7 @@ func recommendDBInstanceSpec(vcpu, memoryMb, storageSizeGb int, engine string, c
 			vcpuDiff := math.Abs(float64(specCpu) - sourceVcpu)
 			memGiBDiff := math.Abs(specMemGiB - sourceMemGiB)
 
-			// Ratio-weighted Manhattan distance (inspired by resource-node-spec.go)
+			// Ratio-weighted Manhattan distance (inspired by resource_node_spec.go)
 			var dist float64
 			switch {
 			case ratio <= 3.0: // compute-intensive (<= 3.0)

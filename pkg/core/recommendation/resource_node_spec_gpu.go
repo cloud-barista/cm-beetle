@@ -34,7 +34,7 @@ const (
 )
 
 // gpuVendorAliases maps model tokens to canonical GPU vendor names.
-// Kept in code matching the established cpuVendorAliases pattern in resource-node-spec.go.
+// Kept in code matching the established cpuVendorAliases pattern in resource_node_spec.go.
 var gpuVendorAliases = []struct {
 	token  string
 	vendor string

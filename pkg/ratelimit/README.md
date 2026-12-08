@@ -127,5 +127,5 @@ would apply the letter of a convention that doesn't fit.
 
 ## Users in this repository
 
-- [pkg/client/tumblebug/call-pacer.go](../client/tumblebug/call-pacer.go) — a `Pacer` keeping Beetle under CB-Tumblebug's 2 req/s limit on infra read APIs. See [docs/tumblebug-call-pacer.md](../../docs/tumblebug-call-pacer.md).
-- [pkg/api/rest/middlewares/ssh-check-cooldown.go](../api/rest/middlewares/ssh-check-cooldown.go) — a `Cooldown` allowing an SSH readiness check once per infrastructure every 10 seconds.
+- [pkg/client/tumblebug/call_pacer.go](../client/tumblebug/call_pacer.go) - a `Pacer` keeping Beetle under CB-Tumblebug's 2 req/s limit on infra read APIs. See [docs/tumblebug-call-pacer.md](../../docs/tumblebug-call-pacer.md).
+- [pkg/api/rest/middlewares/ssh_check_cooldown.go](../api/rest/middlewares/ssh_check_cooldown.go) - a `Cooldown` allowing an SSH readiness check once per infrastructure every 10 seconds.

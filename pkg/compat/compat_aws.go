@@ -1,4 +1,4 @@
-// compat-aws.go provides AWS-specific compatibility checking functionality
+// compat_aws.go provides AWS-specific compatibility checking functionality
 package compat
 
 import (

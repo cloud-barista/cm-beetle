@@ -465,7 +465,7 @@ func RunServer(port string) {
 	gMigration.POST("/data/test/encrypt", controller.TestEncryptData)
 	gMigration.POST("/data/test/decrypt", controller.TestDecryptData)
 
-	// Test-only client helper APIs (isolated in controller/test-client-helper.go; non-production)
+	// Test-only client helper APIs (isolated in controller/test_client_helper.go; non-production)
 	gMigration.GET("/security/publicKey", controller.GetSecurityPublicKey)
 
 	/*

@@ -312,8 +312,8 @@ sequenceDiagram
 ### Source Code
 
 - **Recommendation handler:** [pkg/api/rest/controller/recommendation.go](../../pkg/api/rest/controller/recommendation.go)
-- **Recommendation core logic:** [pkg/core/recommendation/infra-with-nlb.go](../../pkg/core/recommendation/infra-with-nlb.go)
-- **Migration handler:** [pkg/api/rest/controller/migration-nlb.go](../../pkg/api/rest/controller/migration-nlb.go)
+- **Recommendation core logic:** [pkg/core/recommendation/infra_with_nlb.go](../../pkg/core/recommendation/infra_with_nlb.go)
+- **Migration handler:** [pkg/api/rest/controller/migration_nlb.go](../../pkg/api/rest/controller/migration_nlb.go)
 - **Migration core logic:** [pkg/core/migration/nlb.go](../../pkg/core/migration/nlb.go)
 - **Tumblebug client:** [pkg/client/tumblebug/nlb.go](../../pkg/client/tumblebug/nlb.go)
 - **Source NLB model:** [imdl/on-premise-model/nlb.go](../../imdl/on-premise-model/nlb.go)
