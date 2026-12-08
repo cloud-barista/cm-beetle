@@ -36,4 +36,10 @@ func TestValidateTypeCompatibilityEmbeddedAndTags(t *testing.T) {
 	// Verify copied Tumblebug models with embedded structs and json:"-" fields validate cleanly.
 	require.NoError(t, ValidateTypeCompatibility[cloudmodel.InfraReq, tbmodel.InfraReq]())
 	require.NoError(t, ValidateTypeCompatibility[tbmodel.InfraInfo, cloudmodel.VmInfraInfo]())
+
+	// Verify DataDisk models stay compatible with CB-Tumblebug structs.
+	require.NoError(t, ValidateTypeCompatibility[cloudmodel.DataDiskReq, tbmodel.DataDiskReq]())
+	require.NoError(t, ValidateTypeCompatibility[cloudmodel.DataDiskNodeReq, tbmodel.DataDiskNodeReq]())
+	require.NoError(t, ValidateTypeCompatibility[tbmodel.DataDiskInfo, cloudmodel.DataDiskInfo]())
+	require.NoError(t, ValidateTypeCompatibility[cloudmodel.DataDiskUpsizeReq, tbmodel.DataDiskUpsizeReq]())
 }

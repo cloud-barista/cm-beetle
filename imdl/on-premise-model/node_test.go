@@ -418,4 +418,94 @@ func TestNodePropertyWithoutListeningPortsBackwardCompatibility(t *testing.T) {
 	if _, exists := rawMap["listeningPorts"]; exists {
 		t.Errorf("expected 'listeningPorts' key to be omitted when empty")
 	}
+	if _, exists := rawMap["outboundPeers"]; exists {
+		t.Errorf("expected 'outboundPeers' key to be omitted when empty")
+	}
+	if _, exists := rawMap["utilization"]; exists {
+		t.Errorf("expected 'utilization' key to be omitted when nil")
+	}
+}
+
+func TestNodePropertyWithUtilizationAndOutboundPeers(t *testing.T) {
+	nodeJSON := `{
+		"hostname": "app-node-01",
+		"machineId": "m-app-001",
+		"cpu": {"architecture": "x86_64", "cpus": 2, "cores": 8, "threads": 16},
+		"memory": {"type": "DDR4", "totalSize": 64},
+		"rootDisk": {"label": "/", "type": "SSD", "totalSize": 512},
+		"interfaces": [],
+		"routingTable": [],
+		"outboundPeers": [
+			{
+				"protocol": "tcp",
+				"processName": "java",
+				"dstIP": "10.0.1.13",
+				"dstPort": 3306,
+				"connectionCount": 42
+			}
+		],
+		"utilization": {
+			"source": "otel",
+			"windowDays": 14,
+			"cpu": {"avg": 0.22, "p95": 0.68, "max": 0.84},
+			"memory": {"avg": 0.41, "p95": 0.72, "max": 0.79},
+			"gpu": {"avg": 0.35, "p95": 0.88, "max": 0.95},
+			"disk": {
+				"iops": {"avg": 1200, "p95": 3100, "max": 4500},
+				"throughputMBps": {"avg": 85.5, "p95": 210.0, "max": 320.0}
+			},
+			"netEgressGBPerMonth": 450
+		},
+		"os": {"prettyName": "Ubuntu 22.04 LTS"}
+	}`
+
+	var node NodeProperty
+	if err := json.Unmarshal([]byte(nodeJSON), &node); err != nil {
+		t.Fatalf("failed to unmarshal NodeProperty: %v", err)
+	}
+	if len(node.OutboundPeers) != 1 || node.OutboundPeers[0].DstIP != "10.0.1.13" || node.OutboundPeers[0].DstPort != 3306 || node.OutboundPeers[0].ConnectionCount != 42 {
+		t.Fatalf("unexpected OutboundPeers: %+v", node.OutboundPeers)
+	}
+	if node.Utilization == nil || node.Utilization.CPU == nil || node.Utilization.GPU == nil || node.Utilization.Disk == nil || node.Utilization.NetEgressGBPerMonth == nil {
+		t.Fatalf("expected all Utilization subfields populated, got %+v", node.Utilization)
+	}
+	if node.Utilization.CPU.P95 != 0.68 || node.Utilization.Disk.Iops.P95 != 3100 || *node.Utilization.NetEgressGBPerMonth != 450 {
+		t.Fatalf("unexpected Utilization values: %+v", node.Utilization)
+	}
+
+	// Verify omitempty drops absent gpu/disk fields cleanly.
+	minimalUtilJSON := `{
+		"hostname": "cpu-only",
+		"machineId": "m-cpu-001",
+		"cpu": {"architecture": "x86_64", "cpus": 1, "cores": 4, "threads": 8},
+		"memory": {"type": "DDR4", "totalSize": 16},
+		"rootDisk": {"label": "/", "type": "SSD", "totalSize": 256},
+		"interfaces": [],
+		"routingTable": [],
+		"utilization": {
+			"source": "otel",
+			"windowDays": 7,
+			"cpu": {"avg": 0.15, "p95": 0.45, "max": 0.60}
+		},
+		"os": {"prettyName": "Ubuntu 22.04 LTS"}
+	}`
+	var minNode NodeProperty
+	if err := json.Unmarshal([]byte(minimalUtilJSON), &minNode); err != nil {
+		t.Fatalf("failed to unmarshal minimal utilization: %v", err)
+	}
+	data, err := json.Marshal(minNode)
+	if err != nil {
+		t.Fatalf("failed to marshal minimal utilization: %v", err)
+	}
+	var rawMap map[string]interface{}
+	if err := json.Unmarshal(data, &rawMap); err != nil {
+		t.Fatalf("failed to decode marshaled JSON: %v", err)
+	}
+	utilMap := rawMap["utilization"].(map[string]interface{})
+	if _, exists := utilMap["gpu"]; exists {
+		t.Errorf("expected 'gpu' key to be omitted when nil")
+	}
+	if _, exists := utilMap["disk"]; exists {
+		t.Errorf("expected 'disk' key to be omitted when nil")
+	}
 }
