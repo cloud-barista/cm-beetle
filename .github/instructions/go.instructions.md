@@ -7,6 +7,7 @@ applyTo: "**/*.go"
 ## Style & Conventions
 
 - **Style:** Follow **Effective Go** and **Go Code Review Comments**.
+- **File Naming:** Use lowercase `snake_case` for Go source files (e.g., `data_disk.go`, `disk_info_test.go`). Avoid `kebab-case` (`-`) or `camelCase`, keep package directory names single-word lowercase, and avoid accidental `GOOS`/`GOARCH` suffixes (such as `*_linux.go`, `*_arm64.go`) on non-platform files.
 - **Formatting:** Use `gofmt` or `goimports`.
 - **Linting:** Ensure code passes `golangci-lint` (run `make lint`).
 

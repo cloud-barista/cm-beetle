@@ -13,6 +13,7 @@ For full component and styling guidelines, see `.agents/skills/ui-development/SK
 
 1. **Core Principles**: `Simple > Complex` (`Clear > Clever`), `Design for Today`, Go SRP, `No Fallback` (validate explicitly and fail fast), `No Circular Dependencies`, and linear maintainability. See `.agents/rules/go-development.md` and `.github/instructions/go.instructions.md` for full standards.
 2. **Code Block Comments**: Strictly 1 line maximum (1 extra line only for an explicit example or reference), written in concise English describing current behavior only (no history narratives).
+3. **Test CLI Polling & Defensive Retry Interval**: In `cmd/test-cli/` async status polling or defensive retry loops against Beetle/Tumblebug/Spider, enforce a minimum interval of `10s` (`>= 10 * time.Second`) to prevent CB-Tumblebug/CB-Spider circuit breaker lockouts (`API call temporarily blocked due to circuit breaker protection`).
 
 ## Pre-Implementation Scope and Trade-off Check
 

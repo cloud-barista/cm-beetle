@@ -32,3 +32,9 @@
 - **Language & Tone:**
   - All comments must be written in **English** with technical accuracy and conciseness.
   - Never write historical diff explanations or "do not reintroduce X" narratives in source code comments.
+
+## 4. Test CLI Polling & Retry Guardrails
+
+- **Minimum 10-Second Interval:**
+  - In `cmd/test-cli/` async status polling or defensive retry loops against Beetle/Tumblebug/Spider, always enforce a minimum interval of `10s` (`>= 10 * time.Second`).
+  - Shorter intervals can trigger CB-Tumblebug/CB-Spider circuit breaker lockouts (`API call temporarily blocked due to circuit breaker protection`).
