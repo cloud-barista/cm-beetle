@@ -91,6 +91,154 @@ export interface ListeningPortProperty {
   processName?: string;
 }
 
+export interface OutboundPeerProperty {
+  protocol: string;
+  processName?: string;
+  dstIP: string;
+  dstPort: number;
+  connectionCount: number;
+}
+
+export interface UtilizationStats {
+  avg?: number;
+  p95?: number;
+  max?: number;
+}
+
+export interface DiskUtilizationProperty {
+  iops?: UtilizationStats;
+  throughputMBps?: UtilizationStats;
+}
+
+export interface UtilizationProperty {
+  source?: string;
+  windowDays?: number;
+  cpu?: UtilizationStats;
+  memory?: UtilizationStats;
+  gpu?: UtilizationStats;
+  disk?: DiskUtilizationProperty;
+  netEgressGBPerMonth?: number;
+}
+
+export interface InternalDependencyEdge {
+  sourceMachineId: string;
+  sourceHostname: string;
+  targetMachineId: string;
+  targetHostname: string;
+  protocol: string;
+  processName?: string;
+  dstIP: string;
+  dstPort: number;
+  targetProcessName?: string;
+  connectionCount: number;
+}
+
+export interface ExternalDependency {
+  sourceMachineId: string;
+  sourceHostname: string;
+  protocol: string;
+  processName?: string;
+  dstIP: string;
+  dstPort: number;
+  connectionCount: number;
+}
+
+export interface DependencyAnalysisResult {
+  internalEdges: InternalDependencyEdge[];
+  externalDependencies: ExternalDependency[];
+  unresolvedCount: number;
+}
+
+export interface DiskSizeConstraint {
+  min?: number;
+  max?: number;
+  step?: number;
+  allowed?: number[];
+}
+
+export interface DiskTypeInfo {
+  diskType: string;
+  cbSpiderName?: string;
+  displayName?: string;
+  available: boolean;
+  unavailableReason?: string;
+  rootDisk: boolean;
+  dataDisk: boolean;
+  rootDiskSizeGB?: DiskSizeConstraint;
+  dataDiskSizeGB?: DiskSizeConstraint;
+  byOS?: Record<string, DiskSizeConstraint>;
+}
+
+export interface DiskCSPSupportInfo {
+  supported: boolean;
+  rootDiskSelectable: boolean;
+  dataDiskSelectable: boolean;
+  defaultRootDiskType?: string;
+  defaultDataDiskType?: string;
+  diskTypes?: DiskTypeInfo[];
+}
+
+export interface DiskSupportResponse {
+  resourceType?: string;
+  view?: string;
+  regionName?: string;
+  supports: Record<string, DiskCSPSupportInfo>;
+}
+
+export interface SpecDiskOptionsResponse {
+  specId: string;
+  providerName: string;
+  imageId?: string;
+  imageOSPlatform?: string;
+  imageOSType?: string;
+  imageMinRootDiskSizeGB?: number;
+  specRootDiskType?: string;
+  specRootDiskSize?: number;
+  supported: boolean;
+  rootDiskSelectable: boolean;
+  dataDiskSelectable: boolean;
+  defaultRootDiskType?: string;
+  defaultDataDiskType?: string;
+  diskTypes?: DiskTypeInfo[];
+}
+
+export interface TargetDataDiskReq {
+  name: string;
+  connectionName: string;
+  diskType: string;
+  diskSize: number;
+  description?: string;
+  zone?: string;
+  cspResourceId?: string;
+}
+
+export interface DataDiskNodeReq {
+  name: string;
+  diskType: string;
+  diskSize: number;
+  description?: string;
+  zone?: string;
+}
+
+export interface DataDiskInfo {
+  id: string;
+  name: string;
+  connectionName?: string;
+  diskType: string;
+  diskSize: number;
+  zone?: string;
+  status: string;
+  associatedObjectList?: string[];
+  createdTime?: string;
+  description?: string;
+  systemMessage?: string;
+}
+
+export interface DataDiskUpsizeReq {
+  diskSize: number;
+  description?: string;
+}
+
 export interface OnpremNode {
   machineId: string;
   hostname: string;
@@ -102,8 +250,10 @@ export interface OnpremNode {
   routingTable: RouteProperty[];
   firewallTable: FirewallRule[];
   listeningPorts?: ListeningPortProperty[] | null;
+  outboundPeers?: OutboundPeerProperty[] | null;
   os: OsProperty;
   gpuCards?: GpuCardProperty[] | null;
+  utilization?: UtilizationProperty | null;
   workloadTag?: string;
   clusterGroup?: 'ai-inference' | 'analytics-compute' | 'backend-db';
   serviceUrl?: string;
@@ -295,6 +445,7 @@ export interface RecommendedInfra {
   targetSshKey: TargetSshKey;
   targetSecurityGroupList: TargetSecurityGroup[];
   targetNlbList?: TargetNlb[];
+  targetDataDiskList?: TargetDataDiskReq[];
   targetSpecList?: any[];
   targetOsImageList?: any[];
 }

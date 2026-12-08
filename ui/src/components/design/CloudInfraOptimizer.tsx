@@ -7,7 +7,8 @@ import { TopologyMap } from './TopologyMap';
 import { TopologyFlowGraph } from './TopologyFlowGraph';
 import { MatchRateRadarChart } from './MatchRateRadarChart';
 import { CspCostComparisonChart } from './CspCostComparisonChart';
-import { OnpremNode, OnpremInfra, OnpremModelEnvelope, RecommendedInfra, CloudModelEnvelope } from '../../types/migration';
+import { NodeGroupDiskEditor } from './NodeGroupDiskEditor';
+import { OnpremNode, OnpremInfra, OnpremModelEnvelope, RecommendedInfra, CloudModelEnvelope, TargetDataDiskReq } from '../../types/migration';
 import { Sparkles, GitBranch, Save, Layers, DollarSign, RefreshCw, Network, Server, Sliders, Cpu, ChevronDown, ChevronUp, Copy, HardDrive, X, FileText, Trash2, Loader2, Compass, ArrowRight, ArrowLeft, Plus, AlertTriangle, ShieldCheck, CheckCircle2, Globe, Target, Zap, Undo2 } from 'lucide-react';
 import { SaveRevisionModal } from '../common/SaveRevisionModal';
 import { ActiveModelBanner } from '../common/ActiveModelBanner';
@@ -919,6 +920,37 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     } else {
       updatedCandidate.targetInfra.nodeGroups[ngIdx][key] = value;
     }
+    updateEditedCandidate(updatedCandidate);
+  };
+
+  const handleUpdateNodeGroupRootDisk = (
+    ngIdx: number,
+    updates: { rootDiskType?: string; rootDiskSize?: number }
+  ) => {
+    if (!editedCandidate) return;
+    const updatedCandidate = JSON.parse(JSON.stringify(editedCandidate));
+    const ng = updatedCandidate.targetInfra.nodeGroups[ngIdx];
+    if (!ng) return;
+    if (updates.rootDiskType !== undefined) {
+      ng.rootDiskType = updates.rootDiskType;
+    }
+    if (updates.rootDiskSize !== undefined) {
+      ng.rootDiskSize = updates.rootDiskSize;
+    }
+    updateEditedCandidate(updatedCandidate);
+  };
+
+  const handleUpdateNodeGroupDataDisks = (
+    ngIdx: number,
+    nextNgDiskIds: string[],
+    nextTargetDataDiskList: TargetDataDiskReq[]
+  ) => {
+    if (!editedCandidate) return;
+    const updatedCandidate = JSON.parse(JSON.stringify(editedCandidate));
+    const ng = updatedCandidate.targetInfra.nodeGroups[ngIdx];
+    if (!ng) return;
+    ng.dataDiskIds = nextNgDiskIds;
+    updatedCandidate.targetDataDiskList = nextTargetDataDiskList;
     updateEditedCandidate(updatedCandidate);
   };
 
@@ -2317,6 +2349,7 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
                         candidates={recommendationCandidates}
                         selectedIndex={selectedCandidateIndex}
                         onSelectCandidate={selectCandidate}
+                        sourceInfra={selectedSourceModel?.onpremiseInfraModel}
                       />
                     )}
                   </div>
@@ -2461,7 +2494,10 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
                       {/* Simulated Topology Drawing */}
                       <div className="flex flex-col space-y-4 pt-4 text-sm">
                       {topologyViewMode === 'graph' ? (
-                        <TopologyFlowGraph data={editedCandidate} />
+                        <TopologyFlowGraph
+                          data={editedCandidate}
+                          sourceInfra={selectedSourceModel?.onpremiseInfraModel}
+                        />
                       ) : (
                         /* VPC / VNet Container */
                         <div className="border border-emerald-400 dark:border-emerald-800/40 bg-emerald-500/5 rounded-2xl p-5 relative">
@@ -2661,7 +2697,14 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
                                     {osName && <span className="bg-teal-500/10 border border-teal-500/20 text-teal-600 dark:text-teal-400 text-xs font-extrabold px-1.5 py-0.5 rounded flex-shrink-0">{osName}</span>}
 
                                     {/* Disk */}
-                                    <span className="text-xs font-mono text-text-muted flex-shrink-0">{ng.rootDiskSize} GB</span>
+                                    <span className="text-xs font-mono text-text-muted flex-shrink-0">
+                                      {ng.rootDiskType ? `${ng.rootDiskType} / ` : ''}{ng.rootDiskSize} GB
+                                      {Array.isArray(ng.dataDiskIds) && ng.dataDiskIds.length > 0 && (() => {
+                                        const ddMap = new Map((editedCandidate.targetDataDiskList || []).map((d) => [d.name, d]));
+                                        const ddTotal = ng.dataDiskIds.reduce((sum, id) => sum + (ddMap.get(id)?.diskSize || 0), 0);
+                                        return ` (+${ng.dataDiskIds.length} Data${ddTotal > 0 ? ` / ${ddTotal} GB` : ''})`;
+                                      })()}
+                                    </span>
 
                                     {/* Security Groups */}
                                     {ngSgs.map((sg: any, sgIdx: number) => (
@@ -2711,8 +2754,19 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
 
                                         {/* Root Disk */}
                                         <div className="bg-bg-panel border border-border-main/30 rounded-lg px-3 py-2">
-                                          <span className="block text-xs font-bold text-text-muted mb-1">Root Disk</span>
-                                          <span className="text-sm font-extrabold text-text-main">{ng.rootDiskSize} GB</span>
+                                          <span className="block text-xs font-bold text-text-muted mb-1">Storage</span>
+                                          <span className="text-sm font-extrabold text-text-main">
+                                            {ng.rootDiskType ? `${ng.rootDiskType} / ` : ''}{ng.rootDiskSize} GB
+                                          </span>
+                                          {Array.isArray(ng.dataDiskIds) && ng.dataDiskIds.length > 0 && (() => {
+                                            const ddMap = new Map((editedCandidate.targetDataDiskList || []).map((d) => [d.name, d]));
+                                            const ddTotal = ng.dataDiskIds.reduce((sum, id) => sum + (ddMap.get(id)?.diskSize || 0), 0);
+                                            return (
+                                              <span className="block text-xs font-mono text-teal-600 dark:text-teal-400 mt-0.5">
+                                                +{ng.dataDiskIds.length} Data Disk(s){ddTotal > 0 ? ` (${ddTotal} GB)` : ''}
+                                              </span>
+                                            );
+                                          })()}
                                         </div>
 
                                         {/* Security Group */}
@@ -3109,17 +3163,6 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
                                           className="w-full bg-bg-input border border-border-main/50 text-text-main rounded-lg px-2.5 py-1.5 text-sm font-mono focus:outline-none focus:border-emerald-500/40"
                                         />
                                       </div>
-                                      {/* Root Disk Size */}
-                                      <div>
-                                        <label className="block text-sm font-bold text-text-muted mb-1 font-sans">Root Disk (GB)</label>
-                                        <input
-                                          type="number"
-                                          min={10}
-                                          value={ng.rootDiskSize}
-                                          onChange={(e) => handleTuneTargetNodeProperty(ngIdx, 'rootDiskSize', e.target.value)}
-                                          className="w-full bg-bg-input border border-border-main/50 text-text-main rounded-lg px-2.5 py-1.5 text-sm font-mono focus:outline-none focus:border-emerald-500/40"
-                                        />
-                                      </div>
                                       {/* Subnet Assignment */}
                                       <div>
                                         <label className="block text-sm font-bold text-text-muted mb-1 font-sans">Subnet</label>
@@ -3145,6 +3188,15 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
                                         />
                                       </div>
                                     </div>
+
+                                    {/* Root Disk & Data Disks Editor */}
+                                    <NodeGroupDiskEditor
+                                      ng={ng}
+                                      ngIdx={ngIdx}
+                                      targetDataDiskList={editedCandidate.targetDataDiskList || []}
+                                      onUpdateRootDisk={handleUpdateNodeGroupRootDisk}
+                                      onUpdateDataDisks={handleUpdateNodeGroupDataDisks}
+                                    />
 
                                     {/* Security Group assignment */}
                                     <div className="border-t border-border-main/20 pt-3 space-y-2">
@@ -3796,6 +3848,7 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
                   candidates={recommendationCandidates}
                   selectedIndex={selectedCandidateIndex}
                   onSelectCandidate={selectCandidate}
+                  sourceInfra={selectedSourceModel?.onpremiseInfraModel}
                 />
               </div>
               <div className="overflow-x-auto border border-border-main/50 rounded-xl bg-bg-panel/40">

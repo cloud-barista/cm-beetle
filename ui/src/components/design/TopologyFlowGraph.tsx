@@ -16,11 +16,14 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { RecommendedInfra } from '../../types/migration';
-import { Network, Layers, Globe, Lock, Key, ShieldCheck, Cpu } from 'lucide-react';
+import { DependencyAnalysisResult, ExternalDependency, OnpremInfra, RecommendedInfra } from '../../types/migration';
+import { analyzeSourceDependenciesLocal } from '../../utils/dependencyAnalysis';
+import { Network, Layers, Globe, Lock, Key, ShieldCheck, Cpu, HardDrive, AlertTriangle } from 'lucide-react';
 
 interface TopologyFlowGraphProps {
   data: RecommendedInfra | null;
+  sourceInfra?: OnpremInfra | null;
+  dependencyResult?: DependencyAnalysisResult | null;
 }
 
 interface VpcNodeData extends Record<string, unknown> {
@@ -56,6 +59,8 @@ interface NodeGroupNodeData extends Record<string, unknown> {
   nodeCount: number;
   rootDiskSize: number;
   rootDiskType?: string;
+  dataDiskCount: number;
+  dataDiskTotalGB: number;
   monthlyCost: string;
 }
 
@@ -196,6 +201,18 @@ const NodeGroupCardNode: React.FC<NodeProps<NgFlowNode>> = ({ data }) => (
       position={Position.Top}
       className="w-2.5 h-2.5 bg-emerald-500 border-2 border-bg-panel"
     />
+    <Handle
+      id="dep-in"
+      type="target"
+      position={Position.Left}
+      className="w-2 h-2 bg-teal-500 border border-bg-panel"
+    />
+    <Handle
+      id="dep-out"
+      type="source"
+      position={Position.Right}
+      className="w-2 h-2 bg-teal-500 border border-bg-panel"
+    />
     <div className="flex items-start justify-between gap-2">
       <div className="flex items-center gap-1.5 min-w-0">
         <Layers className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -224,11 +241,17 @@ const NodeGroupCardNode: React.FC<NodeProps<NgFlowNode>> = ({ data }) => (
           <span>{data.gpuLabel}</span>
         </span>
       )}
+      {data.dataDiskCount > 0 && (
+        <span className="text-xs font-extrabold px-1.5 py-0.5 rounded bg-teal-500/10 border border-teal-500/30 text-teal-600 dark:text-teal-400 flex items-center gap-1">
+          <HardDrive className="w-3 h-3" />
+          <span>+{data.dataDiskCount} Data / {data.dataDiskTotalGB} GB</span>
+        </span>
+      )}
     </div>
 
     <div className="pt-1.5 border-t border-border-main/50 flex items-center justify-between gap-2 text-xs font-mono">
       <span className="font-normal text-text-muted truncate" title={data.specLabel}>
-        {data.specLabel} / {data.rootDiskSize}GB
+        {data.specLabel} / {data.rootDiskType ? `${data.rootDiskType} ` : ''}{data.rootDiskSize}GB
       </span>
       <span className="font-extrabold text-emerald-600 dark:text-emerald-400 shrink-0">
         ${data.monthlyCost}/mo
@@ -245,10 +268,25 @@ const nodeTypes = {
   nodeGroupCard: NodeGroupCardNode,
 };
 
-export const TopologyFlowGraph: React.FC<TopologyFlowGraphProps> = ({ data }) => {
-  const { initialNodes, initialEdges, graphSignature } = useMemo(() => {
+export const TopologyFlowGraph: React.FC<TopologyFlowGraphProps> = ({
+  data,
+  sourceInfra,
+  dependencyResult,
+}) => {
+  const resolvedDeps = useMemo(() => {
+    if (dependencyResult) return dependencyResult;
+    if (sourceInfra) return analyzeSourceDependenciesLocal(sourceInfra);
+    return null;
+  }, [dependencyResult, sourceInfra]);
+
+  const { initialNodes, initialEdges, graphSignature, externalDeps } = useMemo(() => {
     if (!data) {
-      return { initialNodes: [] as TopologyNode[], initialEdges: [] as Edge[], graphSignature: 'empty' };
+      return {
+        initialNodes: [] as TopologyNode[],
+        initialEdges: [] as Edge[],
+        graphSignature: 'empty',
+        externalDeps: [] as ExternalDependency[],
+      };
     }
 
     const targetVNet = data.targetVNet || {
@@ -394,6 +432,15 @@ export const TopologyFlowGraph: React.FC<TopologyFlowGraphProps> = ({ data }) =>
         const hourly = matchedSpec?.costPerHour > 0 ? matchedSpec.costPerHour : getSpecHourlyCost(specId);
         const monthlyCost = (hourly * count * 720).toFixed(2);
         const gpuLabel = resolveGpuLabel(matchedSpec, specId);
+        const dataDiskMap = new Map(
+          (data.targetDataDiskList || []).map((d) => [d.name, d])
+        );
+        const dataDiskIds = Array.isArray(ng.dataDiskIds) ? ng.dataDiskIds : [];
+        const dataDiskCount = dataDiskIds.length;
+        const dataDiskTotalGB = dataDiskIds.reduce(
+          (sum, id) => sum + (dataDiskMap.get(id)?.diskSize || 0),
+          0
+        );
 
         ngNodes.push({
           id: ngNodeId,
@@ -414,6 +461,8 @@ export const TopologyFlowGraph: React.FC<TopologyFlowGraphProps> = ({ data }) =>
             nodeCount: count,
             rootDiskSize: Number(ng.rootDiskSize) || 50,
             rootDiskType: ng.rootDiskType,
+            dataDiskCount,
+            dataDiskTotalGB,
             monthlyCost,
           },
         });
@@ -445,11 +494,56 @@ export const TopologyFlowGraph: React.FC<TopologyFlowGraphProps> = ({ data }) =>
       });
     });
 
+    // #610 Directed service dependency edges between NodeGroups
+    const machineToNgNodeId = new Map<string, string>();
+    nodeGroups.forEach((ng) => {
+      const ngNodeId = ngIdByName.get(ng.name);
+      if (!ngNodeId) return;
+      const rawIds = ng.label?.['cm-source-machine-ids'] || ng.label?.sourceMachineIds || '';
+      rawIds
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean)
+        .forEach((id) => machineToNgNodeId.set(id, ngNodeId));
+    });
+
+    const seenDepEdges = new Set<string>();
+    (resolvedDeps?.internalEdges || []).forEach((dep) => {
+      const srcNgId = machineToNgNodeId.get(dep.sourceMachineId);
+      const dstNgId = machineToNgNodeId.get(dep.targetMachineId);
+      if (!srcNgId || !dstNgId || srcNgId === dstNgId) return;
+      const key = `${srcNgId}|${dstNgId}|${dep.dstPort}|${dep.protocol}`;
+      if (seenDepEdges.has(key)) return;
+      seenDepEdges.add(key);
+
+      edges.push({
+        id: `edge-dep-${seenDepEdges.size}`,
+        source: srcNgId,
+        sourceHandle: 'dep-out',
+        target: dstNgId,
+        targetHandle: 'dep-in',
+        animated: false,
+        label: `${dep.targetProcessName || dep.processName || dep.protocol}:${dep.dstPort}`,
+        labelStyle: { fill: '#14b8a6', fontWeight: 700, fontSize: 12 },
+        labelBgStyle: { fill: 'var(--bg-panel)', fillOpacity: 0.9 },
+        style: { stroke: '#14b8a6', strokeWidth: 2, strokeDasharray: '5 3' },
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          color: '#14b8a6',
+        },
+      });
+    });
+
     // Parent nodes must precede child nodes in React Flow Sub Flows.
     const nodes: TopologyNode[] = [vpcNode, ...nlbNodes, ...subnetNodes, ...ngNodes];
-    const sig = `v5-${targetVNet.name}-${subnets.length}-${nodeGroups.map((n) => `${n.name}:${n.specId}:${n.nodeGroupSize}`).join(',')}-${nlbList.length}`;
-    return { initialNodes: nodes, initialEdges: edges, graphSignature: sig };
-  }, [data]);
+    const sig = `v6-${targetVNet.name}-${subnets.length}-${nodeGroups.map((n) => `${n.name}:${n.specId}:${n.nodeGroupSize}:${n.rootDiskSize}:${(n.dataDiskIds || []).length}`).join(',')}-${nlbList.length}-${seenDepEdges.size}`;
+    return {
+      initialNodes: nodes,
+      initialEdges: edges,
+      graphSignature: sig,
+      externalDeps: resolvedDeps?.externalDependencies || [],
+    };
+  }, [data, resolvedDeps]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState<TopologyNode>(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initialEdges);
@@ -468,28 +562,53 @@ export const TopologyFlowGraph: React.FC<TopologyFlowGraphProps> = ({ data }) =>
   }
 
   return (
-    <div className="w-full h-[520px] bg-bg-main/40 border border-border-main rounded-xl overflow-hidden">
-      <ReactFlow
-        key={graphSignature}
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        fitView
-        fitViewOptions={{ padding: 0.14 }}
-        nodesConnectable={false}
-        proOptions={{ hideAttribution: true }}
-      >
-        <Background gap={20} size={1} color="rgba(16, 185, 129, 0.16)" />
-        <Controls showInteractive={false} />
-        <MiniMap
-          pannable
-          zoomable
-          nodeColor={(n) => (n.type === 'nlbNode' ? '#14b8a6' : '#10b981')}
-          maskColor="rgba(15, 23, 42, 0.2)"
-        />
-      </ReactFlow>
+    <div className="space-y-2">
+      {externalDeps.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm">
+          <div className="flex items-center gap-2 font-bold text-amber-600 dark:text-amber-400">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>
+              {externalDeps.length} External Dependency Target(s) Detected
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-1.5 font-mono text-xs text-text-main">
+            {externalDeps.slice(0, 4).map((ext, i) => (
+              <span
+                key={i}
+                className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/25"
+              >
+                {ext.sourceHostname}: {ext.dstIP}:{ext.dstPort}
+              </span>
+            ))}
+            {externalDeps.length > 4 && (
+              <span className="text-text-muted px-1">+{externalDeps.length - 4} more</span>
+            )}
+          </div>
+        </div>
+      )}
+      <div className="w-full h-[520px] bg-bg-main/40 border border-border-main rounded-xl overflow-hidden">
+        <ReactFlow
+          key={graphSignature}
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          fitView
+          fitViewOptions={{ padding: 0.14 }}
+          nodesConnectable={false}
+          proOptions={{ hideAttribution: true }}
+        >
+          <Background gap={20} size={1} color="rgba(16, 185, 129, 0.16)" />
+          <Controls showInteractive={false} />
+          <MiniMap
+            pannable
+            zoomable
+            nodeColor={(n) => (n.type === 'nlbNode' ? '#14b8a6' : '#10b981')}
+            maskColor="rgba(15, 23, 42, 0.2)"
+          />
+        </ReactFlow>
+      </div>
     </div>
   );
 };
