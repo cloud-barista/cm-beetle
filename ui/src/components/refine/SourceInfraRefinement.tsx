@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore } from '../../store/migrationStore';
 import { OnpremNode, OnpremInfra, OnpremModelEnvelope } from '../../types/migration';
 import {
@@ -52,7 +53,19 @@ export const SourceInfraRefinement: React.FC<{ onNext?: () => void; onBack?: () 
     savedSourceModels, selectedSourceModel, selectSourceModel,
     unsavedSourceDraft, setUnsavedPlanningDraft,
     fetchSavedSourceModels, saveSourceModel, updateSourceModel, deleteSourceModel,
-  } = useMigrationStore();
+  } = useMigrationStore(
+    useShallow((s) => ({
+      savedSourceModels: s.savedSourceModels,
+      selectedSourceModel: s.selectedSourceModel,
+      selectSourceModel: s.selectSourceModel,
+      unsavedSourceDraft: s.unsavedSourceDraft,
+      setUnsavedPlanningDraft: s.setUnsavedPlanningDraft,
+      fetchSavedSourceModels: s.fetchSavedSourceModels,
+      saveSourceModel: s.saveSourceModel,
+      updateSourceModel: s.updateSourceModel,
+      deleteSourceModel: s.deleteSourceModel,
+    }))
+  );
 
   const [pendingModelId, setPendingModelId] = useState<string>(selectedSourceModel?.id || '');
   const [loadedModelId, setLoadedModelId] = useState<string>('');

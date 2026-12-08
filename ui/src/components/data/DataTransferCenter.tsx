@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore, calculateJobElapsedSeconds, DataMigrationJob } from '@/store/migrationStore';
 import { beetleApi, tumblebugApi, honeybeeApi } from '@/api/client';
 import { AiStackLayerStatus } from '@/types/migration';
@@ -49,7 +50,20 @@ export const DataTransferCenter: React.FC = () => {
     removeDataJob,
     activeDataJobId,
     setActiveDataJobId
-  } = useMigrationStore();
+  } = useMigrationStore(
+    useShallow((s) => ({
+      namespaceId: s.namespaceId,
+      refinedSourceInfra: s.refinedSourceInfra,
+      savedCloudModels: s.savedCloudModels,
+      jobs: s.jobs,
+      dataJobs: s.dataJobs,
+      setDataJobs: s.setDataJobs,
+      addDataJob: s.addDataJob,
+      removeDataJob: s.removeDataJob,
+      activeDataJobId: s.activeDataJobId,
+      setActiveDataJobId: s.setActiveDataJobId,
+    }))
+  );
 
   // Auto-restore sample job if queue was emptied
   useEffect(() => {

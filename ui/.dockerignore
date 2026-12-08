@@ -2,6 +2,7 @@
 node_modules/
 .next/
 coverage/
+demo-videos/
 
 # VCS
 .git/

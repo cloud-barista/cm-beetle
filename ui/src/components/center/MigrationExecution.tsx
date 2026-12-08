@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore, calculateJobElapsedSeconds, MigrationJob } from '../../store/migrationStore';
 import { beetleApi } from '../../api/client';
 import { CheckSSHReadyResponse, CloudModelEnvelope, RecommendedInfra } from '../../types/migration';
@@ -102,7 +103,28 @@ export const MigrationExecution: React.FC<{ onBack?: () => void }> = ({ onBack }
     fetchSavedCloudModels,
     setActiveTab,
     setTargetOverviewInfraId
-  } = useMigrationStore();
+  } = useMigrationStore(
+    useShallow((s) => ({
+      jobs: s.jobs,
+      activeJobId: s.activeJobId,
+      setJobs: s.setJobs,
+      setActiveJobId: s.setActiveJobId,
+      removeJob: s.removeJob,
+      refinedSourceInfra: s.refinedSourceInfra,
+      savedSourceModels: s.savedSourceModels,
+      selectedSourceModel: s.selectedSourceModel,
+      editedCandidate: s.editedCandidate,
+      savedCloudModels: s.savedCloudModels,
+      selectedCloudModel: s.selectedCloudModel,
+      hasUnsavedCloudChanges: s.hasUnsavedCloudChanges,
+      namespaceId: s.namespaceId,
+      nameSeed: s.nameSeed,
+      fetchSavedSourceModels: s.fetchSavedSourceModels,
+      fetchSavedCloudModels: s.fetchSavedCloudModels,
+      setActiveTab: s.setActiveTab,
+      setTargetOverviewInfraId: s.setTargetOverviewInfraId,
+    }))
+  );
 
   // View Mode Toggle: 'standard' (Default Editor/Detail View) vs 'split' (16:9 Live Topology Split View)
   const [viewMode, setViewMode] = useState<'standard' | 'split'>('standard');

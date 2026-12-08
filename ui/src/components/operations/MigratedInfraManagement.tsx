@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore } from '../../store/migrationStore';
 import { MIN_BEETLE_POLL_INTERVAL_MS } from '../../hooks/useGlobalJobPolling';
 import { TopologyMap } from '../design/TopologyMap';
@@ -223,7 +224,40 @@ export const MigratedInfraManagement: React.FC = () => {
     removeJob,
     targetOverviewInfraId,
     setTargetOverviewInfraId
-  } = useMigrationStore();
+  } = useMigrationStore(
+    useShallow((s) => ({
+      jobs: s.jobs,
+      objectStorageJobs: s.objectStorageJobs,
+      savedCloudModels: s.savedCloudModels,
+      selectedCloudModel: s.selectedCloudModel,
+      editedCandidate: s.editedCandidate,
+      recommendationCandidates: s.recommendationCandidates,
+      selectedCandidateIndex: s.selectedCandidateIndex,
+      savedSourceModels: s.savedSourceModels,
+      selectedSourceModel: s.selectedSourceModel,
+      refinedSourceInfra: s.refinedSourceInfra,
+      fetchSavedSourceModels: s.fetchSavedSourceModels,
+      selectSourceModel: s.selectSourceModel,
+      fetchSavedCloudModels: s.fetchSavedCloudModels,
+      selectCloudModel: s.selectCloudModel,
+      setRecommendationMode: s.setRecommendationMode,
+      setActiveTab: s.setActiveTab,
+      namespaceId: s.namespaceId,
+      liveReportHtml: s.liveReportHtml,
+      fetchMigrationReport: s.fetchMigrationReport,
+      deletingInfrasMap: s.deletingInfrasMap,
+      startInfraTeardown: s.startInfraTeardown,
+      removeInfraTeardown: s.removeInfraTeardown,
+      pollInfraTeardownStatus: s.pollInfraTeardownStatus,
+      deletingStoragesMap: s.deletingStoragesMap,
+      startStorageTeardown: s.startStorageTeardown,
+      removeStorageTeardown: s.removeStorageTeardown,
+      pollStorageTeardownStatus: s.pollStorageTeardownStatus,
+      removeJob: s.removeJob,
+      targetOverviewInfraId: s.targetOverviewInfraId,
+      setTargetOverviewInfraId: s.setTargetOverviewInfraId,
+    }))
+  );
 
   const [copiedIp, setCopiedIp] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);

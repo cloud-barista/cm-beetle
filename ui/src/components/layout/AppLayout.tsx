@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore } from '../../store/migrationStore';
 import { useGlobalJobPolling } from '../../hooks/useGlobalJobPolling';
 import { Database, Cpu, Compass, HardDrive, Sun, Moon, Maximize2, Sliders, Server, Key } from 'lucide-react';
@@ -10,7 +11,14 @@ interface AppLayoutProps {
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
-  const { activeTab, setActiveTab, themeMode, toggleTheme } = useMigrationStore();
+  const { activeTab, setActiveTab, themeMode, toggleTheme } = useMigrationStore(
+    useShallow((s) => ({
+      activeTab: s.activeTab,
+      setActiveTab: s.setActiveTab,
+      themeMode: s.themeMode,
+      toggleTheme: s.toggleTheme,
+    }))
+  );
 
   // Global background polling for active migration jobs across all tabs
   useGlobalJobPolling();
