@@ -12,9 +12,9 @@ go 1.26.2
 // 5. !Importance! After building/testing, make sure to restore(remove/comment) the changes by step 1-3.
 // replace github.com/cloud-barista/cb-tumblebug => ../cb-tumblebug
 
-// replace github.com/cloud-barista/cm-beetle/imdl => ./imdl
+replace github.com/cloud-barista/cm-beetle/imdl => ./imdl
 
-// replace github.com/cloud-barista/cm-beetle/transx => ./transx
+replace github.com/cloud-barista/cm-beetle/transx => ./transx
 
 require (
 	github.com/cloud-barista/cb-tumblebug v0.14.0
