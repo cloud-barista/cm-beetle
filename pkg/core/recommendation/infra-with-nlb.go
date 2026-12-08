@@ -4,11 +4,13 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"slices"
 	"strings"
 
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	"github.com/cloud-barista/cm-beetle/imdl/lineage"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
+	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/rs/zerolog/log"
 )
 
@@ -222,7 +224,7 @@ func RecommendInfraWithNlbCandidates(ctx context.Context, desiredCsp, desiredReg
 			sg = existingSg
 		}
 
-		rootDiskSize := max(int(syntheticNode.RootDisk.TotalSize), getCspMinRootDiskSizeGB(csp))
+		rootDiskSize := int(syntheticNode.RootDisk.TotalSize)
 
 		ngBlueprints = append(ngBlueprints, nodeGroupBlueprint{
 			representativeNode: syntheticNode,
@@ -269,7 +271,7 @@ func RecommendInfraWithNlbCandidates(ctx context.Context, desiredCsp, desiredReg
 			sg = existingSg
 		}
 
-		rootDiskSize := max(int(node.RootDisk.TotalSize), getCspMinRootDiskSizeGB(csp))
+		rootDiskSize := int(node.RootDisk.TotalSize)
 
 		ngBlueprints = append(ngBlueprints, nodeGroupBlueprint{
 			representativeNode: node,
@@ -364,6 +366,8 @@ func RecommendInfraWithNlbCandidates(ctx context.Context, desiredCsp, desiredReg
 
 		var candidateSpecList []cloudmodel.SpecInfo
 		var candidateImageList []cloudmodel.ImageInfo
+		var candidateDataDiskList []cloudmodel.DataDiskReq
+		diskWarnings := []string{}
 
 		for ngIdx, bp := range ngBlueprints {
 			pairs := pairsByGroup[ngIdx]
@@ -395,32 +399,32 @@ func RecommendInfraWithNlbCandidates(ctx context.Context, desiredCsp, desiredReg
 				Float64("imageMatchRate", matchRateVec.Image).
 				Msg("Selected spec-image pair for NodeGroup candidate")
 
-			// Preflight check: resolve latest CSP image name and suggest disk type
-			precheck, prefErr := PreflightCheckCspProvisioning(
-				ctx, selectedSpec.Id, selectedImage.Id, selectedImage.CspImageName, "",
-			)
-			if prefErr != nil {
-				log.Warn().Err(prefErr).Str("machineId", bp.representativeNode.MachineId).Msg("preflight check failed; using cached image")
-			} else {
-				if precheck.SuggestedSystemDisk != "" {
-					candidateNodeGroups[ngIdx].RootDiskType = precheck.SuggestedSystemDisk
-				}
-				if precheck.ResolvedCspImageName != "" && precheck.ResolvedCspImageName != selectedImage.CspImageName {
-					log.Info().Str("machineId", bp.representativeNode.MachineId).
-						Str("from", selectedImage.CspImageName).
-						Str("to", precheck.ResolvedCspImageName).
-						Msg("image resolved to latest")
-					candidateNodeGroups[ngIdx].CspImageName = precheck.ResolvedCspImageName
-				}
-			}
-
 			candidateNodeGroups[ngIdx].SpecId = selectedSpec.Id
 			candidateNodeGroups[ngIdx].ImageId = selectedImage.Id
+
+			diskRes, diskErr := resolveAndApplyRootDisk(ctx, disk.DefaultCatalog(), &candidateNodeGroups[ngIdx], bp.representativeNode, selectedSpec.Id, selectedImage.Id, selectedImage.OSType)
+			if diskErr != nil {
+				return nil, diskErr
+			}
+
 			candidateNodeGroups[ngIdx].Description = fmt.Sprintf(
 				"%s | %s",
 				ngBlueprints[ngIdx].skeleton.Description,
 				matchRateVec.FormatMatchRateSummary(),
 			)
+			if diskRes.Clamped && diskRes.Warning != "" {
+				candidateNodeGroups[ngIdx].Description += " | " + diskRes.Warning
+				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", bp.representativeNode.MachineId, diskRes.Warning))
+			}
+			ddReqs, ddWarnings, ddErr := resolveAndAttachNodeGroupDataDisks(ctx, disk.DefaultCatalog(), &candidateNodeGroups[ngIdx], bp.representativeNode, selectedSpec.Id, selectedImage.OSType)
+			if ddErr != nil {
+				return nil, ddErr
+			}
+			candidateDataDiskList = append(candidateDataDiskList, ddReqs...)
+			for _, w := range ddWarnings {
+				candidateNodeGroups[ngIdx].Description += " | " + w
+				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", bp.representativeNode.MachineId, w))
+			}
 
 			// Deduplicate spec and image across NodeGroups in this candidate
 			specAlreadyAdded := false
@@ -457,16 +461,21 @@ func RecommendInfraWithNlbCandidates(ctx context.Context, desiredCsp, desiredReg
 		candidate.TargetSpecList = candidateSpecList
 		candidate.TargetOsImageList = candidateImageList
 		candidate.TargetNlbList = targetNlbList
+		candidate.TargetDataDiskList = candidateDataDiskList
 		alignCandidateSubnetsWithSpecZones(&candidate)
+		assignDisjointZoneSubnets(&candidate)
+		applyCandidatePreflightChecks(ctx, &candidate, PreflightCheckCspProvisioning)
 
 		overallStatus, overallStatusDesc, summary := calculateCandidateMatchRateWithDetails(
-			csp, candidateNodeGroups, syntheticSrcInfra, candidateSpecList, candidateImageList, minMatchRate,
+			csp, candidate.TargetInfra.NodeGroups, syntheticSrcInfra, candidateSpecList, candidateImageList, minMatchRate,
 		)
 		candidate.Status = overallStatus
 
 		nlbWarningNote := ""
-		if len(warnings) > 0 {
-			nlbWarningNote = fmt.Sprintf(" | %d NLB warning(s): %s", len(warnings), strings.Join(warnings, "; "))
+		allWarnings := append([]string{}, warnings...)
+		allWarnings = append(allWarnings, diskWarnings...)
+		if len(allWarnings) > 0 {
+			nlbWarningNote = fmt.Sprintf(" | %d NLB warning(s): %s", len(allWarnings), strings.Join(allWarnings, "; "))
 		}
 		// Skip duplicate candidate if all node groups match an existing candidate
 		if isDuplicateInfraCandidate(candidates, candidate) {
@@ -646,6 +655,9 @@ func selectRepresentativeNode(memberMachineIds []string, nodeByMachineId map[str
 // synthesizeGroupRepresentativeNode creates a synthetic NodeProperty with per-dimension maxima across members.
 func synthesizeGroupRepresentativeNode(memberMachineIds []string, nodeByMachineId map[string]onpremmodel.NodeProperty) onpremmodel.NodeProperty {
 	synthetic := selectRepresentativeNode(memberMachineIds, nodeByMachineId)
+	if len(synthetic.DataDisks) > 0 {
+		synthetic.DataDisks = slices.Clone(synthetic.DataDisks)
+	}
 
 	for _, machineId := range memberMachineIds {
 		node, ok := nodeByMachineId[machineId]
@@ -660,6 +672,18 @@ func synthesizeGroupRepresentativeNode(memberMachineIds []string, nodeByMachineI
 		}
 		if isHigherGpuCluster(node.GPUCards, synthetic.GPUCards) {
 			synthetic.GPUCards = node.GPUCards
+		}
+		for i, dd := range node.DataDisks {
+			if i >= len(synthetic.DataDisks) {
+				synthetic.DataDisks = append(synthetic.DataDisks, dd)
+				continue
+			}
+			if dd.TotalSize > synthetic.DataDisks[i].TotalSize {
+				synthetic.DataDisks[i].TotalSize = dd.TotalSize
+				if dd.Type != "" {
+					synthetic.DataDisks[i].Type = dd.Type
+				}
+			}
 		}
 	}
 

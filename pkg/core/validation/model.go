@@ -48,11 +48,17 @@ const (
 	CodeUnsupportedK8sVersion    = "UNSUPPORTED_K8S_VERSION"
 	CodeInsufficientSubnets      = "INSUFFICIENT_SUBNETS"
 	CodeInvalidNamingRule        = "INVALID_NAMING_RULE"
-	CodeInvalidNodeGroupSize     = "INVALID_NODEGROUP_SIZE"
-	CodeMissingRequiredNodeGroup = "MISSING_REQUIRED_NODEGROUP"
-	CodeInvalidRootDiskSize      = "INVALID_ROOT_DISK_SIZE"
-	CodeSubnetZoneUnavailable    = "SUBNET_ZONE_UNAVAILABLE"
-	CodeRegionalSubnetZonePinned = "REGIONAL_SUBNET_ZONE_PINNED"
+	CodeInvalidNodeGroupSize      = "INVALID_NODEGROUP_SIZE"
+	CodeMissingRequiredNodeGroup  = "MISSING_REQUIRED_NODEGROUP"
+	CodeInvalidRootDiskType       = "INVALID_ROOT_DISK_TYPE"
+	CodeInvalidRootDiskSize       = "INVALID_ROOT_DISK_SIZE"
+	CodeRootDiskSizeClamped       = "ROOT_DISK_SIZE_CLAMPED"
+	CodeInvalidDataDiskType       = "INVALID_DATA_DISK_TYPE"
+	CodeInvalidDataDiskSize       = "INVALID_DATA_DISK_SIZE"
+	CodeDataDiskZoneMismatch      = "DATA_DISK_ZONE_MISMATCH"
+	CodeDataDiskMultiNodeConflict = "DATA_DISK_MULTI_NODE_CONFLICT"
+	CodeSubnetZoneUnavailable     = "SUBNET_ZONE_UNAVAILABLE"
+	CodeRegionalSubnetZonePinned  = "REGIONAL_SUBNET_ZONE_PINNED"
 )
 
 // ValidationIssue is a single problem found while validating a target model.

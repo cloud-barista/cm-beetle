@@ -564,3 +564,44 @@ func TestCalculateMemberWeightedMatchRate_PenalizesCpuOnGpuSpec(t *testing.T) {
 	assert.Equal(t, "highly-matched", divStatus)
 	assert.Less(t, consSummary.AvgMatchRate, divSummary.AvgMatchRate)
 }
+
+func TestCalculateCandidateHourlyCost_IncludesDiskTotals(t *testing.T) {
+	candidate := cloudmodel.RecommendedInfra{
+		TargetInfra: cloudmodel.InfraReq{
+			NodeGroups: []cloudmodel.CreateNodeGroupReq{
+				{
+					Name:          "ng-web",
+					SpecId:        "spec-cpu",
+					NodeGroupSize: 3,
+					RootDiskSize:  50,
+					DataDiskIds:   []string{"ng-web-dd-1", "ng-web-dd-2"},
+				},
+				{
+					Name:          "ng-ai",
+					SpecId:        "spec-gpu",
+					NodeGroupSize: 1,
+					RootDiskSize:  100,
+					DataDiskIds:   []string{"ng-ai-dd-1"},
+				},
+			},
+		},
+		TargetSpecList: []cloudmodel.SpecInfo{
+			{Id: "spec-cpu", CostPerHour: 0.2},
+			{Id: "spec-gpu", CostPerHour: 1.5, AcceleratorCount: 1},
+		},
+		TargetDataDiskList: []cloudmodel.DataDiskReq{
+			{Name: "ng-web-dd-1", DiskType: "gp3", DiskSize: 200},
+			{Name: "ng-web-dd-2", DiskType: "st1", DiskSize: 500},
+			{Name: "ng-ai-dd-1", DiskType: "gp3", DiskSize: 1000},
+		},
+	}
+
+	cost := CalculateCandidateHourlyCost(candidate)
+	assert.Equal(t, 4, cost.TotalVmCount)
+	assert.Equal(t, 3, cost.CpuVmCount)
+	assert.Equal(t, 1, cost.GpuVmCount)
+	assert.Equal(t, 3*50+1*100, cost.TotalRootDiskGB)
+	assert.Equal(t, 3*(200+500)+1*1000, cost.TotalDataDiskGB)
+	assert.Equal(t, 3*2+1*1, cost.DataDiskCount)
+}
+

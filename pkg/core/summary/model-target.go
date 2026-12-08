@@ -184,8 +184,12 @@ type SummaryVmInfo struct {
 	Spec    SummaryVmSpecInfo  `json:"spec"`
 	Image   SummaryVmImageInfo `json:"image"`
 	Misc    SummaryVmMiscInfo  `json:"misc"`
-	Region  string             `json:"region" example:"ap-northeast-2"`
-	Zone    string             `json:"zone,omitempty" example:"ap-northeast-2a"`
+	Region          string             `json:"region" example:"ap-northeast-2"`
+	Zone            string             `json:"zone,omitempty" example:"ap-northeast-2a"`
+	RootDiskType    string             `json:"rootDiskType,omitempty" example:"gp3"`
+	RootDiskSize    int                `json:"rootDiskSize,omitempty" example:"50"`
+	DataDiskIds     []string           `json:"dataDiskIds,omitempty"`
+	TotalDataDiskGB int                `json:"totalDataDiskGb,omitempty" example:"200"`
 	// Label carries the node's labels as set at NodeGroup creation time, e.g.
 	// {"cm-source-machine-ids": "<id1>,<id2>,..."} recording which source machine(s)
 	// this VM's NodeGroup was recommended from. For an NLB backend NodeGroup

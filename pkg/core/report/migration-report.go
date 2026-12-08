@@ -196,8 +196,10 @@ func buildMigrationMappings(sourceSummary *summary.SourceInfraSummary, targetSum
 				SpecName:        targetVM.Spec.Name,
 				VCPUs:           targetVM.Spec.VCpus,
 				MemoryGB:        targetVM.Spec.MemoryGiB,
-				RootDiskGB:      50,    // Default, would need to get from VM details
-				RootDiskType:    "gp2", // Default, would need to get from VM details
+				RootDiskGB:      targetVM.RootDiskSize,
+				RootDiskType:    targetVM.RootDiskType,
+				DataDiskCount:   len(targetVM.DataDiskIds),
+				DataDiskTotalGB: targetVM.TotalDataDiskGB,
 				PublicIP:        targetVM.Misc.PublicIp,
 				PrivateIP:       targetVM.Misc.PrivateIp,
 				SecurityGroups:  targetVM.Misc.SecurityGroups,
@@ -269,14 +271,18 @@ func analyzeResourceChanges(sourceNode summary.SourceServerInfo, targetVM summar
 	}
 
 	// Storage Change
-	rootDiskGB := 50 // Default assumption
+	targetStorageGB := targetVM.RootDiskSize + targetVM.TotalDataDiskGB
+	targetStorageVal := fmt.Sprintf("%d GB (root disk)", targetVM.RootDiskSize)
+	if targetVM.TotalDataDiskGB > 0 {
+		targetStorageVal = fmt.Sprintf("%d GB (root %d GB + data %d GB)", targetStorageGB, targetVM.RootDiskSize, targetVM.TotalDataDiskGB)
+	}
 	storageChange := ResourceChange{
 		ResourceType: "Storage",
 		SourceValue:  fmt.Sprintf("%d GB %s", sourceNode.Disk.TotalGB, sourceNode.Disk.Type),
-		TargetValue:  fmt.Sprintf("%d GB (root disk)", rootDiskGB),
-		ChangeType:   determineChangeType(float64(sourceNode.Disk.TotalGB), float64(rootDiskGB)),
-		ChangeRatio:  safeRatio(float64(rootDiskGB), float64(sourceNode.Disk.TotalGB)),
-		Description:  fmt.Sprintf("%+d GB (root disk only)", rootDiskGB-sourceNode.Disk.TotalGB),
+		TargetValue:  targetStorageVal,
+		ChangeType:   determineChangeType(float64(sourceNode.Disk.TotalGB), float64(targetStorageGB)),
+		ChangeRatio:  safeRatio(float64(targetStorageGB), float64(sourceNode.Disk.TotalGB)),
+		Description:  fmt.Sprintf("%+d GB", targetStorageGB-sourceNode.Disk.TotalGB),
 	}
 
 	// Network Change
@@ -545,8 +551,8 @@ func generateRecommendations(sourceSummary *summary.SourceInfraSummary, targetSu
 	// Storage recommendation
 	totalSourceDisk := sourceSummary.Overview.TotalDiskGB
 	totalTargetDisk := 0
-	for range targetSummary.ComputeResources.Vms {
-		totalTargetDisk += 50 // Assuming 50GB root disks
+	for _, vm := range targetSummary.ComputeResources.Vms {
+		totalTargetDisk += vm.RootDiskSize + vm.TotalDataDiskGB
 	}
 
 	if totalSourceDisk > totalTargetDisk*2 {

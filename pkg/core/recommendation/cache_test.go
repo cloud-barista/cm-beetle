@@ -20,6 +20,7 @@ import (
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
 	"github.com/cloud-barista/cm-beetle/pkg/core/common"
+	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	"github.com/stretchr/testify/assert"
@@ -204,6 +205,62 @@ func newMockTumblebugHandler(counters *mockTumblebugCounters) http.Handler {
 				SuggestedSystemDisk: "gp3",
 			})
 
+		case r.Method == http.MethodGet && r.URL.Path == "/disk/support":
+			_ = json.NewEncoder(w).Encode(tbmodel.DiskSupportResponse{
+				ResourceType: "dataDisk",
+				View:         "available",
+				Supports: map[string]tbmodel.DiskCSPSupportInfo{
+					"aws": {
+						Supported:           true,
+						RootDiskSelectable:  true,
+						DataDiskSelectable:  true,
+						DefaultRootDiskType: "gp3",
+						DefaultDataDiskType: "gp3",
+					},
+					"gcp": {
+						Supported:           true,
+						RootDiskSelectable:  true,
+						DataDiskSelectable:  true,
+						DefaultRootDiskType: "pd-balanced",
+						DefaultDataDiskType: "pd-balanced",
+					},
+				},
+			})
+
+		case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/ns/system/resources/spec/") && strings.HasSuffix(r.URL.Path, "/diskOptions"):
+			specId := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/ns/system/resources/spec/"), "/diskOptions")
+			provider := "aws"
+			if parts := strings.SplitN(specId, "+", 2); len(parts) > 0 && parts[0] != "" {
+				provider = parts[0]
+			}
+			diskType := "gp3"
+			if provider == "gcp" {
+				diskType = "pd-balanced"
+			}
+			_ = json.NewEncoder(w).Encode(tbmodel.SpecDiskOptionsResponse{
+				SpecId:       specId,
+				ProviderName: provider,
+				DiskCSPSupportInfo: tbmodel.DiskCSPSupportInfo{
+					Supported:           true,
+					RootDiskSelectable:  true,
+					DataDiskSelectable:  true,
+					DefaultRootDiskType: diskType,
+					DefaultDataDiskType: diskType,
+					DiskTypes: []tbmodel.DiskTypeInfo{
+						{
+							DiskType:  diskType,
+							Available: true,
+							DiskTypeRule: tbmodel.DiskTypeRule{
+								RootDisk:       true,
+								DataDisk:       true,
+								RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 10, Max: 65536},
+								DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 10, Max: 65536},
+							},
+						},
+					},
+				},
+			})
+
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -212,6 +269,7 @@ func newMockTumblebugHandler(counters *mockTumblebugCounters) http.Handler {
 
 func setupMockTumblebugServer(t *testing.T) (*mockTumblebugCounters, *httptest.Server) {
 	t.Helper()
+	disk.ClearDefaultCatalogCache()
 	prevLevel := zerolog.GlobalLevel()
 	zerolog.SetGlobalLevel(zerolog.InfoLevel)
 	t.Cleanup(func() { zerolog.SetGlobalLevel(prevLevel) })
@@ -225,6 +283,7 @@ func setupMockTumblebugServer(t *testing.T) (*mockTumblebugCounters, *httptest.S
 		Password: "default",
 	}))
 	t.Cleanup(func() {
+		disk.ClearDefaultCatalogCache()
 		restore()
 		srv.Close()
 	})
@@ -402,7 +461,7 @@ func TestRecommendInfraCandidates_CacheMatchesUncachedOutput(t *testing.T) {
 		for candIdx := range cachedCandidates {
 			expectedPair := pairs[candIdx]
 			precheck, err := PreflightCheckCspProvisioning(
-				context.Background(), expectedPair.Spec.Id, expectedPair.Image.Id, expectedPair.Image.CspImageName, "",
+				context.Background(), expectedPair.Spec.Id, expectedPair.Image.Id, expectedPair.Image.CspImageName, "gp3", "ap-northeast-2a",
 			)
 			require.NoError(t, err)
 
@@ -482,14 +541,16 @@ func TestRecommendationCache_KeyDifferentiationAndErrorSafety(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, int64(2), counters.searchImageCalls.Load())
 
-	// 5. Different RootDiskType differentiates preflight cache keys.
-	_, err = PreflightCheckCspProvisioning(ctx, "spec-1", "img-1", "ami-1", "")
+	// 5. Different RootDiskType and Zone differentiate preflight cache keys.
+	_, err = PreflightCheckCspProvisioning(ctx, "spec-1", "img-1", "ami-1", "", "")
 	require.NoError(t, err)
-	_, err = PreflightCheckCspProvisioning(ctx, "spec-1", "img-1", "ami-1", "")
+	_, err = PreflightCheckCspProvisioning(ctx, "spec-1", "img-1", "ami-1", "", "")
 	require.NoError(t, err)
-	_, err = PreflightCheckCspProvisioning(ctx, "spec-1", "img-1", "ami-1", "gp3")
+	_, err = PreflightCheckCspProvisioning(ctx, "spec-1", "img-1", "ami-1", "gp3", "")
 	require.NoError(t, err)
-	assert.Equal(t, int64(2), counters.reviewPairCalls.Load())
+	_, err = PreflightCheckCspProvisioning(ctx, "spec-1", "img-1", "ami-1", "gp3", "ap-northeast-2a")
+	require.NoError(t, err)
+	assert.Equal(t, int64(3), counters.reviewPairCalls.Load())
 }
 
 func TestRecommendationCache_OtherOrchestrators(t *testing.T) {
@@ -590,7 +651,7 @@ func TestRecommendationCache_OtherOrchestrators(t *testing.T) {
 		ctx := tbclient.WithRequestCache(context.Background())
 
 		for i := 0; i < 10; i++ {
-			precheck, err := PreflightCheckCspProvisioning(ctx, "aws+ap-northeast-2+t3.medium", "aws+ap-northeast-2+ubuntu-22.04", "", "gp3")
+			precheck, err := PreflightCheckCspProvisioning(ctx, "aws+ap-northeast-2+t3.medium", "aws+ap-northeast-2+ubuntu-22.04", "", "gp3", "ap-northeast-2a")
 			require.NoError(t, err)
 			require.True(t, precheck.IsAvailable)
 		}
@@ -629,10 +690,12 @@ func BenchmarkRecommendInfraCandidates_Scale(b *testing.B) {
 
 	counters := &mockTumblebugCounters{}
 	srv := httptest.NewServer(newMockTumblebugHandler(counters))
+	disk.ClearDefaultCatalogCache()
 	restore := tbclient.SetClient(tbclient.NewClient(tbclient.ApiConfig{
 		RestUrl: srv.URL, Username: "default", Password: "default",
 	}))
 	b.Cleanup(func() {
+		disk.ClearDefaultCatalogCache()
 		restore()
 		srv.Close()
 	})

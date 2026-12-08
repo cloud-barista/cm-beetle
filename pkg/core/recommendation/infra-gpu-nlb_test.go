@@ -9,12 +9,45 @@ import (
 	"strings"
 	"testing"
 
+	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	"github.com/cloud-barista/cm-beetle/imdl/lineage"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+type mockDiskCatalog struct{}
+
+func (mockDiskCatalog) GetDiskSupport(_ context.Context, _, _, _ string) (tbmodel.DiskSupportResponse, error) {
+	return tbmodel.DiskSupportResponse{Supports: map[string]tbmodel.DiskCSPSupportInfo{}}, nil
+}
+
+func (mockDiskCatalog) GetSpecDiskOptions(_ context.Context, _, specId, _, _ string) (tbmodel.SpecDiskOptionsResponse, error) {
+	return tbmodel.SpecDiskOptionsResponse{
+		SpecId:       specId,
+		ProviderName: "aws",
+		DiskCSPSupportInfo: tbmodel.DiskCSPSupportInfo{
+			Supported:           true,
+			RootDiskSelectable:  true,
+			DataDiskSelectable:  true,
+			DefaultRootDiskType: "gp3",
+			DefaultDataDiskType: "gp3",
+			DiskTypes: []tbmodel.DiskTypeInfo{
+				{
+					DiskType:  "gp3",
+					Available: true,
+					DiskTypeRule: tbmodel.DiskTypeRule{
+						RootDisk:       true,
+						DataDisk:       true,
+						RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 8, Max: 65536},
+						DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 1, Max: 65536},
+					},
+				},
+			},
+		},
+	}, nil
+}
 
 func testRecommendationHooks(matcher func(ctx context.Context, csp, region string, node onpremmodel.NodeProperty, limitSpecs, limitImages int) []CompatibleSpecImagePair) recommendationHooks {
 	return recommendationHooks{
@@ -39,6 +72,7 @@ func testRecommendationHooks(matcher func(ctx context.Context, csp, region strin
 		matchCatalog:       matcher,
 		preflightCheck:     nil,
 		enforceZonalSubnet: nil,
+		diskCatalog:        mockDiskCatalog{},
 	}
 }
 

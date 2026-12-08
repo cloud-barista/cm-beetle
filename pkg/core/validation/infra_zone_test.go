@@ -129,6 +129,72 @@ func init() {
 			OSArchitecture: tbmodel.X86_64,
 		},
 	}
+
+	awsDiskOpts := tbmodel.DiskCSPSupportInfo{
+		Supported:           true,
+		RootDiskSelectable:  true,
+		DataDiskSelectable:  true,
+		DefaultRootDiskType: "gp3",
+		DefaultDataDiskType: "gp3",
+		DiskTypes: []tbmodel.DiskTypeInfo{
+			{
+				DiskType:  "gp3",
+				Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk:       true,
+					DataDisk:       true,
+					RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 8, Max: 65536},
+				},
+			},
+			{
+				DiskType:  "gp2",
+				Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk:       true,
+					DataDisk:       true,
+					RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 8, Max: 16384},
+				},
+			},
+		},
+	}
+	for _, specId := range []string{"aws+g6.xlarge", "aws+t3.medium", "aws+only-2a", "aws+only-2c", "aws+soldout", "aws+unenriched"} {
+		fixtures["/ns/system/resources/spec/"+specId+"/diskOptions"] = fixture{
+			status: http.StatusOK,
+			body: tbmodel.SpecDiskOptionsResponse{
+				SpecId:             specId,
+				ProviderName:       "aws",
+				DiskCSPSupportInfo: awsDiskOpts,
+			},
+		}
+	}
+	azureDiskOpts := tbmodel.DiskCSPSupportInfo{
+		Supported:           true,
+		RootDiskSelectable:  true,
+		DataDiskSelectable:  true,
+		DefaultRootDiskType: "Premium_LRS",
+		DefaultDataDiskType: "Premium_LRS",
+		DiskTypes: []tbmodel.DiskTypeInfo{
+			{
+				DiskType:  "Premium_LRS",
+				Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk:       true,
+					DataDisk:       true,
+					RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 30, Max: 4095},
+				},
+			},
+		},
+	}
+	for _, specId := range []string{"azure+standard-d4s-v5", "azure+soldout"} {
+		fixtures["/ns/system/resources/spec/"+specId+"/diskOptions"] = fixture{
+			status: http.StatusOK,
+			body: tbmodel.SpecDiskOptionsResponse{
+				SpecId:             specId,
+				ProviderName:       "azure",
+				DiskCSPSupportInfo: azureDiskOpts,
+			},
+		}
+	}
 }
 
 func awsZoneTarget(specId, subnetZone string) *cloudmodel.RecommendedInfra {

@@ -2,6 +2,7 @@ package recommendation
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
@@ -269,6 +270,28 @@ func SanitizeSourceNode(node onpremmodel.NodeProperty) onpremmodel.NodeProperty 
 			Uint64("rawRootDiskTotalSize", node.RootDisk.TotalSize).
 			Uint64("sanitizedRootDiskTotalSize", sanitized.RootDisk.TotalSize).
 			Msg("Source node rootDisk totalSize is 0; defaulting to 1 GB for recommendation")
+	}
+
+	// Sanitize data disks: clone slice, normalize label/type, and default zero size.
+	if len(node.DataDisks) > 0 {
+		sanitized.DataDisks = slices.Clone(node.DataDisks)
+		for i := range sanitized.DataDisks {
+			sanitized.DataDisks[i].Label = strings.TrimSpace(sanitized.DataDisks[i].Label)
+			if sanitized.DataDisks[i].Label == "" {
+				sanitized.DataDisks[i].Label = fmt.Sprintf("disk-%d", i+1)
+			}
+			sanitized.DataDisks[i].Type = strings.TrimSpace(sanitized.DataDisks[i].Type)
+			if sanitized.DataDisks[i].TotalSize == 0 {
+				sanitized.DataDisks[i].TotalSize = minSanitizedDiskGB
+				log.Warn().
+					Str("hostname", node.Hostname).
+					Str("machineId", node.MachineId).
+					Int("dataDiskIndex", i).
+					Str("dataDiskLabel", sanitized.DataDisks[i].Label).
+					Uint64("sanitizedDataDiskTotalSize", sanitized.DataDisks[i].TotalSize).
+					Msg("Source node dataDisk totalSize is 0; defaulting to 1 GB for recommendation")
+			}
+		}
 	}
 
 	return sanitized

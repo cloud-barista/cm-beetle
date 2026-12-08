@@ -297,5 +297,35 @@ func TestOptionalReferencesSeededAndPropagated(t *testing.T) {
 	assert.False(t, ok)
 }
 
+func TestDataDiskNamingSeedPropagateAndValidate(t *testing.T) {
+	infra := sampleRecommendedInfra()
+	infra.TargetDataDiskList = []cloudmodel.DataDiskReq{
+		{Name: "ng-influxdb-back-dd-1", ConnectionName: "aws-ap-northeast-2", DiskType: "gp3", DiskSize: 200},
+	}
+	infra.TargetInfra.NodeGroups[0].DataDiskIds = []string{"ng-influxdb-back-dd-1", "existing-ext-disk-01"}
+
+	seeded := ApplyNameSeed(infra, "blue")
+	assert.Equal(t, "blue-ng-influxdb-back-dd-1", seeded.TargetDataDiskList[0].Name)
+	// Managed TargetDataDiskList entry gets seeded; pre-existing external disk ID stays unchanged.
+	assert.Equal(t, []string{"blue-ng-influxdb-back-dd-1", "existing-ext-disk-01"}, seeded.TargetInfra.NodeGroups[0].DataDiskIds)
+	assert.Equal(t, "ng-influxdb-back-dd-1", infra.TargetDataDiskList[0].Name)
+
+	ok, detail := ValidateComposedNames(seeded)
+	require.True(t, ok, detail)
+
+	renamed := PropagateNameChange(infra, ResourceTypeDataDisk, "ng-influxdb-back-dd-1", "custom-disk-01")
+	assert.Equal(t, "custom-disk-01", renamed.TargetDataDiskList[0].Name)
+	assert.Equal(t, []string{"custom-disk-01", "existing-ext-disk-01"}, renamed.TargetInfra.NodeGroups[0].DataDiskIds)
+
+	dup := DeepCopyRecommendedInfra(infra)
+	dup.TargetDataDiskList = append(dup.TargetDataDiskList, cloudmodel.DataDiskReq{
+		Name: "ng-influxdb-back-dd-1", ConnectionName: "aws-ap-northeast-2", DiskType: "gp3", DiskSize: 100,
+	})
+	ok, detail = ValidateComposedNames(dup)
+	assert.False(t, ok)
+	assert.Contains(t, detail, "duplicate DataDisk name")
+}
+
+
 
 
