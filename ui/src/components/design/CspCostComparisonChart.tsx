@@ -12,12 +12,13 @@ import {
   Legend,
 } from 'recharts';
 import { DollarSign } from 'lucide-react';
-import { RecommendedInfra } from '../../types/migration';
+import { OnpremInfra, RecommendedInfra } from '../../types/migration';
 
 interface CspCostComparisonChartProps {
   candidates: RecommendedInfra[];
   selectedIndex?: number;
   onSelectCandidate?: (index: number) => void;
+  sourceInfra?: OnpremInfra | null;
 }
 
 interface CostRow {
@@ -27,8 +28,27 @@ interface CostRow {
   compute: number;
   disk: number;
   nlb: number;
+  egress: number;
   total: number;
 }
+
+const isHddType = (diskType?: string): boolean => {
+  const t = String(diskType || '').trim().toLowerCase();
+  return ['standard', 'st1', 'sc1', 'standard_lrs', 'standardhdd', 'pd-standard', 'cloud', 'general hdd', 'general_hdd', 'hdd'].includes(t);
+};
+
+const getEgressRatePerGB = (csp?: string): number => {
+  switch (String(csp || '').trim().toLowerCase()) {
+    case 'aws':
+      return 0.09;
+    case 'gcp':
+      return 0.12;
+    case 'azure':
+      return 0.087;
+    default:
+      return 0.08;
+  }
+};
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -76,11 +96,23 @@ export const CspCostComparisonChart: React.FC<CspCostComparisonChartProps> = ({
   candidates,
   selectedIndex,
   onSelectCandidate,
+  sourceInfra,
 }) => {
+  const totalSourceEgressGB = useMemo(() => {
+    if (!sourceInfra?.nodes) return 0;
+    return sourceInfra.nodes.reduce(
+      (sum, n) => sum + (Number(n.utilization?.netEgressGBPerMonth) || 0),
+      0
+    );
+  }, [sourceInfra]);
+
   const { rows, lowestRow } = useMemo(() => {
     const computed: CostRow[] = candidates.slice(0, 8).map((candidate, index) => {
       const specMap = new Map<string, any>(
         (candidate.targetSpecList || []).map((s: any) => [s.id, s])
+      );
+      const dataDiskMap = new Map(
+        (candidate.targetDataDiskList || []).map((d) => [d.name, d])
       );
       let computeHourly = 0;
       let diskMonthly = 0;
@@ -95,13 +127,25 @@ export const CspCostComparisonChart: React.FC<CspCostComparisonChartProps> = ({
           const mem = spec?.memoryGiB || 16;
           computeHourly += (vcpu * 0.035 + mem * 0.004) * count;
         }
-        diskMonthly += (Number(ng.rootDiskSize) || 50) * count * 0.08;
+        const rootRate = isHddType(ng.rootDiskType) ? 0.045 : 0.08;
+        diskMonthly += (Number(ng.rootDiskSize) || 50) * count * rootRate;
+
+        for (const ddId of ng.dataDiskIds || []) {
+          const dd = dataDiskMap.get(ddId);
+          if (dd && dd.diskSize > 0) {
+            const ddRate = isHddType(dd.diskType) ? 0.045 : 0.08;
+            diskMonthly += dd.diskSize * count * ddRate;
+          }
+        }
       }
 
       const compute = Math.round(computeHourly * 730 * 100) / 100;
       const disk = Math.round(diskMonthly * 100) / 100;
       const nlb = Math.round((candidate.targetNlbList?.length || 0) * 22 * 100) / 100;
-      const total = Math.round((compute + disk + nlb) * 100) / 100;
+      const egress = totalSourceEgressGB > 0
+        ? Math.round(totalSourceEgressGB * getEgressRatePerGB(candidate.targetCloud?.csp) * 100) / 100
+        : 0;
+      const total = Math.round((compute + disk + nlb + egress) * 100) / 100;
       const csp = (candidate.targetCloud?.csp || 'cloud').toUpperCase();
       const region = candidate.targetCloud?.region || '-';
 
@@ -112,6 +156,7 @@ export const CspCostComparisonChart: React.FC<CspCostComparisonChartProps> = ({
         compute,
         disk,
         nlb,
+        egress,
         total,
       };
     });
@@ -122,7 +167,7 @@ export const CspCostComparisonChart: React.FC<CspCostComparisonChartProps> = ({
     );
 
     return { rows: computed, lowestRow: lowest };
-  }, [candidates]);
+  }, [candidates, totalSourceEgressGB]);
 
   if (rows.length === 0) return null;
 
@@ -132,7 +177,7 @@ export const CspCostComparisonChart: React.FC<CspCostComparisonChartProps> = ({
         <div className="flex items-center gap-2">
           <DollarSign className="w-4 h-4 text-emerald-500" />
           <span className="text-sm font-extrabold text-text-main">
-            Monthly Cost Breakdown (Compute, Disk, NLB)
+            Monthly Cost Breakdown (Compute, Disk, NLB{totalSourceEgressGB > 0 ? `, Egress ${totalSourceEgressGB} GB/mo` : ''})
           </span>
         </div>
 
@@ -198,9 +243,19 @@ export const CspCostComparisonChart: React.FC<CspCostComparisonChartProps> = ({
               name="NLB"
               stackId="tco"
               fill="#0f766e"
-              radius={[4, 4, 0, 0]}
+              radius={totalSourceEgressGB > 0 ? [0, 0, 0, 0] : [4, 4, 0, 0]}
               className={onSelectCandidate ? 'cursor-pointer' : undefined}
             />
+            {totalSourceEgressGB > 0 && (
+              <Bar
+                dataKey="egress"
+                name="Est. Egress"
+                stackId="tco"
+                fill="#f59e0b"
+                radius={[4, 4, 0, 0]}
+                className={onSelectCandidate ? 'cursor-pointer' : undefined}
+              />
+            )}
           </BarChart>
         </ResponsiveContainer>
       </div>

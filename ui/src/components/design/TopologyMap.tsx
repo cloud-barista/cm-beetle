@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { RecommendedInfra } from '../../types/migration';
+import { OnpremInfra, RecommendedInfra } from '../../types/migration';
 import { TopologyFlowGraph } from './TopologyFlowGraph';
 import { 
   Network, 
@@ -19,6 +19,7 @@ import {
 
 interface TopologyMapProps {
   data: RecommendedInfra | null;
+  sourceInfra?: OnpremInfra | null;
 }
 
 const getSpecHourlyCost = (specId: string): number => {
@@ -33,7 +34,7 @@ const getSpecHourlyCost = (specId: string): number => {
   return 0.0416;
 };
 
-export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
+export const TopologyMap: React.FC<TopologyMapProps> = ({ data, sourceInfra }) => {
   const [viewMode, setViewMode] = useState<'graph' | 'structured'>('graph');
   const [expandedNgCards, setExpandedNgCards] = useState<Record<string, boolean>>({});
 
@@ -153,7 +154,7 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
 
       {viewMode === 'graph' ? (
         <div className="p-4">
-          <TopologyFlowGraph data={data} />
+          <TopologyFlowGraph data={data} sourceInfra={sourceInfra} />
         </div>
       ) : (
       /* Main Structured Architecture Container View (Tab 3 NodeGroup List Style) */
@@ -322,8 +323,19 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
                             {cspImageName || imageId}
                           </span>
 
-                          {/* Root Disk */}
-                          <span className="text-xs font-mono text-text-muted flex-shrink-0">{rootDiskSize} GB</span>
+                          {/* Root Disk & Data Disks */}
+                          <span className="text-xs font-mono text-text-muted flex-shrink-0">
+                            {ng.rootDiskType ? `${ng.rootDiskType} / ` : ''}{rootDiskSize} GB
+                          </span>
+                          {Array.isArray(ng.dataDiskIds) && ng.dataDiskIds.length > 0 && (() => {
+                            const ddMap = new Map((data.targetDataDiskList || []).map((d) => [d.name, d]));
+                            const ddTotal = ng.dataDiskIds.reduce((sum, id) => sum + (ddMap.get(id)?.diskSize || 0), 0);
+                            return (
+                              <span className="bg-teal-500/10 border border-teal-500/20 text-teal-600 dark:text-teal-400 text-xs font-extrabold px-1.5 py-0.5 rounded font-mono flex-shrink-0">
+                                +{ng.dataDiskIds.length} Data{ddTotal > 0 ? ` / ${ddTotal} GB` : ''}
+                              </span>
+                            );
+                          })()}
 
                           {/* Security Groups */}
                           {ngSgs.map((sg: any, sgIdx: number) => (
@@ -384,8 +396,19 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
 
                               {/* Root Disk Card */}
                               <div className="bg-bg-panel border border-border-main/30 rounded-lg px-3 py-2">
-                                <span className="block text-xs font-normal text-text-muted mb-1">Root Disk</span>
-                                <span className="text-sm font-extrabold text-text-main font-mono">{rootDiskSize} GB</span>
+                                <span className="block text-xs font-normal text-text-muted mb-1">Storage</span>
+                                <span className="text-sm font-extrabold text-text-main font-mono">
+                                  {ng.rootDiskType ? `${ng.rootDiskType} / ` : ''}{rootDiskSize} GB
+                                </span>
+                                {Array.isArray(ng.dataDiskIds) && ng.dataDiskIds.length > 0 && (() => {
+                                  const ddMap = new Map((data.targetDataDiskList || []).map((d) => [d.name, d]));
+                                  const ddTotal = ng.dataDiskIds.reduce((sum, id) => sum + (ddMap.get(id)?.diskSize || 0), 0);
+                                  return (
+                                    <span className="block text-xs font-mono text-teal-600 dark:text-teal-400 mt-0.5">
+                                      +{ng.dataDiskIds.length} Data Disk(s){ddTotal > 0 ? ` (${ddTotal} GB)` : ''}
+                                    </span>
+                                  );
+                                })()}
                               </div>
 
                               {/* Security Group Card */}

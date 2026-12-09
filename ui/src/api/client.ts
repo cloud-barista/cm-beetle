@@ -1,5 +1,25 @@
 import axios from 'axios';
-import { OnpremInfra, OnpremNlb, OnpremNode, OnpremModelEnvelope, RecommendedInfra, CloudModelEnvelope, CloudProperty, CheckSSHReadyResponse, ArtifactLineage, RequestDetailsResult, SubRequestSummary, AiStackLayerStatus } from '../types/migration';
+import {
+  OnpremInfra,
+  OnpremNlb,
+  OnpremNode,
+  OnpremModelEnvelope,
+  RecommendedInfra,
+  CloudModelEnvelope,
+  CloudProperty,
+  CheckSSHReadyResponse,
+  ArtifactLineage,
+  RequestDetailsResult,
+  SubRequestSummary,
+  AiStackLayerStatus,
+  DiskSupportResponse,
+  SpecDiskOptionsResponse,
+  DependencyAnalysisResult,
+  TargetDataDiskReq,
+  DataDiskNodeReq,
+  DataDiskInfo,
+  DataDiskUpsizeReq
+} from '../types/migration';
 import { cleanModelDisplayName, isBuiltInSampleModel, normalizeModelVersion } from '../utils/modelFormat';
 
 // Shared Axios client; backend API Basic Auth is injected server-side by Next.js proxy routes
@@ -1525,21 +1545,23 @@ export const beetleApi = {
     return null;
   },
 
-  // Delete migrated infrastructure (DELETE /beetle/migration/ns/{nsId}/infra/{infraId}?option=terminate)
+  // Delete migrated infrastructure (DELETE /beetle/migration/ns/{nsId}/infra/{infraId}?option=terminate&deleteDataDisks=false)
   deleteMigratedInfra: async (
     nsId: string,
     infraId: string,
     option: string = 'terminate',
-    useAsync: boolean = true
+    useAsync: boolean = true,
+    deleteDataDisks: boolean = false
   ): Promise<{ success: boolean; reqId?: string; message?: string; error?: string }> => {
     try {
       const headers: Record<string, string> = {};
       if (useAsync) {
         headers['Prefer'] = 'respond-async';
       }
-      const response = await api.delete(`/beetle/migration/ns/${nsId}/infra/${infraId}?option=${option}`, {
-        headers
-      });
+      const response = await api.delete(
+        `/beetle/migration/ns/${nsId}/infra/${infraId}?option=${option}&deleteDataDisks=${deleteDataDisks}`,
+        { headers }
+      );
       const reqId = response.data?.data?.reqId || response.headers['x-request-id'];
       const message = response.data?.message || 'Infrastructure deletion initiated successfully.';
       return { success: true, reqId, message };
@@ -1887,6 +1909,156 @@ export const beetleApi = {
       }
     })();
     return objectStorageSupportCachePromise;
+  },
+
+  // --------------------------------------------------------------------------
+  // Disk Support, Spec Disk Options, Dependency Analysis & DataDisk APIs
+  // --------------------------------------------------------------------------
+  getDiskSupport: async (provider?: string, region?: string, view?: string): Promise<DiskSupportResponse | null> => {
+    try {
+      const params = new URLSearchParams();
+      if (provider) params.set('provider', provider);
+      if (region) params.set('region', region);
+      if (view) params.set('view', view);
+      const q = params.toString() ? `?${params.toString()}` : '';
+      const response = await api.get(`/beetle/recommendation/disk/support${q}`);
+      return response.data?.data || response.data || null;
+    } catch (err: any) {
+      console.warn('getDiskSupport warning:', err?.message || err);
+      return null;
+    }
+  },
+
+  getSpecDiskOptions: async (
+    specId: string,
+    nsId: string = 'system',
+    imageId?: string,
+    osType?: string
+  ): Promise<SpecDiskOptionsResponse | null> => {
+    try {
+      const params = new URLSearchParams();
+      if (nsId) params.set('nsId', nsId);
+      if (imageId) params.set('imageId', imageId);
+      if (osType) params.set('osType', osType);
+      const q = params.toString() ? `?${params.toString()}` : '';
+      const response = await api.get(`/beetle/recommendation/disk/specs/${encodeURIComponent(specId)}/options${q}`);
+      return response.data?.data || response.data || null;
+    } catch (err: any) {
+      console.warn(`getSpecDiskOptions warning for ${specId}:`, err?.message || err);
+      return null;
+    }
+  },
+
+  analyzeSourceDependencies: async (onpremiseInfraModel: OnpremInfra): Promise<DependencyAnalysisResult | null> => {
+    try {
+      const response = await api.post('/beetle/summary/source/dependencies', { onpremiseInfraModel });
+      return response.data?.data || response.data || null;
+    } catch (err: any) {
+      console.warn('analyzeSourceDependencies warning:', err?.message || err);
+      return null;
+    }
+  },
+
+  listDataDisks: async (nsId: string): Promise<{ success: boolean; disks: DataDiskInfo[]; error?: string }> => {
+    try {
+      const response = await api.get(`/beetle/migration/ns/${nsId}/resources/dataDisk`);
+      const disks = response.data?.data || response.data || [];
+      return { success: true, disks: Array.isArray(disks) ? disks : [] };
+    } catch (err: any) {
+      return { success: false, disks: [], error: err.response?.data?.error || err.response?.data?.message || err.message };
+    }
+  },
+
+  createDataDisk: async (
+    nsId: string,
+    req: TargetDataDiskReq,
+    option?: string
+  ): Promise<{ success: boolean; data?: DataDiskInfo; error?: string }> => {
+    try {
+      const q = option ? `?option=${encodeURIComponent(option)}` : '';
+      const response = await api.post(`/beetle/migration/ns/${nsId}/resources/dataDisk${q}`, req);
+      return { success: true, data: response.data?.data || response.data };
+    } catch (err: any) {
+      return { success: false, error: err.response?.data?.error || err.response?.data?.message || err.message };
+    }
+  },
+
+  getDataDisk: async (nsId: string, dataDiskId: string): Promise<DataDiskInfo | null> => {
+    try {
+      const response = await api.get(`/beetle/migration/ns/${nsId}/resources/dataDisk/${encodeURIComponent(dataDiskId)}`);
+      return response.data?.data || response.data || null;
+    } catch {
+      return null;
+    }
+  },
+
+  upsizeDataDisk: async (
+    nsId: string,
+    dataDiskId: string,
+    req: DataDiskUpsizeReq
+  ): Promise<{ success: boolean; data?: DataDiskInfo; error?: string }> => {
+    try {
+      const response = await api.put(`/beetle/migration/ns/${nsId}/resources/dataDisk/${encodeURIComponent(dataDiskId)}`, req);
+      return { success: true, data: response.data?.data || response.data };
+    } catch (err: any) {
+      return { success: false, error: err.response?.data?.error || err.response?.data?.message || err.message };
+    }
+  },
+
+  deleteDataDisk: async (
+    nsId: string,
+    dataDiskId: string,
+    force: boolean = false
+  ): Promise<{ success: boolean; message?: string; error?: string }> => {
+    try {
+      const response = await api.delete(`/beetle/migration/ns/${nsId}/resources/dataDisk/${encodeURIComponent(dataDiskId)}?force=${force}`);
+      return { success: true, message: response.data?.message || 'DataDisk deleted' };
+    } catch (err: any) {
+      return { success: false, error: err.response?.data?.error || err.response?.data?.message || err.message };
+    }
+  },
+
+  listAvailableNodeDataDisks: async (nsId: string, infraId: string, nodeId: string): Promise<DataDiskInfo[]> => {
+    try {
+      const response = await api.get(`/beetle/migration/ns/${nsId}/infra/${infraId}/node/${nodeId}/dataDisk`);
+      const items = response.data?.data || response.data || [];
+      return Array.isArray(items) ? items : [];
+    } catch {
+      return [];
+    }
+  },
+
+  provisionNodeDataDisk: async (
+    nsId: string,
+    infraId: string,
+    nodeId: string,
+    req: DataDiskNodeReq
+  ): Promise<{ success: boolean; data?: any; error?: string }> => {
+    try {
+      const response = await api.post(`/beetle/migration/ns/${nsId}/infra/${infraId}/node/${nodeId}/dataDisk`, req);
+      return { success: true, data: response.data?.data || response.data };
+    } catch (err: any) {
+      return { success: false, error: err.response?.data?.error || err.response?.data?.message || err.message };
+    }
+  },
+
+  attachDetachNodeDataDisk: async (
+    nsId: string,
+    infraId: string,
+    nodeId: string,
+    option: 'attach' | 'detach',
+    dataDiskId: string,
+    force: boolean = false
+  ): Promise<{ success: boolean; data?: any; error?: string }> => {
+    try {
+      const response = await api.put(
+        `/beetle/migration/ns/${nsId}/infra/${infraId}/node/${nodeId}/dataDisk?option=${option}&force=${force}`,
+        { dataDiskId }
+      );
+      return { success: true, data: response.data?.data || response.data };
+    } catch (err: any) {
+      return { success: false, error: err.response?.data?.error || err.response?.data?.message || err.message };
+    }
   }
 };
 

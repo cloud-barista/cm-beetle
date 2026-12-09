@@ -17,6 +17,7 @@ import (
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	"github.com/cloud-barista/cm-beetle/imdl/lineage"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
+	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/rs/zerolog/log"
 )
 
@@ -144,8 +145,9 @@ type recommendationHooks struct {
 	recommendVNet      func(ctx context.Context, csp, region string, srcInfra onpremmodel.OnpremInfra) ([]cloudmodel.VNetReq, error)
 	recommendSG        func(ctx context.Context, csp, region string, node onpremmodel.NodeProperty) (cloudmodel.SecurityGroupReq, error)
 	matchCatalog       func(ctx context.Context, csp, region string, node onpremmodel.NodeProperty, limitSpecs, limitImages int) []CompatibleSpecImagePair
-	preflightCheck     func(ctx context.Context, specId, imageId, currentCspImageName, rootDiskType string) (CspProvisioningPrecheck, error)
+	preflightCheck     PreflightCheckFn
 	enforceZonalSubnet func(candidate *cloudmodel.RecommendedInfra)
+	diskCatalog        disk.DiskCatalogProvider
 }
 
 func defaultRecommendationHooks() recommendationHooks {
@@ -155,6 +157,7 @@ func defaultRecommendationHooks() recommendationHooks {
 		matchCatalog:       defaultCatalogMatcher,
 		preflightCheck:     PreflightCheckCspProvisioning,
 		enforceZonalSubnet: alignCandidateSubnetsWithSpecZones,
+		diskCatalog:        disk.DefaultCatalog(),
 	}
 }
 
@@ -486,11 +489,7 @@ func recommendGpuNlbInfraWithHooks(
 			sg = existingSg
 		}
 
-		minDisk := getCspMinRootDiskSizeGB(csp)
-		if hasGpu(node) && minDisk < 100 {
-			minDisk = 100
-		}
-		rootDiskSize := max(int(node.RootDisk.TotalSize), minDisk)
+		rootDiskSize := int(node.RootDisk.TotalSize)
 
 		ngBlueprints = append(ngBlueprints, nodeGroupBlueprint{
 			representativeNode: node,
@@ -558,6 +557,8 @@ func recommendGpuNlbInfraWithHooks(
 
 		var candidateSpecList []cloudmodel.SpecInfo
 		var candidateImageList []cloudmodel.ImageInfo
+		var candidateDataDiskList []cloudmodel.DataDiskReq
+		diskWarnings := []string{}
 
 		for ngIdx := range ngBlueprints {
 			pairs := pairsByGroup[ngIdx]
@@ -572,28 +573,33 @@ func recommendGpuNlbInfraWithHooks(
 			selectedSpec := selectedPair.Spec
 			selectedImage := selectedPair.Image
 
-			if hooks.preflightCheck != nil {
-				precheck, prefErr := hooks.preflightCheck(
-					ctx, selectedSpec.Id, selectedImage.Id, selectedImage.CspImageName, "",
-				)
-				if prefErr == nil {
-					if precheck.SuggestedSystemDisk != "" {
-						candidateNodeGroups[ngIdx].RootDiskType = precheck.SuggestedSystemDisk
-					}
-					if precheck.ResolvedCspImageName != "" && precheck.ResolvedCspImageName != selectedImage.CspImageName {
-						candidateNodeGroups[ngIdx].CspImageName = precheck.ResolvedCspImageName
-					}
-				}
-			}
-
 			matchRateVec := calculateMatchRateVector(csp, ngBlueprints[ngIdx].representativeNode, selectedSpec, selectedImage)
 			candidateNodeGroups[ngIdx].SpecId = selectedSpec.Id
 			candidateNodeGroups[ngIdx].ImageId = selectedImage.Id
+
+			diskRes, diskErr := resolveAndApplyRootDisk(ctx, hooks.diskCatalog, &candidateNodeGroups[ngIdx], ngBlueprints[ngIdx].representativeNode, selectedSpec.Id, selectedImage.Id, selectedImage.OSType)
+			if diskErr != nil {
+				return nil, diskErr
+			}
+
 			candidateNodeGroups[ngIdx].Description = fmt.Sprintf(
 				"%s | %s",
 				ngBlueprints[ngIdx].skeleton.Description,
 				matchRateVec.FormatMatchRateSummary(),
 			)
+			if diskRes.Clamped && diskRes.Warning != "" {
+				candidateNodeGroups[ngIdx].Description += " | " + diskRes.Warning
+				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", ngBlueprints[ngIdx].representativeNode.MachineId, diskRes.Warning))
+			}
+			ddReqs, ddWarnings, ddErr := resolveAndAttachNodeGroupDataDisks(ctx, hooks.diskCatalog, &candidateNodeGroups[ngIdx], ngBlueprints[ngIdx].representativeNode, selectedSpec.Id, selectedImage.OSType)
+			if ddErr != nil {
+				return nil, ddErr
+			}
+			candidateDataDiskList = append(candidateDataDiskList, ddReqs...)
+			for _, w := range ddWarnings {
+				candidateNodeGroups[ngIdx].Description += " | " + w
+				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", ngBlueprints[ngIdx].representativeNode.MachineId, w))
+			}
 
 			specAdded := false
 			for _, sp := range candidateSpecList {
@@ -623,13 +629,15 @@ func recommendGpuNlbInfraWithHooks(
 		candidate.TargetSpecList = candidateSpecList
 		candidate.TargetOsImageList = candidateImageList
 		candidate.TargetNlbList = targetNlbList
+		candidate.TargetDataDiskList = candidateDataDiskList
 		if hooks.enforceZonalSubnet != nil {
 			hooks.enforceZonalSubnet(&candidate)
 		}
 		assignDisjointZoneSubnets(&candidate)
+		applyCandidatePreflightChecks(ctx, &candidate, hooks.preflightCheck)
 
 		overallStatus, overallStatusDesc, matchSummary := calculateMemberWeightedMatchRateWithDetails(
-			csp, candidateNodeGroups, ngBlueprints, candidateSpecList, candidateImageList, minMatchRate,
+			csp, candidate.TargetInfra.NodeGroups, ngBlueprints, candidateSpecList, candidateImageList, minMatchRate,
 		)
 		candidate.Status = overallStatus
 
@@ -643,8 +651,10 @@ func recommendGpuNlbInfraWithHooks(
 			decisionText = fmt.Sprintf(" | Decisions: %s", strings.Join(decisionNotes, ", "))
 		}
 		warningText := ""
-		if len(warnings) > 0 {
-			warningText = fmt.Sprintf(" | %d warning(s): %s", len(warnings), strings.Join(warnings, "; "))
+		allWarnings := append([]string{}, warnings...)
+		allWarnings = append(allWarnings, diskWarnings...)
+		if len(allWarnings) > 0 {
+			warningText = fmt.Sprintf(" | %d warning(s): %s", len(allWarnings), strings.Join(allWarnings, "; "))
 		}
 
 		candidate.Description = fmt.Sprintf(
@@ -1390,11 +1400,7 @@ func buildGpuNlbConsolidatedBlueprint(
 	sg.Description = fmt.Sprintf("Security group for %s", ngName)
 	sg.VNetId = skeleton.TargetVNet.Name
 
-	minDisk := getCspMinRootDiskSizeGB(csp)
-	if hasGpu(repNode) && minDisk < 100 {
-		minDisk = 100
-	}
-	rootDiskSize := max(int(repNode.RootDisk.TotalSize), minDisk)
+	rootDiskSize := int(repNode.RootDisk.TotalSize)
 
 	members := make([]onpremmodel.NodeProperty, 0, len(lauIds))
 	for _, lid := range lauIds {

@@ -24,6 +24,7 @@ import (
 
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
 	"github.com/cloud-barista/cm-beetle/pkg/core/common"
+	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/cloud-barista/cm-beetle/pkg/core/recommendation"
 	"github.com/cloud-barista/cm-beetle/pkg/modelconv"
 	"github.com/rs/zerolog/log"
@@ -81,17 +82,20 @@ func ValidateTargetInfra(ctx context.Context, nsId string, targetInfraModel *clo
 		issues = append(issues, checkNotAlreadyExistsForFreshCreation(ctx, nsId, *targetInfraModel)...)
 	}
 
-	// 3. Spec/Image compatibility and subnet-zone alignment - required in both modes.
+	// 3. Spec/Image compatibility, root disk validation, and subnet-zone alignment.
 	resolvedSpecs := make([]*cloudmodel.SpecInfo, len(targetInfraModel.TargetInfra.NodeGroups))
 	for i, ng := range targetInfraModel.TargetInfra.NodeGroups {
 		path := fmt.Sprintf("targetInfra.nodeGroups[%d]", i)
 		spec, issue := checkSpecImageCompatibility(ctx, ng, path)
 		if issue != nil {
 			issues = append(issues, *issue)
+		} else if spec != nil {
+			issues = append(issues, validateNodeGroupRootDisk(ctx, ng, path)...)
 		}
 		resolvedSpecs[i] = enrichSpecAvailabilityFromModel(spec, ng.SpecId, targetInfraModel.TargetSpecList)
 	}
 	issues = append(issues, validateSubnetZoneAlignment(ctx, nsId, targetInfraModel, resolvedSpecs, useExisting)...)
+	issues = append(issues, validateTargetDataDisks(ctx, nsId, targetInfraModel, resolvedSpecs, useExisting)...)
 
 	// 4. Infra (MCI) name collision - must not already exist, regardless of mode.
 	if targetInfraModel.TargetInfra.Name != "" {
@@ -286,6 +290,47 @@ func checkSpecImageCompatibility(ctx context.Context, ng cloudmodel.CreateNodeGr
 		}
 	}
 	return &specInfoConverted, nil
+}
+
+func validateNodeGroupRootDisk(ctx context.Context, ng cloudmodel.CreateNodeGroupReq, path string) []ValidationIssue {
+	imageKey := strings.TrimSpace(ng.ImageId)
+	if !strings.Contains(imageKey, "+") {
+		if parts := strings.SplitN(strings.TrimSpace(ng.ConnectionName), "-", 2); len(parts) == 2 && parts[0] != "" {
+			imageKey = fmt.Sprintf("%s+%s", parts[0], imageKey)
+		}
+	}
+
+	opts, err := disk.DefaultCatalog().GetSpecDiskOptions(ctx, "system", ng.SpecId, imageKey, "")
+	if err != nil {
+		return []ValidationIssue{{
+			Code:     CodeSpecOrImageLookupFailed,
+			Severity: SeverityError,
+			Path:     path + ".rootDisk",
+			Message:  fmt.Sprintf("failed to read spec disk options for spec '%s': %s", ng.SpecId, err.Error()),
+		}}
+	}
+
+	diskErrs := disk.ValidateRootDiskSpec(opts, ng.RootDiskType, ng.RootDiskSize)
+	issues := make([]ValidationIssue, 0, len(diskErrs))
+	for _, e := range diskErrs {
+		code := e.Code
+		if code == disk.ErrCodeInvalidRootDiskType {
+			code = CodeInvalidRootDiskType
+		} else if code == disk.ErrCodeInvalidRootDiskSize {
+			code = CodeInvalidRootDiskSize
+		}
+		sev := SeverityError
+		if e.Severity == string(SeverityWarning) {
+			sev = SeverityWarning
+		}
+		issues = append(issues, ValidationIssue{
+			Code:     code,
+			Severity: sev,
+			Path:     path + "." + e.Field,
+			Message:  e.Message,
+		})
+	}
+	return issues
 }
 
 // enrichSpecAvailabilityFromModel fills runtime availability fields from TargetSpecList when ReadVmSpec omitted them.
@@ -532,4 +577,202 @@ func hasDisjointAvailableZones(specs []*cloudmodel.SpecInfo) bool {
 
 func ptr(issue ValidationIssue) *ValidationIssue {
 	return &issue
+}
+
+// validateTargetDataDisks checks TargetDataDiskList definitions and per-NodeGroup DataDisk references.
+func validateTargetDataDisks(
+	ctx context.Context,
+	nsId string,
+	target *cloudmodel.RecommendedInfra,
+	resolvedSpecs []*cloudmodel.SpecInfo,
+	useExisting bool,
+) []ValidationIssue {
+	var issues []ValidationIssue
+
+	managedByName := make(map[string]cloudmodel.DataDiskReq, len(target.TargetDataDiskList))
+	managedIdxByName := make(map[string]int, len(target.TargetDataDiskList))
+	seenNames := make(map[string]bool, len(target.TargetDataDiskList))
+
+	for i, dd := range target.TargetDataDiskList {
+		path := fmt.Sprintf("targetDataDiskList[%d]", i)
+		if strings.TrimSpace(dd.Name) == "" {
+			issues = append(issues, requiredFieldIssue(path+".name", "target dataDisk name is required"))
+		} else if seenNames[dd.Name] {
+			issues = append(issues, ValidationIssue{
+				Code:     CodeInvalidNamingRule,
+				Severity: SeverityError,
+				Path:     path + ".name",
+				Message:  fmt.Sprintf("duplicate dataDisk name '%s'", dd.Name),
+			})
+		} else {
+			seenNames[dd.Name] = true
+			managedByName[dd.Name] = dd
+			managedIdxByName[dd.Name] = i
+		}
+
+		if strings.TrimSpace(dd.ConnectionName) == "" {
+			issues = append(issues, requiredFieldIssue(path+".connectionName", "target dataDisk connectionName is required"))
+		}
+		if dd.DiskSize <= 0 {
+			issues = append(issues, requiredFieldIssue(path+".diskSize", "target dataDisk diskSize must be > 0"))
+		}
+
+		provider := extractProviderName(target.TargetCloud.Csp, dd.ConnectionName)
+		if strings.TrimSpace(dd.Zone) != "" && provider != "" && !disk.SupportsZoneBasedDiskControl(provider) {
+			issues = append(issues, ValidationIssue{
+				Code:     CodeDataDiskZoneMismatch,
+				Severity: SeverityError,
+				Path:     path + ".zone",
+				Message:  fmt.Sprintf("provider '%s' does not support explicit zone pinning for dataDisk '%s'", provider, dd.Name),
+			})
+		}
+
+		if !useExisting && dd.Name != "" {
+			if ddInfo, err := tbclient.NewSession().SetContext(ctx).ReadDataDisk(nsId, dd.Name); err == nil && ddInfo.Id != "" {
+				issues = append(issues, ValidationIssue{
+					Code:     CodeResourceAlreadyExists,
+					Severity: SeverityError,
+					Path:     path + ".name",
+					Message:  fmt.Sprintf("dataDisk '%s' already exists in namespace '%s'", dd.Name, nsId),
+				})
+			}
+		}
+	}
+
+	reqSubnetZones := make(map[string]string, len(target.TargetVNet.SubnetInfoList))
+	for _, sub := range target.TargetVNet.SubnetInfoList {
+		if sub.Name != "" {
+			reqSubnetZones[sub.Name] = strings.TrimSpace(sub.Zone)
+		}
+	}
+	existingVNets := make(map[string]*tbmodel.VNetInfo)
+	resolveSubnetZone := func(vNetId, subnetId string) string {
+		if z, ok := reqSubnetZones[subnetId]; ok && z != "" {
+			return z
+		}
+		if useExisting && vNetId != "" {
+			vNetInfo, cached := existingVNets[vNetId]
+			if !cached {
+				if fetched, err := tbclient.NewSession().SetContext(ctx).ReadVNet(nsId, vNetId); err == nil && fetched.Id != "" {
+					vNetInfo = &fetched
+				}
+				existingVNets[vNetId] = vNetInfo
+			}
+			if vNetInfo != nil {
+				for _, sub := range vNetInfo.SubnetInfoList {
+					if sub.Name == subnetId {
+						return strings.TrimSpace(sub.Zone)
+					}
+				}
+			}
+		}
+		return ""
+	}
+
+	optsCache := make(map[string]*tbmodel.SpecDiskOptionsResponse)
+	managedValidated := make(map[string]bool)
+
+	for ngIdx, ng := range target.TargetInfra.NodeGroups {
+		if len(ng.DataDiskIds) == 0 {
+			continue
+		}
+		ngPath := fmt.Sprintf("targetInfra.nodeGroups[%d]", ngIdx)
+		ngSize := ng.NodeGroupSize
+		if ngSize <= 0 {
+			ngSize = 1
+		}
+		subnetZone := resolveSubnetZone(ng.VNetId, ng.SubnetId)
+
+		var specOpts *tbmodel.SpecDiskOptionsResponse
+		if ng.SpecId != "" && resolvedSpecs[ngIdx] != nil {
+			cached, ok := optsCache[ng.SpecId]
+			if !ok {
+				if fetched, err := disk.DefaultCatalog().GetSpecDiskOptions(ctx, "system", ng.SpecId, "", ""); err == nil {
+					cached = &fetched
+				}
+				optsCache[ng.SpecId] = cached
+			}
+			specOpts = cached
+		}
+
+		for ddIdx, ddId := range ng.DataDiskIds {
+			ddRefPath := fmt.Sprintf("%s.dataDiskIds[%d]", ngPath, ddIdx)
+			if dd, isManaged := managedByName[ddId]; isManaged {
+				if !managedValidated[ddId] && specOpts != nil {
+					ddPath := fmt.Sprintf("targetDataDiskList[%d]", managedIdxByName[ddId])
+					for _, e := range disk.ValidateDataDiskSpec(*specOpts, dd.DiskType, dd.DiskSize) {
+						code := e.Code
+						if code == disk.ErrCodeInvalidDataDiskType {
+							code = CodeInvalidDataDiskType
+						} else if code == disk.ErrCodeInvalidDataDiskSize {
+							code = CodeInvalidDataDiskSize
+						}
+						issues = append(issues, ValidationIssue{
+							Code:     code,
+							Severity: SeverityError,
+							Path:     ddPath + "." + e.Field,
+							Message:  e.Message,
+						})
+					}
+					managedValidated[ddId] = true
+				}
+				if ddZone := strings.TrimSpace(dd.Zone); ddZone != "" && subnetZone != "" && ddZone != subnetZone {
+					issues = append(issues, ValidationIssue{
+						Code:     CodeDataDiskZoneMismatch,
+						Severity: SeverityError,
+						Path:     ddRefPath,
+						Message:  fmt.Sprintf("managed dataDisk '%s' zone '%s' mismatches subnet '%s' zone '%s'", ddId, ddZone, ng.SubnetId, subnetZone),
+					})
+				}
+				continue
+			}
+
+			if ngSize > 1 {
+				issues = append(issues, ValidationIssue{
+					Code:     CodeDataDiskMultiNodeConflict,
+					Severity: SeverityError,
+					Path:     ddRefPath,
+					Message:  fmt.Sprintf("pre-existing dataDisk '%s' cannot be attached to multi-node nodegroup '%s' (size %d)", ddId, ng.Name, ngSize),
+				})
+			}
+
+			extDisk, err := tbclient.NewSession().SetContext(ctx).ReadDataDisk(nsId, ddId)
+			if err != nil || extDisk.Id == "" {
+				issues = append(issues, ValidationIssue{
+					Code:     CodeResourceNotAvailable,
+					Severity: SeverityError,
+					Path:     ddRefPath,
+					Message:  fmt.Sprintf("pre-existing dataDisk '%s' does not exist or could not be read in namespace '%s'", ddId, nsId),
+				})
+				continue
+			}
+
+			if extDisk.DeletionRequestedAt != "" || (extDisk.Status != "" && extDisk.Status != tbmodel.DiskAvailable) {
+				issues = append(issues, ValidationIssue{
+					Code:     CodeResourceNotAvailable,
+					Severity: SeverityError,
+					Path:     ddRefPath,
+					Message:  fmt.Sprintf("pre-existing dataDisk '%s' is not available (status: %s)", ddId, extDisk.Status),
+				})
+			}
+			if ng.ConnectionName != "" && extDisk.ConnectionName != "" && extDisk.ConnectionName != ng.ConnectionName {
+				issues = append(issues, ValidationIssue{
+					Code:     CodeConnectionMismatch,
+					Severity: SeverityError,
+					Path:     ddRefPath,
+					Message:  fmt.Sprintf("pre-existing dataDisk '%s' connection '%s' mismatches nodegroup connection '%s'", ddId, extDisk.ConnectionName, ng.ConnectionName),
+				})
+			}
+			if extZone := strings.TrimSpace(extDisk.Zone); extZone != "" && subnetZone != "" && extZone != subnetZone {
+				issues = append(issues, ValidationIssue{
+					Code:     CodeDataDiskZoneMismatch,
+					Severity: SeverityError,
+					Path:     ddRefPath,
+					Message:  fmt.Sprintf("pre-existing dataDisk '%s' zone '%s' mismatches subnet '%s' zone '%s'", ddId, extZone, ng.SubnetId, subnetZone),
+				})
+			}
+		}
+	}
+
+	return issues
 }

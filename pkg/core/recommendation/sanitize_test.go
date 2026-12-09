@@ -200,4 +200,34 @@ func TestBuildNodeGroupNameAndSrcMachineId(t *testing.T) {
 	assert.Equal(t, "c1fb45d7-f1a0-465c-96f9-269c172d84df", gpuOrig2)
 }
 
+func TestSanitizeSourceNode_DataDisks(t *testing.T) {
+	rawNode := onpremmodel.NodeProperty{
+		Hostname:  "data-node-01",
+		MachineId: "machine-data-01",
+		CPU:       onpremmodel.CpuProperty{Cpus: 4, Cores: 4, Threads: 8},
+		Memory:    onpremmodel.MemoryProperty{TotalSize: 16},
+		RootDisk:  onpremmodel.DiskProperty{Label: "/", Type: "SSD", TotalSize: 50},
+		DataDisks: []onpremmodel.DiskProperty{
+			{Label: "  /data1 ", Type: " SSD ", TotalSize: 200},
+			{Label: " ", Type: " HDD ", TotalSize: 0},
+		},
+	}
+
+	sanitized := SanitizeSourceNode(rawNode)
+
+	assert.Len(t, sanitized.DataDisks, 2)
+	assert.Equal(t, "/data1", sanitized.DataDisks[0].Label)
+	assert.Equal(t, "SSD", sanitized.DataDisks[0].Type)
+	assert.Equal(t, uint64(200), sanitized.DataDisks[0].TotalSize)
+
+	assert.Equal(t, "disk-2", sanitized.DataDisks[1].Label)
+	assert.Equal(t, "HDD", sanitized.DataDisks[1].Type)
+	assert.Equal(t, uint64(1), sanitized.DataDisks[1].TotalSize)
+
+	// Verify input slice was not mutated in place.
+	assert.Equal(t, "  /data1 ", rawNode.DataDisks[0].Label)
+	assert.Equal(t, uint64(0), rawNode.DataDisks[1].TotalSize)
+}
+
+
 

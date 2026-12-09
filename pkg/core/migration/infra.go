@@ -141,7 +141,7 @@ func MigrateInfra(ctx context.Context, nsId string, targetInfraModel *cloudmodel
 	log.Info().Msgf("the target infrastructure model is valid (nsId: %s)", nsId)
 
 	// Preflight: resolve the latest CSP image and confirm available system disk per nodegroup.
-	err = preflightCheckCspProvisioning(ctx, nsId, targetInfraModel.TargetInfra.NodeGroups)
+	err = preflightCheckCspProvisioning(ctx, nsId, targetInfraModel.TargetVNet, targetInfraModel.TargetInfra.NodeGroups)
 	if err != nil {
 		log.Error().Err(err).Msgf("failed to run preflight check for CSP provisioning (nsId: %s)", nsId)
 		return emptyRet, err
@@ -255,8 +255,9 @@ func MigrateInfra(ctx context.Context, nsId string, targetInfraModel *cloudmodel
 	log.Debug().Msgf("sgInfoList: %+v", sgInfoList)
 
 	// 7. Create an infrastructure (infra)
-	// Get infrastructure (Infra) request body from the input infraModel
+	// Strip managed DataDiskIds before CreateInfra; 1:1 DataDisks are provisioned per VM after creation.
 	infraReq := targetInfraModel.TargetInfra
+	ngManagedDisks := stripManagedDataDiskIdsForCreateInfra(&infraReq, targetInfraModel.TargetDataDiskList)
 	log.Debug().Msgf("Creating a multi-cloud infrastructure (nsId: %s, infraName: %s)", nsId, infraReq.Name)
 	log.Debug().Msgf("infraReq: %+v", infraReq)
 
@@ -306,6 +307,11 @@ func MigrateInfra(ctx context.Context, nsId string, targetInfraModel *cloudmodel
 		return emptyRet, err
 	}
 	log.Debug().Msgf("multi-cloud infrastructure created: %s", infraInfo.Id)
+
+	if err := attachManagedDisksAndRefreshInfra(ctx, nsId, &infraInfo, targetInfraModel.TargetDataDiskList, ngManagedDisks); err != nil {
+		log.Error().Err(err).Msgf("failed to attach managed dataDisks to infrastructure (nsId: %s, infraId: %s)", nsId, infraInfo.Id)
+		return emptyRet, err
+	}
 
 	/*
 	 * [Output] Return the created multi-cloud infrastructure info
@@ -361,7 +367,7 @@ func MigrateInfraWithExisting(ctx context.Context, nsId string, targetInfraModel
 	log.Info().Msgf("the target infrastructure model is valid (nsId: %s)", nsId)
 
 	// Preflight: resolve the latest CSP image and confirm available system disk per nodegroup.
-	err = preflightCheckCspProvisioning(ctx, nsId, targetInfraModel.TargetInfra.NodeGroups)
+	err = preflightCheckCspProvisioning(ctx, nsId, targetInfraModel.TargetVNet, targetInfraModel.TargetInfra.NodeGroups)
 	if err != nil {
 		log.Error().Err(err).Msgf("failed to run preflight check for CSP provisioning (nsId: %s)", nsId)
 		return emptyRet, err
@@ -416,6 +422,7 @@ func MigrateInfraWithExisting(ctx context.Context, nsId string, targetInfraModel
 
 	// 7. Create an infrastructure (Infra)
 	infraReq := targetInfraModel.TargetInfra
+	ngManagedDisks := stripManagedDataDiskIdsForCreateInfra(&infraReq, targetInfraModel.TargetDataDiskList)
 	log.Debug().Msgf("Creating an infrastructure (nsId: %s, infraName: %s)", nsId, infraReq.Name)
 	tbInfraReq, err := modelconv.ConvertWithValidation[cloudmodel.InfraReq, tbmodel.InfraReq](infraReq)
 	if err != nil {
@@ -455,6 +462,11 @@ func MigrateInfraWithExisting(ctx context.Context, nsId string, targetInfraModel
 		return emptyRet, err
 	}
 	log.Debug().Msgf("infrastructure created: %s", infraInfo.Id)
+
+	if err := attachManagedDisksAndRefreshInfra(ctx, nsId, &infraInfo, targetInfraModel.TargetDataDiskList, ngManagedDisks); err != nil {
+		log.Error().Err(err).Msgf("failed to attach managed dataDisks to infrastructure (nsId: %s, infraId: %s)", nsId, infraInfo.Id)
+		return emptyRet, err
+	}
 
 	infraInfoConverted, err := modelconv.ConvertWithValidation[tbmodel.InfraInfo, cloudmodel.InfraInfo](infraInfo)
 	if err != nil {
@@ -571,8 +583,8 @@ func GetInfra(ctx context.Context, nsId, infraId string) (cloudmodel.InfraInfo, 
 	return convertedInfraInfo, nil
 }
 
-// Delete the migrated infrastructure
-func DeleteInfra(ctx context.Context, nsId, infraId, option string) (common.SimpleMsg, error) {
+// DeleteInfra deletes the migrated infrastructure and optionally attached DataDisks.
+func DeleteInfra(ctx context.Context, nsId, infraId, option string, deleteDataDisks bool) (common.SimpleMsg, error) {
 	log.Info().Msgf("Deleting the migrated infrastructure (nsId: %s, infraId: %s)", nsId, infraId)
 
 	// 1. Read Infra info. This call is paced by the client-side TB rate limiter
@@ -590,7 +602,8 @@ func DeleteInfra(ctx context.Context, nsId, infraId, option string) (common.Simp
 		return common.SimpleMsg{}, err
 	}
 
-	// 2. Delete Infra
+	// 2. Delete Infra (collect attached dataDisks first so policy applies after VM deletion)
+	collectedDataDiskIds := collectInfraDataDiskIds(infraInfo)
 	idList, err := tbclient.NewSession().SetContext(ctx).DeleteInfra(nsId, infraId, option)
 	if err != nil {
 		log.Error().Err(err).Msgf("failed to delete the infrastructure (nsId: %s, infraId: %s)", nsId, infraId)
@@ -602,6 +615,12 @@ func DeleteInfra(ctx context.Context, nsId, infraId, option string) (common.Simp
 	log.Debug().Msgf("Waiting for CSP to complete Infra deletion (nsId: %s)", nsId)
 	if err := common.SleepWithContext(ctx, 2*time.Second); err != nil {
 		return common.SimpleMsg{}, err
+	}
+
+	if deleteDataDisks {
+		deleteCollectedDataDisks(ctx, nsId, collectedDataDiskIds)
+	} else if len(collectedDataDiskIds) > 0 {
+		log.Info().Msgf("Preserving %d detached dataDisk(s) after DeleteInfra (nsId: %s, deleteDataDisks: false)", len(collectedDataDiskIds), nsId)
 	}
 
 	// 3. Delete security groups
@@ -736,12 +755,17 @@ func DeleteInfra(ctx context.Context, nsId, infraId, option string) (common.Simp
 }
 
 // preflightCheckCspProvisioning resolves the latest CSP image and confirms available system disk per nodegroup
-func preflightCheckCspProvisioning(ctx context.Context, nsId string, nodeGroups []cloudmodel.CreateNodeGroupReq) error {
+func preflightCheckCspProvisioning(ctx context.Context, nsId string, vNet cloudmodel.VNetReq, nodeGroups []cloudmodel.CreateNodeGroupReq) error {
 	log.Info().Msgf("running preflight check for all nodegroups (nsId: %s)", nsId)
+	subnetZones := make(map[string]string, len(vNet.SubnetInfoList))
+	for _, sub := range vNet.SubnetInfoList {
+		subnetZones[sub.Name] = strings.TrimSpace(sub.Zone)
+	}
 	for i := range nodeGroups {
 		ng := &nodeGroups[i]
+		zone := subnetZones[strings.TrimSpace(ng.SubnetId)]
 		precheck, reviewErr := recommendation.PreflightCheckCspProvisioning(
-			ctx, ng.SpecId, ng.ImageId, ng.CspImageName, ng.RootDiskType,
+			ctx, ng.SpecId, ng.ImageId, ng.CspImageName, ng.RootDiskType, zone,
 		)
 		if reviewErr != nil {
 			log.Warn().Err(reviewErr).Msgf("preflight check failed for nodegroup %s (specId: %s, imageId: %s); proceeding with cached image",

@@ -1061,7 +1061,7 @@ export const DataTransferCenter: React.FC = () => {
         ...(excludePatterns.length > 0 ? { exclude: excludePatterns } : {})
       } : undefined;
 
-      // Step 2: Build Plaintext DataMigrationModel matching pkg/api/rest/controller/migration-data.go & transx specification
+      // Step 2: Build Plaintext DataMigrationModel matching pkg/api/rest/controller/migration_data.go & transx specification
       const trimmedSourcePreCmd = isSourceRemoteSsh ? sourcePreCmd.trim() : '';
       const trimmedDestinationPreCmd = isTargetRemoteSsh ? destinationPreCmd.trim() : '';
       const trimmedSourcePostCmd = isSourceRemoteSsh ? sourcePostCmd.trim() : '';

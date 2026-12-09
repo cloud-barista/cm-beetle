@@ -8,6 +8,7 @@ import (
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	"github.com/cloud-barista/cm-beetle/imdl/lineage"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
+	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/rs/zerolog/log"
 )
 
@@ -158,9 +159,6 @@ func RecommendGpuInfraCandidates(
 	var skeletonNodegroupList = make([]cloudmodel.CreateNodeGroupReq, 0, len(expandedNodes))
 	var deduplicatedSecurityGroupList = []cloudmodel.SecurityGroupReq{}
 
-	// Enforce safe minimum root disk for GPU nodes to hold model weights/checkpoints
-	const gpuMinRootDiskSizeGB = 100
-
 	firstSubnetId := ""
 	if len(skeletonVmInfra.TargetVNet.SubnetInfoList) > 0 {
 		firstSubnetId = skeletonVmInfra.TargetVNet.SubnetInfoList[0].Name
@@ -173,11 +171,7 @@ func RecommendGpuInfraCandidates(
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		minDisk := getCspMinRootDiskSizeGB(csp)
-		if hasGpu(node) && minDisk < gpuMinRootDiskSizeGB {
-			minDisk = gpuMinRootDiskSizeGB
-		}
-		rootDiskSize := max(int(node.RootDisk.TotalSize), minDisk)
+		rootDiskSize := int(node.RootDisk.TotalSize)
 
 		// Recommend security group for the node
 		recommendedSg, sgErr := RecommendSecurityGroup(ctx, csp, region, node)
@@ -283,6 +277,8 @@ func RecommendGpuInfraCandidates(
 
 		var candidateSpecList []cloudmodel.SpecInfo
 		var candidateImageList []cloudmodel.ImageInfo
+		var candidateDataDiskList []cloudmodel.DataDiskReq
+		diskWarnings := []string{}
 
 		for nodeIdx := range expandedNodes {
 			pairs := compatiblePairsForEachNode[nodeIdx]
@@ -300,19 +296,9 @@ func RecommendGpuInfraCandidates(
 			candidateNodeGroups[nodeIdx].SpecId = selectedPair.Spec.Id
 			candidateNodeGroups[nodeIdx].ImageId = selectedPair.Image.Id
 
-			// Resolve the latest CSP image name and confirm available system disk
-			precheck, reviewErr := PreflightCheckCspProvisioning(
-				ctx, selectedPair.Spec.Id, selectedPair.Image.Id, selectedPair.Image.CspImageName, "",
-			)
-			if reviewErr != nil {
-				log.Warn().Err(reviewErr).Msgf("preflight check failed for node %s; using cached image", expandedNodes[nodeIdx].MachineId)
-			} else {
-				if precheck.SuggestedSystemDisk != "" {
-					candidateNodeGroups[nodeIdx].RootDiskType = precheck.SuggestedSystemDisk
-				}
-				if precheck.ResolvedCspImageName != selectedPair.Image.CspImageName {
-					candidateNodeGroups[nodeIdx].CspImageName = precheck.ResolvedCspImageName
-				}
+			diskRes, diskErr := resolveAndApplyRootDisk(ctx, disk.DefaultCatalog(), &candidateNodeGroups[nodeIdx], expandedNodes[nodeIdx], selectedPair.Spec.Id, selectedPair.Image.Id, selectedPair.Image.OSType)
+			if diskErr != nil {
+				return nil, diskErr
 			}
 
 			candidateNodeGroups[nodeIdx].Description = fmt.Sprintf(
@@ -320,6 +306,19 @@ func RecommendGpuInfraCandidates(
 				skeletonNodegroupList[nodeIdx].Description,
 				matchRateVec.FormatMatchRateSummary(),
 			)
+			if diskRes.Clamped && diskRes.Warning != "" {
+				candidateNodeGroups[nodeIdx].Description += " | " + diskRes.Warning
+				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", expandedNodes[nodeIdx].MachineId, diskRes.Warning))
+			}
+			ddReqs, ddWarnings, ddErr := resolveAndAttachNodeGroupDataDisks(ctx, disk.DefaultCatalog(), &candidateNodeGroups[nodeIdx], expandedNodes[nodeIdx], selectedPair.Spec.Id, selectedPair.Image.OSType)
+			if ddErr != nil {
+				return nil, ddErr
+			}
+			candidateDataDiskList = append(candidateDataDiskList, ddReqs...)
+			for _, w := range ddWarnings {
+				candidateNodeGroups[nodeIdx].Description += " | " + w
+				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", expandedNodes[nodeIdx].MachineId, w))
+			}
 
 			// Deduplicate spec list in candidate
 			specFound := false
@@ -347,16 +346,19 @@ func RecommendGpuInfraCandidates(
 		}
 
 		syntheticInfra := onpremmodel.OnpremInfra{Nodes: expandedNodes}
-		overallStatus, overallStatusDesc, summary := calculateCandidateMatchRateWithDetails(
-			csp, candidateNodeGroups, syntheticInfra, candidateSpecList, candidateImageList, minMatchRate,
-		)
-
 		candidate := skeletonVmInfra
 		candidate.TargetInfra.NodeGroups = candidateNodeGroups
 		candidate.TargetSpecList = candidateSpecList
 		candidate.TargetOsImageList = candidateImageList
-		candidate.Status = overallStatus
+		candidate.TargetDataDiskList = candidateDataDiskList
 		alignCandidateSubnetsWithSpecZones(&candidate)
+		assignDisjointZoneSubnets(&candidate)
+		applyCandidatePreflightChecks(ctx, &candidate, PreflightCheckCspProvisioning)
+
+		overallStatus, overallStatusDesc, summary := calculateCandidateMatchRateWithDetails(
+			csp, candidate.TargetInfra.NodeGroups, syntheticInfra, candidateSpecList, candidateImageList, minMatchRate,
+		)
+		candidate.Status = overallStatus
 		// Skip duplicate candidate if all node groups match an existing candidate
 		if isDuplicateInfraCandidate(recommendedVmInfraCandidates, candidate) {
 			log.Debug().Int("candidateIndex", candidateIdx).Msg("skipping duplicate candidate infrastructure")
@@ -372,6 +374,9 @@ func RecommendGpuInfraCandidates(
 			summary.AvgMatchRate,
 			overallStatusDesc,
 		)
+		if len(diskWarnings) > 0 {
+			candidate.Description += fmt.Sprintf(" | Disk notices: %s", strings.Join(diskWarnings, "; "))
+		}
 
 		recommendedVmInfraCandidates = append(recommendedVmInfraCandidates, candidate)
 	}

@@ -101,6 +101,7 @@ clean: ## Remove previous build
 	@rm -f api/docs.go api/swagger.*
 	@cd cmd/$(MODULE_NAME) && $(GO) clean
 	@cd cmd/test-cli/infra && $(GO) clean
+	@cd cmd/test-cli/infra-with-data-disk && $(GO) clean
 	@cd cmd/test-cli/infra-with-nlb && $(GO) clean
 	@cd cmd/test-cli/object-storage && $(GO) clean
 	@cd cmd/test-cli/data && $(GO) clean
@@ -137,6 +138,22 @@ test-infra-with-nlb: ## Run the infra-with-nlb migration test CLI for all CSP-Re
 		echo "Created testconf/test-config.yaml from template. Edit it before running."; \
 	fi
 	@cd cmd/test-cli/infra-with-nlb && $(GO) run main.go -config testconf/test-config.yaml
+
+test-infra-with-data-disk-readonly: ## Run Stage 0 read-only disk checks across all configured CSPs
+	@echo "Running infra-with-data-disk read-only checks..."
+	@if [ ! -f cmd/test-cli/infra-with-data-disk/testconf/test-config.yaml ]; then \
+		cp cmd/test-cli/infra-with-data-disk/testconf/template-test-config.yaml cmd/test-cli/infra-with-data-disk/testconf/test-config.yaml; \
+		echo "Created testconf/test-config.yaml from template."; \
+	fi
+	@cd cmd/test-cli/infra-with-data-disk && $(GO) run . -config testconf/test-config.yaml -readonly -all
+
+test-infra-with-data-disk: ## Run the infra-with-data-disk migration E2E test CLI
+	@echo "Running infra-with-data-disk migration test CLI..."
+	@if [ ! -f cmd/test-cli/infra-with-data-disk/testconf/test-config.yaml ]; then \
+		cp cmd/test-cli/infra-with-data-disk/testconf/template-test-config.yaml cmd/test-cli/infra-with-data-disk/testconf/test-config.yaml; \
+		echo "Created testconf/test-config.yaml from template. Edit it before running."; \
+	fi
+	@cd cmd/test-cli/infra-with-data-disk && $(GO) run . -config testconf/test-config.yaml
 
 test-os: ## Run the object storage migration test CLI for all CSP-Region pairs
 	@echo "Running object storage migration test CLI..."

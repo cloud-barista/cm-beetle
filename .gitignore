@@ -37,6 +37,11 @@ cmd/test-cli/infra/testconf/test-config.yaml
 cmd/test-cli/infra-with-nlb/test-infra-with-nlb
 cmd/test-cli/infra-with-nlb/testconf/auth-config.json
 cmd/test-cli/infra-with-nlb/testconf/test-config.yaml
+cmd/test-cli/infra-with-data-disk/test-infra-with-data-disk
+cmd/test-cli/infra-with-data-disk/testconf/auth-config.json
+cmd/test-cli/infra-with-data-disk/testconf/test-config.yaml
+cmd/test-cli/infra-with-data-disk/log/
+cmd/test-cli/infra-with-data-disk/testresult/
 cmd/test-cli/object-storage/test-os
 cmd/test-cli/object-storage/testconf/auth-config.json
 cmd/test-cli/object-storage/testconf/test-config.yaml

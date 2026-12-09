@@ -13,6 +13,7 @@ import (
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
 	"github.com/cloud-barista/cm-beetle/pkg/api/rest/model"
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
+	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/labstack/echo/v4"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,6 +21,7 @@ import (
 
 func setupControllerMockTumblebug(t *testing.T) {
 	t.Helper()
+	disk.ClearDefaultCatalogCache()
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -123,6 +125,31 @@ func setupControllerMockTumblebug(t *testing.T) {
 				},
 				SuggestedSystemDisk: "gp3",
 			})
+		case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/ns/system/resources/spec/") && strings.HasSuffix(r.URL.Path, "/diskOptions"):
+			specId := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/ns/system/resources/spec/"), "/diskOptions")
+			_ = json.NewEncoder(w).Encode(tbmodel.SpecDiskOptionsResponse{
+				SpecId:       specId,
+				ProviderName: "aws",
+				DiskCSPSupportInfo: tbmodel.DiskCSPSupportInfo{
+					Supported:           true,
+					RootDiskSelectable:  true,
+					DataDiskSelectable:  true,
+					DefaultRootDiskType: "gp3",
+					DefaultDataDiskType: "gp3",
+					DiskTypes: []tbmodel.DiskTypeInfo{
+						{
+							DiskType:  "gp3",
+							Available: true,
+							DiskTypeRule: tbmodel.DiskTypeRule{
+								RootDisk:       true,
+								DataDisk:       true,
+								RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 8, Max: 65536},
+								DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 1, Max: 65536},
+							},
+						},
+					},
+				},
+			})
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -134,6 +161,7 @@ func setupControllerMockTumblebug(t *testing.T) {
 		Password: "default",
 	}))
 	t.Cleanup(func() {
+		disk.ClearDefaultCatalogCache()
 		restore()
 		srv.Close()
 	})

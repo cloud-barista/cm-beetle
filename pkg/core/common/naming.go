@@ -100,6 +100,7 @@ func DeepCopyRecommendedInfra(infra cloudmodel.RecommendedInfra) cloudmodel.Reco
 	}
 
 	result.TargetNlbList = slices.Clone(infra.TargetNlbList)
+	result.TargetDataDiskList = slices.Clone(infra.TargetDataDiskList)
 
 	result.TargetK8sCluster.SubnetIds = slices.Clone(infra.TargetK8sCluster.SubnetIds)
 	result.TargetK8sCluster.SecurityGroupIds = slices.Clone(infra.TargetK8sCluster.SecurityGroupIds)
@@ -159,7 +160,16 @@ func ApplyNameSeed(infra cloudmodel.RecommendedInfra, seed string) cloudmodel.Re
 		}
 	}
 
-	// 5. Update Infra, NodeGroups, and PostScript
+	// 5. Update DataDisks before NodeGroups so only TargetDataDiskList IDs get seeded (external IDs stay intact)
+	targetDiskNames := make(map[string]bool, len(result.TargetDataDiskList))
+	for i, dd := range result.TargetDataDiskList {
+		if dd.Name != "" {
+			targetDiskNames[dd.Name] = true
+			result.TargetDataDiskList[i].Name = ComposeName(dd.Name, seed)
+		}
+	}
+
+	// 6. Update Infra, NodeGroups, and PostScript
 	result.TargetInfra.Name = ComposeName(infra.TargetInfra.Name, seed)
 	for i, ng := range result.TargetInfra.NodeGroups {
 		result.TargetInfra.NodeGroups[i].Name = ComposeName(ng.Name, seed)
@@ -172,6 +182,11 @@ func ApplyNameSeed(infra cloudmodel.RecommendedInfra, seed string) cloudmodel.Re
 		for j, sgId := range ng.SecurityGroupIds {
 			result.TargetInfra.NodeGroups[i].SecurityGroupIds[j] = ComposeName(sgId, seed)
 		}
+		for j, ddId := range ng.DataDiskIds {
+			if targetDiskNames[ddId] {
+				result.TargetInfra.NodeGroups[i].DataDiskIds[j] = ComposeName(ddId, seed)
+			}
+		}
 	}
 	if result.TargetInfra.PostScript != nil {
 		for i, phase := range result.TargetInfra.PostScript.Phases {
@@ -179,7 +194,7 @@ func ApplyNameSeed(infra cloudmodel.RecommendedInfra, seed string) cloudmodel.Re
 		}
 	}
 
-	// 6. Update NLB target group NodeGroupId references
+	// 7. Update NLB target group NodeGroupId references
 	for i, nlb := range result.TargetNlbList {
 		result.TargetNlbList[i].TargetGroup.NodeGroupId = ComposeName(nlb.TargetGroup.NodeGroupId, seed)
 	}
@@ -195,6 +210,7 @@ const (
 	ResourceTypeSshKey        = "sshKey"
 	ResourceTypeSecurityGroup = "securityGroup"
 	ResourceTypeInfra         = "infra"
+	ResourceTypeDataDisk      = "dataDisk"
 )
 
 // PropagateNameChange updates a specific resource's name in the model and propagates
@@ -301,6 +317,22 @@ func PropagateNameChange(infra cloudmodel.RecommendedInfra, resourceType, oldNam
 		if result.TargetInfra.Name == oldName {
 			result.TargetInfra.Name = newName
 		}
+
+	case ResourceTypeDataDisk:
+		// 1. Rename the DataDisk itself
+		for i := range result.TargetDataDiskList {
+			if result.TargetDataDiskList[i].Name == oldName {
+				result.TargetDataDiskList[i].Name = newName
+			}
+		}
+		// 2. Propagate to NodeGroup DataDiskIds
+		for i, ng := range result.TargetInfra.NodeGroups {
+			for j, ddId := range ng.DataDiskIds {
+				if ddId == oldName {
+					result.TargetInfra.NodeGroups[i].DataDiskIds[j] = newName
+				}
+			}
+		}
 	}
 
 	return result
@@ -372,6 +404,18 @@ func ValidateComposedNames(infra cloudmodel.RecommendedInfra) (bool, string) {
 		if ok, detail := IsValidName(sg.Name); !ok {
 			return false, fmt.Sprintf("Security Group name [%s]: %s", sg.Name, detail)
 		}
+	}
+
+	// Check DataDisks
+	seenDataDisks := make(map[string]bool, len(infra.TargetDataDiskList))
+	for _, dd := range infra.TargetDataDiskList {
+		if ok, detail := IsValidName(dd.Name); !ok {
+			return false, fmt.Sprintf("DataDisk name [%s]: %s", dd.Name, detail)
+		}
+		if seenDataDisks[dd.Name] {
+			return false, fmt.Sprintf("duplicate DataDisk name [%s]", dd.Name)
+		}
+		seenDataDisks[dd.Name] = true
 	}
 
 	// Check Infra and NodeGroups

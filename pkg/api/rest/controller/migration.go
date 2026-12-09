@@ -411,10 +411,12 @@ func GetInfra(c echo.Context) error {
 // @Param nsId path string true "Namespace ID" default(mig01)
 // @Param infraId path string true "Migrated Cloud Infrastructure ID (the actual ID returned by the migration API; includes NameSeed prefix if used, e.g., 'test-infra101')"
 // @Param option query string false "Option for deletion" Enums(terminate,force) default(terminate)
+// @Param deleteDataDisks query bool false "Whether to delete attached DataDisks after Infra deletion (default: false preserves/detaches DataDisks)" default(false)
 // @Param X-Request-Id header string false "Unique request ID (auto-generated if not provided). Used for tracking request status and correlating logs."
 // @Param Prefer header string false "Set to 'respond-async' to run this deletion asynchronously (RFC 7240)" Enums(respond-async)
 // @Success 200 {object} model.ApiResponse[any] "The result of deleting the migrated multi-cloud infrastructure"
 // @Success 202 {object} model.ApiResponse[model.AsyncJobResponse] "Deletion started asynchronously - use GET /request/{reqId} to check status"
+// @Failure 400 {object} model.ApiResponse[any]
 // @Failure 404 {object} model.ApiResponse[any]
 // @Failure 500 {object} model.ApiResponse[any]
 // @Failure 503 {object} model.ApiResponse[any] "Too many concurrent async jobs, or no pacing slot within the 30 s wait budget; retry after the seconds given in Retry-After"
@@ -444,10 +446,25 @@ func DeleteInfra(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
 	}
 
+	deleteDataDisks := false
+	rawDeleteDisks := strings.TrimSpace(c.QueryParam("deleteDataDisks"))
+	if rawDeleteDisks != "" {
+		switch strings.ToLower(rawDeleteDisks) {
+		case "true":
+			deleteDataDisks = true
+		case "false":
+			deleteDataDisks = false
+		default:
+			err := fmt.Errorf("invalid request, deleteDataDisks must be 'true' or 'false' (got: %s)", rawDeleteDisks)
+			log.Warn().Msg(err.Error())
+			return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
+		}
+	}
+
 	if preferRespondAsync(c) {
 		reqID := c.Request().Header.Get(echo.HeaderXRequestID)
 		started := common.RunAsync(c.Request().Context(), reqID, func(ctx context.Context) (common.SimpleMsg, error) {
-			return migration.DeleteInfra(ctx, nsId, infraId, option)
+			return migration.DeleteInfra(ctx, nsId, infraId, option, deleteDataDisks)
 		})
 		if !started {
 			c.Response().Header().Set("Retry-After", "5")
@@ -465,7 +482,7 @@ func DeleteInfra(c echo.Context) error {
 	}
 
 	// [Process]
-	retMsg, err := migration.DeleteInfra(c.Request().Context(), nsId, infraId, option)
+	retMsg, err := migration.DeleteInfra(c.Request().Context(), nsId, infraId, option, deleteDataDisks)
 
 	if err != nil {
 		// Pacer backpressure, not a server error; the pacer already logged it as a warning.
@@ -575,7 +592,7 @@ func CheckSSHReady(c echo.Context) error {
 	// [Process] Perform SSH readiness check
 	log.Info().Msgf("Performing SSH readiness check (nsId: %s, infraId: %s)", nsId, infraId)
 
-	// sshCheckMinInterval (ssh-check-cooldown.go) mirrors checkTimeout; change both together.
+	// sshCheckMinInterval (ssh_check_cooldown.go) mirrors checkTimeout; change both together.
 	const checkTimeout = 30 * time.Second
 	const checkInterval = 10 * time.Second
 

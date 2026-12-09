@@ -101,7 +101,7 @@ type TumblebugApiConfig struct {
 // can pace its own calls to stay under it. This is not TB's global limit: TB caps those routes far
 // more tightly. TB applies it per client IP, so it governs the whole Beetle process. State TB's
 // actual limit in RequestsPerSec; Beetle subtracts its own margin. MaxWaitSec is how long a call
-// may wait for a slot before giving up with 503. See pkg/client/tumblebug/call-pacer.go.
+// may wait for a slot before giving up with 503. See pkg/client/tumblebug/call_pacer.go.
 type RetrievalConfig struct {
 	RequestsPerSec float64 `mapstructure:"requests_per_sec"`
 	MaxWaitSec     int     `mapstructure:"max_wait_sec"`

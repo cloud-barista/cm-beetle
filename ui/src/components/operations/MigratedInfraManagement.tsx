@@ -10,6 +10,7 @@ import { resolveTargetNodeLineage, parseDiscreteTcpPorts } from '../../utils/nod
 import { isBuiltInSampleModel } from '../../utils/modelFormat';
 import { CheckSSHReadyResponse } from '../../types/migration';
 import { ObjectDirectoryTree } from '../storage/ObjectDirectoryTree';
+import { DataDiskManagerPanel } from './DataDiskManagerPanel';
 import { 
   Server, 
   Trash2, 
@@ -262,6 +263,7 @@ export const MigratedInfraManagement: React.FC = () => {
   const [copiedIp, setCopiedIp] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleteDataDisks, setDeleteDataDisks] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [deleteSuccessMsg, setDeleteSuccessMsg] = useState('');
@@ -277,7 +279,7 @@ export const MigratedInfraManagement: React.FC = () => {
   const [isLoadingIds, setIsLoadingIds] = useState(false);
   const [selectedInfraId, setSelectedInfraId] = useState<string>('');
   const [catalogViewMode, setCatalogViewMode] = useState<'grid' | 'table'>('grid');
-  const [activeSubTab, setActiveSubTab] = useState<'vms' | 'vnets' | 'sgs' | 'ssh' | 'nlb'>('vms');
+  const [activeSubTab, setActiveSubTab] = useState<'vms' | 'vnets' | 'sgs' | 'ssh' | 'nlb' | 'disks'>('vms');
   const [overviewCategory, setOverviewCategory] = useState<'infra' | 'storage'>('infra');
 
   const [migratedStorages, setMigratedStorages] = useState<any[]>([]);
@@ -787,11 +789,12 @@ export const MigratedInfraManagement: React.FC = () => {
 
       // Step 2: Delete base infrastructure (MCI/VMs, SGs, VNets) via flat API
       setDeleteStage('deleting-infra');
-      const res = await beetleApi.deleteMigratedInfra(ns, targetInfraId, 'terminate', true);
+      const res = await beetleApi.deleteMigratedInfra(ns, targetInfraId, 'terminate', true, deleteDataDisks);
 
       if (res.success) {
         setShowDeleteConfirm(false);
         setDeleteConfirmText('');
+        setDeleteDataDisks(false);
         setDeleteStage('idle');
 
         if (res.reqId) {
@@ -1796,6 +1799,20 @@ export const MigratedInfraManagement: React.FC = () => {
                   <Radio className="w-4 h-4" />
                   <span>5. Managed NLB</span>
                 </button>
+
+                {/* 6. Data Disks */}
+                <button
+                  type="button"
+                  onClick={() => setActiveSubTab('disks')}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold font-mono transition flex items-center gap-2 cursor-pointer ${
+                    activeSubTab === 'disks'
+                      ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
+                      : 'text-text-muted hover:text-text-main hover:bg-bg-panel'
+                  }`}
+                >
+                  <HardDrive className="w-4 h-4" />
+                  <span>6. Data Disks</span>
+                </button>
               </div>
 
               <span className="text-xs text-emerald-500 font-bold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20 uppercase font-mono shrink-0">
@@ -2190,6 +2207,24 @@ export const MigratedInfraManagement: React.FC = () => {
                 </div>
               );
             })()}
+
+            {/* Sub-Tab 6: Data Disks */}
+            {activeSubTab === 'disks' && (
+              <DataDiskManagerPanel
+                nsId={namespaceId || 'mig01'}
+                infraId={selectedInfraId || ''}
+                nodes={(loadedInfraDetail?.node && loadedInfraDetail.node.length > 0
+                  ? loadedInfraDetail.node
+                  : activeNodes
+                ).map((n: any) => ({
+                  id: n.id || n.name,
+                  name: n.name || n.id,
+                  zone: n.region?.zone || '',
+                  dataDiskIds: Array.isArray(n.dataDiskIds) ? n.dataDiskIds : [],
+                }))}
+                onDataChanged={() => handleLoadInfraDetail(selectedInfraId)}
+              />
+            )}
           </div>
 
           {/* Post-Migration Report & Target Summary Viewer (Multi-Format HTML / MD / JSON) */}
@@ -2783,6 +2818,23 @@ export const MigratedInfraManagement: React.FC = () => {
               </div>
             )}
 
+            <div className="flex items-start gap-2.5 p-3 bg-bg-panel/60 border border-border-main/50 rounded-xl">
+              <input
+                id="delete-attached-data-disks"
+                type="checkbox"
+                checked={deleteDataDisks}
+                onChange={(e) => setDeleteDataDisks(e.target.checked)}
+                disabled={isDeleting}
+                className="mt-0.5 rounded border-border-main text-emerald-500 focus:ring-emerald-500 cursor-pointer"
+              />
+              <label htmlFor="delete-attached-data-disks" className="text-sm text-text-main cursor-pointer leading-snug">
+                <span className="font-bold block">Delete attached Data Disks</span>
+                <span className="text-xs font-normal text-text-muted">
+                  Leave unchecked (default) to preserve and detach Data Disks after VM teardown.
+                </span>
+              </label>
+            </div>
+
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-text-muted">
                 To confirm, type <span className="font-mono bg-bg-panel px-1 py-0.5 rounded text-text-main">{selectedInfraId}</span> in the box below:
@@ -2805,7 +2857,10 @@ export const MigratedInfraManagement: React.FC = () => {
 
             <div className="flex justify-end gap-3 pt-2">
               <button
-                onClick={() => setShowDeleteConfirm(false)}
+                onClick={() => {
+                  setShowDeleteConfirm(false);
+                  setDeleteDataDisks(false);
+                }}
                 disabled={isDeleting}
                 className="px-4 py-2 bg-bg-panel border border-border-main text-text-main rounded-xl text-sm font-semibold hover:bg-bg-input transition cursor-pointer"
               >

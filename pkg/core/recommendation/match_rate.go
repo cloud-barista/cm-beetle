@@ -106,13 +106,16 @@ type InfraMatchRateSummary struct {
 	TotalVMs       int
 }
 
-// CandidateCostSummary aggregates estimated hourly compute cost and VM/NLB counts for a candidate.
+// CandidateCostSummary aggregates estimated hourly compute cost and VM/disk/NLB counts for a candidate.
 type CandidateCostSummary struct {
 	TotalHourlyCostUSD float64 `json:"totalHourlyCostUsd"`
 	GpuVmCount         int     `json:"gpuVmCount"`
 	CpuVmCount         int     `json:"cpuVmCount"`
 	TotalVmCount       int     `json:"totalVmCount"`
 	NlbCount           int     `json:"nlbCount"`
+	TotalRootDiskGB    int     `json:"totalRootDiskGb"`
+	TotalDataDiskGB    int     `json:"totalDataDiskGb"`
+	DataDiskCount      int     `json:"dataDiskCount"`
 }
 
 // CalculateCandidateHourlyCost computes total hourly VM cost and resource counts for a candidate.
@@ -120,6 +123,12 @@ func CalculateCandidateHourlyCost(candidate cloudmodel.RecommendedInfra) Candida
 	specById := make(map[string]cloudmodel.SpecInfo, len(candidate.TargetSpecList))
 	for _, s := range candidate.TargetSpecList {
 		specById[s.Id] = s
+	}
+	diskByName := make(map[string]cloudmodel.DataDiskReq, len(candidate.TargetDataDiskList))
+	for _, d := range candidate.TargetDataDiskList {
+		if d.Name != "" {
+			diskByName[d.Name] = d
+		}
 	}
 	summary := CandidateCostSummary{
 		NlbCount: len(candidate.TargetNlbList),
@@ -138,6 +147,17 @@ func CalculateCandidateHourlyCost(candidate cloudmodel.RecommendedInfra) Candida
 				summary.GpuVmCount += size
 			} else {
 				summary.CpuVmCount += size
+			}
+		}
+		if ng.RootDiskSize > 0 {
+			summary.TotalRootDiskGB += ng.RootDiskSize * size
+		}
+		for _, id := range ng.DataDiskIds {
+			if d, ok := diskByName[id]; ok {
+				summary.DataDiskCount += size
+				if d.DiskSize > 0 {
+					summary.TotalDataDiskGB += d.DiskSize * size
+				}
 			}
 		}
 	}

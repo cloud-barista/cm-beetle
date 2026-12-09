@@ -360,6 +360,10 @@ func RunServer(port string) {
 	// Recommendation API for NLB-aware infrastructure (infraWithNlb)
 	gRecommendation.POST("/infraWithNlb", controller.RecommendInfraWithNlbCandidates)
 
+	// Recommendation APIs for CSP disk support and spec disk options
+	gRecommendation.GET("/disk/support", controller.GetDiskSupport)
+	gRecommendation.GET("/disk/specs/:specId/options", controller.GetSpecDiskOptions)
+
 	/*
 	 * API group for managed middleware recommendation
 	 */
@@ -441,6 +445,16 @@ func RunServer(port string) {
 	gMigration.DELETE("/ns/:nsId/resources/sshKey/:sshKeyId", controller.DeleteMigratedSSHKey)
 	gMigration.DELETE("/ns/:nsId/resources/sshKey", controller.DeleteMigratedSSHKeys)
 
+	// APIs for the DataDisk resources and Node DataDisk attachment
+	gMigration.POST("/ns/:nsId/resources/dataDisk", controller.CreateDataDisk)
+	gMigration.GET("/ns/:nsId/resources/dataDisk", controller.ListDataDisks)
+	gMigration.GET("/ns/:nsId/resources/dataDisk/:dataDiskId", controller.GetDataDisk)
+	gMigration.PUT("/ns/:nsId/resources/dataDisk/:dataDiskId", controller.UpsizeDataDisk)
+	gMigration.DELETE("/ns/:nsId/resources/dataDisk/:dataDiskId", controller.DeleteDataDisk)
+	gMigration.GET("/ns/:nsId/infra/:infraId/node/:nodeId/dataDisk", controller.ListAvailableNodeDataDisks)
+	gMigration.POST("/ns/:nsId/infra/:infraId/node/:nodeId/dataDisk", controller.ProvisionNodeDataDisk)
+	gMigration.PUT("/ns/:nsId/infra/:infraId/node/:nodeId/dataDisk", controller.AttachDetachNodeDataDisk)
+
 	// APIs for data migration
 	// - GET /data/encryptionKey: Get one-time public key for encrypting sensitive fields
 	// - POST /data: Migrate data (supports plaintext or encrypted requests)
@@ -451,7 +465,7 @@ func RunServer(port string) {
 	gMigration.POST("/data/test/encrypt", controller.TestEncryptData)
 	gMigration.POST("/data/test/decrypt", controller.TestDecryptData)
 
-	// Test-only client helper APIs (isolated in controller/test-client-helper.go; non-production)
+	// Test-only client helper APIs (isolated in controller/test_client_helper.go; non-production)
 	gMigration.GET("/security/publicKey", controller.GetSecurityPublicKey)
 
 	/*
@@ -515,6 +529,7 @@ func RunServer(port string) {
 
 	// Summary APIs for source infrastructure
 	gSummary.POST("/source", controller.GenerateSourceInfraSummary)
+	gSummary.POST("/source/dependencies", controller.AnalyzeSourceDependencies)
 
 	// Start API server
 	selfEndpoint := config.Beetle.Self.Endpoint

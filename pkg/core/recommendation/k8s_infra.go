@@ -27,6 +27,7 @@ import (
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
+	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/cloud-barista/cm-beetle/pkg/csp"
 	"github.com/rs/zerolog/log"
 )
@@ -1231,11 +1232,14 @@ func buildK8sNodeGroupReq(profile targetProfile, name string, g nodeGroupAccum) 
 	}
 
 	// Raise a known disk size to the CSP minimum (e.g. NCP NKS KVM: 100GB); 0 keeps the CSP default.
-	notes := g.notes
-	if rootDiskSize > 0 && rootDiskSize < profile.rootDiskSizeMinGB {
-		notes = append(append([]string{}, g.notes...), fmt.Sprintf(
-			"Root disk raised from %dGB to the %s minimum of %dGB.", rootDiskSize, provider, profile.rootDiskSizeMinGB))
-		rootDiskSize = profile.rootDiskSizeMinGB
+	notes := append([]string{}, g.notes...)
+	if rootDiskSize > 0 && profile.rootDiskSizeMinGB > 0 {
+		aligned := disk.AlignDiskSize(rootDiskSize, nil, profile.rootDiskSizeMinGB)
+		if aligned.RaisedFromGB > 0 {
+			notes = append(notes, fmt.Sprintf(
+				"Root disk raised from %dGB to the %s minimum of %dGB.", aligned.RaisedFromGB, provider, aligned.SizeGB))
+			rootDiskSize = aligned.SizeGB
+		}
 	}
 
 	// Apply CSP-specific node group sizing rules when autoscaling is off.

@@ -282,3 +282,51 @@ func TestAnalyzeResourceChangesZeroSourceDenominators(t *testing.T) {
 		t.Fatalf("json.Marshal(changes) failed on zero source denominators: %v", err)
 	}
 }
+
+func TestBuildMigrationMappings_ActualRootAndDataDisks(t *testing.T) {
+	sourceSummary := &summary.SourceInfraSummary{
+		ComputeResources: summary.SourceSummaryComputeResources{
+			Servers: []summary.SourceServerInfo{
+				{
+					Hostname:  "db-01",
+					MachineId: "m-db-01",
+					CPU:       summary.SourceCPUInfo{Cores: 4},
+					Memory:    summary.SourceMemoryInfo{TotalGB: 16},
+					Disk:      summary.SourceDiskInfo{TotalGB: 250, Type: "SSD"},
+				},
+			},
+		},
+	}
+	targetSummary := &summary.TargetInfraSummary{
+		ComputeResources: summary.SummaryComputeResources{
+			Vms: []summary.SummaryVmInfo{
+				{
+					Name:            "ng-db-01-1",
+					Status:          "Running",
+					RootDiskType:    "gp3",
+					RootDiskSize:    80,
+					DataDiskIds:     []string{"ng-db-01-dd-1"},
+					TotalDataDiskGB: 200,
+					Spec:            summary.SummaryVmSpecInfo{Name: "m6i.xlarge", VCpus: 4, MemoryGiB: 16},
+					Label:           map[string]string{"cm-source-machine-ids": "m-db-01"},
+				},
+			},
+		},
+	}
+
+	mappings := buildMigrationMappings(sourceSummary, targetSummary)
+	if len(mappings) != 1 {
+		t.Fatalf("expected 1 mapping, got %d", len(mappings))
+	}
+	m := mappings[0]
+	if m.TargetVM.RootDiskGB != 80 || m.TargetVM.RootDiskType != "gp3" {
+		t.Fatalf("unexpected target root disk: %+v", m.TargetVM)
+	}
+	if m.TargetVM.DataDiskCount != 1 || m.TargetVM.DataDiskTotalGB != 200 {
+		t.Fatalf("unexpected target data disk totals: %+v", m.TargetVM)
+	}
+	if !strings.Contains(m.ResourceChanges.StorageChange.TargetValue, "280 GB") {
+		t.Fatalf("expected combined 280 GB target value, got %q", m.ResourceChanges.StorageChange.TargetValue)
+	}
+}
+

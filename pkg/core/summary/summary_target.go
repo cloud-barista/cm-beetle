@@ -354,17 +354,51 @@ func collectComputeResources(ctx context.Context, nsId string, infraInfo *tbmode
 		resources.Images = append(resources.Images, imageWithUsage)
 	}
 
+	// Fetch DataDisk sizes once if any node attaches dataDisks
+	diskSizeById := make(map[string]int)
+	hasDataDisks := false
+	for _, node := range infraInfo.Node {
+		if len(node.DataDiskIds) > 0 {
+			hasDataDisks = true
+			break
+		}
+	}
+	if hasDataDisks {
+		disks, err := tbclient.NewSession().SetContext(ctx).ReadAllDataDisk(nsId)
+		if err != nil {
+			log.Warn().Err(err).Msgf("Failed to read DataDisk list for namespace '%s'; totalDataDiskGb omitted", nsId)
+		} else {
+			for _, d := range disks {
+				diskSizeById[d.Id] = d.DiskSize
+				if d.Name != "" {
+					if _, exists := diskSizeById[d.Name]; !exists {
+						diskSizeById[d.Name] = d.DiskSize
+					}
+				}
+			}
+		}
+	}
+
 	// Build Node list for report
 	for _, node := range infraInfo.Node {
 		spec := specMap[node.SpecId]
 		image := imageMap[node.ImageId]
 
+		totalDataDiskGB := 0
+		for _, ddId := range node.DataDiskIds {
+			totalDataDiskGB += diskSizeById[ddId]
+		}
+
 		reportVm := SummaryVmInfo{
-			Id:          node.Id,
-			Name:        node.Name,
-			NodeGroupId: node.NodeGroupId,
-			CspVmId:     node.CspResourceId,
-			Status:  node.Status,
+			Id:              node.Id,
+			Name:            node.Name,
+			NodeGroupId:     node.NodeGroupId,
+			CspVmId:         node.CspResourceId,
+			Status:          node.Status,
+			RootDiskType:    node.RootDiskType,
+			RootDiskSize:    node.RootDiskSize,
+			DataDiskIds:     node.DataDiskIds,
+			TotalDataDiskGB: totalDataDiskGB,
 			Spec: SummaryVmSpecInfo{
 				Name:                extractShortSpecName(node.CspSpecName),
 				VCpus:               getSpecVCpus(spec),

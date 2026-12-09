@@ -793,10 +793,11 @@ func extractSourceOSInfoDetailed(vm summary.SummaryVmInfo, sourceDetails *summar
 
 // formatVmSpecInfo formats VM spec information for display
 func formatVmSpecInfo(vm summary.SummaryVmInfo) string {
-	// Assuming Root Disk size is 50GB by default (this should be retrieved from actual VM data if available)
-	rootDiskGB := 50
 	base := fmt.Sprintf("**Spec ID:** %s<br>**vCPUs:** %d<br>**Memory:** %.1f GB<br>**Root Disk:** %d GB",
-		vm.Spec.Name, vm.Spec.VCpus, vm.Spec.MemoryGiB, rootDiskGB)
+		vm.Spec.Name, vm.Spec.VCpus, vm.Spec.MemoryGiB, vm.RootDiskSize)
+	if vm.TotalDataDiskGB > 0 || len(vm.DataDiskIds) > 0 {
+		base = fmt.Sprintf("%s<br>**Data Disks:** %d (%d GB)", base, len(vm.DataDiskIds), vm.TotalDataDiskGB)
+	}
 	if vm.Spec.AcceleratorCount > 0 {
 		gpuDesc := formatTargetGPUSummary(vm.Spec)
 		return fmt.Sprintf("%s<br>**GPU:** %s", base, gpuDesc)
@@ -960,12 +961,16 @@ func writeMigrationMappings(md *strings.Builder, mappings []SourceTargetMapping)
 			mapping.TargetVM.MemoryGB,
 			formatResourceChangeFloat(mapping.SourceServer.MemoryGB, int(mapping.TargetVM.MemoryGB))))
 
-		md.WriteString(fmt.Sprintf("| **Storage** | %d GB (%s) | %d GB (%s) | %s |\n",
+		targetTotalStorage := mapping.TargetVM.RootDiskGB + mapping.TargetVM.DataDiskTotalGB
+		targetStorageCell := fmt.Sprintf("%d GB (%s)", mapping.TargetVM.RootDiskGB, formatIfEmpty(mapping.TargetVM.RootDiskType, "N/A"))
+		if mapping.TargetVM.DataDiskTotalGB > 0 {
+			targetStorageCell = fmt.Sprintf("%d GB (root %s, +%d GB data)", targetTotalStorage, formatIfEmpty(mapping.TargetVM.RootDiskType, "N/A"), mapping.TargetVM.DataDiskTotalGB)
+		}
+		md.WriteString(fmt.Sprintf("| **Storage** | %d GB (%s) | %s | %s |\n",
 			mapping.SourceServer.DiskGB,
 			formatIfEmpty(mapping.SourceServer.DiskType, "N/A"),
-			mapping.TargetVM.RootDiskGB,
-			formatIfEmpty(mapping.TargetVM.RootDiskType, "N/A"),
-			formatResourceChange(mapping.SourceServer.DiskGB, mapping.TargetVM.RootDiskGB)))
+			targetStorageCell,
+			formatResourceChange(mapping.SourceServer.DiskGB, targetTotalStorage)))
 
 		// Network
 		md.WriteString(fmt.Sprintf("| **Network** | %s | %s (Public)<br>%s (Private) | IP assigned |\n",

@@ -18,6 +18,7 @@ type RecommendedInfra struct {
 	TargetSpecList          []SpecInfo         `json:"targetSpecList"`
 	TargetOsImageList       []ImageInfo        `json:"targetOsImageList"`
 	TargetSecurityGroupList []SecurityGroupReq `json:"targetSecurityGroupList"`
+	TargetDataDiskList      []DataDiskReq      `json:"targetDataDiskList,omitempty"`
 	TargetNlbList           []NlbReq           `json:"targetNlbList,omitempty"`
 
 	TargetK8sCluster K8sClusterReq `json:"targetK8sCluster,omitempty"`

@@ -23,11 +23,12 @@ import {
   resolveModelStageKind,
 } from '../../utils/modelFormat';
 import { beetleApi } from '../../api/client';
+import { analyzeSourceDependenciesLocal } from '../../utils/dependencyAnalysis';
 import {
   RefreshCw, ChevronDown, ChevronUp, Plus, Trash2, Server, Cpu,
   HardDrive, Network, Shield, Save, CheckCircle2, Loader2,
   FileText, Copy, Sparkles, GitBranch, Layers, X, Sliders,
-  ArrowRight, ArrowLeft, Download,
+  ArrowRight, ArrowLeft, Download, Activity, AlertTriangle,
 } from 'lucide-react';
 
 type ClusterGroupFilter = 'all' | 'ai-inference' | 'analytics-compute' | 'backend-db';
@@ -1627,6 +1628,129 @@ export const SourceInfraRefinement: React.FC<{ onNext?: () => void; onBack?: () 
                                   <span className="text-text-muted font-normal italic">None</span>
                                 )}
                               </div>
+
+                              {/* #609 Resource Utilization Summary */}
+                              {activeNode.utilization && (
+                                <div className="pt-2 border-t border-border-main/20 mt-1 space-y-1.5">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-text-muted font-normal flex items-center gap-1.5">
+                                      <Activity className="w-3.5 h-3.5 text-emerald-500" />
+                                      <span>Utilization ({activeNode.utilization.windowDays ? `${activeNode.utilization.windowDays}d` : (activeNode.utilization.source || 'OTel')}):</span>
+                                    </span>
+                                    {(
+                                      (typeof activeNode.utilization.cpu?.p95 === 'number' && activeNode.utilization.cpu.p95 < 0.25) ||
+                                      (typeof activeNode.utilization.memory?.p95 === 'number' && activeNode.utilization.memory.p95 < 0.25)
+                                    ) && (
+                                      <span className="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400">
+                                        Low Utilization
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-1.5 text-sm">
+                                    {activeNode.utilization.cpu && (
+                                      <div className="flex justify-between bg-bg-input/30 px-2 py-1 rounded">
+                                        <span className="text-text-muted font-normal">CPU:</span>
+                                        <span className="text-text-main font-extrabold font-mono">
+                                          {Math.round((activeNode.utilization.cpu.avg || 0) * 100)}% avg / {Math.round((activeNode.utilization.cpu.p95 || 0) * 100)}% p95
+                                        </span>
+                                      </div>
+                                    )}
+                                    {activeNode.utilization.memory && (
+                                      <div className="flex justify-between bg-bg-input/30 px-2 py-1 rounded">
+                                        <span className="text-text-muted font-normal">Memory:</span>
+                                        <span className="text-text-main font-extrabold font-mono">
+                                          {Math.round((activeNode.utilization.memory.avg || 0) * 100)}% avg / {Math.round((activeNode.utilization.memory.p95 || 0) * 100)}% p95
+                                        </span>
+                                      </div>
+                                    )}
+                                    {activeNode.utilization.gpu && (
+                                      <div className="flex justify-between bg-bg-input/30 px-2 py-1 rounded">
+                                        <span className="text-text-muted font-normal">GPU:</span>
+                                        <span className="text-text-main font-extrabold font-mono">
+                                          {Math.round((activeNode.utilization.gpu.avg || 0) * 100)}% avg / {Math.round((activeNode.utilization.gpu.p95 || 0) * 100)}% p95
+                                        </span>
+                                      </div>
+                                    )}
+                                    {typeof activeNode.utilization.netEgressGBPerMonth === 'number' && (
+                                      <div className="flex justify-between bg-bg-input/30 px-2 py-1 rounded">
+                                        <span className="text-text-muted font-normal">Egress:</span>
+                                        <span className="text-text-main font-extrabold font-mono">
+                                          {activeNode.utilization.netEgressGBPerMonth} GB/mo
+                                        </span>
+                                      </div>
+                                    )}
+                                    {activeNode.utilization.disk?.iops && (
+                                      <div className="flex justify-between bg-bg-input/30 px-2 py-1 rounded">
+                                        <span className="text-text-muted font-normal">Disk IOPS:</span>
+                                        <span className="text-text-main font-extrabold font-mono">
+                                          {Math.round(activeNode.utilization.disk.iops.p95 || activeNode.utilization.disk.iops.avg || 0)} p95
+                                        </span>
+                                      </div>
+                                    )}
+                                    {activeNode.utilization.disk?.throughputMBps && (
+                                      <div className="flex justify-between bg-bg-input/30 px-2 py-1 rounded">
+                                        <span className="text-text-muted font-normal">Throughput:</span>
+                                        <span className="text-text-main font-extrabold font-mono">
+                                          {Math.round(activeNode.utilization.disk.throughputMBps.p95 || activeNode.utilization.disk.throughputMBps.avg || 0)} MB/s
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* #610 Outbound Dependencies Summary */}
+                              {activeNode.outboundPeers && activeNode.outboundPeers.length > 0 && (() => {
+                                const depAnalysis = analyzeSourceDependenciesLocal({
+                                  network: { ipv4Networks: {}, ipv6Networks: {} },
+                                  nodes: tunedNodes
+                                });
+                                const internalForNode = depAnalysis.internalEdges.filter(
+                                  (e) => e.sourceMachineId === activeNode.machineId
+                                );
+                                const externalForNode = depAnalysis.externalDependencies.filter(
+                                  (e) => e.sourceMachineId === activeNode.machineId
+                                );
+                                return (
+                                  <div className="pt-2 border-t border-border-main/20 mt-1 space-y-1.5">
+                                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                                      <span className="text-text-muted font-normal flex items-center gap-1.5">
+                                        <Network className="w-3.5 h-3.5 text-teal-500" />
+                                        <span>Outbound Dependencies:</span>
+                                      </span>
+                                      <div className="flex items-center gap-1.5">
+                                        <span className="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
+                                          {internalForNode.length} Internal
+                                        </span>
+                                        {externalForNode.length > 0 && (
+                                          <span className="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                                            <AlertTriangle className="w-3 h-3" />
+                                            <span>{externalForNode.length} External</span>
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {internalForNode.map((edge, idx) => (
+                                        <span
+                                          key={`int-${idx}`}
+                                          className="text-xs font-mono bg-teal-500/10 border border-teal-500/20 text-teal-700 dark:text-teal-300 px-2 py-0.5 rounded"
+                                        >
+                                          {edge.processName || edge.protocol} {'->'} {edge.targetHostname}:{edge.dstPort}
+                                        </span>
+                                      ))}
+                                      {externalForNode.map((ext, idx) => (
+                                        <span
+                                          key={`ext-${idx}`}
+                                          className="text-xs font-mono bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded"
+                                        >
+                                          {ext.processName || ext.protocol} {'->'} {ext.dstIP}:{ext.dstPort} (ext)
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </div>
+                                );
+                              })()}
                             </div>
 
                             {/* 2. Operating System */}

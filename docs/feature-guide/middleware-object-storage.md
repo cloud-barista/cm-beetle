@@ -467,11 +467,11 @@ curl -s -X DELETE "http://localhost:8056/beetle/migration/middleware/ns/mig01/ob
 
 ### Source Code
 
-- **Recommendation Controller:** [`recommendation-object-storage.go`](../../pkg/api/rest/controller/recommendation-object-storage.go)
-- **Migration & Verification Controller:** [`migration-object-storage.go`](../../pkg/api/rest/controller/migration-object-storage.go)
-- **Test Client Helper Controller:** [`test-client-helper.go`](../../pkg/api/rest/controller/test-client-helper.go)
-- **Core Migration Logic:** [`object-storage.go`](../../pkg/core/migration/object-storage.go)
-- **Tumblebug Client:** [`object-storage.go`](../../pkg/client/tumblebug/object-storage.go)
+- **Recommendation Controller:** [`recommendation_object_storage.go`](../../pkg/api/rest/controller/recommendation_object_storage.go)
+- **Migration & Verification Controller:** [`migration_object_storage.go`](../../pkg/api/rest/controller/migration_object_storage.go)
+- **Test Client Helper Controller:** [`test_client_helper.go`](../../pkg/api/rest/controller/test_client_helper.go)
+- **Core Migration Logic:** [`object_storage.go`](../../pkg/core/migration/object_storage.go)
+- **Tumblebug Client:** [`object_storage.go`](../../pkg/client/tumblebug/object_storage.go)
 - **Storage Models (`imdl`):** [`imdl/storage-model/`](../../imdl/storage-model/)
 
 ### CB-Tumblebug Upstream Endpoints
