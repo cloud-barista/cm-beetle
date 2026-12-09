@@ -1,0 +1,124 @@
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/cloud-barista/cm-beetle/cmd/test-cli/internal/diversity"
+)
+
+func main() {
+	cfgPath := flag.String("config", "testconf/template-test-config.yaml", "path to diversity test-config.yaml")
+	tierFlag := flag.String("tier", "", "override execution tier (dry-run or live)")
+	seedFlag := flag.Int64("seed", 0, "override deterministic diversity seed")
+	replayFlag := flag.String("replay", "", "replay a specific <runId>/<caseId> case deterministically")
+	cspFlag := flag.String("csp", "", "optional comma-separated CSP filter (e.g., aws,azure)")
+	saveDBFlag := flag.Bool("save-db", false, "persist run, cases, and 6W issues to Beetle PostgreSQL API")
+	flag.Parse()
+
+	cfg, err := diversity.LoadConfig(*cfgPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Configuration error: %v\n", err)
+		os.Exit(1)
+	}
+	if strings.TrimSpace(*tierFlag) != "" {
+		cfg.Execution.Tier = strings.TrimSpace(*tierFlag)
+	}
+	if *seedFlag != 0 {
+		cfg.Diversity.Seed = *seedFlag
+	}
+	if *saveDBFlag {
+		cfg.Report.SaveToBeetleDb = true
+	}
+	if strings.TrimSpace(*cspFlag) != "" {
+		allowed := make(map[string]bool)
+		for _, item := range strings.Split(*cspFlag, ",") {
+			allowed[strings.ToLower(strings.TrimSpace(item))] = true
+		}
+		for i := range cfg.Targets {
+			cfg.Targets[i].Execute = allowed[strings.ToLower(strings.TrimSpace(cfg.Targets[i].CSP))]
+		}
+	}
+	if err := cfg.Validate(); err != nil {
+		fmt.Fprintf(os.Stderr, "Invalid configuration after flag overrides: %v\n", err)
+		os.Exit(1)
+	}
+
+	client, err := NewBeetleClient(cfg.Beetle.Endpoint, cfg.Beetle.AuthConfigFile, cfg.Execution.PollIntervalSeconds)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Client initialization error: %v\n", err)
+		os.Exit(1)
+	}
+
+	ctx := context.Background()
+	var discovered []diversity.TargetConfig
+	if cfg.Diversity.AutoDiscoverRegions && cfg.Execution.Tier == diversity.TierDryRun {
+		discovered = client.DiscoverDryRunTargets(ctx, cfg.Targets)
+	}
+
+	runID := fmt.Sprintf("run-%s", time.Now().UTC().Format("20060102-150405"))
+	var cases []diversity.GeneratedCase
+	if strings.TrimSpace(*replayFlag) != "" {
+		parts := strings.SplitN(strings.TrimSpace(*replayFlag), "/", 2)
+		if len(parts) != 2 {
+			fmt.Fprintf(os.Stderr, "Invalid -replay format '%s': expected <runId>/<caseId>\n", *replayFlag)
+			os.Exit(1)
+		}
+		runID = parts[0] + "-replay"
+		c, err := diversity.FindReplayCase(parts[0], parts[1], cfg, discovered)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Replay error: %v\n", err)
+			os.Exit(1)
+		}
+		cases = []diversity.GeneratedCase{c}
+	} else {
+		cases, err = diversity.GenerateCases(runID, cfg, discovered)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Case generation error: %v\n", err)
+			os.Exit(1)
+		}
+	}
+
+	startedAt := time.Now().UTC()
+	fmt.Printf("Starting diversity-runner %s (tier=%s, seed=%d, cases=%d)\n", runID, cfg.Execution.Tier, cfg.Diversity.Seed, len(cases))
+	results := RunSuite(ctx, cfg, client, cases)
+	finishedAt := time.Now().UTC()
+
+	issues := DeduplicateIssues(runID, "", results)
+	dataset := RunReportDataset{
+		SchemaVersion: "v1",
+		RunID:         runID,
+		Tier:          cfg.Execution.Tier,
+		Seed:          cfg.Diversity.Seed,
+		Modes:         cfg.Diversity.Modes,
+		StartedAt:     startedAt,
+		FinishedAt:    finishedAt,
+		Config:        cfg,
+		Results:       results,
+		Issues:        issues,
+	}
+
+	outDir := cfg.Report.OutputDir
+	if strings.TrimSpace(outDir) == "" {
+		outDir = "testresult"
+	}
+	runDir, err := WriteRunArtifacts(outDir, dataset)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Report generation error: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Printf("Saved run artifacts and %d 6W issue draft(s) to %s\n", len(issues), runDir)
+
+	if cfg.Report.SaveToBeetleDb {
+		resp, err := client.RecordTestRun(ctx, BuildRecordTestRunReq(dataset))
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Failed to save run to Beetle DB: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("Recorded run %s in Beetle PostgreSQL (cases=%d, issues=%d)\n", resp.RunId, resp.CasesStored, resp.IssuesUpserted)
+	}
+}
