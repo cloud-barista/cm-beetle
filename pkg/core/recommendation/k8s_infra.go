@@ -16,6 +16,7 @@ package recommendation
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"regexp"
@@ -32,17 +33,20 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+// ErrInvalidK8sSourceInput indicates invalid or incomplete source K8s cluster input.
+var ErrInvalidK8sSourceInput = errors.New("invalid K8s source input")
+
 // RecommendK8sInfra builds a complete K8s infra recommendation from on-premise infra data.
 func RecommendK8sInfra(ctx context.Context, provider, region string, onpremInfra onpremmodel.OnpremInfra) (cloudmodel.RecommendedInfra, error) {
 	emptyRet := cloudmodel.RecommendedInfra{}
 
 	if onpremInfra.K8sCluster == nil {
-		return emptyRet, fmt.Errorf("source infra has no K8s cluster information")
+		return emptyRet, fmt.Errorf("%w: source infra has no K8s cluster information", ErrInvalidK8sSourceInput)
 	}
 
 	workerNodes := collectWorkerNodes(onpremInfra.Nodes)
 	if len(workerNodes) == 0 {
-		return emptyRet, fmt.Errorf("no worker nodes found in source K8s cluster")
+		return emptyRet, fmt.Errorf("%w: no worker nodes found in source K8s cluster", ErrInvalidK8sSourceInput)
 	}
 
 	// Read everything the target cloud declares before any per-worker work begins. Keeping the

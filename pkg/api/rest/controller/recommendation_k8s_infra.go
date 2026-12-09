@@ -15,6 +15,7 @@ limitations under the License.
 package controller
 
 import (
+	"errors"
 	"net/http"
 
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
@@ -93,6 +94,10 @@ func RecommendK8sInfra(c echo.Context) error {
 
 	result, err := recommendation.RecommendK8sInfra(ctx, reqt.Csp, reqt.Region, reqt.OnpremiseInfraModel.OnpremiseInfraModel)
 	if err != nil {
+		if errors.Is(err, recommendation.ErrInvalidK8sSourceInput) {
+			log.Warn().Err(err).Msg("invalid K8s source input")
+			return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
+		}
 		log.Error().Err(err).Msg("failed to recommend K8s infra")
 		return c.JSON(http.StatusInternalServerError, model.SimpleErrorResponse(err.Error()))
 	}
