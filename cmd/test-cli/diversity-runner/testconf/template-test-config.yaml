@@ -1,0 +1,57 @@
+# 1. CM-Beetle connection and base fixture
+beetle:
+  endpoint: http://localhost:8056
+  namespaceId: mig01
+  authConfigFile: testconf/auth-config.json
+  baseRequestFile: testconf/recommendation-request.json
+
+# 2. Execution control (tier, parallelism, polling protection, budget/orphan guardrails)
+execution:
+  tier: dry-run              # dry-run ($0, all pipelines) | live (budget-capped provisioning + 2-stage cleanup)
+  allowExpensiveLive: false  # true required to allow GPU/K8s in live mode
+  abortCspOnOrphan: true     # immediately halt CSP if orphans > 0 remain after cleanup
+  parallel:
+    enabled: false
+    maxWorkers: 2
+    startDelaySeconds: 10
+  pollIntervalSeconds: 10    # minimum 10s enforced
+  maxConsecutiveFailures: 5
+  budget:
+    maxTotalCases: 20
+    maxTotalVcpuPerCase: 16
+
+# 3. Target CSP / Region / Zone selection
+targets:
+  - csp: aws
+    regions: [ap-northeast-2, us-east-1]
+    zones: []
+    execute: true
+  - csp: azure
+    regions: [koreasouth, koreacentral]
+    zones: []
+    execute: true
+  - csp: gcp
+    regions: [asia-northeast3]
+    zones: []
+    execute: false
+
+# 4. Diversity mutation rules and hard bounds
+diversity:
+  enabled: true
+  modes: [vertical, horizontal, random]
+  autoDiscoverRegions: false # dry-run only: true expands regions registered in Tumblebug
+  seed: 20261209             # deterministic seed for 1-line -replay
+  randomCases: 10
+  bounds:
+    nodes:         { min: 1, max: 3 }
+    vcpu:          { min: 1, max: 8 }
+    memoryGb:      { min: 2, max: 16 }
+    rootDiskGb:    { min: 30, max: 100 }
+    dataDiskCount: { min: 0, max: 2 }
+    dataDiskGb:    { min: 10, max: 50 }
+
+# 5. Output and pure 6W Markdown issue drafts
+report:
+  outputDir: testresult
+  generateIssueDrafts: true  # generates pure 6W Markdown files for manual review
+  saveToBeetleDb: false      # true uploads runs, cases, and 6W issues to Beetle PostgreSQL API

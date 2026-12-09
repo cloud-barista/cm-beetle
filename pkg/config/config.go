@@ -28,6 +28,7 @@ type BeetleConfig struct {
 	UI                UiConfig          `mapstructure:"ui"`
 	LKVStore          LkvStoreConfig    `mapstructure:"lkvstore"`
 	Artifact          ArtifactConfig    `mapstructure:"artifact"`
+	Postgres          PostgresConfig    `mapstructure:"postgres"`
 	LogFile           LogfileConfig     `mapstructure:"logfile"`
 	LogLevel          string            `mapstructure:"loglevel"`
 	LogWriter         string            `mapstructure:"logwriter"`
@@ -67,6 +68,16 @@ type LkvStoreConfig struct {
 
 type ArtifactConfig struct {
 	Path string `mapstructure:"path"`
+}
+
+type PostgresConfig struct {
+	Endpoint string `mapstructure:"endpoint"`
+	Host     string `mapstructure:"host"`
+	Port     int    `mapstructure:"port"`
+	Database string `mapstructure:"database"`
+	User     string `mapstructure:"user"`
+	Password string `mapstructure:"password"`
+	SSLMode  string `mapstructure:"sslmode"`
 }
 
 type LogfileConfig struct {
@@ -197,8 +208,13 @@ func recursivePrintMap(m map[string]interface{}, prefix string) {
 			// Recursive call for nested maps
 			recursivePrintMap(nestedMap, fullKey+".")
 		} else {
+			val := v
+			lowerKey := strings.ToLower(fullKey)
+			if strings.Contains(lowerKey, "password") || strings.Contains(lowerKey, "secret") || strings.Contains(lowerKey, "token") {
+				val = "********"
+			}
 			// Print current key-value pair
-			log.Printf("Key: %s, Value: %v\n", fullKey, v)
+			log.Printf("Key: %s, Value: %v\n", fullKey, val)
 		}
 	}
 }
@@ -216,6 +232,13 @@ func bindEnvironmentVariables() {
 	viper.BindEnv("beetle.ui.path", "BEETLE_UI_PATH")
 	viper.BindEnv("beetle.lkvstore.path", "BEETLE_LKVSTORE_PATH")
 	viper.BindEnv("beetle.artifact.path", "BEETLE_ARTIFACT_PATH")
+	viper.BindEnv("beetle.postgres.endpoint", "BEETLE_POSTGRES_ENDPOINT")
+	viper.BindEnv("beetle.postgres.host", "BEETLE_POSTGRES_HOST")
+	viper.BindEnv("beetle.postgres.port", "BEETLE_POSTGRES_PORT")
+	viper.BindEnv("beetle.postgres.database", "BEETLE_POSTGRES_DATABASE")
+	viper.BindEnv("beetle.postgres.user", "BEETLE_POSTGRES_USER")
+	viper.BindEnv("beetle.postgres.password", "BEETLE_POSTGRES_PASSWORD")
+	viper.BindEnv("beetle.postgres.sslmode", "BEETLE_POSTGRES_SSLMODE")
 	viper.BindEnv("beetle.logfile.path", "BEETLE_LOGFILE_PATH")
 	viper.BindEnv("beetle.logfile.maxsize", "BEETLE_LOGFILE_MAXSIZE")
 	viper.BindEnv("beetle.logfile.maxbackups", "BEETLE_LOGFILE_MAXBACKUPS")

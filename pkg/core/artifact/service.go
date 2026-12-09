@@ -2,6 +2,7 @@ package artifact
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"reflect"
@@ -13,17 +14,22 @@ import (
 	"github.com/rs/xid"
 )
 
-// Create validates, upcasts, and persists a new artifact in the default store.
+// Create validates, upcasts, and persists a new artifact in the active repository.
 func Create(req CreateReq) (*RawArtifact, error) {
-	st, err := GetDefaultStore()
+	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return CreateInStore(st, req)
+	return CreateInRepo(context.Background(), repo, req)
 }
 
 // CreateInStore validates, upcasts, and persists a new artifact in the given store.
 func CreateInStore(st *Store, req CreateReq) (*RawArtifact, error) {
+	return CreateInRepo(context.Background(), &legacyStoreRepoAdapter{store: st}, req)
+}
+
+// CreateInRepo validates, upcasts, and persists a new artifact in the given Repository.
+func CreateInRepo(ctx context.Context, repo Repository, req CreateReq) (*RawArtifact, error) {
 	if err := req.Normalize(); err != nil {
 		return nil, err
 	}
@@ -47,7 +53,7 @@ func CreateInStore(st *Store, req CreateReq) (*RawArtifact, error) {
 		id = "art-" + xid.New().String()
 	}
 
-	lin, err := resolveLineage(st, id, resolvedStage, req.ParentId, req.SourceGroupId, req.Lineage)
+	lin, err := resolveLineageRepo(ctx, repo, id, resolvedStage, req.ParentId, req.SourceGroupId, req.Lineage)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +84,8 @@ func CreateInStore(st *Store, req CreateReq) (*RawArtifact, error) {
 		return nil, err
 	}
 
-	if err := st.Save(normalized); err != nil {
+	rels := normalizeRelations(id, req.ParentId, req.Relations)
+	if err := repo.SaveArtifact(ctx, normalized, rels); err != nil {
 		return nil, err
 	}
 	return &normalized, nil
@@ -86,16 +93,21 @@ func CreateInStore(st *Store, req CreateReq) (*RawArtifact, error) {
 
 // Get retrieves an artifact by ID and ensures its payload is upcasted to the latest registered schema.
 func Get(id string) (*RawArtifact, error) {
-	st, err := GetDefaultStore()
+	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return GetFromStore(st, id)
+	return GetFromRepo(context.Background(), repo, id)
 }
 
 // GetFromStore retrieves an artifact by ID from the given store and ensures latest schema normalization.
 func GetFromStore(st *Store, id string) (*RawArtifact, error) {
-	art, err := st.Get(id)
+	return GetFromRepo(context.Background(), &legacyStoreRepoAdapter{store: st}, id)
+}
+
+// GetFromRepo retrieves an artifact by ID from the given Repository and applies lazy schema upcasting.
+func GetFromRepo(ctx context.Context, repo Repository, id string) (*RawArtifact, error) {
+	art, err := repo.GetArtifact(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -106,24 +118,32 @@ func GetFromStore(st *Store, id string) (*RawArtifact, error) {
 	return &normalized, nil
 }
 
-// List returns all artifacts matching Filter from the default store.
+// List returns all artifacts matching Filter from the active repository.
 func List(filter Filter) ([]RawArtifact, error) {
-	st, err := GetDefaultStore()
+	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return ListFromStore(st, filter)
+	return ListFromRepo(context.Background(), repo, filter)
 }
 
 // ListFromStore returns all artifacts matching Filter from the given store.
 func ListFromStore(st *Store, filter Filter) ([]RawArtifact, error) {
+	return ListFromRepo(context.Background(), &legacyStoreRepoAdapter{store: st}, filter)
+}
+
+// ListFromRepo returns all artifacts matching Filter from the given Repository.
+func ListFromRepo(ctx context.Context, repo Repository, filter Filter) ([]RawArtifact, error) {
 	if filter.Category != "" && !filter.Category.IsValid() {
 		return nil, fmt.Errorf("invalid category filter '%s': must be one of 'infra', 'software', 'data'", filter.Category)
 	}
 	if filter.Stage != "" && !filter.Stage.IsValid() {
 		return nil, fmt.Errorf("invalid stage filter '%s': must be one of 'source', 'planning', 'target'", filter.Stage)
 	}
-	items := st.List(filter)
+	items, err := repo.ListArtifacts(ctx, filter)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]RawArtifact, 0, len(items))
 	for _, item := range items {
 		norm, err := normalizeAndUpcastArtifact(item)
@@ -138,18 +158,23 @@ func ListFromStore(st *Store, filter Filter) ([]RawArtifact, error) {
 
 // Update modifies an existing artifact in-place, upcasts the updated payload, and persists it atomically.
 func Update(id string, req UpdateReq) (*RawArtifact, error) {
-	st, err := GetDefaultStore()
+	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return UpdateInStore(st, id, req)
+	return UpdateInRepo(context.Background(), repo, id, req)
 }
 
 // UpdateInStore modifies an existing artifact in the given store.
 func UpdateInStore(st *Store, id string, req UpdateReq) (*RawArtifact, error) {
+	return UpdateInRepo(context.Background(), &legacyStoreRepoAdapter{store: st}, id, req)
+}
+
+// UpdateInRepo modifies an existing artifact in the given Repository.
+func UpdateInRepo(ctx context.Context, repo Repository, id string, req UpdateReq) (*RawArtifact, error) {
 	req.Normalize()
 
-	existing, err := st.Get(id)
+	existing, err := repo.GetArtifact(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -196,7 +221,7 @@ func UpdateInStore(st *Store, id string, req UpdateReq) (*RawArtifact, error) {
 		mergedLineage.TargetModelId = req.Lineage.TargetModelId
 	}
 
-	lin, err := resolveLineage(st, existing.Id, existing.Stage, req.ParentId, req.SourceGroupId, mergedLineage)
+	lin, err := resolveLineageRepo(ctx, repo, existing.Id, existing.Stage, req.ParentId, req.SourceGroupId, mergedLineage)
 	if err != nil {
 		return nil, err
 	}
@@ -208,33 +233,39 @@ func UpdateInStore(st *Store, id string, req UpdateReq) (*RawArtifact, error) {
 		return nil, err
 	}
 
-	if err := st.Save(normalized); err != nil {
+	rels := normalizeRelations(existing.Id, req.ParentId, req.Relations)
+	if err := repo.SaveArtifact(ctx, normalized, rels); err != nil {
 		return nil, err
 	}
 	return &normalized, nil
 }
 
-// Delete removes an artifact by ID from the default store.
+// Delete removes an artifact by ID (archiving masked snapshot when supported by active repository).
 func Delete(id string) error {
-	st, err := GetDefaultStore()
+	repo, err := GetDefaultRepository()
 	if err != nil {
 		return err
 	}
-	return st.Delete(id)
+	return repo.DeleteArtifactWithArchive(context.Background(), id)
 }
 
-// GetLineageGraph builds the full derivation chain and group-related artifacts for an artifact ID.
+// GetLineageGraph builds the full derivation chain and DAG graph for an artifact ID.
 func GetLineageGraph(id string) (*LineageGraph, error) {
-	st, err := GetDefaultStore()
+	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return GetLineageGraphFromStore(st, id)
+	return GetLineageGraphFromRepo(context.Background(), repo, id)
 }
 
 // GetLineageGraphFromStore builds the full derivation chain from the given store.
 func GetLineageGraphFromStore(st *Store, id string) (*LineageGraph, error) {
-	art, err := GetFromStore(st, id)
+	return GetLineageGraphFromRepo(context.Background(), &legacyStoreRepoAdapter{store: st}, id)
+}
+
+// GetLineageGraphFromRepo builds the backward-compatible derivation chain plus optional DAG nodes and edges.
+func GetLineageGraphFromRepo(ctx context.Context, repo Repository, id string) (*LineageGraph, error) {
+	art, err := GetFromRepo(ctx, repo, id)
 	if err != nil {
 		return nil, err
 	}
@@ -246,41 +277,51 @@ func GetLineageGraphFromStore(st *Store, id string) (*LineageGraph, error) {
 	}
 
 	if art.Lineage.SourceModelId != "" {
-		if src, err := GetFromStore(st, art.Lineage.SourceModelId); err == nil {
+		if src, err := GetFromRepo(ctx, repo, art.Lineage.SourceModelId); err == nil {
 			graph.SourceArtifact = src
 		}
 	}
 	if art.Lineage.PlanningModelId != "" {
-		if plan, err := GetFromStore(st, art.Lineage.PlanningModelId); err == nil {
+		if plan, err := GetFromRepo(ctx, repo, art.Lineage.PlanningModelId); err == nil {
 			graph.PlanningArtifact = plan
 		}
 	}
 	if art.Lineage.TargetModelId != "" {
-		if tgt, err := GetFromStore(st, art.Lineage.TargetModelId); err == nil {
+		if tgt, err := GetFromRepo(ctx, repo, art.Lineage.TargetModelId); err == nil {
 			graph.TargetArtifact = tgt
 		}
 	}
 
 	if art.Lineage.SourceGroupId != "" {
-		groupItems, err := ListFromStore(st, Filter{SourceGroupId: art.Lineage.SourceGroupId})
+		groupItems, err := ListFromRepo(ctx, repo, Filter{SourceGroupId: art.Lineage.SourceGroupId})
 		if err == nil {
 			graph.GroupArtifacts = groupItems
 		}
+	}
+
+	if nodes, edges, err := repo.GetDAGLineage(ctx, id); err == nil {
+		graph.Nodes = nodes
+		graph.Edges = edges
 	}
 	return graph, nil
 }
 
 // CreateAs stores a typed payload T as a normalized Artifact and returns the typed Artifact[T].
 func CreateAs[T any](meta CreateMetadata, payload T) (*Artifact[T], error) {
-	st, err := GetDefaultStore()
+	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return CreateAsInStore[T](st, meta, payload)
+	return CreateAsInRepo[T](context.Background(), repo, meta, payload)
 }
 
 // CreateAsInStore stores a typed payload T in the specified store and returns the typed Artifact[T].
 func CreateAsInStore[T any](st *Store, meta CreateMetadata, payload T) (*Artifact[T], error) {
+	return CreateAsInRepo[T](context.Background(), &legacyStoreRepoAdapter{store: st}, meta, payload)
+}
+
+// CreateAsInRepo stores a typed payload T in the specified Repository and returns the typed Artifact[T].
+func CreateAsInRepo[T any](ctx context.Context, repo Repository, meta CreateMetadata, payload T) (*Artifact[T], error) {
 	tType := reflect.TypeOf((*T)(nil)).Elem()
 	for tType.Kind() == reflect.Ptr {
 		tType = tType.Elem()
@@ -296,7 +337,7 @@ func CreateAsInStore[T any](st *Store, meta CreateMetadata, payload T) (*Artifac
 		return nil, fmt.Errorf("failed to marshal typed payload: %w", err)
 	}
 
-	rawArt, err := CreateInStore(st, CreateReq{
+	rawArt, err := CreateInRepo(ctx, repo, CreateReq{
 		Id:            meta.Id,
 		Name:          meta.Name,
 		Description:   meta.Description,
@@ -305,6 +346,7 @@ func CreateAsInStore[T any](st *Store, meta CreateMetadata, payload T) (*Artifac
 		Stage:         meta.Stage,
 		SchemaType:    schemaType,
 		ParentId:      meta.ParentId,
+		Relations:     meta.Relations,
 		SourceGroupId: meta.SourceGroupId,
 		Lineage:       meta.Lineage,
 		Payload:       rawBytes,
@@ -317,20 +359,52 @@ func CreateAsInStore[T any](st *Store, meta CreateMetadata, payload T) (*Artifac
 
 // GetAs retrieves an artifact by ID and casts/upcasts its payload into target struct T using reflect.
 func GetAs[T any](id string) (*Artifact[T], error) {
-	st, err := GetDefaultStore()
+	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return GetAsFromStore[T](st, id)
+	return GetAsFromRepo[T](context.Background(), repo, id)
 }
 
 // GetAsFromStore retrieves an artifact by ID from the given store and casts/upcasts its payload into T.
 func GetAsFromStore[T any](st *Store, id string) (*Artifact[T], error) {
-	rawArt, err := GetFromStore(st, id)
+	return GetAsFromRepo[T](context.Background(), &legacyStoreRepoAdapter{store: st}, id)
+}
+
+// GetAsFromRepo retrieves an artifact by ID from the given Repository and casts/upcasts its payload into T.
+func GetAsFromRepo[T any](ctx context.Context, repo Repository, id string) (*Artifact[T], error) {
+	rawArt, err := GetFromRepo(ctx, repo, id)
 	if err != nil {
 		return nil, err
 	}
 	return CastPayload[T](rawArt)
+}
+
+// RecordTestRun persists a diversity test run, its cases, and deduplicated 6W issue drafts.
+func RecordTestRun(ctx context.Context, req RecordTestRunReq) (RecordTestRunResp, error) {
+	repo, err := GetDefaultRepository()
+	if err != nil {
+		return RecordTestRunResp{}, err
+	}
+	return repo.RecordTestRun(ctx, req)
+}
+
+// ListTestRuns retrieves recorded diversity test runs matching filter.
+func ListTestRuns(ctx context.Context, filter TestRunFilter) ([]TestRun, error) {
+	repo, err := GetDefaultRepository()
+	if err != nil {
+		return nil, err
+	}
+	return repo.ListTestRuns(ctx, filter)
+}
+
+// ListTestIssues retrieves deduplicated 6W issue candidates matching filter.
+func ListTestIssues(ctx context.Context, filter TestIssueFilter) ([]TestIssue, error) {
+	repo, err := GetDefaultRepository()
+	if err != nil {
+		return nil, err
+	}
+	return repo.ListTestIssues(ctx, filter)
 }
 
 // CastPayload validates schemaType compatibility and upcasts a RawArtifact into a typed Artifact[T].
@@ -371,8 +445,9 @@ func CastPayload[T any](raw *RawArtifact) (*Artifact[T], error) {
 	}, nil
 }
 
-func resolveLineage(
-	st *Store,
+func resolveLineageRepo(
+	ctx context.Context,
+	repo Repository,
 	selfId string,
 	stage Stage,
 	parentId string,
@@ -383,7 +458,7 @@ func resolveLineage(
 
 	if strings.TrimSpace(parentId) != "" {
 		cleanParentId := strings.TrimSpace(parentId)
-		if parent, err := st.Get(cleanParentId); err == nil {
+		if parent, err := repo.GetArtifact(ctx, cleanParentId); err == nil {
 			if result.SourceGroupId == "" {
 				result.SourceGroupId = parent.Lineage.SourceGroupId
 			}

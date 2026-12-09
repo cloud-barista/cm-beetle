@@ -26,6 +26,7 @@ import (
 	"github.com/cloud-barista/cm-beetle/pkg/config"
 	"github.com/cloud-barista/cm-beetle/pkg/lkvstore"
 	"github.com/cloud-barista/cm-beetle/pkg/logger"
+	"github.com/cloud-barista/cm-beetle/pkg/postgres"
 	"github.com/go-resty/resty/v2"
 	"github.com/rs/zerolog/log"
 
@@ -68,19 +69,42 @@ func init() {
 	// Set the global logger
 	log.Logger = *logger
 
-	// Initialize the local key-value store with the specified file path
-	dbFilePath := config.Beetle.LKVStore.Path
-	lkvstore.Init(lkvstore.Config{
-		DbFilePath: dbFilePath,
-	})
-
-	// Initialize the local atomic JSON artifact store
-	artifactDirPath := config.Beetle.Artifact.Path
-	if _, err := artifact.InitStore(artifactDirPath); err != nil {
-		log.Warn().Err(err).Str("path", artifactDirPath).Msg("Failed to initialize artifact store at startup")
-	} else {
-		log.Info().Str("path", artifactDirPath).Msg("Initialized artifact store")
+	// Initialize PostgreSQL connection pool (2s x 15 = 30s retry, fail-fast on error)
+	pgCfg := postgres.Config{
+		Endpoint: config.Beetle.Postgres.Endpoint,
+		Host:     config.Beetle.Postgres.Host,
+		Port:     config.Beetle.Postgres.Port,
+		Database: config.Beetle.Postgres.Database,
+		User:     config.Beetle.Postgres.User,
+		Password: config.Beetle.Postgres.Password,
+		SSLMode:  config.Beetle.Postgres.SSLMode,
 	}
+	pgCtx, pgCancel := context.WithTimeout(context.Background(), 45*time.Second)
+	pgPool, err := postgres.ConnectWithRetry(pgCtx, pgCfg, 15, 2*time.Second)
+	if err != nil {
+		pgCancel()
+		log.Fatal().Err(err).Msg("PostgreSQL is not ready. Exiting...")
+	}
+	if err := postgres.ApplyMigrations(pgCtx, pgPool); err != nil {
+		pgCancel()
+		log.Fatal().Err(err).Msg("Failed to apply PostgreSQL migrations. Exiting...")
+	}
+	postgres.InitDefault(pgPool)
+
+	// Initialize PostgreSQL artifact store and auto-import legacy JSON files once
+	repo, err := artifact.InitPostgresStore(pgPool)
+	if err != nil {
+		pgCancel()
+		log.Fatal().Err(err).Msg("Failed to initialize PostgreSQL artifact store. Exiting...")
+	}
+	if _, err := repo.ImportLegacyDir(pgCtx, config.Beetle.Artifact.Path); err != nil {
+		log.Warn().Err(err).Str("path", config.Beetle.Artifact.Path).Msg("Failed to import legacy JSON artifacts")
+	}
+	pgCancel()
+	if err := common.InitPostgresRequestStore(pgPool); err != nil {
+		log.Fatal().Err(err).Msg("Failed to initialize PostgreSQL request store. Exiting...")
+	}
+	log.Info().Msg("Initialized PostgreSQL artifact repository and request tracking store")
 
 	// Check Tumblebug readiness
 	apiUrl := config.Tumblebug.RestUrl + "/readyz"
@@ -234,6 +258,9 @@ func checkReadiness(url string) (bool, error) {
 // @tag.name [Test] Client Helper (Non-Production)
 // @tag.description Test-only helper APIs for local evaluation of credential encryption and S3 bucket scanning (do not use in production)
 
+// @tag.name [Testing] Verification & Issue Tracking
+// @tag.description APIs for recording diversity test runs and querying deduplicated 6W issue drafts
+
 func main() {
 
 	log.Info().Msg("preparing to run CM-Beetle server...")
@@ -243,25 +270,23 @@ func main() {
 	transx.InitKeyStore(30*time.Minute, 10*time.Minute)
 	log.Info().Msg("Initialized data migration encryption key store")
 
-	// Load the state from the file back into the key-value store
-	if err := lkvstore.LoadLkvStore(); err != nil {
-		log.Warn().Err(err).Msgf("note - the lkvstore (file) may not exist at the initial startup.")
-	}
-
-	log.Info().Msg("successfully load data from the lkvstore (file).")
-
 	// Start the request cleanup scheduler (cleanup every 24 hours, remove requests older than 1 week)
 	cleanupCtx, cleanupCancel := context.WithCancel(context.Background())
 	defer cleanupCancel()
 	common.StartRequestCleanupScheduler(cleanupCtx, 24*time.Hour, common.DefaultRequestRetentionPeriod)
 
-	defer func() {
-		// Save the current state of the key-value store to file
-		if err := lkvstore.SaveLkvStore(); err != nil {
-			log.Error().Err(err).Msgf("error saving data to the lkvstore (file).")
+	if !common.IsPostgresRequestStoreEnabled() {
+		dbFilePath := config.Beetle.LKVStore.Path
+		lkvstore.Init(lkvstore.Config{DbFilePath: dbFilePath})
+		if err := lkvstore.LoadLkvStore(); err != nil {
+			log.Warn().Err(err).Msgf("note - the lkvstore (file) may not exist at the initial startup.")
 		}
-		log.Info().Msg("successfully save data to the lkvstore (file).")
-	}()
+		defer func() {
+			if err := lkvstore.SaveLkvStore(); err != nil {
+				log.Error().Err(err).Msgf("error saving data to the lkvstore (file).")
+			}
+		}()
+	}
 
 	log.Info().Msg("Setting CM-Beetle REST API server...")
 

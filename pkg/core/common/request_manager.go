@@ -25,12 +25,10 @@ import (
 	"io"
 	"net/http"
 	"runtime/debug"
-	"sort"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/cloud-barista/cm-beetle/pkg/lkvstore"
 	"github.com/cloud-barista/cm-beetle/pkg/ratelimit"
 	"github.com/cloud-barista/cm-beetle/pkg/redact"
 	"github.com/go-resty/resty/v2"
@@ -127,7 +125,6 @@ type RequestFilter struct {
 }
 
 // SetRequest stores request details with the given request ID.
-// It uses lkvstore for persistence across server restarts.
 func SetRequest(reqID string, details RequestDetails) error {
 	if details.ReqId == "" {
 		details.ReqId = reqID
@@ -135,29 +132,12 @@ func SetRequest(reqID string, details RequestDetails) error {
 	if details.TumblebugSource == "" {
 		details.TumblebugSource = FormatTumblebugSource(reqID)
 	}
-	raw, err := json.Marshal(details)
-	if err != nil {
-		return fmt.Errorf("failed to marshal request details: %w", err)
-	}
-	// Redact sensitive fields once at the store boundary before persistence.
-	redacted := redact.Bytes(raw)
-	return lkvstore.Put(requestKeyPrefix+reqID, json.RawMessage(redacted))
+	return activeRequestStore().Set(reqID, details)
 }
 
 // GetRequest retrieves request details by request ID.
-// Returns the details and a boolean indicating if the request was found.
 func GetRequest(reqID string) (RequestDetails, bool) {
-	value, ok := lkvstore.Get(requestKeyPrefix + reqID)
-	if !ok {
-		return RequestDetails{}, false
-	}
-
-	details, ok := convertToRequestDetails(value)
-	if !ok {
-		return RequestDetails{}, false
-	}
-	enrichRequestDetails(&details, reqID)
-	return details, true
+	return activeRequestStore().Get(reqID)
 }
 
 // enrichRequestDetails backfills correlation metadata and overlays live sub-request snapshots.
@@ -199,27 +179,17 @@ func ApplyRequestProjection(details *RequestDetails, brief bool, withSubRequests
 
 // HasRequest checks if a request with the given ID exists.
 func HasRequest(reqID string) bool {
-	_, ok := lkvstore.Get(requestKeyPrefix + reqID)
-	return ok
+	return activeRequestStore().Has(reqID)
 }
 
 // RemoveRequest deletes request details by request ID.
 func RemoveRequest(reqID string) {
-	DiscardSubRequests(reqID)
-	lkvstore.Delete(requestKeyPrefix + reqID)
+	activeRequestStore().Delete(reqID)
 }
 
 // RemoveAllRequests deletes all request tracking records.
 func RemoveAllRequests() {
-	DiscardAllSubRequests()
-	requests, ok := lkvstore.GetKvWithPrefix(requestKeyPrefix)
-	if !ok {
-		return
-	}
-
-	for _, kv := range requests {
-		lkvstore.Delete(kv.Key)
-	}
+	activeRequestStore().DeleteAll()
 }
 
 // DefaultRequestRetentionPeriod is the default retention period for completed/failed requests.
@@ -227,56 +197,8 @@ const DefaultRequestRetentionPeriod = 7 * 24 * time.Hour // 1 week
 
 // CleanupOldRequests removes completed or failed requests older than the specified duration.
 // Requests with "Handling" status are not removed regardless of age.
-// Returns the number of removed requests.
 func CleanupOldRequests(maxAge time.Duration) int {
-	CleanupStaleSubRequests(maxAge)
-
-	kvList, ok := lkvstore.GetKvWithPrefix(requestKeyPrefix)
-	if !ok {
-		return 0
-	}
-
-	removedCount := 0
-	now := time.Now()
-
-	for _, kv := range kvList {
-		details, ok := convertToRequestDetails(kv.Value)
-		if !ok {
-			continue
-		}
-
-		// Skip requests that are still being processed
-		if strings.EqualFold(details.Status, RequestStatusHandling) {
-			continue
-		}
-
-		// Check if the request is older than maxAge
-		// Use EndTime if available, otherwise use StartTime
-		referenceTime := details.EndTime
-		if referenceTime.IsZero() {
-			referenceTime = details.StartTime
-		}
-
-		if now.Sub(referenceTime) > maxAge {
-			DiscardSubRequests(strings.TrimPrefix(kv.Key, requestKeyPrefix))
-			lkvstore.Delete(kv.Key)
-			removedCount++
-			log.Debug().
-				Str("key", kv.Key).
-				Str("status", details.Status).
-				Time("endTime", details.EndTime).
-				Msg("Removed old request record")
-		}
-	}
-
-	if removedCount > 0 {
-		log.Info().
-			Int("removedCount", removedCount).
-			Dur("maxAge", maxAge).
-			Msg("Cleaned up old request records")
-	}
-
-	return removedCount
+	return activeRequestStore().CleanupOld(maxAge)
 }
 
 // StartRequestCleanupScheduler starts a background goroutine that periodically
@@ -308,69 +230,8 @@ func StartRequestCleanupScheduler(ctx context.Context, interval time.Duration, m
 }
 
 // GetAllRequests retrieves all request details with optional filtering.
-// If filter is nil, all requests are returned.
 func GetAllRequests(filter *RequestFilter) []RequestDetails {
-	var results []RequestDetails
-
-	kvList, ok := lkvstore.GetKvWithPrefix(requestKeyPrefix)
-	if !ok {
-		return results
-	}
-
-	for _, kv := range kvList {
-		details, ok := convertToRequestDetails(kv.Value)
-		if !ok {
-			continue
-		}
-		reqID := strings.TrimPrefix(kv.Key, requestKeyPrefix)
-		enrichRequestDetails(&details, reqID)
-
-		// Apply filters if provided
-		if filter != nil {
-			if filter.Status != "" && !strings.EqualFold(details.Status, filter.Status) {
-				continue
-			}
-			if filter.Method != "" && !strings.EqualFold(details.RequestInfo.Method, filter.Method) {
-				continue
-			}
-			if filter.URL != "" && !strings.Contains(strings.ToLower(details.RequestInfo.URL), strings.ToLower(filter.URL)) {
-				continue
-			}
-			if filter.Source != "" {
-				inboundSource := details.RequestInfo.Header["X-Request-Source"]
-				if !strings.Contains(strings.ToLower(inboundSource), strings.ToLower(filter.Source)) &&
-					!strings.Contains(strings.ToLower(details.TumblebugSource), strings.ToLower(filter.Source)) {
-					continue
-				}
-			}
-			if !filter.Since.IsZero() && details.StartTime.Before(filter.Since) {
-				continue
-			}
-		}
-
-		results = append(results, details)
-	}
-
-	// Sort requests by StartTime descending so newest requests appear first.
-	sort.Slice(results, func(i, j int) bool {
-		if results[i].StartTime.Equal(results[j].StartTime) {
-			return results[i].ReqId > results[j].ReqId
-		}
-		return results[i].StartTime.After(results[j].StartTime)
-	})
-
-	if filter != nil {
-		if filter.Limit > 0 && len(results) > filter.Limit {
-			results = results[:filter.Limit]
-		}
-		if filter.Brief {
-			for i := range results {
-				ApplyRequestProjection(&results[i], true, true)
-			}
-		}
-	}
-
-	return results
+	return activeRequestStore().GetAll(filter)
 }
 
 // convertToRequestDetails converts lkvstore value to RequestDetails.
@@ -448,30 +309,7 @@ func ExtractRequestInfo(r *http.Request) RequestInfo {
 
 // UpdateRequestProgress updates the handling status of the request.
 func UpdateRequestProgress(reqID string, progressData any) {
-	details, ok := GetRequest(reqID)
-	if !ok {
-		log.Warn().Str("reqID", reqID).Msg("Request ID not found")
-		return
-	}
-
-	var responseData []any
-	if details.ResponseData != nil {
-		// Safe type assertion for existing ResponseData
-		if existing, ok := details.ResponseData.([]any); ok {
-			responseData = existing
-		} else {
-			// If ResponseData is not []any, wrap existing data in a slice
-			responseData = []any{details.ResponseData}
-		}
-	}
-
-	// Append the new progressData to the existing ResponseData
-	responseData = append(responseData, progressData)
-	details.ResponseData = responseData
-
-	if err := SetRequest(reqID, details); err != nil {
-		log.Error().Err(err).Str("reqID", reqID).Msg("Failed to update request progress")
-	}
+	activeRequestStore().UpdateProgress(reqID, progressData)
 }
 
 // maxConcurrentAsyncJobs caps background jobs from RunAsync (shared by all async endpoints).

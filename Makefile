@@ -155,6 +155,17 @@ test-infra-with-data-disk: ## Run the infra-with-data-disk migration E2E test CL
 	fi
 	@cd cmd/test-cli/infra-with-data-disk && $(GO) run . -config testconf/test-config.yaml
 
+test-diversity: ## Run the diversity test CLI (Vertical, Horizontal, Random + 6W issue drafts)
+	@echo "Running diversity test CLI..."
+	@if [ ! -f cmd/test-cli/diversity-runner/testconf/test-config.yaml ]; then \
+		cp cmd/test-cli/diversity-runner/testconf/template-test-config.yaml cmd/test-cli/diversity-runner/testconf/test-config.yaml; \
+		echo "Created testconf/test-config.yaml from template. Edit it before running."; \
+	fi
+	@if [ ! -f cmd/test-cli/diversity-runner/testconf/auth-config.json ]; then \
+		cp cmd/test-cli/diversity-runner/testconf/template-auth-config.json cmd/test-cli/diversity-runner/testconf/auth-config.json; \
+	fi
+	@cd cmd/test-cli/diversity-runner && $(GO) run . -config testconf/test-config.yaml $(EXTRA_ARGS)
+
 test-os: ## Run the object storage migration test CLI for all CSP-Region pairs
 	@echo "Running object storage migration test CLI..."
 	@if [ ! -f cmd/test-cli/object-storage/testconf/test-config.yaml ]; then \
@@ -275,6 +286,7 @@ prepare-volumes: ## Create bind-mount directories with correct ownership
 		deployments/docker-compose/data/cm-honeybee-container/db \
 		deployments/docker-compose/data/mc-terrarium-container/.terrarium \
 		deployments/docker-compose/data/cm-beetle-container/db/artifacts \
+		deployments/docker-compose/data/cm-beetle-container/postgres \
 		deployments/docker-compose/data/cm-beetle-container/log \
 		2>/dev/null || \
 	sudo mkdir -p \
@@ -289,6 +301,7 @@ prepare-volumes: ## Create bind-mount directories with correct ownership
 		deployments/docker-compose/data/cm-honeybee-container/db \
 		deployments/docker-compose/data/mc-terrarium-container/.terrarium \
 		deployments/docker-compose/data/cm-beetle-container/db/artifacts \
+		deployments/docker-compose/data/cm-beetle-container/postgres \
 		deployments/docker-compose/data/cm-beetle-container/log
 	@# Fix ownership for mc-terrarium volume (container runs as appuser, uid 1000)
 	@if [ "$$(stat -c '%u' deployments/docker-compose/data/mc-terrarium-container/.terrarium 2>/dev/null)" != "$$(id -u)" ]; then \
