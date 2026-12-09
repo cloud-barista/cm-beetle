@@ -54,7 +54,7 @@ func NewBeetleClient(endpoint, authFile string, pollIntervalSec int) (*BeetleCli
 		username:     auth.BeetleAPIUsername,
 		password:     auth.BeetleAPIPassword,
 		pollInterval: interval,
-		httpClient:   &http.Client{Timeout: 120 * time.Second},
+		httpClient:   &http.Client{Timeout: 15 * time.Minute},
 	}, nil
 }
 

@@ -17,6 +17,7 @@ func main() {
 	seedFlag := flag.Int64("seed", 0, "override deterministic diversity seed")
 	replayFlag := flag.String("replay", "", "replay a specific <runId>/<caseId> case deterministically")
 	cspFlag := flag.String("csp", "", "optional comma-separated CSP filter (e.g., aws,azure)")
+	maxCasesFlag := flag.Int("max-cases", 0, "override execution.budget.maxTotalCases")
 	saveDBFlag := flag.Bool("save-db", false, "persist run, cases, and 6W issues to Beetle PostgreSQL API")
 	flag.Parse()
 
@@ -33,6 +34,9 @@ func main() {
 	}
 	if *saveDBFlag {
 		cfg.Report.SaveToBeetleDb = true
+	}
+	if *maxCasesFlag > 0 {
+		cfg.Execution.Budget.MaxTotalCases = *maxCasesFlag
 	}
 	if strings.TrimSpace(*cspFlag) != "" {
 		allowed := make(map[string]bool)

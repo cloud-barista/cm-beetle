@@ -265,8 +265,8 @@ func deleteCollectedDataDisks(ctx context.Context, nsId string, diskIds []string
 	if len(diskIds) == 0 {
 		return
 	}
-	const ddDeleteMaxRetries = 3
-	const ddDeleteRetryInterval = 3 * time.Second
+	const ddDeleteMaxRetries = 10
+	const ddDeleteRetryInterval = 10 * time.Second
 
 	for _, diskId := range diskIds {
 		var lastErr error

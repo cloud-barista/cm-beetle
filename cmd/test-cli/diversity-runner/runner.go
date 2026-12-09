@@ -12,6 +12,8 @@ import (
 	"github.com/cloud-barista/cm-beetle/cmd/test-cli/internal/diversity"
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
+	restmodel "github.com/cloud-barista/cm-beetle/pkg/api/rest/model"
+	corecommon "github.com/cloud-barista/cm-beetle/pkg/core/common"
 )
 
 type infraRecommendationRequest struct {
@@ -111,12 +113,12 @@ func RunSuite(ctx context.Context, cfg diversity.Config, client *BeetleClient, c
 	return results
 }
 
-func executeCase(ctx context.Context, cfg diversity.Config, client *BeetleClient, c diversity.GeneratedCase) CaseExecutionResult {
+func executeCase(ctx context.Context, cfg diversity.Config, client *BeetleClient, c diversity.GeneratedCase) (res CaseExecutionResult) {
 	start := time.Now()
 	endpoint, reqBody := buildRecommendationRequest(c)
 
 	status, body, reqID, err := client.DoJSON(ctx, http.MethodPost, endpoint, reqBody)
-	res := CaseExecutionResult{
+	res = CaseExecutionResult{
 		CaseID:        c.CaseID,
 		RunID:         c.RunID,
 		CSP:           c.CSP,
@@ -152,28 +154,68 @@ func executeCase(ctx context.Context, cfg diversity.Config, client *BeetleClient
 	}
 
 	// Live tier: migrate recommended infra and guarantee 2-stage cleanup via defer.
-	var recResp struct {
-		Data json.RawMessage `json:"data"`
+	var recAPI restmodel.ApiResponse[[]cloudmodel.RecommendedInfra]
+	if err := json.Unmarshal(body, &recAPI); err != nil {
+		res.Status = "fail"
+		res.ErrorMessage = fmt.Sprintf("failed to decode recommendation response: %v", err)
+		res.DurationMs = int(time.Since(start).Milliseconds())
+		return res
 	}
-	_ = json.Unmarshal(body, &recResp)
-	infraName := fmt.Sprintf("div-%s-%s", c.CSP, strings.ToLower(c.CaseID))
+	if len(recAPI.Data) == 0 {
+		res.Status = "fail"
+		res.ErrorMessage = "recommendation returned 0 candidates"
+		res.DurationMs = int(time.Since(start).Milliseconds())
+		return res
+	}
+
+	nameSeed := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(c.CaseID)), "case-", "dv")
+	seeded := corecommon.ApplyNameSeed(recAPI.Data[0], nameSeed)
+	infraName := strings.TrimSpace(seeded.TargetInfra.Name)
+	if infraName == "" {
+		res.Status = "fail"
+		res.ErrorMessage = "seeded candidate missing targetInfra.name"
+		res.DurationMs = int(time.Since(start).Milliseconds())
+		return res
+	}
 	migrated := false
 
 	defer func() {
 		if !migrated {
 			return
 		}
-		delPath := fmt.Sprintf("/beetle/migration/ns/%s/infra/%s", cfg.Beetle.NamespaceID, infraName)
+		delPath := fmt.Sprintf("/beetle/migration/ns/%s/infra/%s?option=terminate&deleteDataDisks=true", cfg.Beetle.NamespaceID, infraName)
 		delStatus, delBody, _, delErr := client.DoJSON(context.Background(), http.MethodDelete, delPath, nil)
-		if delErr != nil || delStatus >= 400 {
-			res.OrphanCount = 1
+		if delErr != nil || (delStatus >= 400 && delStatus != http.StatusNotFound) {
+			res.OrphanCount++
 			res.OrphanIDs = append(res.OrphanIDs, fmt.Sprintf("%s (%s)", infraName, extractAPIError(delBody, delStatus)))
+		}
+		listStatus, listBody, _, listErr := client.DoJSON(context.Background(), http.MethodGet, fmt.Sprintf("/beetle/migration/ns/%s/resources/dataDisk", cfg.Beetle.NamespaceID), nil)
+		if listErr == nil && listStatus == http.StatusOK {
+			var diskAPI restmodel.ApiResponse[[]cloudmodel.DataDiskInfo]
+			if json.Unmarshal(listBody, &diskAPI) == nil {
+				prefix := nameSeed + "-"
+				for _, dd := range diskAPI.Data {
+					if strings.HasPrefix(dd.Name, prefix) || strings.HasPrefix(dd.Id, prefix) {
+						res.OrphanCount++
+						res.OrphanIDs = append(res.OrphanIDs, dd.Id)
+					}
+				}
+			}
+		}
+		if res.OrphanCount > 0 {
+			res.Status = "fail"
+			orphanMsg := fmt.Sprintf("orphan resources remaining: %v", res.OrphanIDs)
+			if res.ErrorMessage == "" {
+				res.ErrorMessage = orphanMsg
+			} else {
+				res.ErrorMessage += "; " + orphanMsg
+			}
 		}
 	}()
 
-	migPath := fmt.Sprintf("/beetle/migration/ns/%s/infra", cfg.Beetle.NamespaceID)
-	migStatus, migBody, migReqID, migErr := client.DoJSON(ctx, http.MethodPost, migPath, recResp.Data)
+	migPath := fmt.Sprintf("/beetle/migration/ns/%s/infra?useExisting=true", cfg.Beetle.NamespaceID)
 	migrated = true
+	migStatus, migBody, migReqID, migErr := client.DoJSON(ctx, http.MethodPost, migPath, seeded)
 	res.Endpoint = migPath
 	res.RequestID = migReqID
 	res.HTTPStatus = migStatus
