@@ -23,6 +23,18 @@ beetle:
   lkvstore:
     path: ./db/beetle.db
 
+  ## Legacy artifact directory (auto-imported once into PostgreSQL on startup)
+  artifact:
+    path: ./db/artifacts
+
+  ## PostgreSQL configuration for artifacts, DAG lineage, testing feedback loop, and request tracking
+  postgres:
+    endpoint: localhost:5434
+    database: beetle
+    user: beetle
+    password: beetle
+    sslmode: disable
+
   ## Logger configuration
   logfile:
     # Set log file path (default logfile path: ./log/beetle.log)

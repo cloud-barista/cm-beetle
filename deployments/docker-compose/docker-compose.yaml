@@ -24,7 +24,10 @@ services:
         published: 8056
         protocol: tcp
     depends_on:
-      - cb-tumblebug
+      cb-tumblebug:
+        condition: service_started
+      cm-beetle-postgres:
+        condition: service_healthy
     volumes:
       - ./data/cm-beetle-container/log/:/app/log/
       - ./data/cm-beetle-container/db/:/app/db/
@@ -38,6 +41,11 @@ services:
       - BEETLE_API_PASSWORD=${BEETLE_API_PASSWORD:?Please set BEETLE_API_PASSWORD}
       # - BEETLE_LKVSTORE_PATH=/app/db/beetle.db
       # - BEETLE_ARTIFACT_PATH=/app/db/artifacts
+      - BEETLE_POSTGRES_ENDPOINT=cm-beetle-postgres:5432
+      - BEETLE_POSTGRES_DATABASE=${BEETLE_POSTGRES_DB:-beetle}
+      - BEETLE_POSTGRES_USER=${BEETLE_POSTGRES_USER:-beetle}
+      - BEETLE_POSTGRES_PASSWORD=${BEETLE_POSTGRES_PASSWORD:-beetle}
+      - BEETLE_POSTGRES_SSLMODE=disable
       # - BEETLE_LOGFILE_PATH=/app/log/beetle.log
       # - BEETLE_LOGFILE_MAXSIZE=1000
       # - BEETLE_LOGFILE_MAXBACKUPS=3
@@ -59,6 +67,28 @@ services:
       test: ["CMD", "curl", "-f", "http://localhost:8056/beetle/readyz"]
       <<: *default-healthcheck
     restart: unless-stopped
+
+  # CM-Beetle PostgreSQL
+  cm-beetle-postgres:
+    image: postgres:16-alpine
+    container_name: cm-beetle-postgres
+    restart: always
+    networks:
+      - cloud-barista
+    ports:
+      - "127.0.0.1:${BEETLE_POSTGRES_HOST_PORT:-5434}:5432"
+    volumes:
+      - ./data/cm-beetle-container/postgres:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=${BEETLE_POSTGRES_USER:-beetle}
+      - POSTGRES_PASSWORD=${BEETLE_POSTGRES_PASSWORD:-beetle}
+      - POSTGRES_DB=${BEETLE_POSTGRES_DB:-beetle}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   # CB-Tumblebug
   cb-tumblebug:
