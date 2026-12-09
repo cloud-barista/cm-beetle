@@ -226,8 +226,21 @@ func SupportsDataDiskUpsize(provider string) bool {
 	switch normalizeProvider(provider) {
 	case csp.KT, "ktvpc", "ktclassic":
 		return false
+	// CB-Spider v0.14.0 NCP driver calls legacy changeBlockStorageVolumeSize, which rejects KVM g3.
+	case csp.NCP, "ncpvpc":
+		return false
 	default:
 		return true
+	}
+}
+
+// RequiresDetachBeforeTerminateVM reports whether attached DataDisks must be detached before terminating VMs.
+func RequiresDetachBeforeTerminateVM(provider string) bool {
+	switch normalizeProvider(provider) {
+	case csp.NCP, "ncpvpc":
+		return true
+	default:
+		return false
 	}
 }
 

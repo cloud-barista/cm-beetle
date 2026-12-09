@@ -599,7 +599,10 @@ func TestValidateDiskAndUpsizeRules(t *testing.T) {
 	assert.False(t, SupportsZoneBasedDiskControl("kt"))
 	assert.True(t, SupportsZoneBasedDiskControl("aws"))
 	assert.False(t, SupportsDataDiskUpsize("ktvpc"))
+	assert.False(t, SupportsDataDiskUpsize("ncp"))
 	assert.True(t, SupportsDataDiskUpsize("gcp"))
+	assert.True(t, RequiresDetachBeforeTerminateVM("ncp"))
+	assert.False(t, RequiresDetachBeforeTerminateVM("aws"))
 	assert.False(t, SupportsDataDiskAtStartVM("ncp"))
 	assert.False(t, SupportsDataDiskAtStartVM("kt"))
 	assert.False(t, SupportsDataDiskAtStartVM("oracle"))
@@ -659,4 +662,181 @@ func TestTumblebugDiskCatalog_CacheCoalescingAndNoErrorCache(t *testing.T) {
 	_, err = cat.GetSpecDiskOptions(ctx, "system", "aws+t3.medium", "", "")
 	require.NoError(t, err)
 	assert.Equal(t, int64(2), calls.Load())
+}
+
+func TestSelectDiskTypeSkipsPhasedOutHDD(t *testing.T) {
+	alibabaSupport := tbmodel.DiskCSPSupportInfo{
+		Supported:           true,
+		RootDiskSelectable:  true,
+		DataDiskSelectable:  true,
+		DefaultRootDiskType: "cloud_essd",
+		DefaultDataDiskType: "cloud_essd",
+		DiskTypes: []tbmodel.DiskTypeInfo{
+			{
+				DiskType: "cloud_essd", DisplayName: "Enhanced SSD (ESSD)", Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk: true, DataDisk: true,
+					DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 20, Max: 65536},
+				},
+			},
+			{
+				DiskType: "cloud_auto", DisplayName: "ESSD AutoPL", Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk: true, DataDisk: true,
+					DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 1, Max: 65536},
+				},
+			},
+			{
+				DiskType: "cloud_efficiency", DisplayName: "Ultra Disk", Description: "Previous-generation disk; being phased out in some regions", Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk: true, DataDisk: true,
+					DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 20, Max: 32768},
+				},
+			},
+			{
+				DiskType: "cloud_ssd", DisplayName: "Standard SSD", Description: "Previous-generation SSD; being phased out in some regions", Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk: true, DataDisk: true,
+					DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 20, Max: 32768},
+				},
+			},
+			{
+				DiskType: "cloud", DisplayName: "Basic Disk", Description: "Legacy basic disk; being phased out in some regions", Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk: true, DataDisk: true,
+					DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 5, Max: 2000},
+				},
+			},
+		},
+	}
+
+	got, ok := SelectDiskType(alibabaSupport, RoleData, MediaClassHDD, 200)
+	require.True(t, ok)
+	assert.Equal(t, "cloud_essd", got.DiskType)
+
+	activeCases := []struct {
+		name     string
+		support  tbmodel.DiskCSPSupportInfo
+		sizeGB   int
+		wantType string
+	}{
+		{
+			name: "aws st1",
+			support: tbmodel.DiskCSPSupportInfo{
+				Supported: true, DataDiskSelectable: true, DefaultDataDiskType: "gp3",
+				DiskTypes: []tbmodel.DiskTypeInfo{
+					{DiskType: "gp3", Available: true, DiskTypeRule: tbmodel.DiskTypeRule{DataDisk: true, DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 1, Max: 65536}}},
+					{DiskType: "st1", DisplayName: "Throughput Optimized HDD (st1)", Available: true, DiskTypeRule: tbmodel.DiskTypeRule{DataDisk: true, DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 125, Max: 16384}}},
+				},
+			},
+			sizeGB:   200,
+			wantType: "st1",
+		},
+		{
+			name: "azure Standard_LRS",
+			support: tbmodel.DiskCSPSupportInfo{
+				Supported: true, DataDiskSelectable: true, DefaultDataDiskType: "Premium_LRS",
+				DiskTypes: []tbmodel.DiskTypeInfo{
+					{DiskType: "Premium_LRS", Available: true, DiskTypeRule: tbmodel.DiskTypeRule{DataDisk: true, DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 4, Max: 32767}}},
+					{DiskType: "Standard_LRS", DisplayName: "Standard HDD", Available: true, DiskTypeRule: tbmodel.DiskTypeRule{DataDisk: true, DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 32, Max: 32767}}},
+				},
+			},
+			sizeGB:   200,
+			wantType: "Standard_LRS",
+		},
+		{
+			name: "gcp pd-standard",
+			support: tbmodel.DiskCSPSupportInfo{
+				Supported: true, DataDiskSelectable: true, DefaultDataDiskType: "pd-balanced",
+				DiskTypes: []tbmodel.DiskTypeInfo{
+					{DiskType: "pd-balanced", Available: true, DiskTypeRule: tbmodel.DiskTypeRule{DataDisk: true, DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 10, Max: 65536}}},
+					{DiskType: "pd-standard", DisplayName: "Standard Persistent Disk (HDD)", Available: true, DiskTypeRule: tbmodel.DiskTypeRule{DataDisk: true, DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 10, Max: 65536}}},
+				},
+			},
+			sizeGB:   200,
+			wantType: "pd-standard",
+		},
+		{
+			name: "nhn General HDD",
+			support: tbmodel.DiskCSPSupportInfo{
+				Supported: true, DataDiskSelectable: true, DefaultDataDiskType: "General SSD",
+				DiskTypes: []tbmodel.DiskTypeInfo{
+					{DiskType: "General SSD", Available: true, DiskTypeRule: tbmodel.DiskTypeRule{DataDisk: true, DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 10, Max: 2048}}},
+					{DiskType: "General HDD", DisplayName: "General HDD", Available: true, DiskTypeRule: tbmodel.DiskTypeRule{DataDisk: true, DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 10, Max: 2048}}},
+				},
+			},
+			sizeGB:   200,
+			wantType: "General HDD",
+		},
+	}
+
+	for _, tc := range activeCases {
+		t.Run(tc.name, func(t *testing.T) {
+			gotActive, okActive := SelectDiskType(tc.support, RoleData, MediaClassHDD, tc.sizeGB)
+			require.True(t, okActive)
+			assert.Equal(t, tc.wantType, gotActive.DiskType)
+		})
+	}
+}
+
+func TestTencentAllSSDSpecSkipsCloudPremium(t *testing.T) {
+	tencentSupport := tbmodel.DiskCSPSupportInfo{
+		Supported:           true,
+		RootDiskSelectable:  true,
+		DataDiskSelectable:  true,
+		DefaultRootDiskType: "CLOUD_PREMIUM",
+		DefaultDataDiskType: "CLOUD_PREMIUM",
+		DiskTypes: []tbmodel.DiskTypeInfo{
+			{
+				DiskType: "CLOUD_PREMIUM", DisplayName: "Premium Cloud Storage", Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk: true, DataDisk: true,
+					RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 50},
+					DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 10, Max: 32000, Step: 10},
+				},
+			},
+			{
+				DiskType: "CLOUD_SSD", DisplayName: "SSD Cloud Storage", Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk: true, DataDisk: true,
+					RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 50},
+					DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 20, Max: 32000, Step: 10},
+				},
+			},
+			{
+				DiskType: "CLOUD_HSSD", DisplayName: "Enhanced SSD", Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk: true, DataDisk: true,
+					RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 50},
+					DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 20, Max: 32000, Step: 10},
+				},
+			},
+			{
+				DiskType: "CLOUD_BSSD", DisplayName: "Balanced SSD", Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk: true, DataDisk: true,
+					RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 50},
+					DataDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 20, Max: 32000, Step: 10},
+				},
+			},
+		},
+	}
+
+	sa5Norm := normalizeSpecDiskSupport("tencent", "SA5.MEDIUM4", tencentSupport)
+	rootSA5, ok := SelectDiskType(sa5Norm, RoleRoot, MediaClassSSD, 50)
+	require.True(t, ok)
+	assert.Equal(t, "CLOUD_BSSD", rootSA5.DiskType)
+
+	ssdSA5, ok := SelectDiskType(sa5Norm, RoleData, MediaClassSSD, 100)
+	require.True(t, ok)
+	assert.Equal(t, "CLOUD_BSSD", ssdSA5.DiskType)
+
+	hddSA5, ok := SelectDiskType(sa5Norm, RoleData, MediaClassHDD, 200)
+	require.True(t, ok)
+	assert.Equal(t, "CLOUD_BSSD", hddSA5.DiskType)
+
+	s5Norm := normalizeSpecDiskSupport("tencent", "S5.MEDIUM4", tencentSupport)
+	rootS5, ok := SelectDiskType(s5Norm, RoleRoot, MediaClassSSD, 50)
+	require.True(t, ok)
+	assert.Equal(t, "CLOUD_PREMIUM", rootS5.DiskType)
 }

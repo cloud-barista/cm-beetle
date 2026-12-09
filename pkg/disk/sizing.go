@@ -100,6 +100,12 @@ func IsHDDDiskType(diskType, displayName string) bool {
 	return strings.Contains(d, "(hdd)") || strings.Contains(d, "standard hdd") || strings.Contains(d, "cold hdd") || strings.Contains(d, "throughput optimized hdd") || strings.Contains(d, "magnetic")
 }
 
+// isPhasedOutDiskType reports legacy disk types being phased out (e.g., Alibaba "cloud").
+func isPhasedOutDiskType(dt tbmodel.DiskTypeInfo) bool {
+	return strings.EqualFold(strings.TrimSpace(dt.DiskType), "cloud") ||
+		strings.Contains(strings.ToLower(dt.Description), "phased out")
+}
+
 // SelectDiskType chooses the best available disk type for a role and media class.
 func SelectDiskType(support tbmodel.DiskCSPSupportInfo, role DiskRole, desiredMediaClass string, requestedSizeGB int) (tbmodel.DiskTypeInfo, bool) {
 	if !support.Supported {
@@ -138,7 +144,7 @@ func SelectDiskType(support tbmodel.DiskCSPSupportInfo, role DiskRole, desiredMe
 
 	if NormalizeMediaClass(desiredMediaClass) == MediaClassHDD {
 		for _, c := range candidates {
-			if IsHDDDiskType(c.DiskType, c.DisplayName) && fitsDataMin(c.DataDiskSizeGB, requestedSizeGB) {
+			if IsHDDDiskType(c.DiskType, c.DisplayName) && !isPhasedOutDiskType(c) && fitsDataMin(c.DataDiskSizeGB, requestedSizeGB) {
 				return c, true
 			}
 		}
@@ -292,7 +298,8 @@ func ResolveRootDisk(
 		}, nil
 	}
 
-	selected, ok := SelectDiskType(opts.DiskCSPSupportInfo, RoleRoot, MediaClassSSD, int(sourceRootDisk.TotalSize))
+	normalizedSupport := normalizeSpecDiskSupport(opts.ProviderName, opts.CspSpecName, opts.DiskCSPSupportInfo)
+	selected, ok := SelectDiskType(normalizedSupport, RoleRoot, MediaClassSSD, int(sourceRootDisk.TotalSize))
 	if !ok {
 		return RootDiskResolution{}, fmt.Errorf("no root-capable disk type available for spec '%s' (provider: %s)", opts.SpecId, opts.ProviderName)
 	}
@@ -337,6 +344,7 @@ func ResolveDataDisks(
 		return nil, err
 	}
 
+	normalizedSupport := normalizeSpecDiskSupport(opts.ProviderName, opts.CspSpecName, opts.DiskCSPSupportInfo)
 	results := make([]DataDiskResolution, 0, len(sourceDataDisks))
 	for _, src := range sourceDataDisks {
 		if !opts.Supported {
@@ -351,7 +359,7 @@ func ResolveDataDisks(
 		}
 
 		reqGB := int(src.TotalSize)
-		selected, ok := SelectDiskType(opts.DiskCSPSupportInfo, RoleData, src.Type, reqGB)
+		selected, ok := SelectDiskType(normalizedSupport, RoleData, src.Type, reqGB)
 		if !ok {
 			return nil, fmt.Errorf("no data-capable disk type available for spec '%s' (provider: %s)", opts.SpecId, opts.ProviderName)
 		}
@@ -368,6 +376,46 @@ func ResolveDataDisks(
 		})
 	}
 	return results, nil
+}
+
+func isTencentAllSSDSpec(cspSpecName string) bool {
+	upper := strings.ToUpper(strings.TrimSpace(cspSpecName))
+	for _, prefix := range []string{"SA4.", "SA5.", "S7.", "S8.", "C7.", "M7."} {
+		if strings.HasPrefix(upper, prefix) {
+			return true
+		}
+	}
+	return false
+}
+
+// normalizeSpecDiskSupport removes legacy hybrid/SSD CBS types for Tencent all-SSD families.
+func normalizeSpecDiskSupport(providerName, cspSpecName string, support tbmodel.DiskCSPSupportInfo) tbmodel.DiskCSPSupportInfo {
+	if normalizeProvider(providerName) != "tencent" || !isTencentAllSSDSpec(cspSpecName) {
+		return support
+	}
+
+	filtered := make([]tbmodel.DiskTypeInfo, 0, len(support.DiskTypes))
+	hasBSSD := false
+	for _, dt := range support.DiskTypes {
+		if strings.EqualFold(dt.DiskType, "CLOUD_PREMIUM") || strings.EqualFold(dt.DiskType, "CLOUD_SSD") {
+			continue
+		}
+		if strings.EqualFold(dt.DiskType, "CLOUD_BSSD") {
+			hasBSSD = true
+		}
+		filtered = append(filtered, dt)
+	}
+	out := support
+	out.DiskTypes = filtered
+	if hasBSSD {
+		if strings.EqualFold(out.DefaultRootDiskType, "CLOUD_PREMIUM") || strings.EqualFold(out.DefaultRootDiskType, "CLOUD_SSD") {
+			out.DefaultRootDiskType = "CLOUD_BSSD"
+		}
+		if strings.EqualFold(out.DefaultDataDiskType, "CLOUD_PREMIUM") || strings.EqualFold(out.DefaultDataDiskType, "CLOUD_SSD") {
+			out.DefaultDataDiskType = "CLOUD_BSSD"
+		}
+	}
+	return out
 }
 
 func effectiveRootConstraint(dt tbmodel.DiskTypeInfo, osType string) *tbmodel.DiskSizeConstraint {
