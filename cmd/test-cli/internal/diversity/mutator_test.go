@@ -78,6 +78,9 @@ func TestGenerateCases_DeterministicBudgetAndReplay(t *testing.T) {
 		assert.LessOrEqual(t, c.TotalVCPU, cfg.Execution.Budget.MaxTotalVcpuPerCase)
 		assert.GreaterOrEqual(t, c.NodeCount, cfg.Diversity.Bounds.Nodes.Min)
 		assert.LessOrEqual(t, c.NodeCount, cfg.Diversity.Bounds.Nodes.Max)
+		assert.Contains(t, c.ReplayCommand, "./cmd/test-cli/varifier")
+		assert.Contains(t, c.Infra.Nodes[0].Hostname, "varify-")
+		assert.Contains(t, c.Infra.Nodes[0].MachineId, "varify-")
 	}
 
 	replayed, err := FindReplayCase("run-test", c1[0].CaseID, cfg, nil)

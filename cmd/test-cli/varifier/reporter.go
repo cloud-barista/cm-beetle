@@ -84,7 +84,7 @@ func renderRunSummaryMarkdown(d RunReportDataset) string {
 	}
 
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Diversity Test Run Summary (%s)\n\n", d.RunID)
+	fmt.Fprintf(&b, "# Varifier Run Summary (%s)\n\n", d.RunID)
 	fmt.Fprintf(&b, "- **Tier**: `%s` | **Seed**: `%d` | **Modes**: `%s`\n", d.Tier, d.Seed, strings.Join(d.Modes, ", "))
 	fmt.Fprintf(&b, "- **Results**: Pass `%d`, Fail `%d`, Skipped `%d` | **Total Orphans**: `%d`\n", passCount, failCount, skipCount, orphanTotal)
 	fmt.Fprintf(&b, "- **Deduplicated 6W Issue Candidates**: `%d`\n\n", len(d.Issues))

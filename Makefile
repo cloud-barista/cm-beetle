@@ -9,7 +9,7 @@ GO := $(GOPROXY_OPTION) go
 GOPATH := $(shell go env GOPATH)
 SWAG := ~/go/bin/swag
 
-.PHONY: all dependency tidy lint update swag swagger build arm prod run stop clean help up up-no-cache compose compose-no-cache test-infra test-rdbms test-infra-with-nlb test-os test-data test-async test-rate-limiting test-multi-infra-recommendation test-gpu-recommendation test-gpu-nlb-recommendation test-k8s-infra-recommendation test-k8s-infra-migration test-aimx test-aimx-kotaemon
+.PHONY: all dependency tidy lint update swag swagger build arm prod run stop clean help up up-no-cache compose compose-no-cache test-infra test-rdbms test-infra-with-nlb test-os test-data test-async test-rate-limiting test-multi-infra-recommendation test-gpu-recommendation test-gpu-nlb-recommendation test-k8s-infra-recommendation test-k8s-infra-migration test-aimx test-aimx-kotaemon varify
 
 all: swag build ## Default target: build the project
 
@@ -112,6 +112,7 @@ clean: ## Remove previous build
 	@cd cmd/test-cli/gpu-nlb-recommendation && $(GO) clean
 	@cd cmd/test-cli/k8s-infra && $(GO) clean
 	@cd cmd/test-cli/rdbms && $(GO) clean
+	@cd cmd/test-cli/varifier && $(GO) clean
 	@cd cmd/aimx && $(GO) clean
 	@echo "Cleaned!"
 
@@ -155,16 +156,16 @@ test-infra-with-data-disk: ## Run the infra-with-data-disk migration E2E test CL
 	fi
 	@cd cmd/test-cli/infra-with-data-disk && $(GO) run . -config testconf/test-config.yaml
 
-test-diversity: ## Run the diversity test CLI (Vertical, Horizontal, Random + 6W issue drafts)
-	@echo "Running diversity test CLI..."
-	@if [ ! -f cmd/test-cli/diversity-runner/testconf/test-config.yaml ]; then \
-		cp cmd/test-cli/diversity-runner/testconf/template-test-config.yaml cmd/test-cli/diversity-runner/testconf/test-config.yaml; \
+varify: ## Run Varifier (variation-based test verifier: Vertical, Horizontal, Random + 6W issue drafts)
+	@echo "Running Varifier (variation-based test verifier)..."
+	@if [ ! -f cmd/test-cli/varifier/testconf/test-config.yaml ]; then \
+		cp cmd/test-cli/varifier/testconf/template-test-config.yaml cmd/test-cli/varifier/testconf/test-config.yaml; \
 		echo "Created testconf/test-config.yaml from template. Edit it before running."; \
 	fi
-	@if [ ! -f cmd/test-cli/diversity-runner/testconf/auth-config.json ]; then \
-		cp cmd/test-cli/diversity-runner/testconf/template-auth-config.json cmd/test-cli/diversity-runner/testconf/auth-config.json; \
+	@if [ ! -f cmd/test-cli/varifier/testconf/auth-config.json ]; then \
+		cp cmd/test-cli/varifier/testconf/template-auth-config.json cmd/test-cli/varifier/testconf/auth-config.json; \
 	fi
-	@cd cmd/test-cli/diversity-runner && $(GO) run . -config testconf/test-config.yaml $(EXTRA_ARGS)
+	@cd cmd/test-cli/varifier && $(GO) run . -config testconf/test-config.yaml $(EXTRA_ARGS)
 
 test-os: ## Run the object storage migration test CLI for all CSP-Region pairs
 	@echo "Running object storage migration test CLI..."

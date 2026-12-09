@@ -1,10 +1,11 @@
 # Plan: 반자동화 테스트-이슈-개발 피드백 사이클 및 PostgreSQL 기반 Artifact 아키텍처
 
 > **Status**: Approved Architecture Plan  
-> **Target Subsystems**: CM-Beetle (`pkg/core/artifact`, `pkg/config`, `pkg/api/rest`, `cmd/test-cli/internal/diversity`, `cmd/test-cli/diversity-runner`, `deployments/docker-compose`)  
+> **Target Subsystems**: CM-Beetle (`pkg/core/artifact`, `pkg/config`, `pkg/api/rest`, `cmd/test-cli/internal/diversity`, `cmd/test-cli/varifier`, `deployments/docker-compose`)  
 > **Date**: 2026-12-09  
 > **Related Documents**:
 >
+> - [`docs/plan/varifier-rename-and-improvement-plan.md`](./varifier-rename-and-improvement-plan.md)
 > - [`docs/plan/lineage-plan.md`](./lineage-plan.md)
 > - [`docs/plan/plan-for-artifact-and-lkvstore-management.md`](./plan-for-artifact-and-lkvstore-management.md)
 > - [`docs/plan/disk-plan-for-recommendation-and-migration.md`](./disk-plan-for-recommendation-and-migration.md)
@@ -47,7 +48,7 @@ flowchart LR
 
 |   #    | 설계 분기                         | 최종 확정 내용                                                                                                                                                                                                             |
 | :----: | :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1**  | **구현 우선순위**                 | **Milestone 1** (PostgreSQL + DAG 계보 + 마스킹 + Testing DB/API) 먼저 구축 -> **Milestone 1.5** (`lkvstore` 이관) -> **Milestone 2** (`diversity-runner`)                                                                 |
+| **1**  | **구현 우선순위**                 | **Milestone 1** (PostgreSQL + DAG 계보 + 마스킹 + Testing DB/API) 먼저 구축 -> **Milestone 1.5** (`lkvstore` 이관) -> **Milestone 2** (`varifier` / `make varify`)                                                                 |
 | **2**  | **PostgreSQL 토폴로지**           | 전용 `cm-beetle-postgres` (`postgres:16-alpine`), 내부 `cm-beetle-postgres:5432`, 호스트 개발 바인딩 `127.0.0.1:${BEETLE_POSTGRES_HOST_PORT:-5434}:5432` (Tumblebug `5432` / Spider `5433`과 격리, `.env` 오버라이드 가능) |
 | **3**  | **`lkvstore` 이관 전략 (선택 A)** | Milestone 1에서는 `lkvstore` (`./db/beetle.db`) 유지(실패 케이스의 `SubRequest` 스냅샷만 `test_cases`에 복사 저장), 이후 **Milestone 1.5**에서 `api_requests` 테이블로 별도 이관 후 `./db/beetle.db` 제거                  |
 | **4**  | **DAG 계보 API 호환성**           | 기존 `GET /beetle/artifacts/{id}/lineage` 응답 100% 하위 호환 유지, `artifact_edges`에 `parentId`를 `derived_from`으로 저장, `nodes`/`edges`는 `omitempty` 확장 필드로 준비                                                |
@@ -97,7 +98,7 @@ flowchart LR
 
 - 기존 `cmd/test-cli/*`의 `test-config.yaml`과 실행 코드는 초기 개발 시 일절 수정하지 않고 별도 패키지로 개발합니다. 검증 완료 후 불필요해진 구 CLI를 점진적으로 deprecated/archive 처리합니다.
 - `test-config.yaml`은 직교하는 관심사(`beetle`, `execution`, `targets`, `diversity`, `report`)를 **동일 최상위 Depth**로 수평 분리합니다.
-- 공통 다양성 엔진은 프로덕션 패키지 오염을 막기 위해 `cmd/test-cli/internal/diversity/`에 배치하고, 신규 러너 `cmd/test-cli/diversity-runner/`가 이를 소비합니다.
+- 공통 다양성 엔진은 프로덕션 패키지 오염을 막기 위해 `cmd/test-cli/internal/diversity/`에 배치하고, 신규 러너 `cmd/test-cli/varifier/`가 이를 소비합니다.
 
 ### ADR-5: 미래 AI Agent 연계를 위한 4가지 사전 반영 불변조건 (Zero-Cost Hooks)
 
@@ -405,7 +406,7 @@ ORDER BY depth, id;
 
 ### 5.2 동일 Depth 표준 `test-config.yaml` 명세
 
-기존 `cmd/test-cli/*`의 설정 파일은 수정하지 않고, 신규 `cmd/test-cli/diversity-runner/testconf/template-test-config.yaml`에 다음 수평 구조를 적용합니다.
+기존 `cmd/test-cli/*`의 설정 파일은 수정하지 않고, 신규 `cmd/test-cli/varifier/testconf/template-test-config.yaml`에 다음 수평 구조를 적용합니다.
 
 ```yaml
 # 1. 연결 정보
@@ -491,7 +492,7 @@ report:
 - **Where (Target & Path)**: `aws/ap-northeast-2`, `gcp/asia-northeast3` -> `TB GET /ns/{ns}/infra/{id}/node/{id}`
 - **Why (Evidence-Based Cause)**: SubRequest `#14` returned `404` before circuit breaker triggered
 - **How (Reproduce)**:
-  - Replay: `go run ./cmd/test-cli/diversity-runner -config testconf/test-config.yaml -replay run-20261209-1410/case-004`
+  - Replay: `go run ./cmd/test-cli/varifier -config testconf/test-config.yaml -replay run-20261209-1410/case-004`
   - Request ID: `req-d0g5...` (masked input payload attached in `artifacts/qa/...`)
   - Expected `200 OK` vs Actual `500 Internal Server Error`
 ```
@@ -531,12 +532,12 @@ report:
 2. `pkg/core/common/request_manager.go` & `pkg/api/rest/middlewares/`: 요청 추적 저장소 백엔드를 PostgreSQL(`api_requests`)로 전환(요청 추적 기록 실패 시 본 API 응답 격리 정책 포함) 및 7일 TTL 배치 정리 연결.
 3. `./db/beetle.db` 및 `pkg/lkvstore` 의존성 점진적 제거로 CM-Beetle 상태 저장소를 PostgreSQL 단일화.
 
-### Milestone 2: 다양성 테스트 엔진 + `diversity-runner` + 6W 이슈 초안
+### Milestone 2: 다양성 테스트 엔진 + `varifier` (`make varify`) + 6W 이슈 초안
 
 1. `cmd/test-cli/internal/diversity/`:
    - 동일 Depth 설정 구조체 및 `Validate()` (`Bounds` 검증, `pollIntervalSeconds >= 10s`)
    - `Vertical` / `Horizontal` / `Random` 변이 생성기 + `seed` 기반 `--replay` 재현기
-2. `cmd/test-cli/diversity-runner/`:
+2. `cmd/test-cli/varifier/`:
    - `dry-run` / 예산 제한 `live` 실행 + `defer` 2단계 자원 정리(`orphans == 0` 검증)
    - `X-Request-Id` 기반 `SubRequests` 증거 수집 + 마스킹(Fail-Close)
    - 서브시스템 귀책 분류(`classifier.go`) + `Fingerprint` 중복 병합 + `run-data.json`, `run-summary.md`, `issues/<fingerprint>.md` 생성 (`saveToBeetleDb: true` 시 Milestone 1 API 연동)
@@ -544,7 +545,7 @@ report:
 ### Milestone 3: 선택 트랙 (SeaweedFS S3 실증) 및 구 `test-cli` 정리
 
 1. `deployments/docker-compose/docker-compose.seaweedfs.yaml` (Apache 2.0) 및 S3 마이그레이션 메타데이터 검증 테스트베드 구축.
-2. 기존 `cmd/test-cli/` 중 `diversity-runner`로 대체 가능한 구 테스트 CLI를 검증 후 순차적으로 deprecated/archive 처리.
+2. 기존 `cmd/test-cli/` 중 `varifier`로 대체 가능한 구 테스트 CLI를 검증 후 순차적으로 deprecated/archive 처리.
 
 ### Future Roadmap (후속 단계)
 
@@ -562,6 +563,6 @@ report:
 - **Milestone 1.5 테스트**:
   - `go test -race ./pkg/core/common/... ./pkg/api/rest/middlewares/...` (`api_requests` 상태 분리 갱신 및 7일 TTL 정리 검증)
 - **Milestone 2 테스트**:
-  - `go test -race ./cmd/test-cli/internal/diversity/... ./cmd/test-cli/diversity-runner/...` (동일 `seed` 재현성, `Bounds` 및 예산 상한 초과 차단, 4종 귀책 분류 및 Fingerprint 병합)
-  - 8개 CSP 대상 `diversity-runner -tier dry-run` 파일럿 실행 -> `run-summary.md` 및 `issues/*.md` 6W 품질 점검
-  - 단일 CSP 소규모 `diversity-runner -tier live` 파일럿 실행 -> `orphans == 0` 및 `--replay` 재현 확인
+  - `go test -race ./cmd/test-cli/internal/diversity/... ./cmd/test-cli/varifier/...` (동일 `seed` 재현성, `Bounds` 및 예산 상한 초과 차단, 4종 귀책 분류 및 Fingerprint 병합)
+  - 8개 CSP 대상 `make varify EXTRA_ARGS="-tier dry-run"` 파일럿 실행 -> `run-summary.md` 및 `issues/*.md` 6W 품질 점검
+  - 단일 CSP 소규모 `make varify EXTRA_ARGS="-tier live"` 파일럿 실행 -> `orphans == 0` 및 `--replay` 재현 확인

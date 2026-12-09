@@ -1,0 +1,37 @@
+# Varifier
+
+> **Vary** the inputs. **Verify** the resilience. **Improve** the system.
+
+`varifier` is a diversity-driven test CLI designed to break out of static test routines. Run `make varify` to test `cm-beetle` under intentionally varied conditions, capture hidden issues, and feed them back into system hardening.
+
+## How It Works
+
+**Vary** *(Inject Diversity)* → **Verify** *(Run Tests)* → **Triage** *(Surface & Track Issues)* → **Harden** *(Improve System)*
+
+- **Vary**: Generates bounded `Vertical`, `Horizontal`, and `Random` test variations from a deterministic seed.
+- **Verify**: Executes dry-run (`$0`) or budget-capped live migration pipelines with guaranteed 2-stage cleanup.
+- **Triage**: Collects `SubRequest` evidence (`X-Request-Id`), attributes failures by subsystem (`cm-beetle`, `cb-tumblebug`, `cb-spider`, `csp-constraint`, `env-transient`), and outputs deduplicated 6W Markdown issue drafts (`issues/<fingerprint>.md`).
+- **Harden**: Reproduces failures deterministically via a single `-replay` command and tracks runs/issues in CM-Beetle PostgreSQL.
+
+## Quick Start
+
+```bash
+# Run with default configuration from the repository root
+make varify
+
+# Free dry-run with Beetle PostgreSQL persistence
+make varify EXTRA_ARGS="-tier dry-run -save-db"
+
+# Deterministic 1-line replay from a 6W issue draft
+make varify EXTRA_ARGS="-seed 20261209 -replay run-20261209-141000/case-004"
+```
+
+## Direct CLI Usage
+
+```bash
+cd cmd/test-cli/varifier
+cp testconf/template-test-config.yaml testconf/test-config.yaml
+cp testconf/template-auth-config.json testconf/auth-config.json
+
+go run . -config testconf/test-config.yaml -tier dry-run
+```

@@ -168,7 +168,7 @@ func executeCase(ctx context.Context, cfg diversity.Config, client *BeetleClient
 		return res
 	}
 
-	nameSeed := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(c.CaseID)), "case-", "dv")
+	nameSeed := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(c.CaseID)), "case-", "varify")
 	seeded := corecommon.ApplyNameSeed(recAPI.Data[0], nameSeed)
 	infraName := strings.TrimSpace(seeded.TargetInfra.Name)
 	if infraName == "" {

@@ -19,7 +19,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestDiversityRunner_EndToEndMockServer(t *testing.T) {
+func TestVarifier_EndToEndMockServer(t *testing.T) {
 	artifact.InitMemoryStore()
 
 	e := echo.New()
@@ -116,6 +116,10 @@ func TestDiversityRunner_EndToEndMockServer(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotContains(t, string(rawData), "leakpw123")
 	assert.NotContains(t, string(rawData), "203.0.113.99")
+
+	summaryData, err := os.ReadFile(filepath.Join(runDir, "run-summary.md"))
+	require.NoError(t, err)
+	assert.Contains(t, string(summaryData), "# Varifier Run Summary")
 
 	issueFiles, err := filepath.Glob(filepath.Join(runDir, "issues", "*.md"))
 	require.NoError(t, err)
