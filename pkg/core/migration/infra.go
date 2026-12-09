@@ -604,6 +604,10 @@ func DeleteInfra(ctx context.Context, nsId, infraId, option string, deleteDataDi
 
 	// 2. Delete Infra (collect attached dataDisks first so policy applies after VM deletion)
 	collectedDataDiskIds := collectInfraDataDiskIds(infraInfo)
+	if err := detachRequiredDataDisksBeforeDeleteInfra(ctx, nsId, infraId, infraInfo); err != nil {
+		log.Error().Err(err).Msgf("failed to detach required dataDisks before deleting infrastructure (nsId: %s, infraId: %s)", nsId, infraId)
+		return common.SimpleMsg{}, err
+	}
 	idList, err := tbclient.NewSession().SetContext(ctx).DeleteInfra(nsId, infraId, option)
 	if err != nil {
 		log.Error().Err(err).Msgf("failed to delete the infrastructure (nsId: %s, infraId: %s)", nsId, infraId)

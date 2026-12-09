@@ -235,6 +235,32 @@ func collectInfraDataDiskIds(infraInfo tbmodel.InfraInfo) []string {
 	return ids
 }
 
+func detachRequiredDataDisksBeforeDeleteInfra(ctx context.Context, nsId, infraId string, infraInfo tbmodel.InfraInfo) error {
+	for _, node := range infraInfo.Node {
+		provider := extractDataDiskProvider(node.ConnectionConfig.ProviderName, node.ConnectionName, "")
+		if !disk.RequiresDetachBeforeTerminateVM(provider) || len(node.DataDiskIds) == 0 {
+			continue
+		}
+		for _, rawID := range node.DataDiskIds {
+			diskId := strings.TrimSpace(rawID)
+			if diskId == "" {
+				continue
+			}
+			_, err := tbclient.NewSession().SetContext(ctx).AttachDetachNodeDataDisk(nsId, infraId, node.Id, "detach", true, diskId)
+			if err == nil {
+				continue
+			}
+			lower := strings.ToLower(err.Error())
+			if strings.Contains(lower, "not found") || strings.Contains(lower, "does not exist") ||
+				strings.Contains(lower, "404") || strings.Contains(lower, "not attached") {
+				continue
+			}
+			return fmt.Errorf("failed to detach dataDisk '%s' from node '%s' before terminating infra '%s': %w", diskId, node.Id, infraId, err)
+		}
+	}
+	return nil
+}
+
 func deleteCollectedDataDisks(ctx context.Context, nsId string, diskIds []string) {
 	if len(diskIds) == 0 {
 		return
