@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	cfgPath := flag.String("config", "testconf/template-test-config.yaml", "path to diversity test-config.yaml")
+	cfgPath := flag.String("config", "testconf/template-test-config.yaml", "path to varifier test-config.yaml")
 	tierFlag := flag.String("tier", "", "override execution tier (dry-run or live)")
 	seedFlag := flag.Int64("seed", 0, "override deterministic diversity seed")
 	replayFlag := flag.String("replay", "", "replay a specific <runId>/<caseId> case deterministically")
@@ -88,7 +88,7 @@ func main() {
 	}
 
 	startedAt := time.Now().UTC()
-	fmt.Printf("Starting diversity-runner %s (tier=%s, seed=%d, cases=%d)\n", runID, cfg.Execution.Tier, cfg.Diversity.Seed, len(cases))
+	fmt.Printf("Starting varifier %s (tier=%s, seed=%d, cases=%d)\n", runID, cfg.Execution.Tier, cfg.Diversity.Seed, len(cases))
 	results := RunSuite(ctx, cfg, client, cases)
 	finishedAt := time.Now().UTC()
 

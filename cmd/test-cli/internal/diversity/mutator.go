@@ -84,7 +84,7 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 			Seed:          cfg.Diversity.Seed,
 			NodeCount:     nodes,
 			TotalVCPU:     totalVCPU,
-			ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/diversity-runner -config testconf/test-config.yaml -seed %d -replay %s/%s", cfg.Diversity.Seed, runID, caseID),
+			ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/varifier -config testconf/test-config.yaml -seed %d -replay %s/%s", cfg.Diversity.Seed, runID, caseID),
 			Infra:         infra,
 		})
 		return len(cases) < maxCases
@@ -255,7 +255,7 @@ func buildOnpremInfra(rng *rand.Rand, nodes, vcpu, memGB, rootGB, dataDiskCnt, d
 		hostOctet := (i % 200) + 10
 		ipAddr := fmt.Sprintf("10.0.%d.%d", subnetOctet, hostOctet)
 		gwIP := fmt.Sprintf("10.0.%d.1", subnetOctet)
-		machineID := fmt.Sprintf("div-%04x-%04x-%04d", rng.Intn(0xffff), rng.Intn(0xffff), i+1)
+		machineID := fmt.Sprintf("varify-%04x-%04x-%04d", rng.Intn(0xffff), rng.Intn(0xffff), i+1)
 		role := "worker"
 		if withK8s && i == 0 {
 			role = "control-plane"
@@ -284,7 +284,7 @@ func buildOnpremInfra(rng *rand.Rand, nodes, vcpu, memGB, rootGB, dataDiskCnt, d
 		}
 
 		nodeList = append(nodeList, onpremmodel.NodeProperty{
-			Hostname:  fmt.Sprintf("div-%s-%02d", role, i+1),
+			Hostname:  fmt.Sprintf("varify-%s-%02d", role, i+1),
 			MachineId: machineID,
 			Role:      role,
 			CPU: onpremmodel.CpuProperty{
@@ -342,14 +342,14 @@ func buildOnpremInfra(rng *rand.Rand, nodes, vcpu, memGB, rootGB, dataDiskCnt, d
 				HostMachineId: nodeList[0].MachineId,
 				Software:      "haproxy",
 				Listener:      onpremmodel.NlbListenerProperty{BindAddress: "*", Port: 80, Protocol: "tcp"},
-				Backend:       onpremmodel.NlbBackendProperty{Name: "div-http-backend", Balance: "roundrobin", Protocol: "tcp", Servers: nlbServers},
+				Backend:       onpremmodel.NlbBackendProperty{Name: "varify-http-backend", Balance: "roundrobin", Protocol: "tcp", Servers: nlbServers},
 				HealthCheck:   onpremmodel.NlbHealthCheckProperty{Enabled: true, Protocol: "tcp", Port: 80, Interval: 10, Timeout: 10, Threshold: 3},
 			},
 		}
 	}
 	if withK8s {
 		infra.K8sCluster = &onpremmodel.K8sClusterProperty{
-			Name:      "div-k8s",
+			Name:      "varify-k8s",
 			Version:   "1.29.3",
 			PodCIDR:   "10.244.0.0/16",
 			CNIPlugin: "cilium",

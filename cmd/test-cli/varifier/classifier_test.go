@@ -75,14 +75,14 @@ func TestDeduplicateIssues_NormalizesDynamicTokens(t *testing.T) {
 			CaseID: "case-001", CSP: "aws", Region: "ap-northeast-2", Status: "fail",
 			HTTPStatus: 500, Endpoint: "/beetle/migration/ns/mig01/infra",
 			ErrorMessage:  "failed for id 'vm-1111' from 203.0.113.10 at 2026-12-09T10:00:00Z",
-			ReplayCommand: "go run ./cmd/test-cli/diversity-runner -replay run-1/case-001",
+			ReplayCommand: "go run ./cmd/test-cli/varifier -replay run-1/case-001",
 			ExecutedAt:    now,
 		},
 		{
 			CaseID: "case-002", CSP: "gcp", Region: "asia-northeast3", Status: "fail",
 			HTTPStatus: 500, Endpoint: "/beetle/migration/ns/mig01/infra",
 			ErrorMessage:  "failed for id 'vm-9999' from 198.51.100.44 at 2026-12-09T10:05:00Z",
-			ReplayCommand: "go run ./cmd/test-cli/diversity-runner -replay run-1/case-002",
+			ReplayCommand: "go run ./cmd/test-cli/varifier -replay run-1/case-002",
 			ExecutedAt:    now.Add(5 * time.Minute),
 		},
 	}
