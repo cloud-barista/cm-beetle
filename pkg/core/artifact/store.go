@@ -43,6 +43,7 @@ func InitStore(dirPath string) (*Store, error) {
 	defaultStoreMu.Lock()
 	defaultStore = st
 	defaultStoreMu.Unlock()
+	SetDefaultRepository(nil)
 	return st, nil
 }
 

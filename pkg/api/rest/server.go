@@ -311,6 +311,12 @@ func RunServer(port string) {
 	gArtifacts.DELETE("/:id", controller.DeleteArtifact)
 	gArtifacts.GET("/:id/lineage", controller.GetArtifactLineage)
 
+	// Diversity Testing & Issue Tracking APIs
+	gTesting := gBeetle.Group("/testing")
+	gTesting.POST("/runs", controller.RecordTestRun)
+	gTesting.GET("/runs", controller.ListTestRuns)
+	gTesting.GET("/issues", controller.ListTestIssues)
+
 	/*
 	 * API group for computing infra recommendation
 	 */

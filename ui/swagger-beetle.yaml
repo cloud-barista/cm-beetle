@@ -1,5 +1,22 @@
 basePath: /beetle
 definitions:
+  artifact.ArtifactRelation:
+    properties:
+      metadata:
+        items:
+          type: integer
+        type: array
+      parentId:
+        example: art-src-01
+        type: string
+      relationType:
+        enum:
+        - derived_from
+        - hosted_on
+        - depends_on
+        example: derived_from
+        type: string
+    type: object
   artifact.Category:
     enum:
     - infra
@@ -38,6 +55,10 @@ definitions:
         items:
           type: integer
         type: array
+      relations:
+        items:
+          $ref: '#/definitions/artifact.ArtifactRelation'
+        type: array
       schemaType:
         example: OnpremInfra
         type: string
@@ -61,16 +82,37 @@ definitions:
     - payload
     - stage
     type: object
+  artifact.LineageEdge:
+    properties:
+      childId:
+        type: string
+      metadata:
+        items:
+          type: integer
+        type: array
+      parentId:
+        type: string
+      relationType:
+        type: string
+    type: object
   artifact.LineageGraph:
     properties:
       artifactId:
         type: string
+      edges:
+        items:
+          $ref: '#/definitions/artifact.LineageEdge'
+        type: array
       groupArtifacts:
         items:
           $ref: '#/definitions/artifact.RawArtifact'
         type: array
       lineage:
         $ref: '#/definitions/lineage.MigrationLineage'
+      nodes:
+        items:
+          $ref: '#/definitions/artifact.LineageNode'
+        type: array
       planningArtifact:
         $ref: '#/definitions/artifact.RawArtifact'
       sourceArtifact:
@@ -79,6 +121,25 @@ definitions:
         type: string
       targetArtifact:
         $ref: '#/definitions/artifact.RawArtifact'
+    type: object
+  artifact.LineageNode:
+    properties:
+      category:
+        $ref: '#/definitions/artifact.Category'
+      depth:
+        type: integer
+      id:
+        type: string
+      name:
+        type: string
+      schemaType:
+        type: string
+      schemaVersion:
+        type: string
+      sourceGroupId:
+        type: string
+      stage:
+        $ref: '#/definitions/artifact.Stage'
     type: object
   artifact.RawArtifact:
     properties:
@@ -136,6 +197,30 @@ definitions:
     - payload
     - stage
     type: object
+  artifact.RecordTestRunReq:
+    properties:
+      cases:
+        items:
+          $ref: '#/definitions/artifact.TestCase'
+        type: array
+      issues:
+        items:
+          $ref: '#/definitions/artifact.TestIssue'
+        type: array
+      run:
+        $ref: '#/definitions/artifact.TestRun'
+    required:
+    - run
+    type: object
+  artifact.RecordTestRunResp:
+    properties:
+      casesStored:
+        type: integer
+      issuesUpserted:
+        type: integer
+      runId:
+        type: string
+    type: object
   artifact.Stage:
     enum:
     - source
@@ -146,6 +231,144 @@ definitions:
     - StageSource
     - StagePlanning
     - StageTarget
+  artifact.TestCase:
+    properties:
+      caseId:
+        example: case-001
+        type: string
+      createdAt:
+        type: string
+      csp:
+        example: aws
+        type: string
+      diversityAxis:
+        example: vertical
+        type: string
+      durationMs:
+        type: integer
+      errorMessage:
+        type: string
+      inputArtifactId:
+        type: string
+      orphanCount:
+        type: integer
+      outputArtifactId:
+        type: string
+      region:
+        example: ap-northeast-2
+        type: string
+      replayCommand:
+        type: string
+      requestId:
+        example: "1791433816128745437"
+        type: string
+      runId:
+        type: string
+      status:
+        enum:
+        - pass
+        - fail
+        - skipped
+        example: fail
+        type: string
+      subrequestSummary:
+        items:
+          type: integer
+        type: array
+      zone:
+        example: ap-northeast-2a
+        type: string
+    required:
+    - caseId
+    - csp
+    - region
+    - status
+    type: object
+  artifact.TestIssue:
+    properties:
+      affectedCsps:
+        items:
+          type: string
+        type: array
+      caseIds:
+        items:
+          type: string
+        type: array
+      category:
+        example: code-bug
+        type: string
+      externalIssueUrl:
+        type: string
+      fingerprint:
+        type: string
+      firstSeenAt:
+        type: string
+      issueMarkdown:
+        type: string
+      lastSeenAt:
+        type: string
+      occurrenceCount:
+        type: integer
+      subsystem:
+        example: cb-tumblebug
+        type: string
+      title:
+        type: string
+      triageStatus:
+        enum:
+        - draft
+        - confirmed
+        - filed
+        - dismissed
+        example: draft
+        type: string
+    required:
+    - category
+    - fingerprint
+    - issueMarkdown
+    - subsystem
+    - title
+    type: object
+  artifact.TestRun:
+    properties:
+      beetleVersion:
+        example: v0.6.7
+        type: string
+      configSnapshot:
+        items:
+          type: integer
+        type: array
+      finishedAt:
+        type: string
+      modes:
+        example: vertical,horizontal,random
+        type: string
+      runId:
+        example: run-20261209-1410
+        type: string
+      seed:
+        example: 20261209
+        type: integer
+      startedAt:
+        type: string
+      status:
+        enum:
+        - running
+        - completed
+        - aborted
+        example: completed
+        type: string
+      tier:
+        enum:
+        - dry-run
+        - live
+        example: dry-run
+        type: string
+    required:
+    - runId
+    - status
+    - tier
+    type: object
   artifact.UpdateReq:
     properties:
       category:
@@ -169,6 +392,10 @@ definitions:
       payload:
         items:
           type: integer
+        type: array
+      relations:
+        items:
+          $ref: '#/definitions/artifact.ArtifactRelation'
         type: array
       schemaType:
         example: OnpremInfra
@@ -335,6 +562,19 @@ definitions:
         description: XRequestId is the request ID from X-Request-ID header when the
           command was executed
         example: req-12345678-abcd-1234-efgh-123456789012
+        type: string
+    type: object
+  cloudmodel.Condition:
+    properties:
+      lastTransitionTime:
+        type: string
+      message:
+        type: string
+      reason:
+        type: string
+      status:
+        type: string
+      type:
         type: string
     type: object
   cloudmodel.ConnConfig:
@@ -539,6 +779,145 @@ definitions:
     - subnetId
     - vNetId
     type: object
+  cloudmodel.DataDiskInfo:
+    properties:
+      associatedObjectList:
+        example:
+        - /ns/default/infra/infra01/node/aws-ap-southeast-1-1
+        items:
+          type: string
+        type: array
+      conditions:
+        items:
+          $ref: '#/definitions/cloudmodel.Condition'
+        type: array
+      connectionConfig:
+        $ref: '#/definitions/cloudmodel.ConnConfig'
+      connectionName:
+        example: aws-ap-southeast-1
+        type: string
+      createdTime:
+        example: "2022-10-12T05:09:51.05Z"
+        type: string
+      cspResourceId:
+        example: csp-06eb41e14121c550a
+        type: string
+      cspResourceName:
+        example: we12fawefadf1221edcf
+        type: string
+      deletionRequestedAt:
+        type: string
+      description:
+        example: Available
+        type: string
+      diskSize:
+        example: 77
+        type: integer
+      diskType:
+        example: standard
+        type: string
+      id:
+        example: aws-ap-southeast-1
+        type: string
+      isAutoGenerated:
+        type: boolean
+      keyValueList:
+        items:
+          $ref: '#/definitions/cloudmodel.KeyValue'
+        type: array
+      name:
+        example: aws-ap-southeast-1
+        type: string
+      resourceType:
+        type: string
+      status:
+        allOf:
+        - $ref: '#/definitions/cloudmodel.DiskStatus'
+        example: Available
+      systemLabel:
+        example: Managed by CB-Tumblebug
+        type: string
+      systemMessage:
+        example: Failed because ...
+        type: string
+      uid:
+        example: wef12awefadf1221edcf
+        type: string
+      zone:
+        example: ap-northeast-2a
+        type: string
+    type: object
+  cloudmodel.DataDiskNodeReq:
+    properties:
+      description:
+        type: string
+      diskSize:
+        example: 77
+        type: integer
+      diskType:
+        example: default
+        type: string
+      name:
+        example: aws-ap-southeast-1-datadisk
+        type: string
+      zone:
+        example: ap-northeast-2a
+        type: string
+    required:
+    - diskSize
+    - name
+    type: object
+  cloudmodel.DataDiskReq:
+    properties:
+      connectionName:
+        example: aws-ap-southeast-1
+        type: string
+      cspResourceId:
+        type: string
+      description:
+        type: string
+      diskSize:
+        example: 77
+        type: integer
+      diskType:
+        example: default
+        type: string
+      name:
+        example: aws-ap-southeast-1-datadisk
+        type: string
+      zone:
+        example: ap-northeast-2a
+        type: string
+    required:
+    - connectionName
+    - diskSize
+    - name
+    type: object
+  cloudmodel.DataDiskUpsizeReq:
+    properties:
+      description:
+        type: string
+      diskSize:
+        type: integer
+    required:
+    - diskSize
+    type: object
+  cloudmodel.DiskStatus:
+    enum:
+    - Creating
+    - Available
+    - Attached
+    - Deleting
+    - Error
+    - Failed
+    type: string
+    x-enum-varnames:
+    - DiskCreating
+    - DiskAvailable
+    - DiskAttached
+    - DiskDeleting
+    - DiskError
+    - DiskFailed
   cloudmodel.FirewallRuleReq:
     properties:
       CIDR:
@@ -1860,6 +2239,10 @@ definitions:
         type: string
       targetCloud:
         $ref: '#/definitions/cloudmodel.CloudProperty'
+      targetDataDiskList:
+        items:
+          $ref: '#/definitions/cloudmodel.DataDiskReq'
+        type: array
       targetInfra:
         $ref: '#/definitions/cloudmodel.InfraReq'
       targetK8sCluster:
@@ -2494,6 +2877,13 @@ definitions:
       total:
         type: integer
     type: object
+  controller.AttachDetachDataDiskReq:
+    properties:
+      dataDiskId:
+        type: string
+    required:
+    - dataDiskId
+    type: object
   controller.CheckSSHReadyResponse:
     properties:
       checkedAt:
@@ -2581,6 +2971,10 @@ definitions:
         type: string
       targetCloud:
         $ref: '#/definitions/cloudmodel.CloudProperty'
+      targetDataDiskList:
+        items:
+          $ref: '#/definitions/cloudmodel.DataDiskReq'
+        type: array
       targetInfra:
         $ref: '#/definitions/cloudmodel.InfraReq'
       targetK8sCluster:
@@ -2909,6 +3303,10 @@ definitions:
         type: string
       targetCloud:
         $ref: '#/definitions/cloudmodel.CloudProperty'
+      targetDataDiskList:
+        items:
+          $ref: '#/definitions/cloudmodel.DataDiskReq'
+        type: array
       targetInfra:
         $ref: '#/definitions/cloudmodel.InfraReq'
       targetK8sCluster:
@@ -3167,6 +3565,10 @@ definitions:
         type: string
       targetCloud:
         $ref: '#/definitions/cloudmodel.CloudProperty'
+      targetDataDiskList:
+        items:
+          $ref: '#/definitions/cloudmodel.DataDiskReq'
+        type: array
       targetInfra:
         $ref: '#/definitions/cloudmodel.InfraReq'
       targetK8sCluster:
@@ -3311,6 +3713,10 @@ definitions:
         type: string
       targetCloud:
         $ref: '#/definitions/cloudmodel.CloudProperty'
+      targetDataDiskList:
+        items:
+          $ref: '#/definitions/cloudmodel.DataDiskReq'
+        type: array
       targetInfra:
         $ref: '#/definitions/cloudmodel.InfraReq'
       targetK8sCluster:
@@ -3344,6 +3750,10 @@ definitions:
         type: string
       targetCloud:
         $ref: '#/definitions/cloudmodel.CloudProperty'
+      targetDataDiskList:
+        items:
+          $ref: '#/definitions/cloudmodel.DataDiskReq'
+        type: array
       targetInfra:
         $ref: '#/definitions/cloudmodel.InfraReq'
       targetK8sCluster:
@@ -3476,6 +3886,66 @@ definitions:
         example: true
         type: boolean
     type: object
+  model.ApiResponse-array_artifact_TestIssue:
+    properties:
+      data:
+        description: Contains the actual response data (single object, list, or page)
+        items:
+          $ref: '#/definitions/artifact.TestIssue'
+        type: array
+      error:
+        description: Error message for failed responses
+        example: Error message if failure
+        type: string
+      message:
+        description: Optional message for additional context
+        example: Operation successful
+        type: string
+      success:
+        description: Indicates whether the API call was successful
+        example: true
+        type: boolean
+    type: object
+  model.ApiResponse-array_artifact_TestRun:
+    properties:
+      data:
+        description: Contains the actual response data (single object, list, or page)
+        items:
+          $ref: '#/definitions/artifact.TestRun'
+        type: array
+      error:
+        description: Error message for failed responses
+        example: Error message if failure
+        type: string
+      message:
+        description: Optional message for additional context
+        example: Operation successful
+        type: string
+      success:
+        description: Indicates whether the API call was successful
+        example: true
+        type: boolean
+    type: object
+  model.ApiResponse-array_cloudmodel_DataDiskInfo:
+    properties:
+      data:
+        description: Contains the actual response data (single object, list, or page)
+        items:
+          $ref: '#/definitions/cloudmodel.DataDiskInfo'
+        type: array
+      error:
+        description: Error message for failed responses
+        example: Error message if failure
+        type: string
+      message:
+        description: Optional message for additional context
+        example: Operation successful
+        type: string
+      success:
+        description: Indicates whether the API call was successful
+        example: true
+        type: boolean
+    type: object
   model.ApiResponse-array_cloudmodel_NLBInfo:
     properties:
       data:
@@ -3594,6 +4064,44 @@ definitions:
         example: true
         type: boolean
     type: object
+  model.ApiResponse-artifact_RecordTestRunResp:
+    properties:
+      data:
+        allOf:
+        - $ref: '#/definitions/artifact.RecordTestRunResp'
+        description: Contains the actual response data (single object, list, or page)
+      error:
+        description: Error message for failed responses
+        example: Error message if failure
+        type: string
+      message:
+        description: Optional message for additional context
+        example: Operation successful
+        type: string
+      success:
+        description: Indicates whether the API call was successful
+        example: true
+        type: boolean
+    type: object
+  model.ApiResponse-cloudmodel_DataDiskInfo:
+    properties:
+      data:
+        allOf:
+        - $ref: '#/definitions/cloudmodel.DataDiskInfo'
+        description: Contains the actual response data (single object, list, or page)
+      error:
+        description: Error message for failed responses
+        example: Error message if failure
+        type: string
+      message:
+        description: Optional message for additional context
+        example: Operation successful
+        type: string
+      success:
+        description: Indicates whether the API call was successful
+        example: true
+        type: boolean
+    type: object
   model.ApiResponse-cloudmodel_IdList:
     properties:
       data:
@@ -3656,6 +4164,25 @@ definitions:
       data:
         allOf:
         - $ref: '#/definitions/cloudmodel.NLBInfo'
+        description: Contains the actual response data (single object, list, or page)
+      error:
+        description: Error message for failed responses
+        example: Error message if failure
+        type: string
+      message:
+        description: Optional message for additional context
+        example: Operation successful
+        type: string
+      success:
+        description: Indicates whether the API call was successful
+        example: true
+        type: boolean
+    type: object
+  model.ApiResponse-cloudmodel_NodeInfo:
+    properties:
+      data:
+        allOf:
+        - $ref: '#/definitions/cloudmodel.NodeInfo'
         description: Contains the actual response data (single object, list, or page)
       error:
         description: Error message for failed responses
@@ -4245,6 +4772,25 @@ definitions:
       data:
         description: Contains the actual response data (single object, list, or page)
         type: string
+      error:
+        description: Error message for failed responses
+        example: Error message if failure
+        type: string
+      message:
+        description: Optional message for additional context
+        example: Operation successful
+        type: string
+      success:
+        description: Indicates whether the API call was successful
+        example: true
+        type: boolean
+    type: object
+  model.ApiResponse-summary_DependencyAnalysisResult:
+    properties:
+      data:
+        allOf:
+        - $ref: '#/definitions/summary.DependencyAnalysisResult'
+        description: Contains the actual response data (single object, list, or page)
       error:
         description: Error message for failed responses
         example: Error message if failure
@@ -5708,6 +6254,13 @@ definitions:
     - totalSize
     - type
     type: object
+  onpremisemodel.DiskUtilizationProperty:
+    properties:
+      iops:
+        $ref: '#/definitions/onpremisemodel.UtilizationStats'
+      throughputMBps:
+        $ref: '#/definitions/onpremisemodel.UtilizationStats'
+    type: object
   onpremisemodel.FirewallRuleProperty:
     properties:
       action:
@@ -6029,6 +6582,11 @@ definitions:
         $ref: '#/definitions/onpremisemodel.MemoryProperty'
       os:
         $ref: '#/definitions/onpremisemodel.OsProperty'
+      outboundPeers:
+        description: Outbound peer connections on the node
+        items:
+          $ref: '#/definitions/onpremisemodel.OutboundPeerProperty'
+        type: array
       role:
         description: Node role (e.g., "control-plane", "worker", "standalone")
         example: control-plane
@@ -6039,6 +6597,10 @@ definitions:
         items:
           $ref: '#/definitions/onpremisemodel.RouteProperty'
         type: array
+      utilization:
+        allOf:
+        - $ref: '#/definitions/onpremisemodel.UtilizationProperty'
+        description: Rolled-up OTel-aligned resource utilization summary
     type: object
   onpremisemodel.OnpremInfra:
     properties:
@@ -6092,6 +6654,29 @@ definitions:
     required:
     - prettyName
     type: object
+  onpremisemodel.OutboundPeerProperty:
+    properties:
+      connectionCount:
+        description: Number of active sockets to this endpoint
+        example: 42
+        type: integer
+      dstIP:
+        description: Remote destination IP address
+        example: 10.0.1.13
+        type: string
+      dstPort:
+        description: Remote destination port number
+        example: 3306
+        type: integer
+      processName:
+        description: Owning process name if available
+        example: java
+        type: string
+      protocol:
+        description: Transport protocol (e.g., "tcp", "udp")
+        example: tcp
+        type: string
+    type: object
   onpremisemodel.RouteProperty:
     properties:
       destination:
@@ -6118,6 +6703,38 @@ definitions:
       source:
         description: Optionally stores the source address (used for policy-based routing)
         type: string
+    type: object
+  onpremisemodel.UtilizationProperty:
+    properties:
+      cpu:
+        $ref: '#/definitions/onpremisemodel.UtilizationStats'
+      disk:
+        $ref: '#/definitions/onpremisemodel.DiskUtilizationProperty'
+      gpu:
+        $ref: '#/definitions/onpremisemodel.UtilizationStats'
+      memory:
+        $ref: '#/definitions/onpremisemodel.UtilizationStats'
+      netEgressGBPerMonth:
+        example: 450
+        type: number
+      source:
+        example: otel
+        type: string
+      windowDays:
+        example: 14
+        type: integer
+    type: object
+  onpremisemodel.UtilizationStats:
+    properties:
+      avg:
+        example: 0.22
+        type: number
+      max:
+        example: 0.84
+        type: number
+      p95:
+        example: 0.68
+        type: number
     type: object
   rdbmsmodel.CloudProperty:
     properties:
@@ -7626,6 +8243,12 @@ definitions:
     type: object
   report.TargetVMBrief:
     properties:
+      dataDiskCount:
+        example: 2
+        type: integer
+      dataDiskTotalGb:
+        example: 500
+        type: integer
       gpuCount:
         example: 1
         type: integer
@@ -7651,7 +8274,7 @@ definitions:
         example: 50
         type: integer
       rootDiskType:
-        example: gp2
+        example: gp3
         type: string
       securityGroups:
         example:
@@ -8036,6 +8659,59 @@ definitions:
       versioningEnabled:
         description: Whether to enable versioning
         type: boolean
+    type: object
+  summary.DependencyAnalysisResult:
+    properties:
+      externalDependencies:
+        items:
+          $ref: '#/definitions/summary.ExternalDependency'
+        type: array
+      internalEdges:
+        items:
+          $ref: '#/definitions/summary.InternalDependencyEdge'
+        type: array
+      unresolvedCount:
+        type: integer
+    type: object
+  summary.ExternalDependency:
+    properties:
+      connectionCount:
+        type: integer
+      dstIP:
+        type: string
+      dstPort:
+        type: integer
+      processName:
+        type: string
+      protocol:
+        type: string
+      sourceHostname:
+        type: string
+      sourceMachineId:
+        type: string
+    type: object
+  summary.InternalDependencyEdge:
+    properties:
+      connectionCount:
+        type: integer
+      dstIP:
+        type: string
+      dstPort:
+        type: integer
+      processName:
+        type: string
+      protocol:
+        type: string
+      sourceHostname:
+        type: string
+      sourceMachineId:
+        type: string
+      targetHostname:
+        type: string
+      targetMachineId:
+        type: string
+      targetProcessName:
+        type: string
     type: object
   summary.K8sComputeOverview:
     properties:
@@ -9132,6 +9808,10 @@ definitions:
       cspVmId:
         example: i-0a1b2c3d4e5f6g7h8
         type: string
+      dataDiskIds:
+        items:
+          type: string
+        type: array
       id:
         example: my01-ng-influxdb-back-1
         type: string
@@ -9162,11 +9842,20 @@ definitions:
       region:
         example: ap-northeast-2
         type: string
+      rootDiskSize:
+        example: 50
+        type: integer
+      rootDiskType:
+        example: gp3
+        type: string
       spec:
         $ref: '#/definitions/summary.SummaryVmSpecInfo'
       status:
         example: Running
         type: string
+      totalDataDiskGb:
+        example: 200
+        type: integer
       zone:
         example: ap-northeast-2a
         type: string
@@ -11758,6 +12447,12 @@ paths:
         in: query
         name: option
         type: string
+      - default: false
+        description: 'Whether to delete attached DataDisks after Infra deletion (default:
+          false preserves/detaches DataDisks)'
+        in: query
+        name: deleteDataDisks
+        type: boolean
       - description: Unique request ID (auto-generated if not provided). Used for
           tracking request status and correlating logs.
         in: header
@@ -11782,6 +12477,10 @@ paths:
             to check status
           schema:
             $ref: '#/definitions/model.ApiResponse-model_AsyncJobResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
         "404":
           description: Not Found
           schema:
@@ -11851,6 +12550,126 @@ paths:
       summary: Get the migrated multi-cloud infrastructure (Infra)
       tags:
       - '[Migration] Infrastructure'
+  /migration/ns/{nsId}/infra/{infraId}/node/{nodeId}/dataDisk:
+    get:
+      description: List DataDisks that can be attached to the target Node.
+      operationId: ListAvailableNodeDataDisks
+      parameters:
+      - default: mig01
+        description: Namespace ID
+        in: path
+        name: nsId
+        required: true
+        type: string
+      - description: Infra ID
+        in: path
+        name: infraId
+        required: true
+        type: string
+      - description: Node ID
+        in: path
+        name: nodeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully listed attachable DataDisks
+          schema:
+            $ref: '#/definitions/model.ApiResponse-array_cloudmodel_DataDiskInfo'
+      summary: List available DataDisks for a Node
+      tags:
+      - '[Migration] Infrastructure Resources'
+    post:
+      consumes:
+      - application/json
+      description: Dynamically create a new DataDisk and attach it to the target Node.
+      operationId: ProvisionNodeDataDisk
+      parameters:
+      - default: mig01
+        description: Namespace ID
+        in: path
+        name: nsId
+        required: true
+        type: string
+      - description: Infra ID
+        in: path
+        name: infraId
+        required: true
+        type: string
+      - description: Node ID
+        in: path
+        name: nodeId
+        required: true
+        type: string
+      - description: Node DataDisk provisioning request
+        in: body
+        name: dataDiskNodeReq
+        required: true
+        schema:
+          $ref: '#/definitions/cloudmodel.DataDiskNodeReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Successfully provisioned and attached DataDisk
+          schema:
+            $ref: '#/definitions/model.ApiResponse-cloudmodel_NodeInfo'
+      summary: Provision and attach a new DataDisk to a Node
+      tags:
+      - '[Migration] Infrastructure Resources'
+    put:
+      consumes:
+      - application/json
+      description: Attach or detach an existing DataDisk to or from the target Node.
+      operationId: AttachDetachNodeDataDisk
+      parameters:
+      - default: mig01
+        description: Namespace ID
+        in: path
+        name: nsId
+        required: true
+        type: string
+      - description: Infra ID
+        in: path
+        name: infraId
+        required: true
+        type: string
+      - description: Node ID
+        in: path
+        name: nodeId
+        required: true
+        type: string
+      - description: Action option (attach or detach)
+        enum:
+        - attach
+        - detach
+        in: query
+        name: option
+        required: true
+        type: string
+      - default: false
+        description: Force detach if applicable
+        in: query
+        name: force
+        type: boolean
+      - description: DataDisk ID payload
+        in: body
+        name: attachDetachReq
+        required: true
+        schema:
+          $ref: '#/definitions/controller.AttachDetachDataDiskReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully updated Node DataDisk attachment
+          schema:
+            $ref: '#/definitions/model.ApiResponse-cloudmodel_NodeInfo'
+      summary: Attach or detach a DataDisk on a Node
+      tags:
+      - '[Migration] Infrastructure Resources'
   /migration/ns/{nsId}/infra/{infraId}/ssh-ready:
     get:
       consumes:
@@ -12202,6 +13021,186 @@ paths:
       summary: Get a migrated K8s cluster
       tags:
       - '[Migration] K8s Infrastructure'
+  /migration/ns/{nsId}/resources/dataDisk:
+    get:
+      description: List all DataDisks in a namespace.
+      operationId: ListDataDisks
+      parameters:
+      - default: mig01
+        description: Namespace ID
+        in: path
+        name: nsId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully listed DataDisks
+          schema:
+            $ref: '#/definitions/model.ApiResponse-array_cloudmodel_DataDiskInfo'
+        "400":
+          description: Invalid request parameters
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: List DataDisks
+      tags:
+      - '[Migration] Infrastructure Resources'
+    post:
+      consumes:
+      - application/json
+      description: Create or register a standalone DataDisk in the given namespace.
+      operationId: CreateDataDisk
+      parameters:
+      - default: mig01
+        description: Namespace ID
+        in: path
+        name: nsId
+        required: true
+        type: string
+      - description: Option (register for existing CSP disk)
+        enum:
+        - register
+        in: query
+        name: option
+        type: string
+      - description: DataDisk creation or registration specification
+        in: body
+        name: dataDiskReq
+        required: true
+        schema:
+          $ref: '#/definitions/cloudmodel.DataDiskReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Successfully created or registered DataDisk
+          schema:
+            $ref: '#/definitions/model.ApiResponse-cloudmodel_DataDiskInfo'
+        "400":
+          description: Invalid request parameters
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Create or register a DataDisk
+      tags:
+      - '[Migration] Infrastructure Resources'
+  /migration/ns/{nsId}/resources/dataDisk/{dataDiskId}:
+    delete:
+      description: Delete a DataDisk (blocks if attached unless force=true is supplied).
+      operationId: DeleteDataDisk
+      parameters:
+      - default: mig01
+        description: Namespace ID
+        in: path
+        name: nsId
+        required: true
+        type: string
+      - description: DataDisk ID
+        in: path
+        name: dataDiskId
+        required: true
+        type: string
+      - default: false
+        description: Force detach and delete if currently attached
+        in: query
+        name: force
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully deleted DataDisk
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "400":
+          description: Invalid request parameters
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "409":
+          description: DataDisk is currently attached
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Delete a DataDisk
+      tags:
+      - '[Migration] Infrastructure Resources'
+    get:
+      description: Retrieve details for a specific DataDisk in a namespace.
+      operationId: GetDataDisk
+      parameters:
+      - default: mig01
+        description: Namespace ID
+        in: path
+        name: nsId
+        required: true
+        type: string
+      - description: DataDisk ID
+        in: path
+        name: dataDiskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully retrieved DataDisk
+          schema:
+            $ref: '#/definitions/model.ApiResponse-cloudmodel_DataDiskInfo'
+        "404":
+          description: DataDisk not found
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Get DataDisk details
+      tags:
+      - '[Migration] Infrastructure Resources'
+    put:
+      consumes:
+      - application/json
+      description: Expand a DataDisk to a larger size after CSP and size validation.
+      operationId: UpsizeDataDisk
+      parameters:
+      - default: mig01
+        description: Namespace ID
+        in: path
+        name: nsId
+        required: true
+        type: string
+      - description: DataDisk ID
+        in: path
+        name: dataDiskId
+        required: true
+        type: string
+      - description: Upsize request
+        in: body
+        name: dataDiskUpsizeReq
+        required: true
+        schema:
+          $ref: '#/definitions/cloudmodel.DataDiskUpsizeReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully upsized DataDisk
+          schema:
+            $ref: '#/definitions/model.ApiResponse-cloudmodel_DataDiskInfo'
+        "400":
+          description: Invalid request or unsupported upsize
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "404":
+          description: DataDisk not found
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Upsize a DataDisk
+      tags:
+      - '[Migration] Infrastructure Resources'
   /migration/ns/{nsId}/resources/securityGroup:
     delete:
       consumes:
@@ -13127,6 +14126,80 @@ paths:
       summary: Check Beetle is ready
       tags:
       - '[Admin] System management'
+  /recommendation/disk/specs/{specId}/options:
+    get:
+      description: Query CB-Tumblebug disk type and size options scoped to a specific
+        VM spec and optional OS image.
+      operationId: GetSpecDiskOptions
+      parameters:
+      - description: VM Spec ID (URL-encoded if containing +)
+        in: path
+        name: specId
+        required: true
+        type: string
+      - default: system
+        description: Namespace ID
+        in: query
+        name: nsId
+        type: string
+      - description: Optional OS Image ID
+        in: query
+        name: imageId
+        type: string
+      - description: Optional OS type hint
+        in: query
+        name: osType
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully retrieved spec disk options
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "400":
+          description: Invalid request parameters
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "404":
+          description: Spec or diskOptions API not found
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Get spec-scoped disk options
+      tags:
+      - '[Recommendation] Infrastructure'
+  /recommendation/disk/support:
+    get:
+      description: Query CB-Tumblebug CSP disk support constraints (root disk and
+        data disk types and size rules).
+      operationId: GetDiskSupport
+      parameters:
+      - description: Cloud provider name (e.g., aws, azure, gcp)
+        in: query
+        name: provider
+        type: string
+      - description: Region name
+        in: query
+        name: region
+        type: string
+      - description: Filter view (e.g., available)
+        in: query
+        name: view
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully retrieved CSP disk support rules
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "500":
+          description: Failed to query disk support
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Get CSP disk type and size support rules
+      tags:
+      - '[Recommendation] Infrastructure'
   /recommendation/infra:
     post:
       consumes:
@@ -14812,6 +15885,34 @@ paths:
       summary: Generate source infrastructure summary
       tags:
       - '[Summary/Report] Infrastructure Analysis for Migration'
+  /summary/source/dependencies:
+    post:
+      consumes:
+      - application/json
+      description: Correlate each node's outboundPeers against known node IPs and
+        listeningPorts to identify internal topology edges and external dependencies.
+      operationId: AnalyzeSourceDependencies
+      parameters:
+      - description: On-premise infrastructure model
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controller.GenerateSourceInfraSummaryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully analyzed source node dependencies
+          schema:
+            $ref: '#/definitions/model.ApiResponse-summary_DependencyAnalysisResult'
+        "400":
+          description: Invalid request parameters
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Analyze source infrastructure node-to-node dependencies
+      tags:
+      - '[Summary/Report] Infrastructure Analysis for Migration'
   /summary/target/ns/{nsId}/infra/{infraId}:
     get:
       consumes:
@@ -15057,6 +16158,125 @@ paths:
             $ref: '#/definitions/model.ApiResponse-any'
       tags:
       - '[Test] Utilities'
+  /testing/issues:
+    get:
+      description: Lists deduplicated 6W issue drafts filtered by subsystem, category,
+        triageStatus, csp, and limit.
+      operationId: ListTestIssues
+      parameters:
+      - description: Subsystem attribution (cm-beetle, cb-tumblebug, cb-spider, csp-constraint,
+          env-transient)
+        in: query
+        name: subsystem
+        type: string
+      - description: Issue category (code-bug, csp-policy, quota-or-rate-limit, timeout)
+        in: query
+        name: category
+        type: string
+      - description: Triage status (draft, confirmed, filed, dismissed)
+        in: query
+        name: triageStatus
+        type: string
+      - description: Affected CSP filter (e.g., aws, azure)
+        in: query
+        name: csp
+        type: string
+      - description: Maximum number of issues to return
+        in: query
+        name: limit
+        type: integer
+      - description: Unique request ID
+        in: header
+        name: X-Request-Id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Deduplicated 6W issue candidates
+          schema:
+            $ref: '#/definitions/model.ApiResponse-array_artifact_TestIssue'
+        "400":
+          description: Invalid query parameters
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: List deduplicated 6W issue candidates
+      tags:
+      - '[Testing] Verification & Issue Tracking'
+  /testing/runs:
+    get:
+      description: Lists recorded test runs filtered by tier (`dry-run`, `live`),
+        status (`running`, `completed`, `aborted`), and limit.
+      operationId: ListTestRuns
+      parameters:
+      - description: Execution tier
+        enum:
+        - dry-run
+        - live
+        in: query
+        name: tier
+        type: string
+      - description: Run status
+        enum:
+        - running
+        - completed
+        - aborted
+        in: query
+        name: status
+        type: string
+      - description: Maximum number of runs to return
+        in: query
+        name: limit
+        type: integer
+      - description: Unique request ID
+        in: header
+        name: X-Request-Id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Recorded test runs
+          schema:
+            $ref: '#/definitions/model.ApiResponse-array_artifact_TestRun'
+        "400":
+          description: Invalid query parameters
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: List recorded diversity test runs
+      tags:
+      - '[Testing] Verification & Issue Tracking'
+    post:
+      consumes:
+      - application/json
+      description: Persists a test run and its mutated cases into PostgreSQL, and
+        upserts deduplicated 6W issue candidates by fingerprint.
+      operationId: RecordTestRun
+      parameters:
+      - description: Test run payload
+        in: body
+        name: TestRun
+        required: true
+        schema:
+          $ref: '#/definitions/artifact.RecordTestRunReq'
+      - description: Unique request ID
+        in: header
+        name: X-Request-Id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Recorded test run summary
+          schema:
+            $ref: '#/definitions/model.ApiResponse-artifact_RecordTestRunResp'
+        "400":
+          description: Invalid test run payload
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Record a diversity test run, its cases, and deduplicated 6W issue drafts
+      tags:
+      - '[Testing] Verification & Issue Tracking'
   /validation/ns/{nsId}/infra:
     post:
       consumes:
@@ -15246,3 +16466,6 @@ tags:
 - description: Test-only helper APIs for local evaluation of credential encryption
     and S3 bucket scanning (do not use in production)
   name: '[Test] Client Helper (Non-Production)'
+- description: APIs for recording diversity test runs and querying deduplicated 6W
+    issue drafts
+  name: '[Testing] Verification & Issue Tracking'

@@ -2690,6 +2690,13 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Whether to delete attached DataDisks after Infra deletion (default: false preserves/detaches DataDisks)",
+                        "name": "deleteDataDisks",
+                        "in": "query"
+                    },
+                    {
                         "type": "string",
                         "description": "Unique request ID (auto-generated if not provided). Used for tracking request status and correlating logs.",
                         "name": "X-Request-Id",
@@ -2718,6 +2725,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/model.ApiResponse-model_AsyncJobResponse"
                         }
                     },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "schema": {
@@ -2734,6 +2747,179 @@ const docTemplate = `{
                         "description": "Too many concurrent async jobs, or no pacing slot within the 30 s wait budget; retry after the seconds given in Retry-After",
                         "schema": {
                             "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            }
+        },
+        "/migration/ns/{nsId}/infra/{infraId}/node/{nodeId}/dataDisk": {
+            "get": {
+                "description": "List DataDisks that can be attached to the target Node.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Migration] Infrastructure Resources"
+                ],
+                "summary": "List available DataDisks for a Node",
+                "operationId": "ListAvailableNodeDataDisks",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "mig01",
+                        "description": "Namespace ID",
+                        "name": "nsId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Infra ID",
+                        "name": "infraId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Node ID",
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully listed attachable DataDisks",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-array_cloudmodel_DataDiskInfo"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Attach or detach an existing DataDisk to or from the target Node.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Migration] Infrastructure Resources"
+                ],
+                "summary": "Attach or detach a DataDisk on a Node",
+                "operationId": "AttachDetachNodeDataDisk",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "mig01",
+                        "description": "Namespace ID",
+                        "name": "nsId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Infra ID",
+                        "name": "infraId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Node ID",
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "enum": [
+                            "attach",
+                            "detach"
+                        ],
+                        "type": "string",
+                        "description": "Action option (attach or detach)",
+                        "name": "option",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Force detach if applicable",
+                        "name": "force",
+                        "in": "query"
+                    },
+                    {
+                        "description": "DataDisk ID payload",
+                        "name": "attachDetachReq",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/controller.AttachDetachDataDiskReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully updated Node DataDisk attachment",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-cloudmodel_NodeInfo"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Dynamically create a new DataDisk and attach it to the target Node.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Migration] Infrastructure Resources"
+                ],
+                "summary": "Provision and attach a new DataDisk to a Node",
+                "operationId": "ProvisionNodeDataDisk",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "mig01",
+                        "description": "Namespace ID",
+                        "name": "nsId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Infra ID",
+                        "name": "infraId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Node ID",
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Node DataDisk provisioning request",
+                        "name": "dataDiskNodeReq",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/cloudmodel.DataDiskNodeReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Successfully provisioned and attached DataDisk",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-cloudmodel_NodeInfo"
                         }
                     }
                 }
@@ -3146,6 +3332,270 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            }
+        },
+        "/migration/ns/{nsId}/resources/dataDisk": {
+            "get": {
+                "description": "List all DataDisks in a namespace.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Migration] Infrastructure Resources"
+                ],
+                "summary": "List DataDisks",
+                "operationId": "ListDataDisks",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "mig01",
+                        "description": "Namespace ID",
+                        "name": "nsId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully listed DataDisks",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-array_cloudmodel_DataDiskInfo"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request parameters",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Create or register a standalone DataDisk in the given namespace.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Migration] Infrastructure Resources"
+                ],
+                "summary": "Create or register a DataDisk",
+                "operationId": "CreateDataDisk",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "mig01",
+                        "description": "Namespace ID",
+                        "name": "nsId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "enum": [
+                            "register"
+                        ],
+                        "type": "string",
+                        "description": "Option (register for existing CSP disk)",
+                        "name": "option",
+                        "in": "query"
+                    },
+                    {
+                        "description": "DataDisk creation or registration specification",
+                        "name": "dataDiskReq",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/cloudmodel.DataDiskReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Successfully created or registered DataDisk",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-cloudmodel_DataDiskInfo"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request parameters",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            }
+        },
+        "/migration/ns/{nsId}/resources/dataDisk/{dataDiskId}": {
+            "get": {
+                "description": "Retrieve details for a specific DataDisk in a namespace.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Migration] Infrastructure Resources"
+                ],
+                "summary": "Get DataDisk details",
+                "operationId": "GetDataDisk",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "mig01",
+                        "description": "Namespace ID",
+                        "name": "nsId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "DataDisk ID",
+                        "name": "dataDiskId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved DataDisk",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-cloudmodel_DataDiskInfo"
+                        }
+                    },
+                    "404": {
+                        "description": "DataDisk not found",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Expand a DataDisk to a larger size after CSP and size validation.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Migration] Infrastructure Resources"
+                ],
+                "summary": "Upsize a DataDisk",
+                "operationId": "UpsizeDataDisk",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "mig01",
+                        "description": "Namespace ID",
+                        "name": "nsId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "DataDisk ID",
+                        "name": "dataDiskId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Upsize request",
+                        "name": "dataDiskUpsizeReq",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/cloudmodel.DataDiskUpsizeReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully upsized DataDisk",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-cloudmodel_DataDiskInfo"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request or unsupported upsize",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "404": {
+                        "description": "DataDisk not found",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Delete a DataDisk (blocks if attached unless force=true is supplied).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Migration] Infrastructure Resources"
+                ],
+                "summary": "Delete a DataDisk",
+                "operationId": "DeleteDataDisk",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "mig01",
+                        "description": "Namespace ID",
+                        "name": "nsId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "DataDisk ID",
+                        "name": "dataDiskId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Force detach and delete if currently attached",
+                        "name": "force",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully deleted DataDisk",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request parameters",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "409": {
+                        "description": "DataDisk is currently attached",
                         "schema": {
                             "$ref": "#/definitions/model.ApiResponse-any"
                         }
@@ -4460,6 +4910,114 @@ const docTemplate = `{
                         "description": "Service Unavailable",
                         "schema": {
                             "$ref": "#/definitions/common.SimpleMessage"
+                        }
+                    }
+                }
+            }
+        },
+        "/recommendation/disk/specs/{specId}/options": {
+            "get": {
+                "description": "Query CB-Tumblebug disk type and size options scoped to a specific VM spec and optional OS image.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Recommendation] Infrastructure"
+                ],
+                "summary": "Get spec-scoped disk options",
+                "operationId": "GetSpecDiskOptions",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "VM Spec ID (URL-encoded if containing +)",
+                        "name": "specId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "default": "system",
+                        "description": "Namespace ID",
+                        "name": "nsId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Optional OS Image ID",
+                        "name": "imageId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Optional OS type hint",
+                        "name": "osType",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved spec disk options",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request parameters",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "404": {
+                        "description": "Spec or diskOptions API not found",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            }
+        },
+        "/recommendation/disk/support": {
+            "get": {
+                "description": "Query CB-Tumblebug CSP disk support constraints (root disk and data disk types and size rules).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Recommendation] Infrastructure"
+                ],
+                "summary": "Get CSP disk type and size support rules",
+                "operationId": "GetDiskSupport",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Cloud provider name (e.g., aws, azure, gcp)",
+                        "name": "provider",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Region name",
+                        "name": "region",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter view (e.g., available)",
+                        "name": "view",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved CSP disk support rules",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to query disk support",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
                         }
                     }
                 }
@@ -6466,6 +7024,47 @@ const docTemplate = `{
                 }
             }
         },
+        "/summary/source/dependencies": {
+            "post": {
+                "description": "Correlate each node's outboundPeers against known node IPs and listeningPorts to identify internal topology edges and external dependencies.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Summary/Report] Infrastructure Analysis for Migration"
+                ],
+                "summary": "Analyze source infrastructure node-to-node dependencies",
+                "operationId": "AnalyzeSourceDependencies",
+                "parameters": [
+                    {
+                        "description": "On-premise infrastructure model",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/controller.GenerateSourceInfraSummaryRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully analyzed source node dependencies",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-summary_DependencyAnalysisResult"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request parameters",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            }
+        },
         "/summary/target/ns/{nsId}/infra/{infraId}": {
             "get": {
                 "description": "Generate a comprehensive target infrastructure summary in multiple formats based on 'format' query parameter:\n\n**Response Format by 'format' Parameter:**\n- ` + "`" + `format=md` + "`" + ` (default): Returns markdown string with Content-Type: text/markdown; charset=utf-8\n- ` + "`" + `format=html` + "`" + `: Returns HTML string with Content-Type: text/html; charset=utf-8\n- ` + "`" + `format=json` + "`" + `: Returns ApiResponse[TargetInfraSummary] with Content-Type: application/json\n\n**Note:** API documentation shows JSON schema for reference, but actual default response is markdown format.\n\n**Markdown example**: https://github.com/cloud-barista/cm-beetle/blob/main/cmd/test-cli/infra/testresult/beetle-summary-target-aws.md\n\n**Download Behavior:**\n- ` + "`" + `download=false` + "`" + ` (default): Content displayed inline (viewable in browser/Swagger UI)\n- ` + "`" + `download=true` + "`" + `: Content downloaded as file (Content-Disposition: attachment)",
@@ -6764,6 +7363,178 @@ const docTemplate = `{
                 }
             }
         },
+        "/testing/issues": {
+            "get": {
+                "description": "Lists deduplicated 6W issue drafts filtered by subsystem, category, triageStatus, csp, and limit.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Testing] Verification \u0026 Issue Tracking"
+                ],
+                "summary": "List deduplicated 6W issue candidates",
+                "operationId": "ListTestIssues",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Subsystem attribution (cm-beetle, cb-tumblebug, cb-spider, csp-constraint, env-transient)",
+                        "name": "subsystem",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Issue category (code-bug, csp-policy, quota-or-rate-limit, timeout)",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Triage status (draft, confirmed, filed, dismissed)",
+                        "name": "triageStatus",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Affected CSP filter (e.g., aws, azure)",
+                        "name": "csp",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Maximum number of issues to return",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Unique request ID",
+                        "name": "X-Request-Id",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deduplicated 6W issue candidates",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-array_artifact_TestIssue"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid query parameters",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            }
+        },
+        "/testing/runs": {
+            "get": {
+                "description": "Lists recorded test runs filtered by tier (` + "`" + `dry-run` + "`" + `, ` + "`" + `live` + "`" + `), status (` + "`" + `running` + "`" + `, ` + "`" + `completed` + "`" + `, ` + "`" + `aborted` + "`" + `), and limit.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Testing] Verification \u0026 Issue Tracking"
+                ],
+                "summary": "List recorded diversity test runs",
+                "operationId": "ListTestRuns",
+                "parameters": [
+                    {
+                        "enum": [
+                            "dry-run",
+                            "live"
+                        ],
+                        "type": "string",
+                        "description": "Execution tier",
+                        "name": "tier",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "running",
+                            "completed",
+                            "aborted"
+                        ],
+                        "type": "string",
+                        "description": "Run status",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Maximum number of runs to return",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Unique request ID",
+                        "name": "X-Request-Id",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Recorded test runs",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-array_artifact_TestRun"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid query parameters",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Persists a test run and its mutated cases into PostgreSQL, and upserts deduplicated 6W issue candidates by fingerprint.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Testing] Verification \u0026 Issue Tracking"
+                ],
+                "summary": "Record a diversity test run, its cases, and deduplicated 6W issue drafts",
+                "operationId": "RecordTestRun",
+                "parameters": [
+                    {
+                        "description": "Test run payload",
+                        "name": "TestRun",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/artifact.RecordTestRunReq"
+                        }
+                    },
+                    {
+                        "type": "string",
+                        "description": "Unique request ID",
+                        "name": "X-Request-Id",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Recorded test run summary",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-artifact_RecordTestRunResp"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid test run payload",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            }
+        },
         "/validation/ns/{nsId}/infra": {
             "post": {
                 "description": "Runs, without creating or modifying any resource, the same checks\nmigration execution performs immediately before provisioning:\n\n- **Naming \u0026 referential integrity**: names must be 3-63 alphanumeric/hyphen\ncharacters, and internal references must resolve within the submitted model\n(e.g. a NodeGroup's ` + "`" + `securityGroupIds` + "`" + ` must match a ` + "`" + `name` + "`" + ` in ` + "`" + `targetSecurityGroupList` + "`" + `).\n- **Required fields**, which differ by ` + "`" + `useExisting` + "`" + `:\n- ` + "`" + `true` + "`" + `: each NodeGroup's ` + "`" + `vNetId` + "`" + `, ` + "`" + `sshKeyId` + "`" + `, ` + "`" + `securityGroupIds` + "`" + ` must be set.\n- ` + "`" + `false` + "`" + `: ` + "`" + `targetVNet.name` + "`" + `, ` + "`" + `targetSshKey.name` + "`" + `, and each security group's ` + "`" + `name` + "`" + ` must be set.\n- **Resource name collision / availability** against Tumblebug, which also differs by ` + "`" + `useExisting` + "`" + `:\n- ` + "`" + `false` + "`" + `: the VNet/SSH key/security groups to be created must NOT already exist in the\nnamespace (e.g. ` + "`" + `targetVNet.name: \"vnet-01\"` + "`" + ` fails if a VNet named ` + "`" + `vnet-01` + "`" + ` already exists).\n- ` + "`" + `true` + "`" + `: an existing resource must be under the same CSP/region connection the NodeGroup\nrequests (e.g. reusing a VNet provisioned under connection ` + "`" + `aws-ap-northeast-2` + "`" + ` while the\nNodeGroup's ` + "`" + `connectionName` + "`" + ` is ` + "`" + `gcp-asia-northeast3` + "`" + ` fails); a resource that doesn't exist\nyet must have enough data alongside it to create it instead (e.g. ` + "`" + `targetVNet.cidrBlock` + "`" + `).\n- **VM spec/image compatibility** per NodeGroup: ` + "`" + `specId` + "`" + `, ` + "`" + `imageId` + "`" + `, and ` + "`" + `connectionName` + "`" + ` must\nbe set, ` + "`" + `connectionName` + "`" + ` must be in ` + "`" + `csp-region` + "`" + ` format (e.g. ` + "`" + `aws-ap-northeast-2` + "`" + `), and the\nresolved spec/image pair must be compatible for that CSP (e.g. an ` + "`" + `x86_64` + "`" + ` spec paired with\nan ` + "`" + `arm64` + "`" + ` image fails).\n- **Infra name collision**: ` + "`" + `targetInfra.name` + "`" + ` must not already exist in the namespace.\n\nAlways returns HTTP 200: the response body's ` + "`" + `valid` + "`" + ` field and\n` + "`" + `issues` + "`" + ` list carry the outcome, since a failed check is a normal,\nsuccessfully-answered result rather than a malformed request.\n400 is reserved for request body/parameter errors.\n\nBecause Tumblebug/CSP state can change afterward, a ` + "`" + `valid: true` + "`" + `\nresult is a best-effort snapshot, not a guarantee - the migration\nAPI re-runs this same validation immediately before provisioning.",
@@ -6883,6 +7654,30 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "artifact.ArtifactRelation": {
+            "type": "object",
+            "properties": {
+                "metadata": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "parentId": {
+                    "type": "string",
+                    "example": "art-src-01"
+                },
+                "relationType": {
+                    "type": "string",
+                    "enum": [
+                        "derived_from",
+                        "hosted_on",
+                        "depends_on"
+                    ],
+                    "example": "derived_from"
+                }
+            }
+        },
         "artifact.Category": {
             "type": "string",
             "enum": [
@@ -6943,6 +7738,12 @@ const docTemplate = `{
                         "type": "integer"
                     }
                 },
+                "relations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/artifact.ArtifactRelation"
+                    }
+                },
                 "schemaType": {
                     "type": "string",
                     "example": "OnpremInfra"
@@ -6970,11 +7771,37 @@ const docTemplate = `{
                 }
             }
         },
+        "artifact.LineageEdge": {
+            "type": "object",
+            "properties": {
+                "childId": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "parentId": {
+                    "type": "string"
+                },
+                "relationType": {
+                    "type": "string"
+                }
+            }
+        },
         "artifact.LineageGraph": {
             "type": "object",
             "properties": {
                 "artifactId": {
                     "type": "string"
+                },
+                "edges": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/artifact.LineageEdge"
+                    }
                 },
                 "groupArtifacts": {
                     "type": "array",
@@ -6984,6 +7811,12 @@ const docTemplate = `{
                 },
                 "lineage": {
                     "$ref": "#/definitions/lineage.MigrationLineage"
+                },
+                "nodes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/artifact.LineageNode"
+                    }
                 },
                 "planningArtifact": {
                     "$ref": "#/definitions/artifact.RawArtifact"
@@ -6996,6 +7829,35 @@ const docTemplate = `{
                 },
                 "targetArtifact": {
                     "$ref": "#/definitions/artifact.RawArtifact"
+                }
+            }
+        },
+        "artifact.LineageNode": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "$ref": "#/definitions/artifact.Category"
+                },
+                "depth": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "schemaType": {
+                    "type": "string"
+                },
+                "schemaVersion": {
+                    "type": "string"
+                },
+                "sourceGroupId": {
+                    "type": "string"
+                },
+                "stage": {
+                    "$ref": "#/definitions/artifact.Stage"
                 }
             }
         },
@@ -7080,6 +7942,43 @@ const docTemplate = `{
                 }
             }
         },
+        "artifact.RecordTestRunReq": {
+            "type": "object",
+            "required": [
+                "run"
+            ],
+            "properties": {
+                "cases": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/artifact.TestCase"
+                    }
+                },
+                "issues": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/artifact.TestIssue"
+                    }
+                },
+                "run": {
+                    "$ref": "#/definitions/artifact.TestRun"
+                }
+            }
+        },
+        "artifact.RecordTestRunResp": {
+            "type": "object",
+            "properties": {
+                "casesStored": {
+                    "type": "integer"
+                },
+                "issuesUpserted": {
+                    "type": "integer"
+                },
+                "runId": {
+                    "type": "string"
+                }
+            }
+        },
         "artifact.Stage": {
             "type": "string",
             "enum": [
@@ -7092,6 +7991,198 @@ const docTemplate = `{
                 "StagePlanning",
                 "StageTarget"
             ]
+        },
+        "artifact.TestCase": {
+            "type": "object",
+            "required": [
+                "caseId",
+                "csp",
+                "region",
+                "status"
+            ],
+            "properties": {
+                "caseId": {
+                    "type": "string",
+                    "example": "case-001"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "csp": {
+                    "type": "string",
+                    "example": "aws"
+                },
+                "diversityAxis": {
+                    "type": "string",
+                    "example": "vertical"
+                },
+                "durationMs": {
+                    "type": "integer"
+                },
+                "errorMessage": {
+                    "type": "string"
+                },
+                "inputArtifactId": {
+                    "type": "string"
+                },
+                "orphanCount": {
+                    "type": "integer"
+                },
+                "outputArtifactId": {
+                    "type": "string"
+                },
+                "region": {
+                    "type": "string",
+                    "example": "ap-northeast-2"
+                },
+                "replayCommand": {
+                    "type": "string"
+                },
+                "requestId": {
+                    "type": "string",
+                    "example": "1791433816128745437"
+                },
+                "runId": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped"
+                    ],
+                    "example": "fail"
+                },
+                "subrequestSummary": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "zone": {
+                    "type": "string",
+                    "example": "ap-northeast-2a"
+                }
+            }
+        },
+        "artifact.TestIssue": {
+            "type": "object",
+            "required": [
+                "category",
+                "fingerprint",
+                "issueMarkdown",
+                "subsystem",
+                "title"
+            ],
+            "properties": {
+                "affectedCsps": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "caseIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "category": {
+                    "type": "string",
+                    "example": "code-bug"
+                },
+                "externalIssueUrl": {
+                    "type": "string"
+                },
+                "fingerprint": {
+                    "type": "string"
+                },
+                "firstSeenAt": {
+                    "type": "string"
+                },
+                "issueMarkdown": {
+                    "type": "string"
+                },
+                "lastSeenAt": {
+                    "type": "string"
+                },
+                "occurrenceCount": {
+                    "type": "integer"
+                },
+                "subsystem": {
+                    "type": "string",
+                    "example": "cb-tumblebug"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "triageStatus": {
+                    "type": "string",
+                    "enum": [
+                        "draft",
+                        "confirmed",
+                        "filed",
+                        "dismissed"
+                    ],
+                    "example": "draft"
+                }
+            }
+        },
+        "artifact.TestRun": {
+            "type": "object",
+            "required": [
+                "runId",
+                "status",
+                "tier"
+            ],
+            "properties": {
+                "beetleVersion": {
+                    "type": "string",
+                    "example": "v0.6.7"
+                },
+                "configSnapshot": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "finishedAt": {
+                    "type": "string"
+                },
+                "modes": {
+                    "type": "string",
+                    "example": "vertical,horizontal,random"
+                },
+                "runId": {
+                    "type": "string",
+                    "example": "run-20261209-1410"
+                },
+                "seed": {
+                    "type": "integer",
+                    "example": 20261209
+                },
+                "startedAt": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "running",
+                        "completed",
+                        "aborted"
+                    ],
+                    "example": "completed"
+                },
+                "tier": {
+                    "type": "string",
+                    "enum": [
+                        "dry-run",
+                        "live"
+                    ],
+                    "example": "dry-run"
+                }
+            }
         },
         "artifact.UpdateReq": {
             "type": "object",
@@ -7127,6 +8218,12 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "type": "integer"
+                    }
+                },
+                "relations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/artifact.ArtifactRelation"
                     }
                 },
                 "schemaType": {
@@ -7322,6 +8419,26 @@ const docTemplate = `{
                     "description": "XRequestId is the request ID from X-Request-ID header when the command was executed",
                     "type": "string",
                     "example": "req-12345678-abcd-1234-efgh-123456789012"
+                }
+            }
+        },
+        "cloudmodel.Condition": {
+            "type": "object",
+            "properties": {
+                "lastTransitionTime": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
                 }
             }
         },
@@ -7554,6 +8671,201 @@ const docTemplate = `{
                     "type": "string"
                 }
             }
+        },
+        "cloudmodel.DataDiskInfo": {
+            "type": "object",
+            "properties": {
+                "associatedObjectList": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "/ns/default/infra/infra01/node/aws-ap-southeast-1-1"
+                    ]
+                },
+                "conditions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cloudmodel.Condition"
+                    }
+                },
+                "connectionConfig": {
+                    "$ref": "#/definitions/cloudmodel.ConnConfig"
+                },
+                "connectionName": {
+                    "type": "string",
+                    "example": "aws-ap-southeast-1"
+                },
+                "createdTime": {
+                    "type": "string",
+                    "example": "2022-10-12T05:09:51.05Z"
+                },
+                "cspResourceId": {
+                    "type": "string",
+                    "example": "csp-06eb41e14121c550a"
+                },
+                "cspResourceName": {
+                    "type": "string",
+                    "example": "we12fawefadf1221edcf"
+                },
+                "deletionRequestedAt": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string",
+                    "example": "Available"
+                },
+                "diskSize": {
+                    "type": "integer",
+                    "example": 77
+                },
+                "diskType": {
+                    "type": "string",
+                    "example": "standard"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "aws-ap-southeast-1"
+                },
+                "isAutoGenerated": {
+                    "type": "boolean"
+                },
+                "keyValueList": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cloudmodel.KeyValue"
+                    }
+                },
+                "name": {
+                    "type": "string",
+                    "example": "aws-ap-southeast-1"
+                },
+                "resourceType": {
+                    "type": "string"
+                },
+                "status": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/cloudmodel.DiskStatus"
+                        }
+                    ],
+                    "example": "Available"
+                },
+                "systemLabel": {
+                    "type": "string",
+                    "example": "Managed by CB-Tumblebug"
+                },
+                "systemMessage": {
+                    "type": "string",
+                    "example": "Failed because ..."
+                },
+                "uid": {
+                    "type": "string",
+                    "example": "wef12awefadf1221edcf"
+                },
+                "zone": {
+                    "type": "string",
+                    "example": "ap-northeast-2a"
+                }
+            }
+        },
+        "cloudmodel.DataDiskNodeReq": {
+            "type": "object",
+            "required": [
+                "diskSize",
+                "name"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "diskSize": {
+                    "type": "integer",
+                    "example": 77
+                },
+                "diskType": {
+                    "type": "string",
+                    "example": "default"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "aws-ap-southeast-1-datadisk"
+                },
+                "zone": {
+                    "type": "string",
+                    "example": "ap-northeast-2a"
+                }
+            }
+        },
+        "cloudmodel.DataDiskReq": {
+            "type": "object",
+            "required": [
+                "connectionName",
+                "diskSize",
+                "name"
+            ],
+            "properties": {
+                "connectionName": {
+                    "type": "string",
+                    "example": "aws-ap-southeast-1"
+                },
+                "cspResourceId": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "diskSize": {
+                    "type": "integer",
+                    "example": 77
+                },
+                "diskType": {
+                    "type": "string",
+                    "example": "default"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "aws-ap-southeast-1-datadisk"
+                },
+                "zone": {
+                    "type": "string",
+                    "example": "ap-northeast-2a"
+                }
+            }
+        },
+        "cloudmodel.DataDiskUpsizeReq": {
+            "type": "object",
+            "required": [
+                "diskSize"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "diskSize": {
+                    "type": "integer"
+                }
+            }
+        },
+        "cloudmodel.DiskStatus": {
+            "type": "string",
+            "enum": [
+                "Creating",
+                "Available",
+                "Attached",
+                "Deleting",
+                "Error",
+                "Failed"
+            ],
+            "x-enum-varnames": [
+                "DiskCreating",
+                "DiskAvailable",
+                "DiskAttached",
+                "DiskDeleting",
+                "DiskError",
+                "DiskFailed"
+            ]
         },
         "cloudmodel.FirewallRuleReq": {
             "type": "object",
@@ -9229,6 +10541,12 @@ const docTemplate = `{
                 "targetCloud": {
                     "$ref": "#/definitions/cloudmodel.CloudProperty"
                 },
+                "targetDataDiskList": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cloudmodel.DataDiskReq"
+                    }
+                },
                 "targetInfra": {
                     "$ref": "#/definitions/cloudmodel.InfraReq"
                 },
@@ -10147,6 +11465,17 @@ const docTemplate = `{
                 }
             }
         },
+        "controller.AttachDetachDataDiskReq": {
+            "type": "object",
+            "required": [
+                "dataDiskId"
+            ],
+            "properties": {
+                "dataDiskId": {
+                    "type": "string"
+                }
+            }
+        },
         "controller.CheckSSHReadyResponse": {
             "type": "object",
             "properties": {
@@ -10275,6 +11604,12 @@ const docTemplate = `{
                 },
                 "targetCloud": {
                     "$ref": "#/definitions/cloudmodel.CloudProperty"
+                },
+                "targetDataDiskList": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cloudmodel.DataDiskReq"
+                    }
                 },
                 "targetInfra": {
                     "$ref": "#/definitions/cloudmodel.InfraReq"
@@ -10658,6 +11993,12 @@ const docTemplate = `{
                 "targetCloud": {
                     "$ref": "#/definitions/cloudmodel.CloudProperty"
                 },
+                "targetDataDiskList": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cloudmodel.DataDiskReq"
+                    }
+                },
                 "targetInfra": {
                     "$ref": "#/definitions/cloudmodel.InfraReq"
                 },
@@ -11025,6 +12366,12 @@ const docTemplate = `{
                 "targetCloud": {
                     "$ref": "#/definitions/cloudmodel.CloudProperty"
                 },
+                "targetDataDiskList": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cloudmodel.DataDiskReq"
+                    }
+                },
                 "targetInfra": {
                     "$ref": "#/definitions/cloudmodel.InfraReq"
                 },
@@ -11238,6 +12585,12 @@ const docTemplate = `{
                 "targetCloud": {
                     "$ref": "#/definitions/cloudmodel.CloudProperty"
                 },
+                "targetDataDiskList": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cloudmodel.DataDiskReq"
+                    }
+                },
                 "targetInfra": {
                     "$ref": "#/definitions/cloudmodel.InfraReq"
                 },
@@ -11287,6 +12640,12 @@ const docTemplate = `{
                 },
                 "targetCloud": {
                     "$ref": "#/definitions/cloudmodel.CloudProperty"
+                },
+                "targetDataDiskList": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cloudmodel.DataDiskReq"
+                    }
                 },
                 "targetInfra": {
                     "$ref": "#/definitions/cloudmodel.InfraReq"
@@ -11475,6 +12834,87 @@ const docTemplate = `{
                 }
             }
         },
+        "model.ApiResponse-array_artifact_TestIssue": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Contains the actual response data (single object, list, or page)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/artifact.TestIssue"
+                    }
+                },
+                "error": {
+                    "description": "Error message for failed responses",
+                    "type": "string",
+                    "example": "Error message if failure"
+                },
+                "message": {
+                    "description": "Optional message for additional context",
+                    "type": "string",
+                    "example": "Operation successful"
+                },
+                "success": {
+                    "description": "Indicates whether the API call was successful",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "model.ApiResponse-array_artifact_TestRun": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Contains the actual response data (single object, list, or page)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/artifact.TestRun"
+                    }
+                },
+                "error": {
+                    "description": "Error message for failed responses",
+                    "type": "string",
+                    "example": "Error message if failure"
+                },
+                "message": {
+                    "description": "Optional message for additional context",
+                    "type": "string",
+                    "example": "Operation successful"
+                },
+                "success": {
+                    "description": "Indicates whether the API call was successful",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "model.ApiResponse-array_cloudmodel_DataDiskInfo": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Contains the actual response data (single object, list, or page)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/cloudmodel.DataDiskInfo"
+                    }
+                },
+                "error": {
+                    "description": "Error message for failed responses",
+                    "type": "string",
+                    "example": "Error message if failure"
+                },
+                "message": {
+                    "description": "Optional message for additional context",
+                    "type": "string",
+                    "example": "Operation successful"
+                },
+                "success": {
+                    "description": "Indicates whether the API call was successful",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
         "model.ApiResponse-array_cloudmodel_NLBInfo": {
             "type": "object",
             "properties": {
@@ -11639,6 +13079,62 @@ const docTemplate = `{
                 }
             }
         },
+        "model.ApiResponse-artifact_RecordTestRunResp": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Contains the actual response data (single object, list, or page)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/artifact.RecordTestRunResp"
+                        }
+                    ]
+                },
+                "error": {
+                    "description": "Error message for failed responses",
+                    "type": "string",
+                    "example": "Error message if failure"
+                },
+                "message": {
+                    "description": "Optional message for additional context",
+                    "type": "string",
+                    "example": "Operation successful"
+                },
+                "success": {
+                    "description": "Indicates whether the API call was successful",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "model.ApiResponse-cloudmodel_DataDiskInfo": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Contains the actual response data (single object, list, or page)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/cloudmodel.DataDiskInfo"
+                        }
+                    ]
+                },
+                "error": {
+                    "description": "Error message for failed responses",
+                    "type": "string",
+                    "example": "Error message if failure"
+                },
+                "message": {
+                    "description": "Optional message for additional context",
+                    "type": "string",
+                    "example": "Operation successful"
+                },
+                "success": {
+                    "description": "Indicates whether the API call was successful",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
         "model.ApiResponse-cloudmodel_IdList": {
             "type": "object",
             "properties": {
@@ -11731,6 +13227,34 @@ const docTemplate = `{
                     "allOf": [
                         {
                             "$ref": "#/definitions/cloudmodel.NLBInfo"
+                        }
+                    ]
+                },
+                "error": {
+                    "description": "Error message for failed responses",
+                    "type": "string",
+                    "example": "Error message if failure"
+                },
+                "message": {
+                    "description": "Optional message for additional context",
+                    "type": "string",
+                    "example": "Operation successful"
+                },
+                "success": {
+                    "description": "Indicates whether the API call was successful",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "model.ApiResponse-cloudmodel_NodeInfo": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Contains the actual response data (single object, list, or page)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/cloudmodel.NodeInfo"
                         }
                     ]
                 },
@@ -12597,6 +14121,34 @@ const docTemplate = `{
                 "data": {
                     "description": "Contains the actual response data (single object, list, or page)",
                     "type": "string"
+                },
+                "error": {
+                    "description": "Error message for failed responses",
+                    "type": "string",
+                    "example": "Error message if failure"
+                },
+                "message": {
+                    "description": "Optional message for additional context",
+                    "type": "string",
+                    "example": "Operation successful"
+                },
+                "success": {
+                    "description": "Indicates whether the API call was successful",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "model.ApiResponse-summary_DependencyAnalysisResult": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Contains the actual response data (single object, list, or page)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/summary.DependencyAnalysisResult"
+                        }
+                    ]
                 },
                 "error": {
                     "description": "Error message for failed responses",
@@ -14587,6 +16139,17 @@ const docTemplate = `{
                 }
             }
         },
+        "onpremisemodel.DiskUtilizationProperty": {
+            "type": "object",
+            "properties": {
+                "iops": {
+                    "$ref": "#/definitions/onpremisemodel.UtilizationStats"
+                },
+                "throughputMBps": {
+                    "$ref": "#/definitions/onpremisemodel.UtilizationStats"
+                }
+            }
+        },
         "onpremisemodel.FirewallRuleProperty": {
             "type": "object",
             "properties": {
@@ -15033,6 +16596,13 @@ const docTemplate = `{
                 "os": {
                     "$ref": "#/definitions/onpremisemodel.OsProperty"
                 },
+                "outboundPeers": {
+                    "description": "Outbound peer connections on the node",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/onpremisemodel.OutboundPeerProperty"
+                    }
+                },
                 "role": {
                     "description": "Node role (e.g., \"control-plane\", \"worker\", \"standalone\")",
                     "type": "string",
@@ -15046,6 +16616,14 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/onpremisemodel.RouteProperty"
                     }
+                },
+                "utilization": {
+                    "description": "Rolled-up OTel-aligned resource utilization summary",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/onpremisemodel.UtilizationProperty"
+                        }
+                    ]
                 }
             }
         },
@@ -15119,6 +16697,36 @@ const docTemplate = `{
                 }
             }
         },
+        "onpremisemodel.OutboundPeerProperty": {
+            "type": "object",
+            "properties": {
+                "connectionCount": {
+                    "description": "Number of active sockets to this endpoint",
+                    "type": "integer",
+                    "example": 42
+                },
+                "dstIP": {
+                    "description": "Remote destination IP address",
+                    "type": "string",
+                    "example": "10.0.1.13"
+                },
+                "dstPort": {
+                    "description": "Remote destination port number",
+                    "type": "integer",
+                    "example": 3306
+                },
+                "processName": {
+                    "description": "Owning process name if available",
+                    "type": "string",
+                    "example": "java"
+                },
+                "protocol": {
+                    "description": "Transport protocol (e.g., \"tcp\", \"udp\")",
+                    "type": "string",
+                    "example": "tcp"
+                }
+            }
+        },
         "onpremisemodel.RouteProperty": {
             "type": "object",
             "properties": {
@@ -15153,6 +16761,52 @@ const docTemplate = `{
                 "source": {
                     "description": "Optionally stores the source address (used for policy-based routing)",
                     "type": "string"
+                }
+            }
+        },
+        "onpremisemodel.UtilizationProperty": {
+            "type": "object",
+            "properties": {
+                "cpu": {
+                    "$ref": "#/definitions/onpremisemodel.UtilizationStats"
+                },
+                "disk": {
+                    "$ref": "#/definitions/onpremisemodel.DiskUtilizationProperty"
+                },
+                "gpu": {
+                    "$ref": "#/definitions/onpremisemodel.UtilizationStats"
+                },
+                "memory": {
+                    "$ref": "#/definitions/onpremisemodel.UtilizationStats"
+                },
+                "netEgressGBPerMonth": {
+                    "type": "number",
+                    "example": 450
+                },
+                "source": {
+                    "type": "string",
+                    "example": "otel"
+                },
+                "windowDays": {
+                    "type": "integer",
+                    "example": 14
+                }
+            }
+        },
+        "onpremisemodel.UtilizationStats": {
+            "type": "object",
+            "properties": {
+                "avg": {
+                    "type": "number",
+                    "example": 0.22
+                },
+                "max": {
+                    "type": "number",
+                    "example": 0.84
+                },
+                "p95": {
+                    "type": "number",
+                    "example": 0.68
                 }
             }
         },
@@ -17280,6 +18934,14 @@ const docTemplate = `{
         "report.TargetVMBrief": {
             "type": "object",
             "properties": {
+                "dataDiskCount": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "dataDiskTotalGb": {
+                    "type": "integer",
+                    "example": 500
+                },
                 "gpuCount": {
                     "type": "integer",
                     "example": 1
@@ -17314,7 +18976,7 @@ const docTemplate = `{
                 },
                 "rootDiskType": {
                     "type": "string",
-                    "example": "gp2"
+                    "example": "gp3"
                 },
                 "securityGroups": {
                     "type": "array",
@@ -17864,6 +19526,87 @@ const docTemplate = `{
                 "versioningEnabled": {
                     "description": "Whether to enable versioning",
                     "type": "boolean"
+                }
+            }
+        },
+        "summary.DependencyAnalysisResult": {
+            "type": "object",
+            "properties": {
+                "externalDependencies": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/summary.ExternalDependency"
+                    }
+                },
+                "internalEdges": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/summary.InternalDependencyEdge"
+                    }
+                },
+                "unresolvedCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "summary.ExternalDependency": {
+            "type": "object",
+            "properties": {
+                "connectionCount": {
+                    "type": "integer"
+                },
+                "dstIP": {
+                    "type": "string"
+                },
+                "dstPort": {
+                    "type": "integer"
+                },
+                "processName": {
+                    "type": "string"
+                },
+                "protocol": {
+                    "type": "string"
+                },
+                "sourceHostname": {
+                    "type": "string"
+                },
+                "sourceMachineId": {
+                    "type": "string"
+                }
+            }
+        },
+        "summary.InternalDependencyEdge": {
+            "type": "object",
+            "properties": {
+                "connectionCount": {
+                    "type": "integer"
+                },
+                "dstIP": {
+                    "type": "string"
+                },
+                "dstPort": {
+                    "type": "integer"
+                },
+                "processName": {
+                    "type": "string"
+                },
+                "protocol": {
+                    "type": "string"
+                },
+                "sourceHostname": {
+                    "type": "string"
+                },
+                "sourceMachineId": {
+                    "type": "string"
+                },
+                "targetHostname": {
+                    "type": "string"
+                },
+                "targetMachineId": {
+                    "type": "string"
+                },
+                "targetProcessName": {
+                    "type": "string"
                 }
             }
         },
@@ -19408,6 +21151,12 @@ const docTemplate = `{
                     "type": "string",
                     "example": "i-0a1b2c3d4e5f6g7h8"
                 },
+                "dataDiskIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "id": {
                     "type": "string",
                     "example": "my01-ng-influxdb-back-1"
@@ -19440,12 +21189,24 @@ const docTemplate = `{
                     "type": "string",
                     "example": "ap-northeast-2"
                 },
+                "rootDiskSize": {
+                    "type": "integer",
+                    "example": 50
+                },
+                "rootDiskType": {
+                    "type": "string",
+                    "example": "gp3"
+                },
                 "spec": {
                     "$ref": "#/definitions/summary.SummaryVmSpecInfo"
                 },
                 "status": {
                     "type": "string",
                     "example": "Running"
+                },
+                "totalDataDiskGb": {
+                    "type": "integer",
+                    "example": 200
                 },
                 "zone": {
                     "type": "string",
@@ -20315,6 +22076,10 @@ const docTemplate = `{
         {
             "description": "Test-only helper APIs for local evaluation of credential encryption and S3 bucket scanning (do not use in production)",
             "name": "[Test] Client Helper (Non-Production)"
+        },
+        {
+            "description": "APIs for recording diversity test runs and querying deduplicated 6W issue drafts",
+            "name": "[Testing] Verification \u0026 Issue Tracking"
         }
     ],
     "externalDocs": {
