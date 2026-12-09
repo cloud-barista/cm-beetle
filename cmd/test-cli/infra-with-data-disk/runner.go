@@ -149,6 +149,9 @@ func (r *Runner) RunCase(tc TestCase, nameSeed string, sourceInfra onpremmodel.O
 	}
 
 	// Step 5: POST /beetle/migration/ns/{nsId}/infra
+	if strings.TrimSpace(seeded.TargetInfra.Name) != "" {
+		createdInfraID = seeded.TargetInfra.Name
+	}
 	s5, infraInfo := r.stepMigrateInfra(seeded)
 	if infraInfo.Id != "" {
 		createdInfraID = infraInfo.Id
@@ -705,9 +708,17 @@ func (r *Runner) stepDetachAndVerifyAvailable(infraID, nodeID, diskID string) St
 	return step
 }
 
+// requiresAttachedUpsize reports CSPs whose default volumes must be attached to expand (e.g., IBM VPC Gen 1).
+func requiresAttachedUpsize(csp string) bool {
+	return strings.EqualFold(strings.TrimSpace(csp), "ibm")
+}
+
 func (r *Runner) stepUpsizeAndReAttachDataDisk(csp, infraID, nodeID string, dd cloudmodel.DataDiskInfo, supportResp tbmodel.DiskSupportResponse) StepResult {
 	start := time.Now()
 	step := StepResult{Name: "9. Upsize (Detached) + Guard -> Re-Attach"}
+	if requiresAttachedUpsize(csp) {
+		step.Name = "9. Re-Attach -> Upsize (Attached) + Guard"
+	}
 
 	// Same-size upsize must fail with HTTP 400.
 	negResp, err := r.Client.R().
@@ -725,6 +736,33 @@ func (r *Runner) stepUpsizeAndReAttachDataDisk(csp, infraID, nodeID string, dd c
 	if negResp.StatusCode() != http.StatusBadRequest {
 		step.Status = statusFail
 		step.Error = fmt.Sprintf("expected HTTP 400 for non-increasing upsize, got %d", negResp.StatusCode())
+		return step
+	}
+
+	reAttach := func() bool {
+		attachEndpoint := fmt.Sprintf("/beetle/migration/ns/%s/infra/%s/node/%s/dataDisk", r.NamespaceID, infraID, nodeID)
+		attachResp, attachErr := r.Client.R().
+			SetQueryParam("option", "attach").
+			SetBody(map[string]string{"dataDiskId": dd.Id}).
+			Put(attachEndpoint)
+		step.Duration = time.Since(start)
+		if attachResp != nil {
+			step.HTTPStatus = attachResp.StatusCode()
+		}
+		if attachErr != nil {
+			step.Status = statusFail
+			step.Error = fmt.Sprintf("re-attach failed: %v", attachErr)
+			return false
+		}
+		if attachResp.StatusCode() != http.StatusOK {
+			step.Status = statusFail
+			step.Error = fmt.Sprintf("expected HTTP 200 on re-attach, got %d: %s", attachResp.StatusCode(), attachResp.String())
+			return false
+		}
+		return true
+	}
+
+	if requiresAttachedUpsize(csp) && !reAttach() {
 		return step
 	}
 
@@ -770,23 +808,13 @@ func (r *Runner) stepUpsizeAndReAttachDataDisk(csp, infraID, nodeID string, dd c
 		upsizeDetail = fmt.Sprintf("old=%dGB new=%dGB sameSizeGuard=400", dd.DiskSize, updated.Data.DiskSize)
 	}
 
-	attachEndpoint := fmt.Sprintf("/beetle/migration/ns/%s/infra/%s/node/%s/dataDisk", r.NamespaceID, infraID, nodeID)
-	attachResp, err := r.Client.R().
-		SetQueryParam("option", "attach").
-		SetBody(map[string]string{"dataDiskId": dd.Id}).
-		Put(attachEndpoint)
-	step.Duration = time.Since(start)
-	if attachResp != nil {
-		step.HTTPStatus = attachResp.StatusCode()
-	}
-	if err != nil {
-		step.Status = statusFail
-		step.Error = fmt.Sprintf("re-attach failed: %v", err)
+	if requiresAttachedUpsize(csp) {
+		step.Status = statusPass
+		step.Detail = "re-attached -> " + upsizeDetail
 		return step
 	}
-	if attachResp.StatusCode() != http.StatusOK {
-		step.Status = statusFail
-		step.Error = fmt.Sprintf("expected HTTP 200 on re-attach, got %d: %s", attachResp.StatusCode(), attachResp.String())
+
+	if !reAttach() {
 		return step
 	}
 
