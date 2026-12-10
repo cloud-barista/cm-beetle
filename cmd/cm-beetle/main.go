@@ -24,7 +24,6 @@ import (
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
 	"github.com/cloud-barista/cm-beetle/pkg/config"
-	"github.com/cloud-barista/cm-beetle/pkg/lkvstore"
 	"github.com/cloud-barista/cm-beetle/pkg/logger"
 	"github.com/cloud-barista/cm-beetle/pkg/postgres"
 	"github.com/go-resty/resty/v2"
@@ -274,19 +273,6 @@ func main() {
 	cleanupCtx, cleanupCancel := context.WithCancel(context.Background())
 	defer cleanupCancel()
 	common.StartRequestCleanupScheduler(cleanupCtx, 24*time.Hour, common.DefaultRequestRetentionPeriod)
-
-	if !common.IsPostgresRequestStoreEnabled() {
-		dbFilePath := config.Beetle.LKVStore.Path
-		lkvstore.Init(lkvstore.Config{DbFilePath: dbFilePath})
-		if err := lkvstore.LoadLkvStore(); err != nil {
-			log.Warn().Err(err).Msgf("note - the lkvstore (file) may not exist at the initial startup.")
-		}
-		defer func() {
-			if err := lkvstore.SaveLkvStore(); err != nil {
-				log.Error().Err(err).Msgf("error saving data to the lkvstore (file).")
-			}
-		}()
-	}
 
 	log.Info().Msg("Setting CM-Beetle REST API server...")
 

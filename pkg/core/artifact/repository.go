@@ -3,6 +3,7 @@ package artifact
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -13,6 +14,9 @@ import (
 
 	"github.com/rs/xid"
 )
+
+// ErrArtifactNotFound indicates that the requested artifact ID does not exist in the repository.
+var ErrArtifactNotFound = errors.New("artifact not found")
 
 // Repository defines storage operations for artifacts, DAG lineage, archives, and testing feedback.
 type Repository interface {
@@ -50,7 +54,7 @@ func InitMemoryStore() *MemoryRepository {
 	return repo
 }
 
-// GetDefaultRepository returns the active repository, falling back to the legacy store adapter if initialized.
+// GetDefaultRepository returns the active repository, failing explicitly if none is initialized.
 func GetDefaultRepository() (Repository, error) {
 	defaultRepoMu.RLock()
 	repo := defaultRepo
@@ -58,12 +62,7 @@ func GetDefaultRepository() (Repository, error) {
 	if repo != nil {
 		return repo, nil
 	}
-
-	st, err := GetDefaultStore()
-	if err != nil {
-		return nil, err
-	}
-	return &legacyStoreRepoAdapter{store: st}, nil
+	return nil, fmt.Errorf("artifact repository is not initialized")
 }
 
 // normalizeRelations validates and deduplicates explicit and parentId relations.
@@ -603,61 +602,37 @@ func (m *MemoryRepository) UpdateTestIssueTriage(_ context.Context, fingerprint 
 	return iss, nil
 }
 
-// legacyStoreRepoAdapter preserves backward compatibility when tests call InitStore(tmpDir).
-type legacyStoreRepoAdapter struct {
-	store *Store
-}
+func parseStoredArtifactBytes(data []byte, fallbackId string) (RawArtifact, error) {
+	var art RawArtifact
+	if err := json.Unmarshal(data, &art); err != nil {
+		return RawArtifact{}, err
+	}
 
-func (a *legacyStoreRepoAdapter) SaveArtifact(_ context.Context, art RawArtifact, _ []ArtifactRelation, _ bool) error {
-	return a.store.Save(art)
-}
+	// Support legacy envelope files imported from an artifact directory.
+	if len(art.Payload) == 0 {
+		var legacy CreateReq
+		if err := json.Unmarshal(data, &legacy); err == nil {
+			_ = legacy.Normalize()
+			if len(legacy.Payload) > 0 {
+				art.Payload = legacy.Payload
+				if art.Category == "" {
+					art.Category = legacy.Category
+				}
+				if art.Stage == "" {
+					art.Stage = legacy.Stage
+				}
+			}
+		}
+	}
 
-func (a *legacyStoreRepoAdapter) GetArtifact(_ context.Context, id string) (RawArtifact, error) {
-	return a.store.Get(id)
-}
-
-func (a *legacyStoreRepoAdapter) ListArtifacts(_ context.Context, filter Filter) ([]RawArtifact, error) {
-	return a.store.List(filter), nil
-}
-
-func (a *legacyStoreRepoAdapter) DeleteArtifactWithArchive(_ context.Context, id string) error {
-	return a.store.Delete(id)
-}
-
-func (a *legacyStoreRepoAdapter) GetDAGLineage(_ context.Context, _ string) ([]LineageNode, []LineageEdge, error) {
-	return nil, nil, nil
-}
-
-func (a *legacyStoreRepoAdapter) ImportLegacyDir(_ context.Context, _ string) (int, error) {
-	return 0, nil
-}
-
-func (a *legacyStoreRepoAdapter) RecordTestRun(_ context.Context, _ RecordTestRunReq) (RecordTestRunResp, error) {
-	return RecordTestRunResp{}, fmt.Errorf("testing store requires postgres or memory repository")
-}
-
-func (a *legacyStoreRepoAdapter) ListTestRuns(_ context.Context, _ TestRunFilter) ([]TestRun, error) {
-	return nil, fmt.Errorf("testing store requires postgres or memory repository")
-}
-
-func (a *legacyStoreRepoAdapter) ListTestIssues(_ context.Context, _ TestIssueFilter) ([]TestIssue, error) {
-	return nil, fmt.Errorf("testing store requires postgres or memory repository")
-}
-
-func (a *legacyStoreRepoAdapter) ListArtifactArchives(_ context.Context, _ ArchiveFilter) ([]ArchivedArtifactRecord, error) {
-	return []ArchivedArtifactRecord{}, nil
-}
-
-func (a *legacyStoreRepoAdapter) GetTestRunDetail(_ context.Context, _ string) (TestRunDetail, error) {
-	return TestRunDetail{}, fmt.Errorf("testing store requires postgres or memory repository")
-}
-
-func (a *legacyStoreRepoAdapter) GetTestIssueDetail(_ context.Context, _ string) (TestIssueDetail, error) {
-	return TestIssueDetail{}, fmt.Errorf("testing store requires postgres or memory repository")
-}
-
-func (a *legacyStoreRepoAdapter) UpdateTestIssueTriage(_ context.Context, _ string, _ UpdateTestIssueTriageReq) (TestIssue, error) {
-	return TestIssue{}, fmt.Errorf("testing store requires postgres or memory repository")
+	if art.Id == "" {
+		art.Id = fallbackId
+	}
+	normalized, err := normalizeAndUpcastArtifact(art)
+	if err != nil {
+		return art, nil
+	}
+	return normalized, nil
 }
 
 func toLineageNode(art RawArtifact, depth int) LineageNode {

@@ -234,12 +234,25 @@ func GetAllRequests(filter *RequestFilter) []RequestDetails {
 	return activeRequestStore().GetAll(filter)
 }
 
-// convertToRequestDetails converts lkvstore value to RequestDetails.
-// Handles both map[string]any (from JSON) and RequestDetails types.
+// convertToRequestDetails converts stored value to RequestDetails.
 func convertToRequestDetails(value any) (RequestDetails, bool) {
 	switch v := value.(type) {
 	case RequestDetails:
 		return v, true
+	case string:
+		var details RequestDetails
+		if err := json.Unmarshal([]byte(v), &details); err != nil {
+			log.Error().Err(err).Msg("Failed to unmarshal JSON string to RequestDetails")
+			return RequestDetails{}, false
+		}
+		return details, true
+	case []byte:
+		var details RequestDetails
+		if err := json.Unmarshal(v, &details); err != nil {
+			log.Error().Err(err).Msg("Failed to unmarshal JSON bytes to RequestDetails")
+			return RequestDetails{}, false
+		}
+		return details, true
 	case map[string]any:
 		// Convert map to RequestDetails via JSON
 		jsonBytes, err := json.Marshal(v)

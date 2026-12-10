@@ -1,6 +1,7 @@
 package artifact
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -14,10 +15,8 @@ import (
 )
 
 func TestArtifact_ThreeStageLineageAndGenerics(t *testing.T) {
-	tmpDir := t.TempDir()
-	st, err := InitStore(tmpDir)
-	require.NoError(t, err)
-	require.NotNil(t, st)
+	repo := InitMemoryStore()
+	require.NotNil(t, repo)
 
 	// 1. Create Source Infra Artifact using CreateAs[OnpremInfra]
 	srcInfra := onpremisemodel.OnpremInfra{
@@ -129,7 +128,7 @@ func TestArtifact_ThreeStageLineageAndGenerics(t *testing.T) {
 	assert.Equal(t, "art-tgt-103", graph.TargetArtifact.Id)
 	assert.Len(t, graph.GroupArtifacts, 3)
 
-	// 7. Verify PUT update and atomic disk persistence reload
+	// 7. Verify PUT update persists in memory repository
 	updatedPlan, err := Update("art-plan-102", UpdateReq{
 		Name:    "ecommerce-plan-ubuntu-v2",
 		Version: "2.0.0",
@@ -138,22 +137,26 @@ func TestArtifact_ThreeStageLineageAndGenerics(t *testing.T) {
 	assert.Equal(t, "ecommerce-plan-ubuntu-v2", updatedPlan.Name)
 	assert.Equal(t, "2.0.0", updatedPlan.Version)
 
-	reloadedStore, err := NewStore(tmpDir)
-	require.NoError(t, err)
-	reloadedItem, err := reloadedStore.Get("art-plan-102")
+	reloadedItem, err := Get("art-plan-102")
 	require.NoError(t, err)
 	assert.Equal(t, "ecommerce-plan-ubuntu-v2", reloadedItem.Name)
 
-	// 8. Verify path traversal protection
-	_, err = reloadedStore.resolveSafeFilePath("../escape")
-	require.Error(t, err)
-
-	// 9. Verify file exists on disk and delete removes it
-	jsonPath := filepath.Join(tmpDir, "art-tgt-103.json")
-	_, err = os.Stat(jsonPath)
-	require.NoError(t, err)
+	// 8. Verify Delete archives and removes the target artifact
 	require.NoError(t, Delete("art-tgt-103"))
-	_, err = os.Stat(jsonPath)
-	assert.True(t, os.IsNotExist(err))
+	_, err = Get("art-tgt-103")
+	require.Error(t, err)
+	archives, err := ListArchivesWithContext(context.Background(), ArchiveFilter{ArtifactId: "art-tgt-103"})
+	require.NoError(t, err)
+	require.Len(t, archives, 1)
+
+	// 9. Verify ImportLegacyDir imports legacy JSON files into the repository
+	legacyDir := t.TempDir()
+	legacyBytes, err := json.Marshal(srcArt)
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(filepath.Join(legacyDir, "art-legacy-101.json"), legacyBytes, 0600))
+	importedRepo := NewMemoryRepository()
+	imported, err := importedRepo.ImportLegacyDir(context.Background(), legacyDir)
+	require.NoError(t, err)
+	assert.Equal(t, 1, imported)
 }
 

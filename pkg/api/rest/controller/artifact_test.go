@@ -15,8 +15,7 @@ import (
 )
 
 func TestArtifactController_CRUDAndLineage(t *testing.T) {
-	_, err := artifact.InitStore(t.TempDir())
-	require.NoError(t, err)
+	artifact.InitMemoryStore()
 
 	e := echo.New()
 
