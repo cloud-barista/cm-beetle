@@ -28,14 +28,18 @@ const (
 	CategoryCSPPolicy      = "csp-policy"
 	CategoryQuotaRateLimit = "quota-or-rate-limit"
 	CategoryTimeout        = "timeout"
+	CategoryOrphanLeak     = "orphan-leak"
 )
 
 var (
-	uuidNormRegex      = regexp.MustCompile(`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}`)
-	hexNormRegex       = regexp.MustCompile(`\b[0-9a-f]{12,}\b`)
-	timestampNormRegex = regexp.MustCompile(`\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?`)
-	ipv4NormRegex      = regexp.MustCompile(`\b(?:\d{1,3}\.){3}\d{1,3}\b`)
-	quotedNormRegex    = regexp.MustCompile(`'[^']{1,64}'`)
+	uuidNormRegex           = regexp.MustCompile(`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}`)
+	hexNormRegex            = regexp.MustCompile(`\b[0-9a-f]{12,}\b`)
+	longNumIDNormRegex      = regexp.MustCompile(`\b\d{12,}\b`)
+	varifyResourceNormRegex = regexp.MustCompile(`\b(?:varify(?:-[a-z0-9-]+|\d{3}[a-z0-9-]*)|vr[0-9a-f]{4}\d{3}(?:-[a-z0-9-]+)?)\b`)
+	timestampNormRegex      = regexp.MustCompile(`\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?`)
+	ipv4NormRegex           = regexp.MustCompile(`\b(?:\d{1,3}\.){3}\d{1,3}\b`)
+	doubleQuotedNormRegex   = regexp.MustCompile(`"[^"]{1,64}"`)
+	quotedNormRegex         = regexp.MustCompile(`'[^']{1,64}'`)
 )
 
 // CaseExecutionResult captures the outcome and SubRequest evidence of one diversity test case.
@@ -153,9 +157,21 @@ func ClassifyFailure(res CaseExecutionResult) Attribution {
 		}
 	}
 
+	if res.OrphanCount > 0 {
+		category = CategoryOrphanLeak
+		if strings.TrimSpace(rawError) == "" {
+			rawError = fmt.Sprintf("orphan resources leaked (%d)", res.OrphanCount)
+		}
+	}
+
+	effectiveStatus := res.HTTPStatus
+	if failedSub != nil && failedSub.StatusCode > 0 {
+		effectiveStatus = failedSub.StatusCode
+	}
+
 	normCore := normalizeErrorCore(rawError)
 	normPath := normalizeEndpointPath(failedTarget)
-	fpInput := fmt.Sprintf("%s|%s|%d|%s", subsystem, normPath, res.HTTPStatus, normCore)
+	fpInput := fmt.Sprintf("%s|%s|%d|%s", subsystem, normPath, effectiveStatus, normCore)
 	sum := sha256.Sum256([]byte(fpInput))
 
 	return Attribution{
@@ -306,7 +322,10 @@ func normalizeErrorCore(raw string) string {
 	s := uuidNormRegex.ReplaceAllString(masked, "<uuid>")
 	s = timestampNormRegex.ReplaceAllString(s, "<ts>")
 	s = ipv4NormRegex.ReplaceAllString(s, "<ip>")
+	s = varifyResourceNormRegex.ReplaceAllString(s, "<varify-res>")
+	s = longNumIDNormRegex.ReplaceAllString(s, "<id>")
 	s = hexNormRegex.ReplaceAllString(s, "<hex>")
+	s = doubleQuotedNormRegex.ReplaceAllString(s, `"<val>"`)
 	s = quotedNormRegex.ReplaceAllString(s, "'<val>'")
 	return strings.Join(strings.Fields(s), " ")
 }

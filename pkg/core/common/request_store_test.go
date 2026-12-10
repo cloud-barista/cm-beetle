@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestLkvRequestStore_CRUDAndProgress(t *testing.T) {
-	InitLkvRequestStore()
+func TestMemoryRequestStore_CRUDAndProgress(t *testing.T) {
+	InitMemoryRequestStore()
 	RemoveAllRequests()
 
 	reqID := "req-unit-store-1"
@@ -52,7 +52,7 @@ func TestPostgresRequestStore_Integration(t *testing.T) {
 	defer pool.Close()
 	require.NoError(t, postgres.ApplyMigrations(ctx, pool))
 	require.NoError(t, InitPostgresRequestStore(pool))
-	defer InitLkvRequestStore()
+	defer InitMemoryRequestStore()
 
 	_, _ = pool.Exec(ctx, `DELETE FROM api_requests WHERE req_id LIKE 'it-req-%'`)
 

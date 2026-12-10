@@ -10,7 +10,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/cloud-barista/cm-beetle/pkg/lkvstore"
 	"github.com/cloud-barista/cm-beetle/pkg/redact"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -31,7 +30,7 @@ type RequestStore interface {
 
 var (
 	reqStoreMu sync.RWMutex
-	reqStore   RequestStore = &lkvRequestStore{}
+	reqStore   RequestStore = newMemoryRequestStore()
 )
 
 // InitPostgresRequestStore switches API request tracking to PostgreSQL (api_requests table).
@@ -71,10 +70,10 @@ func RecoverInterruptedRequests() int {
 	return recovered
 }
 
-// InitLkvRequestStore switches API request tracking back to lkvstore (used by unit tests).
-func InitLkvRequestStore() {
+// InitMemoryRequestStore switches API request tracking to a fresh in-memory store (used by unit tests).
+func InitMemoryRequestStore() {
 	reqStoreMu.Lock()
-	reqStore = &lkvRequestStore{}
+	reqStore = newMemoryRequestStore()
 	reqStoreMu.Unlock()
 }
 
@@ -92,19 +91,29 @@ func activeRequestStore() RequestStore {
 	return reqStore
 }
 
-// lkvRequestStore preserves legacy lkvstore behavior for standalone unit tests.
-type lkvRequestStore struct{}
+// memoryRequestStore provides thread-safe in-memory request tracking for standalone unit tests.
+type memoryRequestStore struct {
+	mu    sync.RWMutex
+	items map[string]string
+}
 
-func (s *lkvRequestStore) Set(reqID string, details RequestDetails) error {
+func newMemoryRequestStore() *memoryRequestStore {
+	return &memoryRequestStore{items: make(map[string]string)}
+}
+
+func (s *memoryRequestStore) Set(reqID string, details RequestDetails) error {
 	raw, err := json.Marshal(details)
 	if err != nil {
 		return fmt.Errorf("failed to marshal request details: %w", err)
 	}
-	redacted := redact.Bytes(raw)
-	return lkvstore.Put(requestKeyPrefix+reqID, json.RawMessage(redacted))
+	redacted := string(redact.Bytes(raw))
+	s.mu.Lock()
+	s.items[reqID] = redacted
+	s.mu.Unlock()
+	return nil
 }
 
-func (s *lkvRequestStore) UpdateProgress(reqID string, progressData any) {
+func (s *memoryRequestStore) UpdateProgress(reqID string, progressData any) {
 	details, ok := s.Get(reqID)
 	if !ok {
 		log.Warn().Str("reqID", reqID).Msg("Request ID not found")
@@ -120,13 +129,15 @@ func (s *lkvRequestStore) UpdateProgress(reqID string, progressData any) {
 	}
 	responseData = append(responseData, progressData)
 	details.ResponseData = responseData
-	if err := SetRequest(reqID, details); err != nil {
+	if err := s.Set(reqID, details); err != nil {
 		log.Error().Err(err).Str("reqID", reqID).Msg("Failed to update request progress")
 	}
 }
 
-func (s *lkvRequestStore) Get(reqID string) (RequestDetails, bool) {
-	value, ok := lkvstore.Get(requestKeyPrefix + reqID)
+func (s *memoryRequestStore) Get(reqID string) (RequestDetails, bool) {
+	s.mu.RLock()
+	value, ok := s.items[reqID]
+	s.mu.RUnlock()
 	if !ok {
 		return RequestDetails{}, false
 	}
@@ -138,23 +149,27 @@ func (s *lkvRequestStore) Get(reqID string) (RequestDetails, bool) {
 	return details, true
 }
 
-func (s *lkvRequestStore) Has(reqID string) bool {
-	_, ok := lkvstore.Get(requestKeyPrefix + reqID)
+func (s *memoryRequestStore) Has(reqID string) bool {
+	s.mu.RLock()
+	_, ok := s.items[reqID]
+	s.mu.RUnlock()
 	return ok
 }
 
-func (s *lkvRequestStore) GetAll(filter *RequestFilter) []RequestDetails {
-	var results []RequestDetails
-	kvList, ok := lkvstore.GetKvWithPrefix(requestKeyPrefix)
-	if !ok {
-		return results
+func (s *memoryRequestStore) GetAll(filter *RequestFilter) []RequestDetails {
+	s.mu.RLock()
+	snapshot := make(map[string]string, len(s.items))
+	for k, v := range s.items {
+		snapshot[k] = v
 	}
-	for _, kv := range kvList {
-		details, ok := convertToRequestDetails(kv.Value)
+	s.mu.RUnlock()
+
+	var results []RequestDetails
+	for reqID, val := range snapshot {
+		details, ok := convertToRequestDetails(val)
 		if !ok {
 			continue
 		}
-		reqID := strings.TrimPrefix(kv.Key, requestKeyPrefix)
 		enrichRequestDetails(&details, reqID)
 		if filter != nil && !matchesRequestFilter(details, filter) {
 			continue
@@ -180,32 +195,28 @@ func (s *lkvRequestStore) GetAll(filter *RequestFilter) []RequestDetails {
 	return results
 }
 
-func (s *lkvRequestStore) Delete(reqID string) {
+func (s *memoryRequestStore) Delete(reqID string) {
 	DiscardSubRequests(reqID)
-	lkvstore.Delete(requestKeyPrefix + reqID)
+	s.mu.Lock()
+	delete(s.items, reqID)
+	s.mu.Unlock()
 }
 
-func (s *lkvRequestStore) DeleteAll() {
+func (s *memoryRequestStore) DeleteAll() {
 	DiscardAllSubRequests()
-	requests, ok := lkvstore.GetKvWithPrefix(requestKeyPrefix)
-	if !ok {
-		return
-	}
-	for _, kv := range requests {
-		lkvstore.Delete(kv.Key)
-	}
+	s.mu.Lock()
+	s.items = make(map[string]string)
+	s.mu.Unlock()
 }
 
-func (s *lkvRequestStore) CleanupOld(maxAge time.Duration) int {
+func (s *memoryRequestStore) CleanupOld(maxAge time.Duration) int {
 	CleanupStaleSubRequests(maxAge)
-	kvList, ok := lkvstore.GetKvWithPrefix(requestKeyPrefix)
-	if !ok {
-		return 0
-	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	removedCount := 0
 	now := time.Now()
-	for _, kv := range kvList {
-		details, ok := convertToRequestDetails(kv.Value)
+	for reqID, val := range s.items {
+		details, ok := convertToRequestDetails(val)
 		if !ok || strings.EqualFold(details.Status, RequestStatusHandling) {
 			continue
 		}
@@ -214,8 +225,8 @@ func (s *lkvRequestStore) CleanupOld(maxAge time.Duration) int {
 			refTime = details.StartTime
 		}
 		if now.Sub(refTime) > maxAge {
-			DiscardSubRequests(strings.TrimPrefix(kv.Key, requestKeyPrefix))
-			lkvstore.Delete(kv.Key)
+			DiscardSubRequests(reqID)
+			delete(s.items, reqID)
 			removedCount++
 		}
 	}

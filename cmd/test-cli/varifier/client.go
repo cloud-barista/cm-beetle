@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -133,6 +134,54 @@ func (c *BeetleClient) RecordTestRun(ctx context.Context, req artifact.RecordTes
 	var apiResp model.ApiResponse[artifact.RecordTestRunResp]
 	if err := json.Unmarshal(body, &apiResp); err != nil {
 		return artifact.RecordTestRunResp{}, err
+	}
+	return apiResp.Data, nil
+}
+
+// GetTestRunDetail retrieves a persisted TestRun and its cases from GET /beetle/testing/runs/{runId}.
+func (c *BeetleClient) GetTestRunDetail(ctx context.Context, runID string) (artifact.TestRunDetail, error) {
+	status, body, _, err := c.DoJSON(ctx, http.MethodGet, "/beetle/testing/runs/"+url.PathEscape(runID), nil)
+	if err != nil {
+		return artifact.TestRunDetail{}, err
+	}
+	if status >= 400 {
+		return artifact.TestRunDetail{}, fmt.Errorf("GET /beetle/testing/runs/%s failed (HTTP %d): %s", runID, status, string(body))
+	}
+	var apiResp model.ApiResponse[artifact.TestRunDetail]
+	if err := json.Unmarshal(body, &apiResp); err != nil {
+		return artifact.TestRunDetail{}, err
+	}
+	return apiResp.Data, nil
+}
+
+// GetTestIssueDetail retrieves a persisted TestIssue and its linked cases from GET /beetle/testing/issues/{fingerprint}.
+func (c *BeetleClient) GetTestIssueDetail(ctx context.Context, fingerprint string) (artifact.TestIssueDetail, error) {
+	status, body, _, err := c.DoJSON(ctx, http.MethodGet, "/beetle/testing/issues/"+url.PathEscape(fingerprint), nil)
+	if err != nil {
+		return artifact.TestIssueDetail{}, err
+	}
+	if status >= 400 {
+		return artifact.TestIssueDetail{}, fmt.Errorf("GET /beetle/testing/issues/%s failed (HTTP %d): %s", fingerprint, status, string(body))
+	}
+	var apiResp model.ApiResponse[artifact.TestIssueDetail]
+	if err := json.Unmarshal(body, &apiResp); err != nil {
+		return artifact.TestIssueDetail{}, err
+	}
+	return apiResp.Data, nil
+}
+
+// UpdateTestIssueTriage updates triage metadata via PATCH /beetle/testing/issues/{fingerprint}.
+func (c *BeetleClient) UpdateTestIssueTriage(ctx context.Context, fingerprint string, req artifact.UpdateTestIssueTriageReq) (artifact.TestIssue, error) {
+	status, body, _, err := c.DoJSON(ctx, http.MethodPatch, "/beetle/testing/issues/"+url.PathEscape(fingerprint), req)
+	if err != nil {
+		return artifact.TestIssue{}, err
+	}
+	if status >= 400 {
+		return artifact.TestIssue{}, fmt.Errorf("PATCH /beetle/testing/issues/%s failed (HTTP %d): %s", fingerprint, status, string(body))
+	}
+	var apiResp model.ApiResponse[artifact.TestIssue]
+	if err := json.Unmarshal(body, &apiResp); err != nil {
+		return artifact.TestIssue{}, err
 	}
 	return apiResp.Data, nil
 }

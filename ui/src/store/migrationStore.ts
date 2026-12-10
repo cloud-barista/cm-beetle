@@ -189,7 +189,7 @@ export interface RecommendationProgressState {
   lastAction?: string;
 }
 
-export type TabType = 'infra' | 'storage' | 'data' | 'credential' | 'overview' | 'source' | 'refine' | 'design' | 'migrate' | 'operations';
+export type TabType = 'infra' | 'storage' | 'data' | 'credential' | 'overview' | 'testing' | 'source' | 'refine' | 'design' | 'migrate' | 'operations';
 
 interface MigrationState {
   activeTab: TabType;

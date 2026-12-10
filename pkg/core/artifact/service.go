@@ -28,11 +28,6 @@ func CreateWithContext(ctx context.Context, req CreateReq) (*RawArtifact, error)
 	return CreateInRepo(ctx, repo, req)
 }
 
-// CreateInStore validates, upcasts, and persists a new artifact in the given store.
-func CreateInStore(st *Store, req CreateReq) (*RawArtifact, error) {
-	return CreateInRepo(context.Background(), &legacyStoreRepoAdapter{store: st}, req)
-}
-
 // CreateInRepo validates, upcasts, and persists a new artifact in the given Repository.
 func CreateInRepo(ctx context.Context, repo Repository, req CreateReq) (*RawArtifact, error) {
 	if err := req.Normalize(); err != nil {
@@ -113,11 +108,6 @@ func GetWithContext(ctx context.Context, id string) (*RawArtifact, error) {
 	return GetFromRepo(ctx, repo, id)
 }
 
-// GetFromStore retrieves an artifact by ID from the given store and ensures latest schema normalization.
-func GetFromStore(st *Store, id string) (*RawArtifact, error) {
-	return GetFromRepo(context.Background(), &legacyStoreRepoAdapter{store: st}, id)
-}
-
 // GetFromRepo retrieves an artifact by ID from the given Repository and applies lazy schema upcasting.
 func GetFromRepo(ctx context.Context, repo Repository, id string) (*RawArtifact, error) {
 	art, err := repo.GetArtifact(ctx, id)
@@ -143,11 +133,6 @@ func ListWithContext(ctx context.Context, filter Filter) ([]RawArtifact, error) 
 		return nil, err
 	}
 	return ListFromRepo(ctx, repo, filter)
-}
-
-// ListFromStore returns all artifacts matching Filter from the given store.
-func ListFromStore(st *Store, filter Filter) ([]RawArtifact, error) {
-	return ListFromRepo(context.Background(), &legacyStoreRepoAdapter{store: st}, filter)
 }
 
 // ListFromRepo returns all artifacts matching Filter from the given Repository.
@@ -186,11 +171,6 @@ func UpdateWithContext(ctx context.Context, id string, req UpdateReq) (*RawArtif
 		return nil, err
 	}
 	return UpdateInRepo(ctx, repo, id, req)
-}
-
-// UpdateInStore modifies an existing artifact in the given store.
-func UpdateInStore(st *Store, id string, req UpdateReq) (*RawArtifact, error) {
-	return UpdateInRepo(context.Background(), &legacyStoreRepoAdapter{store: st}, id, req)
 }
 
 // UpdateInRepo modifies an existing artifact in the given Repository.
@@ -315,11 +295,6 @@ func GetLineageGraphWithContext(ctx context.Context, id string) (*LineageGraph, 
 	return GetLineageGraphFromRepo(ctx, repo, id)
 }
 
-// GetLineageGraphFromStore builds the full derivation chain from the given store.
-func GetLineageGraphFromStore(st *Store, id string) (*LineageGraph, error) {
-	return GetLineageGraphFromRepo(context.Background(), &legacyStoreRepoAdapter{store: st}, id)
-}
-
 // GetLineageGraphFromRepo builds the backward-compatible derivation chain plus optional DAG nodes and edges.
 func GetLineageGraphFromRepo(ctx context.Context, repo Repository, id string) (*LineageGraph, error) {
 	art, err := GetFromRepo(ctx, repo, id)
@@ -372,11 +347,6 @@ func CreateAs[T any](meta CreateMetadata, payload T) (*Artifact[T], error) {
 	return CreateAsInRepo[T](context.Background(), repo, meta, payload)
 }
 
-// CreateAsInStore stores a typed payload T in the specified store and returns the typed Artifact[T].
-func CreateAsInStore[T any](st *Store, meta CreateMetadata, payload T) (*Artifact[T], error) {
-	return CreateAsInRepo[T](context.Background(), &legacyStoreRepoAdapter{store: st}, meta, payload)
-}
-
 // CreateAsInRepo stores a typed payload T in the specified Repository and returns the typed Artifact[T].
 func CreateAsInRepo[T any](ctx context.Context, repo Repository, meta CreateMetadata, payload T) (*Artifact[T], error) {
 	tType := reflect.TypeOf((*T)(nil)).Elem()
@@ -421,11 +391,6 @@ func GetAs[T any](id string) (*Artifact[T], error) {
 		return nil, err
 	}
 	return GetAsFromRepo[T](context.Background(), repo, id)
-}
-
-// GetAsFromStore retrieves an artifact by ID from the given store and casts/upcasts its payload into T.
-func GetAsFromStore[T any](st *Store, id string) (*Artifact[T], error) {
-	return GetAsFromRepo[T](context.Background(), &legacyStoreRepoAdapter{store: st}, id)
 }
 
 // GetAsFromRepo retrieves an artifact by ID from the given Repository and casts/upcasts its payload into T.

@@ -1,6 +1,6 @@
 # Plan: 품질 피드백 루프(Artifact, Lineage, Varifier, 5W1H 이슈) 고도화 및 결함 개선 계획
 
-> **Status**: `In Progress (Phase 1 & 2 Completed)`  
+> **Status**: `In Progress (Phase 1, 2 & 3 Core Completed)`  
 > **Date**: 2026-12-10  
 > **Target Subsystems**: `pkg/core/artifact`, `pkg/core/common`, `pkg/redact`, `pkg/postgres/migrations`, `pkg/api/rest`, `cmd/test-cli/varifier`, `cmd/test-cli/internal/diversity`, `ui`  
 > **Related Documents**:
@@ -127,22 +127,22 @@ CM-Beetle에 도입된 **Artifact / DAG Lineage / Varifier / 이슈 리포트 / 
 
 ---
 
-### Phase 3 (P2): 시스템 개선 엔진 고도화 및 가시성 연계
+### Phase 3 (P2): 시스템 개선 엔진 고도화 및 가시성 연계 (Core Completed)
 
-1. **5W1H 분류기 및 Fingerprint 정밀화** ([`classifier.go`](../../cmd/test-cli/varifier/classifier.go)):
+1. **5W1H 분류기 및 Fingerprint 정밀화 (Completed)** ([`classifier.go`](../../cmd/test-cli/varifier/classifier.go)):
    - `CategoryOrphanLeak = "orphan-leak"` 카테고리 신설.
    - `normalizeErrorCore` 강화: 이중따옴표(`"..."`), 동적 `varify\d{3}-[a-z0-9-]+` 리소스명, 12자리 이상 숫자 ID 정규화.
    - 하위 `SubRequest` 실패가 식별된 경우 외부 HTTP 상태 대신 `SubRequest.StatusCode`를 Fingerprint 해시 입력으로 사용.
-2. **"Harden -> Re-Verify -> Close" 닫힌 회귀 검증 루프**:
+2. **"Harden -> Re-Verify -> Close" 닫힌 회귀 검증 루프 (Completed)**:
    - `-verify-issue <fingerprint>`: `GET /beetle/testing/issues/{fingerprint}`에서 실패 케이스를 조회해 재실행하고, 전량 통과 시 `PATCH /beetle/testing/issues/{fingerprint}`로 `resolved` 전환 지원.
    - `-diff-with <prevRunId>`: 이전 Run 대비 `New Failures`, `Fixed Cases`, `Persistent Failures`, `Orphan Delta`를 비교한 `run-diff.md` 생성.
-3. **마스킹 엔진 단일화 및 레거시 스토어 최종 제거**:
+3. **마스킹 엔진 단일화 및 레거시 스토어 최종 제거 (Completed)**:
    - [`pkg/redact/redact.go`](../../pkg/redact/redact.go)와 [`pkg/core/artifact/masking.go`](../../pkg/core/artifact/masking.go)의 민감정보 패턴 규칙을 공통 레이어로 통합.
    - 레거시 [`pkg/core/artifact/store.go`](../../pkg/core/artifact/store.go) 및 [`pkg/lkvstore`](../../pkg/lkvstore/lkvstore.go) 호출부(`cmd/cm-beetle/main.go`, `request_store.go`) 최종 정리.
-4. **Beetle UX Lab (`ui/`) 가시화 연계**:
+4. **Beetle UX Lab (`ui/`) 가시화 연계 (Completed)**:
    - [`ui/src/api/client.ts`](../../ui/src/api/client.ts)의 `getArtifactLineage`를 `nodes`/`edges` 기반 DAG 그래프 뷰로 확장.
    - **Varifier Testing & 5W1H Issue Triage** 화면 신설: Run 목록/상세, 5W1H 이슈 카드(서브시스템/CSP/발생횟수 필터), `Copy Replay Command`, `Copy 5W1H Markdown`, Triage 상태/이슈 URL 저장 UI 제공.
-5. **기존 계획 Milestone 3 선택 트랙**:
+5. **기존 계획 Milestone 3 선택 트랙 (Optional)**:
    - `deployments/docker-compose/docker-compose.seaweedfs.yaml` (Apache 2.0) 기반 로컬 S3 테스트베드 구축 및 구 `cmd/test-cli/` 정리.
 
 ---

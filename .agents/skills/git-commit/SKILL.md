@@ -50,7 +50,7 @@ This skill helps you generate a high-quality, conventional commit message tailor
    Compose the message following these strict requirements:
    - **Title**: `type(scope): description` (or `type(scope)!: description` for breaking changes; Max 50 characters, imperative mood).
      - **Breaking Change Indicator (`!`)**: When introducing breaking changes, append `!` immediately before the colon (e.g., `feat(migration)!: ...` or `refactor(api)!: ...`).
-     - **Lowercase Description**: The description after the colon must start with a lowercase letter (e.g., `feat(rdbms): add ...`).
+     - **Lowercase Description**: The description after the colon must start with a lowercase letter (e.g., `feat(rdbms): add ...`). Project proper nouns and acronyms keep their capitalization (e.g., `Varifier`, `DAG`, `K8s`, `NLB`, `Postgres`, `DataDisk`).
      - **No Symbols**: Do NOT use `&` or symbols in the title; use `and` or concise plain wording instead.
    - **Body**: **Max 5 bullet points**, each **≤ 60 characters**.
      - **Capitalized Bullets**: Each bullet point must start with a capital letter (e.g., `- Add ...`, `- Implement ...`).

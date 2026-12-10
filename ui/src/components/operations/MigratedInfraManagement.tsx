@@ -11,6 +11,7 @@ import { isBuiltInSampleModel } from '../../utils/modelFormat';
 import { CheckSSHReadyResponse } from '../../types/migration';
 import { ObjectDirectoryTree } from '../storage/ObjectDirectoryTree';
 import { DataDiskManagerPanel } from './DataDiskManagerPanel';
+import { ArtifactLineageDAG } from '../common/ArtifactLineageDAG';
 import { 
   Server, 
   Trash2, 
@@ -853,6 +854,7 @@ export const MigratedInfraManagement: React.FC = () => {
 
   // Resolve 4-stage artifact lineage (cm-source-group-id -> cm-source-model-id -> cm-planning-model-id -> cm-target-model-id)
   const [lineageGraph, setLineageGraph] = useState<any | null>(null);
+  const [showDagGraph, setShowDagGraph] = useState<boolean>(false);
   const [isReTargeting, setIsReTargeting] = useState<boolean>(false);
 
   const resolvedSourceGroupId =
@@ -1669,6 +1671,23 @@ export const MigratedInfraManagement: React.FC = () => {
                 </span>
               </div>
             </div>
+
+            {lineageGraph?.nodes && lineageGraph.nodes.length > 0 && (
+              <div className="pt-2 border-t border-border-main/60 space-y-3">
+                <button
+                  type="button"
+                  onClick={() => setShowDagGraph((prev) => !prev)}
+                  className="px-3 py-1.5 rounded-xl border border-border-input bg-bg-input hover:border-emerald-500/50 text-xs font-extrabold text-slate-800 dark:text-text-main inline-flex items-center gap-2 cursor-pointer transition"
+                >
+                  <GitBranch className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>
+                    {showDagGraph ? 'Hide' : 'Show'} DAG Lineage Graph ({lineageGraph.nodes.length} nodes,{' '}
+                    {(lineageGraph.edges ?? []).length} edges)
+                  </span>
+                </button>
+                {showDagGraph && <ArtifactLineageDAG graph={lineageGraph} />}
+              </div>
+            )}
           </div>
 
           {/* Infrastructure Metrics & Resources Cards Bar (5 Resource Cards) */}

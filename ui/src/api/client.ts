@@ -1,5 +1,13 @@
 import axios from 'axios';
 import {
+  ArtifactLineageGraph,
+  TestIssue,
+  TestIssueDetail,
+  TestRun,
+  TestRunDetail,
+  UpdateTestIssueTriageReq,
+} from '../types/testing';
+import {
   OnpremInfra,
   OnpremNlb,
   OnpremNode,
@@ -906,10 +914,55 @@ export const artifactApi = {
     }
   },
 
-  getArtifactLineage: async (id: string) => {
-    const response = await api.get(`/beetle/artifacts/${id}/lineage`);
+  getArtifactLineage: async (id: string): Promise<ArtifactLineageGraph> => {
+    const response = await api.get(`/beetle/artifacts/${encodeURIComponent(id)}/lineage`);
     return response.data?.data ?? response.data;
   }
+};
+
+export const testingApi = {
+  listRuns: async (filter?: { tier?: string; status?: string; limit?: number }): Promise<TestRun[]> => {
+    const params = new URLSearchParams();
+    if (filter?.tier) params.set('tier', filter.tier);
+    if (filter?.status) params.set('status', filter.status);
+    if (filter?.limit) params.set('limit', String(filter.limit));
+    const qs = params.toString();
+    const response = await api.get(`/beetle/testing/runs${qs ? `?${qs}` : ''}`);
+    const data = response.data?.data ?? response.data;
+    return Array.isArray(data) ? data : [];
+  },
+
+  getRunDetail: async (runId: string): Promise<TestRunDetail> => {
+    const response = await api.get(`/beetle/testing/runs/${encodeURIComponent(runId)}`);
+    return response.data?.data ?? response.data;
+  },
+
+  listIssues: async (filter?: {
+    subsystem?: string;
+    triageStatus?: string;
+    csp?: string;
+    limit?: number;
+  }): Promise<TestIssue[]> => {
+    const params = new URLSearchParams();
+    if (filter?.subsystem) params.set('subsystem', filter.subsystem);
+    if (filter?.triageStatus) params.set('triageStatus', filter.triageStatus);
+    if (filter?.csp) params.set('csp', filter.csp);
+    if (filter?.limit) params.set('limit', String(filter.limit));
+    const qs = params.toString();
+    const response = await api.get(`/beetle/testing/issues${qs ? `?${qs}` : ''}`);
+    const data = response.data?.data ?? response.data;
+    return Array.isArray(data) ? data : [];
+  },
+
+  getIssueDetail: async (fingerprint: string): Promise<TestIssueDetail> => {
+    const response = await api.get(`/beetle/testing/issues/${encodeURIComponent(fingerprint)}`);
+    return response.data?.data ?? response.data;
+  },
+
+  updateIssueTriage: async (fingerprint: string, req: UpdateTestIssueTriageReq): Promise<TestIssue> => {
+    const response = await api.patch(`/beetle/testing/issues/${encodeURIComponent(fingerprint)}`, req);
+    return response.data?.data ?? response.data;
+  },
 };
 
 // ============================================================================

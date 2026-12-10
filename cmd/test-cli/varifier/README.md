@@ -2,7 +2,7 @@
 
 > **Vary** the inputs. **Verify** the resilience. **Improve** the system.
 
-`varifier` is a diversity-driven test CLI designed to break out of static test routines. Run `make varify` to test `cm-beetle` under intentionally varied conditions, capture hidden issues, and feed them back into system hardening.
+**Varifier** (Vary + Verify) is a diversity-driven test CLI designed to break out of static test routines. Run `make varify` to test `cm-beetle` under intentionally varied conditions, capture hidden issues, and feed them back into system hardening.
 
 ## How It Works
 
@@ -35,3 +35,9 @@ cp testconf/template-auth-config.json testconf/auth-config.json
 
 go run . -config testconf/test-config.yaml -tier dry-run
 ```
+
+## Naming Convention
+
+- `Varifier` and `Varify` are intentional project proper nouns combining `Vary` and `Verify` (not typos of `Verifier` or `Verify`).
+- Capitalize `Varifier` (and `Varify` when referring to the workflow or concept) in documentation, commit messages, and PR titles/descriptions.
+- Keep CLI commands, directories, and Make targets lowercase in code spans (e.g., `varifier`, `make varify`, `cmd/test-cli/varifier`).

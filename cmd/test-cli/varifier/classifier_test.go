@@ -100,3 +100,57 @@ func TestDeduplicateIssues_NormalizesDynamicTokens(t *testing.T) {
 	assert.NotContains(t, issues[0].Markdown, "198.51.100.44")
 	assert.NotContains(t, issues[0].Markdown, "gh issue create")
 }
+
+func TestClassifyFailure_OrphanLeakAndPrecisionNormalization(t *testing.T) {
+	now := time.Now().UTC()
+
+	orphanAttr := ClassifyFailure(CaseExecutionResult{
+		CaseID: "c-orphan", CSP: "aws", Region: "ap-northeast-2", Status: "fail",
+		HTTPStatus: 200, Endpoint: "/beetle/migration/ns/mig01/infra",
+		OrphanCount: 2, OrphanIDs: []string{"vr1a2b001-vnet", "vr1a2b001-sg"},
+		ExecutedAt: now,
+	})
+	assert.Equal(t, CategoryOrphanLeak, orphanAttr.Category)
+	assert.Contains(t, orphanAttr.NormalizedCore, "orphan resources leaked (2)")
+
+	a1 := ClassifyFailure(CaseExecutionResult{
+		CaseID: "c-norm-1", CSP: "aws", Region: "ap-northeast-2", Status: "fail",
+		HTTPStatus: 500, Endpoint: "/beetle/migration/ns/mig01/infra",
+		SubRequests: []common.SubRequest{
+			{
+				Seq: 1, Method: "POST", TargetPath: "/tumblebug/ns/mig01/vnet",
+				Status: "Error", StatusCode: 400,
+				ErrorMessage: `vnet "alpha-vnet" (varify001-vnet / vr1a2b001-vnet) id 12345678901234 failed`,
+			},
+		},
+		ExecutedAt: now,
+	})
+	a2 := ClassifyFailure(CaseExecutionResult{
+		CaseID: "c-norm-2", CSP: "azure", Region: "koreasouth", Status: "fail",
+		HTTPStatus: 502, Endpoint: "/beetle/migration/ns/mig01/infra",
+		SubRequests: []common.SubRequest{
+			{
+				Seq: 2, Method: "POST", TargetPath: "/tumblebug/ns/mig01/vnet",
+				Status: "Error", StatusCode: 400,
+				ErrorMessage: `vnet "beta-vnet" (varify002-vnet / vr9f8e002-vnet) id 98765432109876 failed`,
+			},
+		},
+		ExecutedAt: now,
+	})
+	assert.Equal(t, a1.NormalizedCore, a2.NormalizedCore)
+	assert.Equal(t, a1.Fingerprint, a2.Fingerprint)
+
+	a3 := ClassifyFailure(CaseExecutionResult{
+		CaseID: "c-norm-3", CSP: "azure", Region: "koreasouth", Status: "fail",
+		HTTPStatus: 502, Endpoint: "/beetle/migration/ns/mig01/infra",
+		SubRequests: []common.SubRequest{
+			{
+				Seq: 2, Method: "POST", TargetPath: "/tumblebug/ns/mig01/vnet",
+				Status: "Error", StatusCode: 409,
+				ErrorMessage: `vnet "beta-vnet" (varify002-vnet / vr9f8e002-vnet) id 98765432109876 failed`,
+			},
+		},
+		ExecutedAt: now,
+	})
+	assert.NotEqual(t, a1.Fingerprint, a3.Fingerprint)
+}
