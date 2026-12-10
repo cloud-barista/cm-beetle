@@ -48,10 +48,12 @@ type CaseExecutionResult struct {
 	Axis          string              `json:"axis"`
 	Pipeline      string              `json:"pipeline"`
 	Status        string              `json:"status"`
-	HTTPStatus    int                 `json:"httpStatus,omitempty"`
-	Endpoint      string              `json:"endpoint,omitempty"`
-	RequestID     string              `json:"requestId,omitempty"`
-	ErrorMessage  string              `json:"errorMessage,omitempty"`
+	HTTPStatus       int                 `json:"httpStatus,omitempty"`
+	Endpoint         string              `json:"endpoint,omitempty"`
+	RequestID        string              `json:"requestId,omitempty"`
+	InputArtifactID  string              `json:"inputArtifactId,omitempty"`
+	OutputArtifactID string              `json:"outputArtifactId,omitempty"`
+	ErrorMessage     string              `json:"errorMessage,omitempty"`
 	ReplayCommand string              `json:"replayCommand"`
 	DurationMs    int                 `json:"durationMs"`
 	OrphanCount   int                 `json:"orphanCount"`
@@ -71,7 +73,7 @@ type Attribution struct {
 	NormalizedCore string `json:"normalizedCore"`
 }
 
-// IssueDraft represents a deduplicated 6W issue candidate merged across cases and CSPs.
+// IssueDraft represents a deduplicated 5W1H issue candidate merged across cases and CSPs.
 type IssueDraft struct {
 	Fingerprint  string    `json:"fingerprint"`
 	Subsystem    string    `json:"subsystem"`
@@ -167,9 +169,16 @@ func ClassifyFailure(res CaseExecutionResult) Attribution {
 	}
 }
 
-// DeduplicateIssues groups failed results by Fingerprint into consolidated 6W IssueDraft candidates.
+type sampleEvidence struct {
+	res       CaseExecutionResult
+	attr      Attribution
+	maskedErr string
+}
+
+// DeduplicateIssues groups failed results by Fingerprint into consolidated 5W1H IssueDraft candidates.
 func DeduplicateIssues(runID, beetleVersion string, results []CaseExecutionResult) []IssueDraft {
 	grouped := make(map[string]*IssueDraft)
+	samples := make(map[string]sampleEvidence)
 
 	for _, res := range results {
 		if res.Status != "fail" {
@@ -194,9 +203,12 @@ func DeduplicateIssues(runID, beetleVersion string, results []CaseExecutionResul
 				LastSeenAt:   res.ExecutedAt,
 			}
 			grouped[attr.Fingerprint] = draft
+			samples[attr.Fingerprint] = sampleEvidence{res: res, attr: attr, maskedErr: maskedErr}
 		} else {
 			draft.Occurrences++
-			draft.CaseIDs = append(draft.CaseIDs, res.CaseID)
+			if !containsString(draft.CaseIDs, res.CaseID) {
+				draft.CaseIDs = append(draft.CaseIDs, res.CaseID)
+			}
 			if !containsString(draft.AffectedCSPs, strings.ToLower(res.CSP)) {
 				draft.AffectedCSPs = append(draft.AffectedCSPs, strings.ToLower(res.CSP))
 			}
@@ -207,13 +219,14 @@ func DeduplicateIssues(runID, beetleVersion string, results []CaseExecutionResul
 				draft.LastSeenAt = res.ExecutedAt
 			}
 		}
-
-		sort.Strings(draft.AffectedCSPs)
-		draft.Markdown = renderSixWMarkdown(runID, beetleVersion, draft, res, attr, maskedErr)
 	}
 
 	out := make([]IssueDraft, 0, len(grouped))
-	for _, d := range grouped {
+	for fp, d := range grouped {
+		sort.Strings(d.AffectedCSPs)
+		sort.Strings(d.CaseIDs)
+		ev := samples[fp]
+		d.Markdown = render5W1HMarkdown(runID, beetleVersion, d, ev.res, ev.attr, ev.maskedErr)
 		out = append(out, *d)
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -225,12 +238,15 @@ func DeduplicateIssues(runID, beetleVersion string, results []CaseExecutionResul
 	return out
 }
 
-func renderSixWMarkdown(runID, beetleVersion string, d *IssueDraft, sample CaseExecutionResult, attr Attribution, maskedErr string) string {
+func render5W1HMarkdown(runID, beetleVersion string, d *IssueDraft, sample CaseExecutionResult, attr Attribution, maskedErr string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# %s\n\n", d.Title)
 	fmt.Fprintf(&b, "- **Fingerprint**: `%s` | **Category**: `%s` | **Status**: `draft`\n", d.Fingerprint, d.Category)
-	fmt.Fprintf(&b, "- **Occurrences**: %d case(s) across CSP(s): `%s`\n\n", d.Occurrences, strings.Join(d.AffectedCSPs, "`, `"))
-	b.WriteString("## 6W Summary\n")
+	fmt.Fprintf(&b, "- **Occurrences**: %d case(s) across CSP(s): `%s`\n", d.Occurrences, strings.Join(d.AffectedCSPs, "`, `"))
+	if d.Occurrences > 1 {
+		fmt.Fprintf(&b, "- **Affected Cases**: `%s`\n", strings.Join(d.CaseIDs, "`, `"))
+	}
+	b.WriteString("\n## 5W1H Summary\n")
 	fmt.Fprintf(&b, "- **Who (Subsystem)**: `%s` (confidence: `%s`, observed via `cm-beetle` `%s`)\n", d.Subsystem, attr.Confidence, nonEmptyOr(beetleVersion, "dev"))
 	fmt.Fprintf(&b, "- **What (Symptom)**: HTTP `%d` on `%s` (`%s`)\n", sample.HTTPStatus, nonEmptyOr(sample.Endpoint, "unknown"), truncateOneLine(maskedErr, 120))
 	fmt.Fprintf(&b, "- **When (Occurrence)**: First `%s`, Last `%s` (`%s`)\n", d.FirstSeenAt.UTC().Format(time.RFC3339), d.LastSeenAt.UTC().Format(time.RFC3339), runID)

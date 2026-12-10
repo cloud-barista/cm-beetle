@@ -10,7 +10,7 @@
 
 - **Vary**: Generates bounded `Vertical`, `Horizontal`, and `Random` test variations from a deterministic seed.
 - **Verify**: Executes dry-run (`$0`) or budget-capped live migration pipelines with guaranteed 2-stage cleanup.
-- **Triage**: Collects `SubRequest` evidence (`X-Request-Id`), attributes failures by subsystem (`cm-beetle`, `cb-tumblebug`, `cb-spider`, `csp-constraint`, `env-transient`), and outputs deduplicated 6W Markdown issue drafts (`issues/<fingerprint>.md`).
+- **Triage**: Collects `SubRequest` evidence (`X-Request-Id`), attributes failures by subsystem (`cm-beetle`, `cb-tumblebug`, `cb-spider`, `csp-constraint`, `env-transient`), and outputs deduplicated 5W1H Markdown issue drafts (`issues/<fingerprint>.md`).
 - **Harden**: Reproduces failures deterministically via a single `-replay` command and tracks runs/issues in CM-Beetle PostgreSQL.
 
 ## Quick Start
@@ -22,7 +22,7 @@ make varify
 # Free dry-run with Beetle PostgreSQL persistence
 make varify EXTRA_ARGS="-tier dry-run -save-db"
 
-# Deterministic 1-line replay from a 6W issue draft
+# Deterministic 1-line replay from a 5W1H issue draft
 make varify EXTRA_ARGS="-seed 20261209 -replay run-20261209-141000/case-004"
 ```
 

@@ -2,9 +2,12 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -13,7 +16,9 @@ import (
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
 	restmodel "github.com/cloud-barista/cm-beetle/pkg/api/rest/model"
+	"github.com/cloud-barista/cm-beetle/pkg/core/artifact"
 	corecommon "github.com/cloud-barista/cm-beetle/pkg/core/common"
+	"github.com/cloud-barista/cm-beetle/pkg/core/validation"
 )
 
 type infraRecommendationRequest struct {
@@ -133,55 +138,264 @@ func executeCase(ctx context.Context, cfg diversity.Config, client *BeetleClient
 		ExecutedAt:    time.Now().UTC(),
 	}
 
+	var recCandidate *cloudmodel.RecommendedInfra
+	defer func() {
+		if res.Status == "fail" && (cfg.Report.SaveArtifactsOnFail || cfg.Report.SaveToBeetleDb) {
+			persistFailureArtifacts(ctx, cfg, client, c, recCandidate, &res)
+		}
+		res.DurationMs = int(time.Since(start).Milliseconds())
+	}()
+
 	if err != nil {
 		res.Status = "fail"
 		res.ErrorMessage = err.Error()
-		res.DurationMs = int(time.Since(start).Milliseconds())
 		return res
 	}
 	if status >= 400 {
 		res.Status = "fail"
 		res.ErrorMessage = extractAPIError(body, status)
 		res.SubRequests = client.FetchSubRequests(ctx, reqID)
-		res.DurationMs = int(time.Since(start).Milliseconds())
 		return res
 	}
 
+	nameSeed := buildCaseNameSeed(c.RunID, c.CaseID)
 	if cfg.Execution.Tier == diversity.TierDryRun {
+		if cfg.Execution.ValidateInDryRun {
+			recCandidate = validateDryRunRecommendation(ctx, cfg, client, c, body, nameSeed, &res)
+			return res
+		}
 		res.Status = "pass"
-		res.DurationMs = int(time.Since(start).Milliseconds())
 		return res
 	}
 
-	// Live tier: migrate recommended infra and guarantee 2-stage cleanup via defer.
-	var recAPI restmodel.ApiResponse[[]cloudmodel.RecommendedInfra]
-	if err := json.Unmarshal(body, &recAPI); err != nil {
-		res.Status = "fail"
-		res.ErrorMessage = fmt.Sprintf("failed to decode recommendation response: %v", err)
-		res.DurationMs = int(time.Since(start).Milliseconds())
-		return res
+	// Live tier: migrate recommended infra per pipeline and guarantee cleanup via defer.
+	if c.Pipeline == diversity.PipelineK8s {
+		recCandidate = executeLiveK8s(ctx, cfg, client, c, body, nameSeed, &res)
+	} else {
+		recCandidate = executeLiveInfra(ctx, cfg, client, c, body, nameSeed, &res)
 	}
-	if len(recAPI.Data) == 0 {
-		res.Status = "fail"
-		res.ErrorMessage = "recommendation returned 0 candidates"
-		res.DurationMs = int(time.Since(start).Milliseconds())
-		return res
+	return res
+}
+
+func validateDryRunRecommendation(ctx context.Context, cfg diversity.Config, client *BeetleClient, c diversity.GeneratedCase, recBody []byte, nameSeed string, res *CaseExecutionResult) *cloudmodel.RecommendedInfra {
+	var cand cloudmodel.RecommendedInfra
+	if c.Pipeline == diversity.PipelineK8s {
+		var recAPI restmodel.ApiResponse[cloudmodel.RecommendedInfra]
+		if err := json.Unmarshal(recBody, &recAPI); err != nil {
+			res.Status = "fail"
+			res.ErrorMessage = fmt.Sprintf("failed to decode K8s recommendation response: %v", err)
+			return nil
+		}
+		cand = recAPI.Data
+	} else {
+		var recAPI restmodel.ApiResponse[[]cloudmodel.RecommendedInfra]
+		if err := json.Unmarshal(recBody, &recAPI); err != nil {
+			res.Status = "fail"
+			res.ErrorMessage = fmt.Sprintf("failed to decode recommendation response: %v", err)
+			return nil
+		}
+		if len(recAPI.Data) == 0 {
+			res.Status = "fail"
+			res.ErrorMessage = "recommendation returned 0 candidates"
+			return nil
+		}
+		cand = recAPI.Data[0]
 	}
 
-	nameSeed := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(c.CaseID)), "case-", "varify")
-	seeded := corecommon.ApplyNameSeed(recAPI.Data[0], nameSeed)
-	infraName := strings.TrimSpace(seeded.TargetInfra.Name)
-	if infraName == "" {
+	seeded := corecommon.ApplyNameSeed(cand, nameSeed)
+	valPath := fmt.Sprintf("/beetle/validation/ns/%s/infra?useExisting=true", cfg.Beetle.NamespaceID)
+	if c.Pipeline == diversity.PipelineK8s {
+		valPath = fmt.Sprintf("/beetle/validation/ns/%s/k8sCluster", cfg.Beetle.NamespaceID)
+	}
+
+	valStatus, valBody, valReqID, valErr := client.DoJSON(ctx, http.MethodPost, valPath, seeded)
+	res.Endpoint = valPath
+	res.RequestID = valReqID
+	res.HTTPStatus = valStatus
+	if valErr != nil || valStatus >= 400 {
 		res.Status = "fail"
-		res.ErrorMessage = "seeded candidate missing targetInfra.name"
-		res.DurationMs = int(time.Since(start).Milliseconds())
-		return res
+		if valErr != nil {
+			res.ErrorMessage = valErr.Error()
+		} else {
+			res.ErrorMessage = extractAPIError(valBody, valStatus)
+		}
+		res.SubRequests = client.FetchSubRequests(ctx, valReqID)
+		return &seeded
+	}
+
+	var valResp restmodel.ApiResponse[validation.ValidationResult]
+	if err := json.Unmarshal(valBody, &valResp); err == nil && !valResp.Data.Valid && len(valResp.Data.Issues) > 0 {
+		res.Status = "fail"
+		res.ErrorMessage = fmt.Sprintf("validation failed: %s", valResp.Data.Issues[0].Message)
+		res.SubRequests = client.FetchSubRequests(ctx, valReqID)
+		return &seeded
+	}
+
+	res.Status = "pass"
+	return &seeded
+}
+
+func persistFailureArtifacts(ctx context.Context, cfg diversity.Config, client *BeetleClient, c diversity.GeneratedCase, rec *cloudmodel.RecommendedInfra, res *CaseExecutionResult) {
+	srcBytes, err := json.Marshal(c.Infra)
+	if err != nil {
+		return
+	}
+	srcID, err := client.CreateArtifact(ctx, artifact.CreateReq{
+		Name:          fmt.Sprintf("%s-%s-source", c.RunID, c.CaseID),
+		Description:   fmt.Sprintf("Varifier failed input (%s/%s/%s)", c.CSP, c.Region, c.Pipeline),
+		Category:      artifact.CategoryInfra,
+		Stage:         artifact.StageSource,
+		SchemaType:    "OnpremInfra",
+		SourceGroupId: c.RunID,
+		Payload:       srcBytes,
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "[artifact warning] failed to persist source artifact for %s: %v\n", c.CaseID, err)
+		return
+	}
+	res.InputArtifactID = srcID
+
+	if rec == nil {
+		return
+	}
+	recBytes, err := json.Marshal(*rec)
+	if err != nil {
+		return
+	}
+	outID, err := client.CreateArtifact(ctx, artifact.CreateReq{
+		Name:          fmt.Sprintf("%s-%s-plan", c.RunID, c.CaseID),
+		Description:   fmt.Sprintf("Varifier recommended target (%s/%s/%s)", c.CSP, c.Region, c.Pipeline),
+		Category:      artifact.CategoryInfra,
+		Stage:         artifact.StagePlanning,
+		SchemaType:    "RecommendedInfra",
+		ParentId:      srcID,
+		SourceGroupId: c.RunID,
+		Payload:       recBytes,
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "[artifact warning] failed to persist planning artifact for %s: %v\n", c.CaseID, err)
+		return
+	}
+	res.OutputArtifactID = outID
+}
+
+func buildCaseNameSeed(runID, caseID string) string {
+	sum := sha256.Sum256([]byte(strings.TrimSpace(runID)))
+	runHash := hex.EncodeToString(sum[:2])
+
+	rawCase := strings.TrimPrefix(strings.ToLower(strings.TrimSpace(caseID)), "case-")
+	var suffix strings.Builder
+	for _, r := range rawCase {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			suffix.WriteRune(r)
+		}
+	}
+	if suffix.Len() == 0 {
+		suffix.WriteString("000")
+	}
+	return "vr" + runHash + suffix.String()
+}
+
+func executeLiveK8s(ctx context.Context, cfg diversity.Config, client *BeetleClient, c diversity.GeneratedCase, recBody []byte, nameSeed string, res *CaseExecutionResult) *cloudmodel.RecommendedInfra {
+	var recAPI restmodel.ApiResponse[cloudmodel.RecommendedInfra]
+	if err := json.Unmarshal(recBody, &recAPI); err != nil {
+		res.Status = "fail"
+		res.ErrorMessage = fmt.Sprintf("failed to decode K8s recommendation response: %v", err)
+		return nil
+	}
+
+	seeded := corecommon.ApplyNameSeed(recAPI.Data, nameSeed)
+	clusterName := strings.TrimSpace(seeded.TargetK8sCluster.Name)
+	if clusterName == "" {
+		res.Status = "fail"
+		res.ErrorMessage = "seeded candidate missing targetK8sCluster.name"
+		return &seeded
 	}
 	migrated := false
 
 	defer func() {
 		if !migrated {
 			return
+		}
+		delPath := fmt.Sprintf("/beetle/migration/ns/%s/k8sCluster/%s", cfg.Beetle.NamespaceID, clusterName)
+		delStatus, delBody, _, delErr := client.DoJSON(context.Background(), http.MethodDelete, delPath, nil)
+		if delErr != nil || (delStatus >= 400 && delStatus != http.StatusNotFound) {
+			res.OrphanCount++
+			res.OrphanIDs = append(res.OrphanIDs, fmt.Sprintf("%s (%s)", clusterName, extractAPIError(delBody, delStatus)))
+		}
+		if res.OrphanCount > 0 {
+			res.Status = "fail"
+			orphanMsg := fmt.Sprintf("orphan resources remaining: %v", res.OrphanIDs)
+			if res.ErrorMessage == "" {
+				res.ErrorMessage = orphanMsg
+			} else {
+				res.ErrorMessage += "; " + orphanMsg
+			}
+		}
+	}()
+
+	migPath := fmt.Sprintf("/beetle/migration/ns/%s/k8sCluster", cfg.Beetle.NamespaceID)
+	migrated = true
+	migStatus, migBody, migReqID, migErr := client.DoJSON(ctx, http.MethodPost, migPath, seeded)
+	res.Endpoint = migPath
+	res.RequestID = migReqID
+	res.HTTPStatus = migStatus
+	if migErr != nil || migStatus >= 400 {
+		res.Status = "fail"
+		if migErr != nil {
+			res.ErrorMessage = migErr.Error()
+		} else {
+			res.ErrorMessage = extractAPIError(migBody, migStatus)
+		}
+		res.SubRequests = client.FetchSubRequests(ctx, migReqID)
+		return &seeded
+	}
+	res.Status = "pass"
+	return &seeded
+}
+
+func executeLiveInfra(ctx context.Context, cfg diversity.Config, client *BeetleClient, c diversity.GeneratedCase, recBody []byte, nameSeed string, res *CaseExecutionResult) *cloudmodel.RecommendedInfra {
+	var recAPI restmodel.ApiResponse[[]cloudmodel.RecommendedInfra]
+	if err := json.Unmarshal(recBody, &recAPI); err != nil {
+		res.Status = "fail"
+		res.ErrorMessage = fmt.Sprintf("failed to decode recommendation response: %v", err)
+		return nil
+	}
+	if len(recAPI.Data) == 0 {
+		res.Status = "fail"
+		res.ErrorMessage = "recommendation returned 0 candidates"
+		return nil
+	}
+
+	seeded := corecommon.ApplyNameSeed(recAPI.Data[0], nameSeed)
+	infraName := strings.TrimSpace(seeded.TargetInfra.Name)
+	if infraName == "" {
+		res.Status = "fail"
+		res.ErrorMessage = "seeded candidate missing targetInfra.name"
+		return &seeded
+	}
+	migrated := false
+	nlbMigrated := false
+	var nlbIDs []string
+	for _, nlb := range seeded.TargetNlbList {
+		if id := strings.TrimSpace(nlb.TargetGroup.NodeGroupId); id != "" {
+			nlbIDs = append(nlbIDs, id)
+		}
+	}
+
+	defer func() {
+		if !migrated {
+			return
+		}
+		if nlbMigrated {
+			for _, nlbID := range nlbIDs {
+				delNlbPath := fmt.Sprintf("/beetle/migration/middleware/ns/%s/infra/%s/nlb/%s", cfg.Beetle.NamespaceID, infraName, nlbID)
+				delStatus, delBody, _, delErr := client.DoJSON(context.Background(), http.MethodDelete, delNlbPath, nil)
+				if delErr != nil || (delStatus >= 400 && delStatus != http.StatusNotFound) {
+					res.OrphanCount++
+					res.OrphanIDs = append(res.OrphanIDs, fmt.Sprintf("nlb:%s (%s)", nlbID, extractAPIError(delBody, delStatus)))
+				}
+			}
 		}
 		delPath := fmt.Sprintf("/beetle/migration/ns/%s/infra/%s?option=terminate&deleteDataDisks=true", cfg.Beetle.NamespaceID, infraName)
 		delStatus, delBody, _, delErr := client.DoJSON(context.Background(), http.MethodDelete, delPath, nil)
@@ -227,13 +441,30 @@ func executeCase(ctx context.Context, cfg diversity.Config, client *BeetleClient
 			res.ErrorMessage = extractAPIError(migBody, migStatus)
 		}
 		res.SubRequests = client.FetchSubRequests(ctx, migReqID)
-		res.DurationMs = int(time.Since(start).Milliseconds())
-		return res
+		return &seeded
+	}
+
+	if c.Pipeline == diversity.PipelineNLB && len(seeded.TargetNlbList) > 0 {
+		nlbPath := fmt.Sprintf("/beetle/migration/middleware/ns/%s/infra/%s/nlb?useExisting=true", cfg.Beetle.NamespaceID, infraName)
+		nlbMigrated = true
+		nlbStatus, nlbBody, nlbReqID, nlbErr := client.DoJSON(ctx, http.MethodPost, nlbPath, cloudmodel.RecommendedNlb{TargetNlbList: seeded.TargetNlbList})
+		res.Endpoint = nlbPath
+		res.RequestID = nlbReqID
+		res.HTTPStatus = nlbStatus
+		if nlbErr != nil || nlbStatus >= 400 {
+			res.Status = "fail"
+			if nlbErr != nil {
+				res.ErrorMessage = nlbErr.Error()
+			} else {
+				res.ErrorMessage = extractAPIError(nlbBody, nlbStatus)
+			}
+			res.SubRequests = client.FetchSubRequests(ctx, nlbReqID)
+			return &seeded
+		}
 	}
 
 	res.Status = "pass"
-	res.DurationMs = int(time.Since(start).Milliseconds())
-	return res
+	return &seeded
 }
 
 func buildRecommendationRequest(c diversity.GeneratedCase) (string, any) {

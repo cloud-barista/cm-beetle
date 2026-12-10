@@ -121,7 +121,7 @@ func (c *BeetleClient) FetchSubRequests(ctx context.Context, reqID string) []com
 	return details.SubRequests
 }
 
-// RecordTestRun submits the run, cases, and deduplicated 6W issues to POST /beetle/testing/runs.
+// RecordTestRun submits the run, cases, and deduplicated 5W1H issues to POST /beetle/testing/runs.
 func (c *BeetleClient) RecordTestRun(ctx context.Context, req artifact.RecordTestRunReq) (artifact.RecordTestRunResp, error) {
 	status, body, _, err := c.DoJSON(ctx, http.MethodPost, "/beetle/testing/runs", req)
 	if err != nil {
@@ -137,7 +137,44 @@ func (c *BeetleClient) RecordTestRun(ctx context.Context, req artifact.RecordTes
 	return apiResp.Data, nil
 }
 
-// DiscoverDryRunTargets optionally expands regions for enabled CSPs in dry-run mode.
+// FetchBeetleVersion queries GET /beetle/readyz for an optional version string.
+func (c *BeetleClient) FetchBeetleVersion(ctx context.Context) string {
+	status, body, _, err := c.DoJSON(ctx, http.MethodGet, "/beetle/readyz", nil)
+	if err != nil || status >= 400 {
+		return ""
+	}
+	var parsed struct {
+		Version string `json:"version"`
+		Data    struct {
+			Version string `json:"version"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(body, &parsed); err != nil {
+		return ""
+	}
+	if strings.TrimSpace(parsed.Version) != "" {
+		return strings.TrimSpace(parsed.Version)
+	}
+	return strings.TrimSpace(parsed.Data.Version)
+}
+
+// CreateArtifact persists an input or planning artifact via POST /beetle/artifacts and returns its ID.
+func (c *BeetleClient) CreateArtifact(ctx context.Context, req artifact.CreateReq) (string, error) {
+	status, body, _, err := c.DoJSON(ctx, http.MethodPost, "/beetle/artifacts", req)
+	if err != nil {
+		return "", err
+	}
+	if status >= 400 {
+		return "", fmt.Errorf("POST /beetle/artifacts failed (HTTP %d): %s", status, string(body))
+	}
+	var apiResp model.ApiResponse[artifact.RawArtifact]
+	if err := json.Unmarshal(body, &apiResp); err != nil {
+		return "", err
+	}
+	return apiResp.Data.Id, nil
+}
+
+// DiscoverDryRunTargets optionally expands regions and zones for enabled CSPs in dry-run mode.
 func (c *BeetleClient) DiscoverDryRunTargets(ctx context.Context, baseTargets []diversity.TargetConfig) []diversity.TargetConfig {
 	status, body, _, err := c.DoJSON(ctx, http.MethodGet, "/tumblebug/region", nil)
 	if err != nil || status >= 400 {
@@ -145,8 +182,9 @@ func (c *BeetleClient) DiscoverDryRunTargets(ctx context.Context, baseTargets []
 	}
 	var parsed struct {
 		Region []struct {
-			ProviderName string `json:"ProviderName"`
-			RegionName   string `json:"RegionName"`
+			ProviderName string   `json:"ProviderName"`
+			RegionName   string   `json:"RegionName"`
+			Zones        []string `json:"Zones"`
 		} `json:"region"`
 	}
 	if err := json.Unmarshal(body, &parsed); err != nil || len(parsed.Region) == 0 {
@@ -154,12 +192,21 @@ func (c *BeetleClient) DiscoverDryRunTargets(ctx context.Context, baseTargets []
 	}
 
 	byCSP := make(map[string][]string)
+	zonesByCSP := make(map[string]map[string]struct{})
 	for _, r := range parsed.Region {
 		csp := strings.ToLower(strings.TrimSpace(r.ProviderName))
 		if csp == "" || r.RegionName == "" {
 			continue
 		}
 		byCSP[csp] = append(byCSP[csp], r.RegionName)
+		if zonesByCSP[csp] == nil {
+			zonesByCSP[csp] = make(map[string]struct{})
+		}
+		for _, z := range r.Zones {
+			if zClean := strings.TrimSpace(z); zClean != "" {
+				zonesByCSP[csp][zClean] = struct{}{}
+			}
+		}
 	}
 
 	out := make([]diversity.TargetConfig, len(baseTargets))
@@ -171,6 +218,14 @@ func (c *BeetleClient) DiscoverDryRunTargets(ctx context.Context, baseTargets []
 		csp := strings.ToLower(strings.TrimSpace(out[i].CSP))
 		if len(byCSP[csp]) > 0 {
 			out[i].Regions = byCSP[csp]
+		}
+		if len(out[i].Zones) == 0 && len(zonesByCSP[csp]) > 0 {
+			for z := range zonesByCSP[csp] {
+				out[i].Zones = append(out[i].Zones, z)
+				if len(out[i].Zones) >= 2 {
+					break
+				}
+			}
 		}
 	}
 	return out

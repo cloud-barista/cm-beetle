@@ -156,7 +156,7 @@ test-infra-with-data-disk: ## Run the infra-with-data-disk migration E2E test CL
 	fi
 	@cd cmd/test-cli/infra-with-data-disk && $(GO) run . -config testconf/test-config.yaml
 
-varify: ## Run Varifier (variation-based test verifier: Vertical, Horizontal, Random + 6W issue drafts)
+varify: ## Run Varifier (variation-based test verifier: Vertical, Horizontal, Random + 5W1H issue drafts)
 	@echo "Running Varifier (variation-based test verifier)..."
 	@if [ ! -f cmd/test-cli/varifier/testconf/test-config.yaml ]; then \
 		cp cmd/test-cli/varifier/testconf/template-test-config.yaml cmd/test-cli/varifier/testconf/test-config.yaml; \

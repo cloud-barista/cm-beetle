@@ -8,6 +8,7 @@ beetle:
 # 2. Execution control (tier, parallelism, polling protection, budget/orphan guardrails)
 execution:
   tier: dry-run              # dry-run ($0, all pipelines) | live (budget-capped provisioning + 2-stage cleanup)
+  validateInDryRun: true     # true calls /beetle/validation after recommendation in dry-run tier
   allowExpensiveLive: false  # true required to allow GPU/K8s in live mode
   abortCspOnOrphan: true     # immediately halt CSP if orphans > 0 remain after cleanup
   parallel:
@@ -50,8 +51,9 @@ diversity:
     dataDiskCount: { min: 0, max: 2 }
     dataDiskGb:    { min: 10, max: 50 }
 
-# 5. Output and pure 6W Markdown issue drafts
+# 5. Output and pure 5W1H Markdown issue drafts
 report:
   outputDir: testresult
-  generateIssueDrafts: true  # generates pure 6W Markdown files for manual review
-  saveToBeetleDb: false      # true uploads runs, cases, and 6W issues to Beetle PostgreSQL API
+  generateIssueDrafts: true  # generates pure 5W1H Markdown files for manual review
+  saveToBeetleDb: false      # true uploads runs, cases, and 5W1H issues to Beetle PostgreSQL API
+  saveArtifactsOnFail: false # true archives failed input/output models into Beetle artifacts DAG
