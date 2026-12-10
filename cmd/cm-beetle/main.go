@@ -259,7 +259,7 @@ func checkReadiness(url string) (bool, error) {
 // @tag.description Test-only helper APIs for local evaluation of credential encryption and S3 bucket scanning (do not use in production)
 
 // @tag.name [Testing] Verification & Issue Tracking
-// @tag.description APIs for recording diversity test runs and querying deduplicated 6W issue drafts
+// @tag.description APIs for recording diversity test runs and querying deduplicated 5W1H issue drafts
 
 func main() {
 

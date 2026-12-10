@@ -1,5 +1,34 @@
 basePath: /beetle
 definitions:
+  artifact.ArchivedArtifactRecord:
+    properties:
+      archiveId:
+        type: string
+      archivedAt:
+        type: string
+      artifactId:
+        type: string
+      category:
+        $ref: '#/definitions/artifact.Category'
+      lineageSnapshot:
+        items:
+          type: integer
+        type: array
+      maskedPayload:
+        items:
+          type: integer
+        type: array
+      maskingVersion:
+        type: string
+      name:
+        type: string
+      schemaType:
+        type: string
+      schemaVersion:
+        type: string
+      stage:
+        $ref: '#/definitions/artifact.Stage'
+    type: object
   artifact.ArtifactRelation:
     properties:
       metadata:
@@ -307,18 +336,27 @@ definitions:
         type: string
       lastSeenAt:
         type: string
+      lastSeenVersion:
+        type: string
       occurrenceCount:
         type: integer
+      reopenedCount:
+        type: integer
+      resolvedInVersion:
+        type: string
       subsystem:
         example: cb-tumblebug
         type: string
       title:
+        type: string
+      triageNote:
         type: string
       triageStatus:
         enum:
         - draft
         - confirmed
         - filed
+        - resolved
         - dismissed
         example: draft
         type: string
@@ -328,6 +366,15 @@ definitions:
     - issueMarkdown
     - subsystem
     - title
+    type: object
+  artifact.TestIssueDetail:
+    properties:
+      cases:
+        items:
+          $ref: '#/definitions/artifact.TestCase'
+        type: array
+      issue:
+        $ref: '#/definitions/artifact.TestIssue'
     type: object
   artifact.TestRun:
     properties:
@@ -368,6 +415,30 @@ definitions:
     - runId
     - status
     - tier
+    type: object
+  artifact.TestRunCaseSummary:
+    properties:
+      fail:
+        type: integer
+      orphans:
+        type: integer
+      pass:
+        type: integer
+      skipped:
+        type: integer
+      total:
+        type: integer
+    type: object
+  artifact.TestRunDetail:
+    properties:
+      cases:
+        items:
+          $ref: '#/definitions/artifact.TestCase'
+        type: array
+      run:
+        $ref: '#/definitions/artifact.TestRun'
+      summary:
+        $ref: '#/definitions/artifact.TestRunCaseSummary'
     type: object
   artifact.UpdateReq:
     properties:
@@ -413,6 +484,25 @@ definitions:
       version:
         example: 1.1.0
         type: string
+    type: object
+  artifact.UpdateTestIssueTriageReq:
+    properties:
+      externalIssueUrl:
+        type: string
+      resolvedInVersion:
+        type: string
+      triageNote:
+        type: string
+      triageStatus:
+        enum:
+        - draft
+        - confirmed
+        - filed
+        - resolved
+        - dismissed
+        type: string
+    required:
+    - triageStatus
     type: object
   cloudmodel.AvailabilityQuota:
     properties:
@@ -3866,6 +3956,26 @@ definitions:
         example: true
         type: boolean
     type: object
+  model.ApiResponse-array_artifact_ArchivedArtifactRecord:
+    properties:
+      data:
+        description: Contains the actual response data (single object, list, or page)
+        items:
+          $ref: '#/definitions/artifact.ArchivedArtifactRecord'
+        type: array
+      error:
+        description: Error message for failed responses
+        example: Error message if failure
+        type: string
+      message:
+        description: Optional message for additional context
+        example: Operation successful
+        type: string
+      success:
+        description: Indicates whether the API call was successful
+        example: true
+        type: boolean
+    type: object
   model.ApiResponse-array_artifact_RawArtifact:
     properties:
       data:
@@ -4069,6 +4179,63 @@ definitions:
       data:
         allOf:
         - $ref: '#/definitions/artifact.RecordTestRunResp'
+        description: Contains the actual response data (single object, list, or page)
+      error:
+        description: Error message for failed responses
+        example: Error message if failure
+        type: string
+      message:
+        description: Optional message for additional context
+        example: Operation successful
+        type: string
+      success:
+        description: Indicates whether the API call was successful
+        example: true
+        type: boolean
+    type: object
+  model.ApiResponse-artifact_TestIssue:
+    properties:
+      data:
+        allOf:
+        - $ref: '#/definitions/artifact.TestIssue'
+        description: Contains the actual response data (single object, list, or page)
+      error:
+        description: Error message for failed responses
+        example: Error message if failure
+        type: string
+      message:
+        description: Optional message for additional context
+        example: Operation successful
+        type: string
+      success:
+        description: Indicates whether the API call was successful
+        example: true
+        type: boolean
+    type: object
+  model.ApiResponse-artifact_TestIssueDetail:
+    properties:
+      data:
+        allOf:
+        - $ref: '#/definitions/artifact.TestIssueDetail'
+        description: Contains the actual response data (single object, list, or page)
+      error:
+        description: Error message for failed responses
+        example: Error message if failure
+        type: string
+      message:
+        description: Optional message for additional context
+        example: Operation successful
+        type: string
+      success:
+        description: Indicates whether the API call was successful
+        example: true
+        type: boolean
+    type: object
+  model.ApiResponse-artifact_TestRunDetail:
+    properties:
+      data:
+        allOf:
+        - $ref: '#/definitions/artifact.TestRunDetail'
         description: Contains the actual response data (single object, list, or page)
       error:
         description: Error message for failed responses
@@ -10619,6 +10786,42 @@ paths:
         ID
       tags:
       - '[Artifact] Migration Artifact Management'
+  /artifacts/archives:
+    get:
+      description: Lists sanitized snapshots persisted in artifact_archives upon artifact
+        deletion, including adjacent DAG edge snapshots.
+      operationId: ListArtifactArchives
+      parameters:
+      - description: Original artifact ID filter
+        in: query
+        name: artifactId
+        type: string
+      - description: Maximum number of archive records to return
+        in: query
+        name: limit
+        type: integer
+      - description: Unique request ID
+        in: header
+        name: X-Request-Id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Archived artifact snapshots
+          schema:
+            $ref: '#/definitions/model.ApiResponse-array_artifact_ArchivedArtifactRecord'
+        "400":
+          description: Invalid query parameters
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "500":
+          description: Internal repository error
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: List masked archive snapshots of deleted artifacts
+      tags:
+      - '[Artifact] Migration Artifact Management'
   /httpVersion:
     get:
       consumes:
@@ -16160,7 +16363,7 @@ paths:
       - '[Test] Utilities'
   /testing/issues:
     get:
-      description: Lists deduplicated 6W issue drafts filtered by subsystem, category,
+      description: Lists deduplicated 5W1H issue drafts filtered by subsystem, category,
         triageStatus, csp, and limit.
       operationId: ListTestIssues
       parameters:
@@ -16173,7 +16376,7 @@ paths:
         in: query
         name: category
         type: string
-      - description: Triage status (draft, confirmed, filed, dismissed)
+      - description: Triage status (draft, confirmed, filed, resolved, dismissed)
         in: query
         name: triageStatus
         type: string
@@ -16193,14 +16396,95 @@ paths:
       - application/json
       responses:
         "200":
-          description: Deduplicated 6W issue candidates
+          description: Deduplicated 5W1H issue candidates
           schema:
             $ref: '#/definitions/model.ApiResponse-array_artifact_TestIssue'
         "400":
           description: Invalid query parameters
           schema:
             $ref: '#/definitions/model.ApiResponse-any'
-      summary: List deduplicated 6W issue candidates
+        "500":
+          description: Internal repository error
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: List deduplicated 5W1H issue candidates
+      tags:
+      - '[Testing] Verification & Issue Tracking'
+  /testing/issues/{fingerprint}:
+    get:
+      description: Retrieves a deduplicated 5W1H test issue by fingerprint along with
+        all linked failing test cases.
+      operationId: GetTestIssue
+      parameters:
+      - description: Issue fingerprint
+        in: path
+        name: fingerprint
+        required: true
+        type: string
+      - description: Unique request ID
+        in: header
+        name: X-Request-Id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Test issue detail
+          schema:
+            $ref: '#/definitions/model.ApiResponse-artifact_TestIssueDetail'
+        "404":
+          description: Test issue not found
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "500":
+          description: Internal repository error
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Get a 5W1H test issue detail with linked failing cases
+      tags:
+      - '[Testing] Verification & Issue Tracking'
+    patch:
+      consumes:
+      - application/json
+      description: Updates triageStatus (draft, confirmed, filed, resolved, dismissed),
+        externalIssueUrl, triageNote, or resolvedInVersion for a 5W1H issue.
+      operationId: UpdateTestIssueTriage
+      parameters:
+      - description: Issue fingerprint
+        in: path
+        name: fingerprint
+        required: true
+        type: string
+      - description: Triage update payload
+        in: body
+        name: Triage
+        required: true
+        schema:
+          $ref: '#/definitions/artifact.UpdateTestIssueTriageReq'
+      - description: Unique request ID
+        in: header
+        name: X-Request-Id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Updated test issue
+          schema:
+            $ref: '#/definitions/model.ApiResponse-artifact_TestIssue'
+        "400":
+          description: Invalid triage payload
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "404":
+          description: Test issue not found
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "500":
+          description: Internal repository error
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Update triage status and tracking metadata for a test issue
       tags:
       - '[Testing] Verification & Issue Tracking'
   /testing/runs:
@@ -16250,7 +16534,7 @@ paths:
       consumes:
       - application/json
       description: Persists a test run and its mutated cases into PostgreSQL, and
-        upserts deduplicated 6W issue candidates by fingerprint.
+        upserts deduplicated 5W1H issue candidates by fingerprint.
       operationId: RecordTestRun
       parameters:
       - description: Test run payload
@@ -16274,7 +16558,45 @@ paths:
           description: Invalid test run payload
           schema:
             $ref: '#/definitions/model.ApiResponse-any'
-      summary: Record a diversity test run, its cases, and deduplicated 6W issue drafts
+        "500":
+          description: Internal repository error
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Record a diversity test run, its cases, and deduplicated 5W1H issue
+        drafts
+      tags:
+      - '[Testing] Verification & Issue Tracking'
+  /testing/runs/{runId}:
+    get:
+      description: Retrieves a recorded test run, all associated test cases, and pass/fail/skipped/orphan
+        summary counts.
+      operationId: GetTestRun
+      parameters:
+      - description: Test Run ID
+        in: path
+        name: runId
+        required: true
+        type: string
+      - description: Unique request ID
+        in: header
+        name: X-Request-Id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Test run detail
+          schema:
+            $ref: '#/definitions/model.ApiResponse-artifact_TestRunDetail'
+        "404":
+          description: Test run not found
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+        "500":
+          description: Internal repository error
+          schema:
+            $ref: '#/definitions/model.ApiResponse-any'
+      summary: Get a test run detail with its executed cases
       tags:
       - '[Testing] Verification & Issue Tracking'
   /validation/ns/{nsId}/infra:
@@ -16466,6 +16788,6 @@ tags:
 - description: Test-only helper APIs for local evaluation of credential encryption
     and S3 bucket scanning (do not use in production)
   name: '[Test] Client Helper (Non-Production)'
-- description: APIs for recording diversity test runs and querying deduplicated 6W
+- description: APIs for recording diversity test runs and querying deduplicated 5W1H
     issue drafts
   name: '[Testing] Verification & Issue Tracking'

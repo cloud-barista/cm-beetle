@@ -95,5 +95,13 @@ func TestPostgresRequestStore_Integration(t *testing.T) {
 	all := GetAllRequests(&RequestFilter{Status: RequestStatusHandling})
 	assert.NotEmpty(t, all)
 
+	// RecoverInterruptedRequests must mark leftover Handling rows as Error.
+	recovered := RecoverInterruptedRequests()
+	assert.GreaterOrEqual(t, recovered, 1)
+	gotRecovered, ok := GetRequest("it-req-handling")
+	require.True(t, ok)
+	assert.Equal(t, RequestStatusError, gotRecovered.Status)
+	assert.Equal(t, "interrupted by server restart", gotRecovered.ErrorResponse)
+
 	_, _ = pool.Exec(ctx, `DELETE FROM api_requests WHERE req_id LIKE 'it-req-%'`)
 }

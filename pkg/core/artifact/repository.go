@@ -16,15 +16,19 @@ import (
 
 // Repository defines storage operations for artifacts, DAG lineage, archives, and testing feedback.
 type Repository interface {
-	SaveArtifact(ctx context.Context, art RawArtifact, relations []ArtifactRelation) error
+	SaveArtifact(ctx context.Context, art RawArtifact, relations []ArtifactRelation, replaceEdges bool) error
 	GetArtifact(ctx context.Context, id string) (RawArtifact, error)
 	ListArtifacts(ctx context.Context, filter Filter) ([]RawArtifact, error)
 	DeleteArtifactWithArchive(ctx context.Context, id string) error
+	ListArtifactArchives(ctx context.Context, filter ArchiveFilter) ([]ArchivedArtifactRecord, error)
 	GetDAGLineage(ctx context.Context, id string) ([]LineageNode, []LineageEdge, error)
 	ImportLegacyDir(ctx context.Context, dirPath string) (int, error)
 	RecordTestRun(ctx context.Context, req RecordTestRunReq) (RecordTestRunResp, error)
 	ListTestRuns(ctx context.Context, filter TestRunFilter) ([]TestRun, error)
+	GetTestRunDetail(ctx context.Context, runID string) (TestRunDetail, error)
 	ListTestIssues(ctx context.Context, filter TestIssueFilter) ([]TestIssue, error)
+	GetTestIssueDetail(ctx context.Context, fingerprint string) (TestIssueDetail, error)
+	UpdateTestIssueTriage(ctx context.Context, fingerprint string, req UpdateTestIssueTriageReq) (TestIssue, error)
 }
 
 var (
@@ -126,10 +130,22 @@ func (m *MemoryRepository) Archives() []ArchivedArtifactRecord {
 	return out
 }
 
-func (m *MemoryRepository) SaveArtifact(_ context.Context, art RawArtifact, relations []ArtifactRelation) error {
+func (m *MemoryRepository) SaveArtifact(_ context.Context, art RawArtifact, relations []ArtifactRelation, replaceEdges bool) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.items[art.Id] = art
+
+	if replaceEdges {
+		for parentId, list := range m.edges {
+			filtered := list[:0]
+			for _, e := range list {
+				if e.ChildId != art.Id {
+					filtered = append(filtered, e)
+				}
+			}
+			m.edges[parentId] = filtered
+		}
+	}
 
 	for _, rel := range relations {
 		edge := LineageEdge{
@@ -200,7 +216,18 @@ func (m *MemoryRepository) DeleteArtifactWithArchive(_ context.Context, id strin
 	if err != nil {
 		return err
 	}
-	lineageBytes, err := json.Marshal(art.Lineage)
+	var adjacentEdges []LineageEdge
+	for _, list := range m.edges {
+		for _, e := range list {
+			if e.ParentId == id || e.ChildId == id {
+				adjacentEdges = append(adjacentEdges, e)
+			}
+		}
+	}
+	lineageBytes, err := json.Marshal(ArchiveLineageSnapshot{
+		Legacy: art.Lineage,
+		Edges:  adjacentEdges,
+	})
 	if err != nil {
 		return fmt.Errorf("failed to marshal lineage snapshot: %w", err)
 	}
@@ -267,12 +294,15 @@ func (m *MemoryRepository) GetDAGLineage(_ context.Context, id string) ([]Lineag
 		}
 	}
 
-	// Walk ancestors using reverse scan.
+	// Walk ancestors using reverse scan (capped at depth -16 to match PostgreSQL WITH RECURSIVE).
 	ancQueue := []string{root.Id}
 	for len(ancQueue) > 0 {
 		curr := ancQueue[0]
 		ancQueue = ancQueue[1:]
 		depth := visited[curr]
+		if depth <= -16 {
+			continue
+		}
 		for _, list := range m.edges {
 			for _, edge := range list {
 				if edge.ChildId != curr {
@@ -326,7 +356,7 @@ func (m *MemoryRepository) ImportLegacyDir(ctx context.Context, dirPath string) 
 		} else if item.Lineage.SourceModelId != "" && item.Lineage.SourceModelId != item.Id {
 			rels = append(rels, ArtifactRelation{ParentId: item.Lineage.SourceModelId, RelationType: RelationDerivedFrom})
 		}
-		if err := m.SaveArtifact(ctx, item, rels); err != nil {
+		if err := m.SaveArtifact(ctx, item, rels, false); err != nil {
 			return imported, err
 		}
 		imported++
@@ -358,34 +388,51 @@ func (m *MemoryRepository) RecordTestRun(_ context.Context, req RecordTestRunReq
 	}
 
 	for _, iss := range sanitized.Issues {
+		for _, cid := range iss.CaseIds {
+			if m.caseIssues[iss.Fingerprint] == nil {
+				m.caseIssues[iss.Fingerprint] = make(map[string]struct{})
+			}
+			m.caseIssues[iss.Fingerprint][cid] = struct{}{}
+		}
+
+		linkedCount := len(m.caseIssues[iss.Fingerprint])
 		existing, ok := m.testIssues[iss.Fingerprint]
 		addCount := iss.OccurrenceCount
 		if addCount <= 0 {
 			addCount = max(1, len(iss.CaseIds))
 		}
 		if ok {
-			existing.OccurrenceCount += addCount
+			if linkedCount > 0 {
+				existing.OccurrenceCount = linkedCount
+			} else {
+				existing.OccurrenceCount = max(existing.OccurrenceCount, addCount)
+			}
 			existing.AffectedCSPs = mergeDistinctStrings(existing.AffectedCSPs, iss.AffectedCSPs)
-			existing.Title = iss.Title
-			existing.IssueMarkdown = iss.IssueMarkdown
+			if existing.TriageStatus == "resolved" {
+				existing.TriageStatus = "confirmed"
+				existing.ReopenedCount++
+			}
+			if existing.TriageStatus == "" || existing.TriageStatus == "draft" {
+				existing.Title = iss.Title
+				existing.IssueMarkdown = iss.IssueMarkdown
+			}
+			if strings.TrimSpace(sanitized.Run.BeetleVersion) != "" {
+				existing.LastSeenVersion = sanitized.Run.BeetleVersion
+			}
 			existing.LastSeenAt = now
 			m.testIssues[iss.Fingerprint] = existing
 		} else {
-			iss.OccurrenceCount = addCount
+			iss.OccurrenceCount = max(addCount, linkedCount)
 			if iss.TriageStatus == "" {
 				iss.TriageStatus = "draft"
+			}
+			if strings.TrimSpace(sanitized.Run.BeetleVersion) != "" {
+				iss.LastSeenVersion = sanitized.Run.BeetleVersion
 			}
 			iss.FirstSeenAt = now
 			iss.LastSeenAt = now
 			iss.AffectedCSPs = mergeDistinctStrings(nil, iss.AffectedCSPs)
 			m.testIssues[iss.Fingerprint] = iss
-		}
-
-		for _, cid := range iss.CaseIds {
-			if m.caseIssues[iss.Fingerprint] == nil {
-				m.caseIssues[iss.Fingerprint] = make(map[string]struct{})
-			}
-			m.caseIssues[iss.Fingerprint][cid] = struct{}{}
 		}
 	}
 
@@ -451,12 +498,117 @@ func (m *MemoryRepository) ListTestIssues(_ context.Context, filter TestIssueFil
 	return out, nil
 }
 
+func (m *MemoryRepository) ListArtifactArchives(_ context.Context, filter ArchiveFilter) ([]ArchivedArtifactRecord, error) {
+	m.mu.RLock()
+	out := make([]ArchivedArtifactRecord, 0, len(m.archives))
+	for _, a := range m.archives {
+		if filter.ArtifactId != "" && a.ArtifactId != filter.ArtifactId {
+			continue
+		}
+		out = append(out, a)
+	}
+	m.mu.RUnlock()
+
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].ArchivedAt.After(out[j].ArchivedAt)
+	})
+	if filter.Limit > 0 && len(out) > filter.Limit {
+		out = out[:filter.Limit]
+	}
+	return out, nil
+}
+
+func (m *MemoryRepository) GetTestRunDetail(_ context.Context, runID string) (TestRunDetail, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	run, ok := m.testRuns[runID]
+	if !ok {
+		return TestRunDetail{}, fmt.Errorf("%w: %s", ErrTestRunNotFound, runID)
+	}
+
+	var cases []TestCase
+	var summary TestRunCaseSummary
+	for _, tc := range m.testCases {
+		if tc.RunId != runID {
+			continue
+		}
+		cases = append(cases, tc)
+		summary.Total++
+		summary.Orphans += tc.OrphanCount
+		switch tc.Status {
+		case "pass":
+			summary.Pass++
+		case "fail":
+			summary.Fail++
+		default:
+			summary.Skipped++
+		}
+	}
+	sort.Slice(cases, func(i, j int) bool {
+		return cases[i].CaseId < cases[j].CaseId
+	})
+	return TestRunDetail{Run: run, Cases: cases, Summary: summary}, nil
+}
+
+func (m *MemoryRepository) GetTestIssueDetail(_ context.Context, fingerprint string) (TestIssueDetail, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	iss, ok := m.testIssues[fingerprint]
+	if !ok {
+		return TestIssueDetail{}, fmt.Errorf("%w: %s", ErrTestIssueNotFound, fingerprint)
+	}
+
+	var caseIDs []string
+	var cases []TestCase
+	for cid := range m.caseIssues[fingerprint] {
+		caseIDs = append(caseIDs, cid)
+		if tc, exists := m.testCases[cid]; exists {
+			cases = append(cases, tc)
+		}
+	}
+	sort.Strings(caseIDs)
+	sort.Slice(cases, func(i, j int) bool {
+		return cases[i].CaseId < cases[j].CaseId
+	})
+	iss.CaseIds = caseIDs
+	return TestIssueDetail{Issue: iss, Cases: cases}, nil
+}
+
+func (m *MemoryRepository) UpdateTestIssueTriage(_ context.Context, fingerprint string, req UpdateTestIssueTriageReq) (TestIssue, error) {
+	status := strings.ToLower(strings.TrimSpace(req.TriageStatus))
+	if !IsValidTriageStatus(status) {
+		return TestIssue{}, fmt.Errorf("%w: invalid triageStatus '%s'", ErrInvalidInput, req.TriageStatus)
+	}
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	iss, ok := m.testIssues[fingerprint]
+	if !ok {
+		return TestIssue{}, fmt.Errorf("%w: %s", ErrTestIssueNotFound, fingerprint)
+	}
+	iss.TriageStatus = status
+	if req.ExternalIssueURL != nil {
+		iss.ExternalIssueURL = strings.TrimSpace(*req.ExternalIssueURL)
+	}
+	if req.TriageNote != nil {
+		iss.TriageNote = strings.TrimSpace(*req.TriageNote)
+	}
+	if req.ResolvedInVersion != nil {
+		iss.ResolvedInVersion = strings.TrimSpace(*req.ResolvedInVersion)
+	}
+	m.testIssues[fingerprint] = iss
+	return iss, nil
+}
+
 // legacyStoreRepoAdapter preserves backward compatibility when tests call InitStore(tmpDir).
 type legacyStoreRepoAdapter struct {
 	store *Store
 }
 
-func (a *legacyStoreRepoAdapter) SaveArtifact(_ context.Context, art RawArtifact, _ []ArtifactRelation) error {
+func (a *legacyStoreRepoAdapter) SaveArtifact(_ context.Context, art RawArtifact, _ []ArtifactRelation, _ bool) error {
 	return a.store.Save(art)
 }
 
@@ -490,6 +642,22 @@ func (a *legacyStoreRepoAdapter) ListTestRuns(_ context.Context, _ TestRunFilter
 
 func (a *legacyStoreRepoAdapter) ListTestIssues(_ context.Context, _ TestIssueFilter) ([]TestIssue, error) {
 	return nil, fmt.Errorf("testing store requires postgres or memory repository")
+}
+
+func (a *legacyStoreRepoAdapter) ListArtifactArchives(_ context.Context, _ ArchiveFilter) ([]ArchivedArtifactRecord, error) {
+	return []ArchivedArtifactRecord{}, nil
+}
+
+func (a *legacyStoreRepoAdapter) GetTestRunDetail(_ context.Context, _ string) (TestRunDetail, error) {
+	return TestRunDetail{}, fmt.Errorf("testing store requires postgres or memory repository")
+}
+
+func (a *legacyStoreRepoAdapter) GetTestIssueDetail(_ context.Context, _ string) (TestIssueDetail, error) {
+	return TestIssueDetail{}, fmt.Errorf("testing store requires postgres or memory repository")
+}
+
+func (a *legacyStoreRepoAdapter) UpdateTestIssueTriage(_ context.Context, _ string, _ UpdateTestIssueTriageReq) (TestIssue, error) {
+	return TestIssue{}, fmt.Errorf("testing store requires postgres or memory repository")
 }
 
 func toLineageNode(art RawArtifact, depth int) LineageNode {
@@ -561,14 +729,14 @@ func readLegacyArtifactFiles(dirPath string) ([]RawArtifact, error) {
 
 func sanitizeTestRunReq(req RecordTestRunReq) (RecordTestRunReq, error) {
 	if strings.TrimSpace(req.Run.RunId) == "" {
-		return RecordTestRunReq{}, fmt.Errorf("runId is required")
+		return RecordTestRunReq{}, fmt.Errorf("%w: runId is required", ErrInvalidInput)
 	}
 	if len(req.Run.ConfigSnapshot) == 0 {
 		req.Run.ConfigSnapshot = json.RawMessage(`{}`)
 	}
 	maskedCfg, err := MaskJSONBytes(req.Run.ConfigSnapshot)
 	if err != nil {
-		return RecordTestRunReq{}, fmt.Errorf("failed to mask configSnapshot: %w", err)
+		return RecordTestRunReq{}, fmt.Errorf("%w: failed to mask configSnapshot: %v", ErrInvalidInput, err)
 	}
 	req.Run.ConfigSnapshot = maskedCfg
 
@@ -578,7 +746,7 @@ func sanitizeTestRunReq(req RecordTestRunReq) (RecordTestRunReq, error) {
 		}
 		maskedSub, err := MaskJSONBytes(req.Cases[i].SubrequestSummary)
 		if err != nil {
-			return RecordTestRunReq{}, fmt.Errorf("failed to mask subrequestSummary for case '%s': %w", req.Cases[i].CaseId, err)
+			return RecordTestRunReq{}, fmt.Errorf("%w: failed to mask subrequestSummary for case '%s': %v", ErrInvalidInput, req.Cases[i].CaseId, err)
 		}
 		req.Cases[i].SubrequestSummary = maskedSub
 		req.Cases[i].ErrorMessage = MaskString(req.Cases[i].ErrorMessage)

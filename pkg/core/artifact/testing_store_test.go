@@ -3,6 +3,7 @@ package artifact
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -70,8 +71,43 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 	require.NoError(t, Delete("art-sw-web"))
 	_, err = Get("art-sw-web")
 	require.Error(t, err)
-	require.Len(t, repo.Archives(), 1)
-	assert.Equal(t, "art-sw-web", repo.Archives()[0].ArtifactId)
+	archives, err := ListArchivesWithContext(ctx, ArchiveFilter{ArtifactId: "art-sw-web"})
+	require.NoError(t, err)
+	require.Len(t, archives, 1)
+	assert.Equal(t, "art-sw-web", archives[0].ArtifactId)
+	var snap ArchiveLineageSnapshot
+	require.NoError(t, json.Unmarshal(archives[0].LineageSnapshot, &snap))
+	require.Len(t, snap.Edges, 1)
+	assert.Equal(t, "art-tgt-aws", snap.Edges[0].ParentId)
+
+	// Dangling parent must be rejected with ErrInvalidInput.
+	_, err = Create(CreateReq{
+		Id:       "art-dangling",
+		Name:     "dangling",
+		Category: CategoryInfra,
+		Stage:    StageTarget,
+		ParentId: "art-does-not-exist",
+		Payload:  json.RawMessage(`{"status":"recommended"}`),
+	})
+	require.Error(t, err)
+	assert.True(t, errors.Is(err, ErrInvalidInput))
+
+	// Update with explicit relations must replace existing edges.
+	_, err = Update("art-tgt-gcp", UpdateReq{
+		Relations: []ArtifactRelation{{ParentId: "art-tgt-aws", RelationType: RelationDependsOn}},
+	})
+	require.NoError(t, err)
+	gcpGraph, err := GetLineageGraph("art-tgt-gcp")
+	require.NoError(t, err)
+	hasReplacedEdge := false
+	for _, e := range gcpGraph.Edges {
+		if e.ChildId == "art-tgt-gcp" {
+			assert.Equal(t, "art-tgt-aws", e.ParentId)
+			assert.Equal(t, RelationDependsOn, e.RelationType)
+			hasReplacedEdge = true
+		}
+	}
+	assert.True(t, hasReplacedEdge)
 
 	_, err = Create(CreateReq{
 		Id:       "art-sw-web",
@@ -154,6 +190,108 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 	require.NoError(t, err)
 	assert.Len(t, runs, 2)
 	assert.NotContains(t, string(runs[0].ConfigSnapshot), "secret-run-pw")
+
+	// Re-submitting the exact same run must keep occurrence_count idempotent.
+	_, err = RecordTestRun(ctx, RecordTestRunReq{
+		Run: TestRun{RunId: "run-002", Tier: "dry-run", Modes: "horizontal", Seed: 43, Status: "completed"},
+		Cases: []TestCase{
+			{CaseId: "case-gcp-1", CSP: "gcp", Region: "asia-northeast3", DiversityAxis: "horizontal", Status: "fail"},
+		},
+		Issues: []TestIssue{
+			{
+				Fingerprint:   "fp-tb-404",
+				Subsystem:     "cb-tumblebug",
+				Category:      "code-bug",
+				Title:         "404 on /spider/node (updated)",
+				IssueMarkdown: "# Consolidated Issue (AWS, GCP)",
+				AffectedCSPs:  []string{"gcp"},
+				CaseIds:       []string{"case-gcp-1"},
+			},
+		},
+	})
+	require.NoError(t, err)
+	issuesAfterResubmit, err := ListTestIssues(ctx, TestIssueFilter{CSP: "gcp"})
+	require.NoError(t, err)
+	require.Len(t, issuesAfterResubmit, 1)
+	assert.Equal(t, 2, issuesAfterResubmit[0].OccurrenceCount)
+
+	// Triaged (confirmed) issue title and markdown must not be overwritten by new draft runs.
+	repo.mu.Lock()
+	triaged := repo.testIssues["fp-tb-404"]
+	triaged.TriageStatus = "confirmed"
+	triaged.Title = "Confirmed Triaged Title"
+	triaged.IssueMarkdown = "# Confirmed Triaged Body"
+	repo.testIssues["fp-tb-404"] = triaged
+	repo.mu.Unlock()
+
+	_, err = RecordTestRun(ctx, RecordTestRunReq{
+		Run: TestRun{RunId: "run-003", Tier: "dry-run", Modes: "random", Seed: 44, Status: "completed"},
+		Cases: []TestCase{
+			{CaseId: "case-azure-1", CSP: "azure", Region: "koreasouth", DiversityAxis: "random", Status: "fail"},
+		},
+		Issues: []TestIssue{
+			{
+				Fingerprint:   "fp-tb-404",
+				Subsystem:     "cb-tumblebug",
+				Category:      "code-bug",
+				Title:         "Draft Overwrite Attempt",
+				IssueMarkdown: "# Draft Overwrite Body",
+				AffectedCSPs:  []string{"azure"},
+				CaseIds:       []string{"case-azure-1"},
+			},
+		},
+	})
+	require.NoError(t, err)
+	issuesAfterTriage, err := ListTestIssues(ctx, TestIssueFilter{CSP: "azure"})
+	require.NoError(t, err)
+	require.Len(t, issuesAfterTriage, 1)
+	assert.Equal(t, 3, issuesAfterTriage[0].OccurrenceCount)
+	assert.Equal(t, "Confirmed Triaged Title", issuesAfterTriage[0].Title)
+	assert.Equal(t, "# Confirmed Triaged Body", issuesAfterTriage[0].IssueMarkdown)
+
+	// 4. TestRunDetail, TestIssueDetail, UpdateTestIssueTriage, and auto-reopen on recurrence.
+	runDetail, err := GetTestRunDetail(ctx, "run-001")
+	require.NoError(t, err)
+	assert.Equal(t, 1, runDetail.Summary.Total)
+	assert.Equal(t, 1, runDetail.Summary.Fail)
+
+	note := "fixed in PR #615"
+	resolvedVer := "v0.6.8"
+	updatedIssue, err := UpdateTestIssueTriage(ctx, "fp-tb-404", UpdateTestIssueTriageReq{
+		TriageStatus:      "resolved",
+		TriageNote:        &note,
+		ResolvedInVersion: &resolvedVer,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "resolved", updatedIssue.TriageStatus)
+	assert.Equal(t, "v0.6.8", updatedIssue.ResolvedInVersion)
+
+	// Recurrence of a resolved issue must automatically reopen it to confirmed and increment ReopenedCount.
+	_, err = RecordTestRun(ctx, RecordTestRunReq{
+		Run: TestRun{RunId: "run-004", Tier: "dry-run", Modes: "vertical", Seed: 45, BeetleVersion: "v0.6.9", Status: "completed"},
+		Cases: []TestCase{
+			{CaseId: "case-nhn-1", CSP: "nhn", Region: "kr1", DiversityAxis: "vertical", Status: "fail"},
+		},
+		Issues: []TestIssue{
+			{
+				Fingerprint:   "fp-tb-404",
+				Subsystem:     "cb-tumblebug",
+				Category:      "code-bug",
+				Title:         "Reopened Draft Title",
+				IssueMarkdown: "# Reopened Draft",
+				AffectedCSPs:  []string{"nhn"},
+				CaseIds:       []string{"case-nhn-1"},
+			},
+		},
+	})
+	require.NoError(t, err)
+
+	issueDetail, err := GetTestIssueDetail(ctx, "fp-tb-404")
+	require.NoError(t, err)
+	assert.Equal(t, "confirmed", issueDetail.Issue.TriageStatus)
+	assert.Equal(t, 1, issueDetail.Issue.ReopenedCount)
+	assert.Equal(t, "v0.6.9", issueDetail.Issue.LastSeenVersion)
+	assert.Len(t, issueDetail.Cases, 4)
 }
 
 func TestMemoryRepository_ImportLegacyDirIdempotent(t *testing.T) {

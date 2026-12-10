@@ -38,6 +38,7 @@ func TestMigrationFiles_Order(t *testing.T) {
 		"001_init_artifacts.sql",
 		"002_testing_feedback_loop.sql",
 		"003_api_requests.sql",
+		"004_testing_triage_lifecycle.sql",
 	}, files)
 }
 

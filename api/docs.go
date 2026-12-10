@@ -136,6 +136,59 @@ const docTemplate = `{
                 }
             }
         },
+        "/artifacts/archives": {
+            "get": {
+                "description": "Lists sanitized snapshots persisted in artifact_archives upon artifact deletion, including adjacent DAG edge snapshots.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Artifact] Migration Artifact Management"
+                ],
+                "summary": "List masked archive snapshots of deleted artifacts",
+                "operationId": "ListArtifactArchives",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Original artifact ID filter",
+                        "name": "artifactId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Maximum number of archive records to return",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Unique request ID",
+                        "name": "X-Request-Id",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Archived artifact snapshots",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-array_artifact_ArchivedArtifactRecord"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid query parameters",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal repository error",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            }
+        },
         "/artifacts/{id}": {
             "get": {
                 "description": "Retrieves a single migration artifact by its unique ID and ensures its payload is normalized to the latest schema.",
@@ -7365,14 +7418,14 @@ const docTemplate = `{
         },
         "/testing/issues": {
             "get": {
-                "description": "Lists deduplicated 6W issue drafts filtered by subsystem, category, triageStatus, csp, and limit.",
+                "description": "Lists deduplicated 5W1H issue drafts filtered by subsystem, category, triageStatus, csp, and limit.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "[Testing] Verification \u0026 Issue Tracking"
                 ],
-                "summary": "List deduplicated 6W issue candidates",
+                "summary": "List deduplicated 5W1H issue candidates",
                 "operationId": "ListTestIssues",
                 "parameters": [
                     {
@@ -7389,7 +7442,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "Triage status (draft, confirmed, filed, dismissed)",
+                        "description": "Triage status (draft, confirmed, filed, resolved, dismissed)",
                         "name": "triageStatus",
                         "in": "query"
                     },
@@ -7414,13 +7467,131 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "Deduplicated 6W issue candidates",
+                        "description": "Deduplicated 5W1H issue candidates",
                         "schema": {
                             "$ref": "#/definitions/model.ApiResponse-array_artifact_TestIssue"
                         }
                     },
                     "400": {
                         "description": "Invalid query parameters",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal repository error",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            }
+        },
+        "/testing/issues/{fingerprint}": {
+            "get": {
+                "description": "Retrieves a deduplicated 5W1H test issue by fingerprint along with all linked failing test cases.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Testing] Verification \u0026 Issue Tracking"
+                ],
+                "summary": "Get a 5W1H test issue detail with linked failing cases",
+                "operationId": "GetTestIssue",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Issue fingerprint",
+                        "name": "fingerprint",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Unique request ID",
+                        "name": "X-Request-Id",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Test issue detail",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-artifact_TestIssueDetail"
+                        }
+                    },
+                    "404": {
+                        "description": "Test issue not found",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal repository error",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "description": "Updates triageStatus (draft, confirmed, filed, resolved, dismissed), externalIssueUrl, triageNote, or resolvedInVersion for a 5W1H issue.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Testing] Verification \u0026 Issue Tracking"
+                ],
+                "summary": "Update triage status and tracking metadata for a test issue",
+                "operationId": "UpdateTestIssueTriage",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Issue fingerprint",
+                        "name": "fingerprint",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Triage update payload",
+                        "name": "Triage",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/artifact.UpdateTestIssueTriageReq"
+                        }
+                    },
+                    {
+                        "type": "string",
+                        "description": "Unique request ID",
+                        "name": "X-Request-Id",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updated test issue",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-artifact_TestIssue"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid triage payload",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "404": {
+                        "description": "Test issue not found",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal repository error",
                         "schema": {
                             "$ref": "#/definitions/model.ApiResponse-any"
                         }
@@ -7490,7 +7661,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Persists a test run and its mutated cases into PostgreSQL, and upserts deduplicated 6W issue candidates by fingerprint.",
+                "description": "Persists a test run and its mutated cases into PostgreSQL, and upserts deduplicated 5W1H issue candidates by fingerprint.",
                 "consumes": [
                     "application/json"
                 ],
@@ -7500,7 +7671,7 @@ const docTemplate = `{
                 "tags": [
                     "[Testing] Verification \u0026 Issue Tracking"
                 ],
-                "summary": "Record a diversity test run, its cases, and deduplicated 6W issue drafts",
+                "summary": "Record a diversity test run, its cases, and deduplicated 5W1H issue drafts",
                 "operationId": "RecordTestRun",
                 "parameters": [
                     {
@@ -7528,6 +7699,60 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Invalid test run payload",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal repository error",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    }
+                }
+            }
+        },
+        "/testing/runs/{runId}": {
+            "get": {
+                "description": "Retrieves a recorded test run, all associated test cases, and pass/fail/skipped/orphan summary counts.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "[Testing] Verification \u0026 Issue Tracking"
+                ],
+                "summary": "Get a test run detail with its executed cases",
+                "operationId": "GetTestRun",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Test Run ID",
+                        "name": "runId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Unique request ID",
+                        "name": "X-Request-Id",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Test run detail",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-artifact_TestRunDetail"
+                        }
+                    },
+                    "404": {
+                        "description": "Test run not found",
+                        "schema": {
+                            "$ref": "#/definitions/model.ApiResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal repository error",
                         "schema": {
                             "$ref": "#/definitions/model.ApiResponse-any"
                         }
@@ -7654,6 +7879,50 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "artifact.ArchivedArtifactRecord": {
+            "type": "object",
+            "properties": {
+                "archiveId": {
+                    "type": "string"
+                },
+                "archivedAt": {
+                    "type": "string"
+                },
+                "artifactId": {
+                    "type": "string"
+                },
+                "category": {
+                    "$ref": "#/definitions/artifact.Category"
+                },
+                "lineageSnapshot": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "maskedPayload": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "maskingVersion": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "schemaType": {
+                    "type": "string"
+                },
+                "schemaVersion": {
+                    "type": "string"
+                },
+                "stage": {
+                    "$ref": "#/definitions/artifact.Stage"
+                }
+            }
+        },
         "artifact.ArtifactRelation": {
             "type": "object",
             "properties": {
@@ -8107,8 +8376,17 @@ const docTemplate = `{
                 "lastSeenAt": {
                     "type": "string"
                 },
+                "lastSeenVersion": {
+                    "type": "string"
+                },
                 "occurrenceCount": {
                     "type": "integer"
+                },
+                "reopenedCount": {
+                    "type": "integer"
+                },
+                "resolvedInVersion": {
+                    "type": "string"
                 },
                 "subsystem": {
                     "type": "string",
@@ -8117,15 +8395,33 @@ const docTemplate = `{
                 "title": {
                     "type": "string"
                 },
+                "triageNote": {
+                    "type": "string"
+                },
                 "triageStatus": {
                     "type": "string",
                     "enum": [
                         "draft",
                         "confirmed",
                         "filed",
+                        "resolved",
                         "dismissed"
                     ],
                     "example": "draft"
+                }
+            }
+        },
+        "artifact.TestIssueDetail": {
+            "type": "object",
+            "properties": {
+                "cases": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/artifact.TestCase"
+                    }
+                },
+                "issue": {
+                    "$ref": "#/definitions/artifact.TestIssue"
                 }
             }
         },
@@ -8181,6 +8477,43 @@ const docTemplate = `{
                         "live"
                     ],
                     "example": "dry-run"
+                }
+            }
+        },
+        "artifact.TestRunCaseSummary": {
+            "type": "object",
+            "properties": {
+                "fail": {
+                    "type": "integer"
+                },
+                "orphans": {
+                    "type": "integer"
+                },
+                "pass": {
+                    "type": "integer"
+                },
+                "skipped": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "artifact.TestRunDetail": {
+            "type": "object",
+            "properties": {
+                "cases": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/artifact.TestCase"
+                    }
+                },
+                "run": {
+                    "$ref": "#/definitions/artifact.TestRun"
+                },
+                "summary": {
+                    "$ref": "#/definitions/artifact.TestRunCaseSummary"
                 }
             }
         },
@@ -8249,6 +8582,33 @@ const docTemplate = `{
                 "version": {
                     "type": "string",
                     "example": "1.1.0"
+                }
+            }
+        },
+        "artifact.UpdateTestIssueTriageReq": {
+            "type": "object",
+            "required": [
+                "triageStatus"
+            ],
+            "properties": {
+                "externalIssueUrl": {
+                    "type": "string"
+                },
+                "resolvedInVersion": {
+                    "type": "string"
+                },
+                "triageNote": {
+                    "type": "string"
+                },
+                "triageStatus": {
+                    "type": "string",
+                    "enum": [
+                        "draft",
+                        "confirmed",
+                        "filed",
+                        "resolved",
+                        "dismissed"
+                    ]
                 }
             }
         },
@@ -12807,6 +13167,33 @@ const docTemplate = `{
                 }
             }
         },
+        "model.ApiResponse-array_artifact_ArchivedArtifactRecord": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Contains the actual response data (single object, list, or page)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/artifact.ArchivedArtifactRecord"
+                    }
+                },
+                "error": {
+                    "description": "Error message for failed responses",
+                    "type": "string",
+                    "example": "Error message if failure"
+                },
+                "message": {
+                    "description": "Optional message for additional context",
+                    "type": "string",
+                    "example": "Operation successful"
+                },
+                "success": {
+                    "description": "Indicates whether the API call was successful",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
         "model.ApiResponse-array_artifact_RawArtifact": {
             "type": "object",
             "properties": {
@@ -13087,6 +13474,90 @@ const docTemplate = `{
                     "allOf": [
                         {
                             "$ref": "#/definitions/artifact.RecordTestRunResp"
+                        }
+                    ]
+                },
+                "error": {
+                    "description": "Error message for failed responses",
+                    "type": "string",
+                    "example": "Error message if failure"
+                },
+                "message": {
+                    "description": "Optional message for additional context",
+                    "type": "string",
+                    "example": "Operation successful"
+                },
+                "success": {
+                    "description": "Indicates whether the API call was successful",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "model.ApiResponse-artifact_TestIssue": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Contains the actual response data (single object, list, or page)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/artifact.TestIssue"
+                        }
+                    ]
+                },
+                "error": {
+                    "description": "Error message for failed responses",
+                    "type": "string",
+                    "example": "Error message if failure"
+                },
+                "message": {
+                    "description": "Optional message for additional context",
+                    "type": "string",
+                    "example": "Operation successful"
+                },
+                "success": {
+                    "description": "Indicates whether the API call was successful",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "model.ApiResponse-artifact_TestIssueDetail": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Contains the actual response data (single object, list, or page)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/artifact.TestIssueDetail"
+                        }
+                    ]
+                },
+                "error": {
+                    "description": "Error message for failed responses",
+                    "type": "string",
+                    "example": "Error message if failure"
+                },
+                "message": {
+                    "description": "Optional message for additional context",
+                    "type": "string",
+                    "example": "Operation successful"
+                },
+                "success": {
+                    "description": "Indicates whether the API call was successful",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "model.ApiResponse-artifact_TestRunDetail": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Contains the actual response data (single object, list, or page)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/artifact.TestRunDetail"
                         }
                     ]
                 },
@@ -22078,7 +22549,7 @@ const docTemplate = `{
             "name": "[Test] Client Helper (Non-Production)"
         },
         {
-            "description": "APIs for recording diversity test runs and querying deduplicated 6W issue drafts",
+            "description": "APIs for recording diversity test runs and querying deduplicated 5W1H issue drafts",
             "name": "[Testing] Verification \u0026 Issue Tracking"
         }
     ],
