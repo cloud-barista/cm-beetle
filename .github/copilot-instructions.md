@@ -100,6 +100,7 @@ This repository contains the source code for **CM-Beetle** (Computing Infrastruc
 - Use English for struct field comments, function comments, inline comments, and TODO/FIXME notes.
 - Ensure consistency and accessibility for international contributors.
 - Avoid typographic symbols not commonly typed on a standard keyboard, specifically em-dashes (`—`) and middle dots (`·`), across documentation, comments, and explanations. Use standard colons (`:`), commas (`,`), slashes (`/`), hyphens (`-`), or natural conjunctions (`and`, `및`, `와`, `과`) instead.
+- `Varifier` and `Varify` are intentional project proper nouns combining `Vary` and `Verify` (never auto-correct to `Verifier` or `Verify`): capitalize `Varifier` (and `Varify` for the workflow/concept) in prose, comments, commits, and PRs, while keeping CLI/code identifiers lowercase (e.g., `` `varifier` ``, `` `make varify` ``, `` `cmd/test-cli/varifier` ``).
 - For detailed Go comment formatting guidelines, see `.github/instructions/go.instructions.md`.
 
 ### API Response Messages
