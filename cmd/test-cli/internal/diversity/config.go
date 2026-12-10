@@ -33,10 +33,11 @@ type Config struct {
 
 // BeetleConfig configures CM-Beetle API connectivity and base request fixture.
 type BeetleConfig struct {
-	Endpoint        string `yaml:"endpoint" json:"endpoint"`
-	NamespaceID     string `yaml:"namespaceId" json:"namespaceId"`
-	AuthConfigFile  string `yaml:"authConfigFile" json:"authConfigFile"`
-	BaseRequestFile string `yaml:"baseRequestFile" json:"baseRequestFile"`
+	Endpoint          string `yaml:"endpoint" json:"endpoint"`
+	TumblebugEndpoint string `yaml:"tumblebugEndpoint,omitempty" json:"tumblebugEndpoint,omitempty"`
+	NamespaceID       string `yaml:"namespaceId" json:"namespaceId"`
+	AuthConfigFile    string `yaml:"authConfigFile" json:"authConfigFile"`
+	BaseRequestFile   string `yaml:"baseRequestFile" json:"baseRequestFile"`
 }
 
 // ExecutionConfig controls execution tier, parallelism, polling guardrails, and cost budgets.
