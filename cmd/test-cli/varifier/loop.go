@@ -74,7 +74,7 @@ func BuildVerifyIssueCases(
 	var out []diversity.GeneratedCase
 
 	for _, tc := range detail.Cases {
-		seed, origRunID, shortCaseID := parseReplayCommand(tc.ReplayCommand)
+		parsedModes, seed, origRunID, shortCaseID := parseReplayCommand(tc.ReplayCommand)
 		if origRunID == "" {
 			origRunID = tc.RunId
 		}
@@ -83,6 +83,9 @@ func BuildVerifyIssueCases(
 		}
 
 		caseCfg := baseCfg
+		if len(parsedModes) > 0 {
+			caseCfg.Scenarios.Modes = parsedModes
+		}
 		if seed == 0 && origRunID != "" {
 			rd, ok := runCache[origRunID]
 			if !ok {
@@ -108,7 +111,7 @@ func BuildVerifyIssueCases(
 		}
 		seen[dedupKey] = struct{}{}
 
-		caseCfg.Diversity.Seed = seed
+		caseCfg.Scenarios.Seed = seed
 		gc, findErr := diversity.FindReplayCase(origRunID, shortCaseID, caseCfg, discovered)
 		if findErr != nil {
 			return detail, nil, fmt.Errorf("failed to reconstruct replay case '%s/%s' (seed=%d): %w", origRunID, shortCaseID, seed, findErr)
@@ -325,12 +328,22 @@ func sortDiffItems(items []CaseDiffItem) {
 	})
 }
 
-func parseReplayCommand(cmd string) (int64, string, string) {
+func parseReplayCommand(cmd string) ([]string, int64, string, string) {
 	fields := strings.Fields(cmd)
+	var modes []string
 	var seed int64
 	var runID, caseID string
 	for i := 0; i < len(fields); i++ {
 		switch fields[i] {
+		case "-modes":
+			if i+1 < len(fields) {
+				for _, m := range strings.Split(fields[i+1], ",") {
+					if trimmed := strings.TrimSpace(m); trimmed != "" {
+						modes = append(modes, trimmed)
+					}
+				}
+				i++
+			}
 		case "-seed":
 			if i+1 < len(fields) {
 				if parsed, err := strconv.ParseInt(fields[i+1], 10, 64); err == nil {
@@ -349,7 +362,7 @@ func parseReplayCommand(cmd string) (int64, string, string) {
 			}
 		}
 	}
-	return seed, runID, caseID
+	return modes, seed, runID, caseID
 }
 
 func stripRunPrefix(caseID, runID string) string {

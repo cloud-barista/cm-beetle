@@ -32,8 +32,8 @@ func TestDiscoverDryRunTargets_DeterministicSortingAndEmptyEndpoint(t *testing.T
 	defer tbSrv.Close()
 
 	baseTargets := []diversity.TargetConfig{
-		{CSP: "aws", Regions: []string{"ap-northeast-2"}, Execute: true},
-		{CSP: "azure", Regions: []string{"koreasouth"}, Execute: false},
+		{CSP: "aws", Regions: []string{"ap-northeast-2"}, Enabled: true},
+		{CSP: "azure", Regions: []string{"koreasouth"}, Enabled: false},
 	}
 
 	client, err := NewBeetleClient("http://localhost:8056", "", 10)

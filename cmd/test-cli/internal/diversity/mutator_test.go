@@ -26,15 +26,14 @@ func sampleValidConfig() Config {
 			},
 		},
 		Targets: []TargetConfig{
-			{CSP: "aws", Regions: []string{"ap-northeast-2", "us-east-1"}, Execute: true},
-			{CSP: "azure", Regions: []string{"koreasouth"}, Execute: true},
+			{CSP: "aws", Regions: []string{"ap-northeast-2", "us-east-1"}, Enabled: true},
+			{CSP: "azure", Regions: []string{"koreasouth"}, Enabled: true},
 		},
-		Diversity: DiversityConfig{
-			Enabled:     true,
+		Scenarios: ScenariosConfig{
 			Modes:       []string{ModeVertical, ModeHorizontal, ModeRandom},
 			Seed:        20261209,
 			RandomCases: 5,
-			Bounds: BoundsConfig{
+			Ranges: RangesConfig{
 				Nodes:         RangeBound{Min: 1, Max: 3},
 				VCPU:          RangeBound{Min: 1, Max: 8},
 				MemoryGB:      RangeBound{Min: 2, Max: 16},
@@ -56,12 +55,20 @@ func TestConfig_ValidationGuardrails(t *testing.T) {
 
 	badAutoLive := cfg
 	badAutoLive.Execution.Tier = TierLive
-	badAutoLive.Diversity.AutoDiscoverRegions = true
+	badAutoLive.Scenarios.AutoDiscoverRegions = true
 	require.Error(t, badAutoLive.Validate())
 
-	badBounds := cfg
-	badBounds.Diversity.Bounds.VCPU = RangeBound{Min: 8, Max: 4}
-	require.Error(t, badBounds.Validate())
+	badRanges := cfg
+	badRanges.Scenarios.Ranges.VCPU = RangeBound{Min: 8, Max: 4}
+	require.Error(t, badRanges.Validate())
+
+	badMode := cfg
+	badMode.Scenarios.Modes = []string{"unknown-mode"}
+	require.Error(t, badMode.Validate())
+
+	emptyModes := cfg
+	emptyModes.Scenarios.Modes = nil
+	require.Error(t, emptyModes.Validate())
 }
 
 func TestGenerateCases_DeterministicBudgetAndReplay(t *testing.T) {
@@ -78,8 +85,8 @@ func TestGenerateCases_DeterministicBudgetAndReplay(t *testing.T) {
 
 	for _, c := range c1 {
 		assert.LessOrEqual(t, c.TotalVCPU, cfg.Execution.Budget.MaxTotalVcpuPerCase)
-		assert.GreaterOrEqual(t, c.NodeCount, cfg.Diversity.Bounds.Nodes.Min)
-		assert.LessOrEqual(t, c.NodeCount, cfg.Diversity.Bounds.Nodes.Max)
+		assert.GreaterOrEqual(t, c.NodeCount, cfg.Scenarios.Ranges.Nodes.Min)
+		assert.LessOrEqual(t, c.NodeCount, cfg.Scenarios.Ranges.Nodes.Max)
 		assert.Contains(t, c.ReplayCommand, "./cmd/test-cli/varifier")
 		assert.Contains(t, c.Infra.Nodes[0].Hostname, "varify-")
 		assert.Contains(t, c.Infra.Nodes[0].MachineId, "varify-")
@@ -105,22 +112,47 @@ func TestGenerateCases_LiveBlocksExpensiveWithoutOptIn(t *testing.T) {
 	}
 }
 
-func TestGenerateCases_BaselineLoadsBaseRequestFile(t *testing.T) {
+func TestGenerateCases_FixedModeLoadsBaseRequestFile(t *testing.T) {
 	fixturePath := filepath.Join(t.TempDir(), "base-req.json")
 	fixture := `{"onpremiseInfraModel":{"nodes":[{"hostname":"fixture-node-01","machineId":"fx-1","cpu":{"cpus":2,"cores":4,"threads":8},"memory":{"totalSize":32}}]}}`
 	require.NoError(t, os.WriteFile(fixturePath, []byte(fixture), 0600))
 
 	cfg := sampleValidConfig()
-	cfg.Diversity.Enabled = false
-	cfg.Beetle.BaseRequestFile = fixturePath
+	cfg.Scenarios.Modes = []string{ModeFixed}
+	cfg.Scenarios.BaseRequestFile = fixturePath
 
-	cases, err := GenerateCases("run-base", cfg, nil)
+	cases, err := GenerateCases("run-fixed", cfg, nil)
 	require.NoError(t, err)
-	require.NotEmpty(t, cases)
+	require.Len(t, cases, 3)
+	assert.Equal(t, ModeFixed, cases[0].Axis)
 	assert.Equal(t, "fixture-node-01", cases[0].Infra.Nodes[0].Hostname)
 	assert.Equal(t, 16, cases[0].TotalVCPU)
 
-	cfg.Beetle.BaseRequestFile = filepath.Join(t.TempDir(), "missing.json")
-	_, err = GenerateCases("run-base-missing", cfg, nil)
+	cfg.Scenarios.BaseRequestFile = filepath.Join(t.TempDir(), "missing.json")
+	_, err = GenerateCases("run-fixed-missing", cfg, nil)
 	require.Error(t, err)
+}
+
+func TestGenerateCases_FixedCombinedWithVariableModes(t *testing.T) {
+	fixturePath := filepath.Join(t.TempDir(), "base-req.json")
+	fixture := `{"onpremiseInfraModel":{"nodes":[{"hostname":"fixture-node-01","machineId":"fx-1","cpu":{"cpus":1,"cores":2,"threads":2},"memory":{"totalSize":4}}]}}`
+	require.NoError(t, os.WriteFile(fixturePath, []byte(fixture), 0600))
+
+	cfg := sampleValidConfig()
+	cfg.Scenarios.Modes = []string{ModeFixed, ModeVertical, ModeRandom}
+	cfg.Scenarios.BaseRequestFile = fixturePath
+	cfg.Scenarios.RandomCases = 2
+
+	cases, err := GenerateCases("run-mixed", cfg, nil)
+	require.NoError(t, err)
+	require.Greater(t, len(cases), 4)
+	assert.Equal(t, ModeFixed, cases[0].Axis)
+
+	seenAxes := map[string]bool{}
+	for _, c := range cases {
+		seenAxes[c.Axis] = true
+	}
+	assert.True(t, seenAxes[ModeFixed])
+	assert.True(t, seenAxes[ModeVertical])
+	assert.True(t, seenAxes[ModeRandom])
 }

@@ -40,7 +40,7 @@ func TestBuildAndFinalizeVerifyIssue_AllPassAndPartialFail(t *testing.T) {
 						CSP:           "aws",
 						Region:        "ap-northeast-2",
 						Status:        "fail",
-						ReplayCommand: "go run ./cmd/test-cli/varifier -seed 20261210 -replay run-20261210-010000/case-001",
+						ReplayCommand: "go run ./cmd/test-cli/varifier -modes vertical -seed 20261210 -replay run-20261210-010000/case-001",
 					},
 				},
 			}))
@@ -67,11 +67,10 @@ func TestBuildAndFinalizeVerifyIssue_AllPassAndPartialFail(t *testing.T) {
 			PollIntervalSeconds: 10,
 			Budget:              diversity.BudgetConfig{MaxTotalCases: 5, MaxTotalVcpuPerCase: 16},
 		},
-		Diversity: diversity.DiversityConfig{
-			Enabled: true,
-			Seed:    1,
-			Modes:   []string{"vertical"},
-			Bounds: diversity.BoundsConfig{
+		Scenarios: diversity.ScenariosConfig{
+			Seed:  1,
+			Modes: []string{"vertical"},
+			Ranges: diversity.RangesConfig{
 				Nodes:      diversity.RangeBound{Min: 1, Max: 2},
 				VCPU:       diversity.RangeBound{Min: 1, Max: 4},
 				MemoryGB:   diversity.RangeBound{Min: 2, Max: 8},
@@ -79,7 +78,7 @@ func TestBuildAndFinalizeVerifyIssue_AllPassAndPartialFail(t *testing.T) {
 			},
 		},
 		Targets: []diversity.TargetConfig{
-			{CSP: "aws", Regions: []string{"ap-northeast-2"}, Execute: true},
+			{CSP: "aws", Regions: []string{"ap-northeast-2"}, Enabled: true},
 		},
 	}
 

@@ -257,7 +257,7 @@ func (c *BeetleClient) DiscoverDryRunTargets(ctx context.Context, baseTargets []
 	copy(out, baseTargets)
 
 	for i := range out {
-		if !out[i].Execute {
+		if !out[i].Enabled {
 			continue
 		}
 		csp := strings.ToLower(strings.TrimSpace(out[i].CSP))

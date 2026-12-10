@@ -14,7 +14,8 @@ import (
 func main() {
 	cfgPath := flag.String("config", "testconf/template-test-config.yaml", "path to Varifier test-config.yaml")
 	tierFlag := flag.String("tier", "", "override execution tier (dry-run or live)")
-	seedFlag := flag.Int64("seed", 0, "override deterministic diversity seed")
+	modesFlag := flag.String("modes", "", "override scenario modes (comma-separated: fixed,vertical,horizontal,random)")
+	seedFlag := flag.Int64("seed", 0, "override deterministic scenario seed")
 	replayFlag := flag.String("replay", "", "replay a specific <runId>/<caseId> case deterministically")
 	cspFlag := flag.String("csp", "", "optional comma-separated CSP filter (e.g., aws,azure)")
 	maxCasesFlag := flag.Int("max-cases", 0, "override execution.budget.maxTotalCases")
@@ -37,8 +38,17 @@ func main() {
 	if strings.TrimSpace(*tierFlag) != "" {
 		cfg.Execution.Tier = strings.TrimSpace(*tierFlag)
 	}
+	if strings.TrimSpace(*modesFlag) != "" {
+		var parsedModes []string
+		for _, item := range strings.Split(*modesFlag, ",") {
+			if m := strings.TrimSpace(item); m != "" {
+				parsedModes = append(parsedModes, m)
+			}
+		}
+		cfg.Scenarios.Modes = parsedModes
+	}
 	if *seedFlag != 0 {
-		cfg.Diversity.Seed = *seedFlag
+		cfg.Scenarios.Seed = *seedFlag
 	}
 	if *saveDBFlag {
 		cfg.Report.SaveToBeetleDb = true
@@ -52,7 +62,7 @@ func main() {
 			allowed[strings.ToLower(strings.TrimSpace(item))] = true
 		}
 		for i := range cfg.Targets {
-			cfg.Targets[i].Execute = allowed[strings.ToLower(strings.TrimSpace(cfg.Targets[i].CSP))]
+			cfg.Targets[i].Enabled = allowed[strings.ToLower(strings.TrimSpace(cfg.Targets[i].CSP))]
 		}
 	}
 	if err := cfg.Validate(); err != nil {
@@ -69,7 +79,7 @@ func main() {
 
 	ctx := context.Background()
 	var discovered []diversity.TargetConfig
-	if cfg.Diversity.AutoDiscoverRegions && cfg.Execution.Tier == diversity.TierDryRun {
+	if cfg.Scenarios.AutoDiscoverRegions && cfg.Execution.Tier == diversity.TierDryRun {
 		discovered = client.DiscoverDryRunTargets(ctx, cfg.Targets)
 	}
 
@@ -112,7 +122,7 @@ func main() {
 	if beetleVersion == "" {
 		beetleVersion = client.FetchBeetleVersion(ctx)
 	}
-	fmt.Printf("Starting Varifier %s (tier=%s, seed=%d, cases=%d)\n", runID, cfg.Execution.Tier, cfg.Diversity.Seed, len(cases))
+	fmt.Printf("Starting Varifier %s (tier=%s, seed=%d, cases=%d)\n", runID, cfg.Execution.Tier, cfg.Scenarios.Seed, len(cases))
 	results := RunSuite(ctx, cfg, client, cases)
 	finishedAt := time.Now().UTC()
 
@@ -121,8 +131,8 @@ func main() {
 		SchemaVersion: "v1",
 		RunID:         runID,
 		Tier:          cfg.Execution.Tier,
-		Seed:          cfg.Diversity.Seed,
-		Modes:         cfg.Diversity.Modes,
+		Seed:          cfg.Scenarios.Seed,
+		Modes:         cfg.Scenarios.Modes,
 		BeetleVersion: beetleVersion,
 		StartedAt:     startedAt,
 		FinishedAt:    finishedAt,

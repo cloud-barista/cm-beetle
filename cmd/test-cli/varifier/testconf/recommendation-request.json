@@ -1,0 +1,152 @@
+{
+  "desiredCspAndRegionPair": {
+    "csp": "aws",
+    "region": "ap-northeast-2"
+  },
+  "onpremiseInfraModel": {
+    "network": {
+      "ipv4Networks": {
+        "cidrBlocks": ["10.0.1.0/24"],
+        "defaultGateways": [
+          {
+            "interfaceName": "ens5",
+            "ip": "10.0.1.1",
+            "machineId": "varify-fixed-01"
+          },
+          {
+            "interfaceName": "ens5",
+            "ip": "10.0.1.1",
+            "machineId": "varify-fixed-02"
+          }
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "hostname": "varify-web-01",
+        "machineId": "varify-fixed-01",
+        "role": "web",
+        "cpu": {
+          "architecture": "x86_64",
+          "cpus": 1,
+          "cores": 1,
+          "threads": 2,
+          "maxSpeed": 2.5,
+          "vendor": "GenuineIntel"
+        },
+        "memory": {
+          "type": "DDR4",
+          "totalSize": 2
+        },
+        "rootDisk": {
+          "label": "/dev/sda1",
+          "type": "SSD",
+          "totalSize": 30
+        },
+        "interfaces": [
+          {
+            "name": "ens5",
+            "ipv4CidrBlocks": ["10.0.1.10/24"],
+            "mtu": 1500,
+            "state": "UP"
+          }
+        ],
+        "routingTable": [
+          {
+            "destination": "0.0.0.0/0",
+            "gateway": "10.0.1.1",
+            "interface": "ens5",
+            "metric": 100,
+            "protocol": "dhcp",
+            "scope": "global",
+            "linkState": "UP"
+          }
+        ],
+        "firewallTable": [
+          {
+            "action": "allow",
+            "direction": "inbound",
+            "dstCIDR": "0.0.0.0/0",
+            "dstPorts": "22",
+            "protocol": "tcp",
+            "srcCIDR": "0.0.0.0/0",
+            "srcPorts": "*"
+          },
+          {
+            "action": "allow",
+            "direction": "inbound",
+            "dstCIDR": "0.0.0.0/0",
+            "dstPorts": "80",
+            "protocol": "tcp",
+            "srcCIDR": "0.0.0.0/0",
+            "srcPorts": "*"
+          }
+        ],
+        "os": {
+          "prettyName": "Ubuntu 22.04.3 LTS",
+          "name": "Ubuntu",
+          "versionId": "22.04",
+          "id": "ubuntu"
+        }
+      },
+      {
+        "hostname": "varify-app-02",
+        "machineId": "varify-fixed-02",
+        "role": "app",
+        "cpu": {
+          "architecture": "x86_64",
+          "cpus": 1,
+          "cores": 2,
+          "threads": 4,
+          "maxSpeed": 2.5,
+          "vendor": "GenuineIntel"
+        },
+        "memory": {
+          "type": "DDR4",
+          "totalSize": 4
+        },
+        "rootDisk": {
+          "label": "/dev/sda1",
+          "type": "SSD",
+          "totalSize": 40
+        },
+        "interfaces": [
+          {
+            "name": "ens5",
+            "ipv4CidrBlocks": ["10.0.1.11/24"],
+            "mtu": 1500,
+            "state": "UP"
+          }
+        ],
+        "routingTable": [
+          {
+            "destination": "0.0.0.0/0",
+            "gateway": "10.0.1.1",
+            "interface": "ens5",
+            "metric": 100,
+            "protocol": "dhcp",
+            "scope": "global",
+            "linkState": "UP"
+          }
+        ],
+        "firewallTable": [
+          {
+            "action": "allow",
+            "direction": "inbound",
+            "dstCIDR": "0.0.0.0/0",
+            "dstPorts": "22",
+            "protocol": "tcp",
+            "srcCIDR": "0.0.0.0/0",
+            "srcPorts": "*"
+          }
+        ],
+        "os": {
+          "prettyName": "Ubuntu 22.04.3 LTS",
+          "name": "Ubuntu",
+          "versionId": "22.04",
+          "id": "ubuntu"
+        }
+      }
+    ]
+  }
+}

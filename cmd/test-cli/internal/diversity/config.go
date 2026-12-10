@@ -15,29 +15,29 @@ const (
 	TierLive   = "live"
 )
 
-// Diversity mode constants.
+// Scenario mode constants.
 const (
+	ModeFixed      = "fixed"
 	ModeVertical   = "vertical"
 	ModeHorizontal = "horizontal"
 	ModeRandom     = "random"
 )
 
-// Config holds the equal-depth diversity test configuration.
+// Config holds the Varifier scenario test configuration.
 type Config struct {
 	Beetle    BeetleConfig    `yaml:"beetle" json:"beetle"`
 	Execution ExecutionConfig `yaml:"execution" json:"execution"`
 	Targets   []TargetConfig  `yaml:"targets" json:"targets"`
-	Diversity DiversityConfig `yaml:"diversity" json:"diversity"`
+	Scenarios ScenariosConfig `yaml:"scenarios" json:"scenarios"`
 	Report    ReportConfig    `yaml:"report" json:"report"`
 }
 
-// BeetleConfig configures CM-Beetle API connectivity and base request fixture.
+// BeetleConfig configures CM-Beetle and CB-Tumblebug API connectivity.
 type BeetleConfig struct {
 	Endpoint          string `yaml:"endpoint" json:"endpoint"`
 	TumblebugEndpoint string `yaml:"tumblebugEndpoint,omitempty" json:"tumblebugEndpoint,omitempty"`
 	NamespaceID       string `yaml:"namespaceId" json:"namespaceId"`
 	AuthConfigFile    string `yaml:"authConfigFile" json:"authConfigFile"`
-	BaseRequestFile   string `yaml:"baseRequestFile" json:"baseRequestFile"`
 }
 
 // ExecutionConfig controls execution tier, parallelism, polling guardrails, and cost budgets.
@@ -70,17 +70,17 @@ type TargetConfig struct {
 	CSP     string   `yaml:"csp" json:"csp"`
 	Regions []string `yaml:"regions" json:"regions"`
 	Zones   []string `yaml:"zones" json:"zones"`
-	Execute bool     `yaml:"execute" json:"execute"`
+	Enabled bool     `yaml:"enabled" json:"enabled"`
 }
 
-// DiversityConfig controls mutation modes, deterministic seed, and resource bounds.
-type DiversityConfig struct {
-	Enabled             bool         `yaml:"enabled" json:"enabled"`
+// ScenariosConfig controls fixed and variable scenario modes, deterministic seed, and resource ranges.
+type ScenariosConfig struct {
 	Modes               []string     `yaml:"modes" json:"modes"`
+	BaseRequestFile     string       `yaml:"baseRequestFile,omitempty" json:"baseRequestFile,omitempty"`
 	AutoDiscoverRegions bool         `yaml:"autoDiscoverRegions" json:"autoDiscoverRegions"`
 	Seed                int64        `yaml:"seed" json:"seed"`
 	RandomCases         int          `yaml:"randomCases" json:"randomCases"`
-	Bounds              BoundsConfig `yaml:"bounds" json:"bounds"`
+	Ranges              RangesConfig `yaml:"ranges" json:"ranges"`
 }
 
 // RangeBound defines an inclusive [Min, Max] integer bound.
@@ -89,8 +89,8 @@ type RangeBound struct {
 	Max int `yaml:"max" json:"max"`
 }
 
-// BoundsConfig constrains Vertical, Horizontal, and Random resource generation.
-type BoundsConfig struct {
+// RangesConfig constrains scenario resource generation across modes.
+type RangesConfig struct {
 	Nodes         RangeBound `yaml:"nodes" json:"nodes"`
 	VCPU          RangeBound `yaml:"vcpu" json:"vcpu"`
 	MemoryGB      RangeBound `yaml:"memoryGb" json:"memoryGb"`
@@ -147,48 +147,58 @@ func (c Config) Validate() error {
 	if c.Execution.Parallel.Enabled && c.Execution.Parallel.MaxWorkers <= 0 {
 		return fmt.Errorf("execution.parallel.maxWorkers must be > 0 when parallel is enabled")
 	}
-	if c.Diversity.AutoDiscoverRegions && tier == TierLive {
-		return fmt.Errorf("diversity.autoDiscoverRegions is only allowed in '%s' tier", TierDryRun)
+	if c.Scenarios.AutoDiscoverRegions && tier == TierLive {
+		return fmt.Errorf("scenarios.autoDiscoverRegions is only allowed in '%s' tier", TierDryRun)
 	}
 
 	enabledTargets := 0
 	for _, t := range c.Targets {
-		if !t.Execute {
+		if !t.Enabled {
 			continue
 		}
 		enabledTargets++
 		if strings.TrimSpace(t.CSP) == "" {
 			return fmt.Errorf("enabled target has empty csp")
 		}
-		if len(t.Regions) == 0 && !c.Diversity.AutoDiscoverRegions {
+		if len(t.Regions) == 0 && !c.Scenarios.AutoDiscoverRegions {
 			return fmt.Errorf("target '%s' requires at least one region unless autoDiscoverRegions is enabled", t.CSP)
 		}
 	}
 	if enabledTargets == 0 {
-		return fmt.Errorf("at least one target must have execute: true")
+		return fmt.Errorf("at least one target must have enabled: true")
 	}
 
-	b := c.Diversity.Bounds
-	for name, rb := range map[string]RangeBound{
-		"nodes":         b.Nodes,
-		"vcpu":          b.VCPU,
-		"memoryGb":      b.MemoryGB,
-		"rootDiskGb":    b.RootDiskGB,
-		"dataDiskCount": b.DataDiskCount,
-		"dataDiskGb":    b.DataDiskGB,
-	} {
-		if rb.Min < 0 || rb.Max < rb.Min {
-			return fmt.Errorf("diversity.bounds.%s is invalid (min=%d, max=%d)", name, rb.Min, rb.Max)
+	if len(c.Scenarios.Modes) == 0 {
+		return fmt.Errorf("scenarios.modes must include at least one mode (fixed, vertical, horizontal, random)")
+	}
+	needsRanges := strings.TrimSpace(c.Scenarios.BaseRequestFile) == ""
+	for _, m := range c.Scenarios.Modes {
+		norm := strings.ToLower(strings.TrimSpace(m))
+		switch norm {
+		case ModeFixed:
+		case ModeVertical, ModeHorizontal, ModeRandom:
+			needsRanges = true
+		default:
+			return fmt.Errorf("unsupported scenario mode '%s'", m)
 		}
 	}
-	if b.Nodes.Min < 1 || b.VCPU.Min < 1 || b.MemoryGB.Min < 1 || b.RootDiskGB.Min < 1 {
-		return fmt.Errorf("diversity.bounds nodes, vcpu, memoryGb, and rootDiskGb min values must be >= 1")
-	}
 
-	for _, m := range c.Diversity.Modes {
-		norm := strings.ToLower(strings.TrimSpace(m))
-		if norm != ModeVertical && norm != ModeHorizontal && norm != ModeRandom {
-			return fmt.Errorf("unsupported diversity mode '%s'", m)
+	if needsRanges {
+		r := c.Scenarios.Ranges
+		for name, rb := range map[string]RangeBound{
+			"nodes":         r.Nodes,
+			"vcpu":          r.VCPU,
+			"memoryGb":      r.MemoryGB,
+			"rootDiskGb":    r.RootDiskGB,
+			"dataDiskCount": r.DataDiskCount,
+			"dataDiskGb":    r.DataDiskGB,
+		} {
+			if rb.Min < 0 || rb.Max < rb.Min {
+				return fmt.Errorf("scenarios.ranges.%s is invalid (min=%d, max=%d)", name, rb.Min, rb.Max)
+			}
+		}
+		if r.Nodes.Min < 1 || r.VCPU.Min < 1 || r.MemoryGB.Min < 1 || r.RootDiskGB.Min < 1 {
+			return fmt.Errorf("scenarios.ranges nodes, vcpu, memoryGb, and rootDiskGb min values must be >= 1")
 		}
 	}
 	return nil
