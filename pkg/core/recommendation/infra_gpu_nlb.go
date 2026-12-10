@@ -630,6 +630,7 @@ func recommendGpuNlbInfraWithHooks(
 		candidate.TargetOsImageList = candidateImageList
 		candidate.TargetNlbList = targetNlbList
 		candidate.TargetDataDiskList = candidateDataDiskList
+		enrichCandidateSpecZones(ctx, &candidate, nil)
 		if hooks.enforceZonalSubnet != nil {
 			hooks.enforceZonalSubnet(&candidate)
 		}

@@ -351,8 +351,7 @@ func RecommendGpuInfraCandidates(
 		candidate.TargetSpecList = candidateSpecList
 		candidate.TargetOsImageList = candidateImageList
 		candidate.TargetDataDiskList = candidateDataDiskList
-		alignCandidateSubnetsWithSpecZones(&candidate)
-		assignDisjointZoneSubnets(&candidate)
+		alignAndEnrichCandidateSubnets(ctx, &candidate)
 		applyCandidatePreflightChecks(ctx, &candidate, PreflightCheckCspProvisioning)
 
 		overallStatus, overallStatusDesc, summary := calculateCandidateMatchRateWithDetails(

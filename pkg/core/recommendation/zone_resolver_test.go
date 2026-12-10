@@ -14,6 +14,7 @@ limitations under the License.
 package recommendation
 
 import (
+	"context"
 	"testing"
 
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
@@ -184,4 +185,71 @@ func TestAlignCandidateSubnetsWithSpecZones(t *testing.T) {
 		alignCandidateSubnetsWithSpecZones(&reg)
 		assert.Equal(t, "", reg.TargetVNet.SubnetInfoList[0].Zone)
 	}
+}
+
+func TestEnrichCandidateSpecZones(t *testing.T) {
+	t.Run("enriches unverified zonal spec and assigns subnet zone", func(t *testing.T) {
+		calls := 0
+		cand := cloudmodel.RecommendedInfra{
+			TargetCloud: cloudmodel.CloudProperty{Csp: "aws", Region: "ap-northeast-2"},
+			TargetVNet: cloudmodel.VNetReq{
+				SubnetInfoList: []cloudmodel.SubnetReq{{Name: "subnet-01", IPv4_CIDR: "10.0.1.0/24"}},
+			},
+			TargetInfra: cloudmodel.InfraReq{
+				NodeGroups: []cloudmodel.CreateNodeGroupReq{
+					{Name: "ng-1", ConnectionName: "aws-ap-northeast-2", SpecId: "aws+ap-northeast-2+t2.small"},
+				},
+			},
+			TargetSpecList: []cloudmodel.SpecInfo{
+				{Id: "aws+ap-northeast-2+t2.small", AvailabilityStatus: cloudmodel.AvailabilityUnverified},
+			},
+		}
+
+		enrichCandidateSpecZones(context.Background(), &cand, func(_ context.Context, specId string) (tbmodel.SpecInfo, error) {
+			calls++
+			assert.Equal(t, "aws+ap-northeast-2+t2.small", specId)
+			return tbmodel.SpecInfo{
+				Id:                 specId,
+				AvailabilityStatus: tbmodel.AvailabilityAvailable,
+				AvailableZones:     []string{"ap-northeast-2a", "ap-northeast-2c"},
+				UnavailableZones:   []string{"ap-northeast-2b", "ap-northeast-2d"},
+			}, nil
+		})
+		alignCandidateSubnetsWithSpecZones(&cand)
+
+		assert.Equal(t, 1, calls)
+		assert.Equal(t, cloudmodel.AvailabilityAvailable, cand.TargetSpecList[0].AvailabilityStatus)
+		assert.Equal(t, []string{"ap-northeast-2a", "ap-northeast-2c"}, cand.TargetSpecList[0].AvailableZones)
+		assert.Equal(t, "ap-northeast-2a", cand.TargetVNet.SubnetInfoList[0].Zone)
+	})
+
+	t.Run("skips lookup when zones already populated", func(t *testing.T) {
+		calls := 0
+		cand := cloudmodel.RecommendedInfra{
+			TargetCloud: cloudmodel.CloudProperty{Csp: "aws", Region: "ap-northeast-2"},
+			TargetSpecList: []cloudmodel.SpecInfo{
+				{Id: "aws+ap-northeast-2+t3.small", AvailableZones: []string{"ap-northeast-2a"}},
+			},
+		}
+		enrichCandidateSpecZones(context.Background(), &cand, func(_ context.Context, _ string) (tbmodel.SpecInfo, error) {
+			calls++
+			return tbmodel.SpecInfo{}, nil
+		})
+		assert.Equal(t, 0, calls)
+	})
+
+	t.Run("skips lookup on regional CSP", func(t *testing.T) {
+		calls := 0
+		cand := cloudmodel.RecommendedInfra{
+			TargetCloud: cloudmodel.CloudProperty{Csp: "azure", Region: "koreasouth"},
+			TargetSpecList: []cloudmodel.SpecInfo{
+				{Id: "azure+koreasouth+standard_b1s", AvailabilityStatus: cloudmodel.AvailabilityUnverified},
+			},
+		}
+		enrichCandidateSpecZones(context.Background(), &cand, func(_ context.Context, _ string) (tbmodel.SpecInfo, error) {
+			calls++
+			return tbmodel.SpecInfo{}, nil
+		})
+		assert.Equal(t, 0, calls)
+	})
 }

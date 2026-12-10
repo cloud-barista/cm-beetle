@@ -464,8 +464,7 @@ func RecommendInfra(ctx context.Context, desiredCsp string, desiredRegion string
 	recommendedVmInfra.TargetOsImageList = recommendedVmOsImageList
 	recommendedVmInfra.TargetSecurityGroupList = recommendedSecurityGroupList
 	recommendedVmInfra.TargetDataDiskList = recommendedDataDiskList
-	alignCandidateSubnetsWithSpecZones(&recommendedVmInfra)
-	assignDisjointZoneSubnets(&recommendedVmInfra)
+	alignAndEnrichCandidateSubnets(ctx, &recommendedVmInfra)
 	applyCandidatePreflightChecks(ctx, &recommendedVmInfra, PreflightCheckCspProvisioning)
 
 	log.Trace().Msgf("the recommended infra info: %+v", recommendedVmInfra)
@@ -898,8 +897,7 @@ func RecommendInfraCandidates(ctx context.Context, desiredCsp string, desiredReg
 		candidateInfra.TargetSecurityGroupList = deduplicatedSecurityGroupList
 		candidateInfra.TargetDataDiskList = candidateDataDiskList
 		candidateInfra.TargetInfra.Description = "Recommended VMs comprising multi-cloud infrastructure"
-		alignCandidateSubnetsWithSpecZones(&candidateInfra)
-		assignDisjointZoneSubnets(&candidateInfra)
+		alignAndEnrichCandidateSubnets(ctx, &candidateInfra)
 		applyCandidatePreflightChecks(ctx, &candidateInfra, PreflightCheckCspProvisioning)
 
 		// Calculate overall match rate with detailed information
