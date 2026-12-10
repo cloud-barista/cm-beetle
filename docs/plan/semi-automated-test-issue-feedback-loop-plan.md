@@ -5,6 +5,7 @@
 > **Date**: 2026-12-09  
 > **Related Documents**:
 >
+> - [`docs/plan/quality-feedback-loop-hardening-plan.md`](./quality-feedback-loop-hardening-plan.md)
 > - [`docs/plan/varifier-rename-and-improvement-plan.md`](./varifier-rename-and-improvement-plan.md)
 > - [`docs/plan/lineage-plan.md`](./lineage-plan.md)
 > - [`docs/plan/plan-for-artifact-and-lkvstore-management.md`](./plan-for-artifact-and-lkvstore-management.md)
@@ -14,14 +15,14 @@
 
 ## 1. 배경 및 목표 (Overview & Vision)
 
-현재 CM-Beetle의 멀티클라우드 검증은 고정된 입력 모델과 시나리오([`cmd/test-cli/infra-with-data-disk/runner.go`](../../cmd/test-cli/infra-with-data-disk/runner.go) 등) 중심으로 수행되고 있습니다. 본 계획서는 이를 확장하여 **개발 -> 다양화 테스트 -> 증거 축적 -> 6하 원칙(6W) 이슈 발굴 -> 사람 검토 및 트리거 -> 개발**로 이어지는 **반자동화 품질 순환 사이클(Semi-Automated Quality Feedback Loop)**을 구축하고, 향후 AI Agent 기반의 **통제된 자동화(Guardrailed Closed-Loop)**로 확장할 수 있는 아키텍처를 정의합니다.
+현재 CM-Beetle의 멀티클라우드 검증은 고정된 입력 모델과 시나리오([`cmd/test-cli/infra-with-data-disk/runner.go`](../../cmd/test-cli/infra-with-data-disk/runner.go) 등) 중심으로 수행되고 있습니다. 본 계획서는 이를 확장하여 **개발 -> 다양화 테스트 -> 증거 축적 -> 6하 원칙(5W1H) 이슈 발굴 -> 사람 검토 및 트리거 -> 개발**로 이어지는 **반자동화 품질 순환 사이클(Semi-Automated Quality Feedback Loop)**을 구축하고, 향후 AI Agent 기반의 **통제된 자동화(Guardrailed Closed-Loop)**로 확장할 수 있는 아키텍처를 정의합니다.
 
 핵심 목표는 다음 4가지입니다:
 
 1. **테스트 다양성 엔진 (`Vertical` / `Horizontal` / `Random`)**: 스펙 상하향, 노드 수 및 CSP/리전/존 조합, 시드 기반 범위 제한 무작위 변이를 통해 고정 테스트가 놓치는 경계 조건과 CSP별 편차를 선제적으로 발굴합니다.
 2. **PostgreSQL 16 기반 통합 저장소 전환**: 계보를 포함한 모델(Infra/SW/Data)의 유기적 리팩토링, 병렬 테스트 실행 결과, 다대다(N:M) 이슈 리포트 관리를 위해 PostgreSQL 16(`Relational + JSONB + DAG Lineage`)을 단일 운영 백엔드로 채택합니다.
-3. **서브시스템 귀책 분류 및 중복 제거된 6W 이슈 초안**: CM-Beetle의 기존 [`SubRequest`](../../pkg/core/common/subrequest.go) 추적 데이터를 근거로 실패 원인을 `cm-beetle` / `cb-tumblebug` / `cb-spider` / `csp-constraint` / `env-transient`로 분류하고, `Failure Fingerprint`로 중복 제거된 간결한 6W Markdown 이슈 초안을 생성합니다.
-4. **사람 중심 트리거링 및 미래 AI Agent 준비**: 1단계에서는 정형 JSON과 6W Markdown으로 사람이 검토 및 이슈 등록을 트리거하고, UI(UX Lab)와 AI Agent 연계는 후속 단계로 분리하되 스키마/재현 키/마스킹 불변조건을 지금부터 내장합니다.
+3. **서브시스템 귀책 분류 및 중복 제거된 5W1H 이슈 초안**: CM-Beetle의 기존 [`SubRequest`](../../pkg/core/common/subrequest.go) 추적 데이터를 근거로 실패 원인을 `cm-beetle` / `cb-tumblebug` / `cb-spider` / `csp-constraint` / `env-transient`로 분류하고, `Failure Fingerprint`로 중복 제거된 간결한 5W1H Markdown 이슈 초안을 생성합니다.
+4. **사람 중심 트리거링 및 미래 AI Agent 준비**: 1단계에서는 정형 JSON과 5W1H Markdown으로 사람이 검토 및 이슈 등록을 트리거하고, UI(UX Lab)와 AI Agent 연계는 후속 단계로 분리하되 스키마/재현 키/마스킹 불변조건을 지금부터 내장합니다.
 
 ```mermaid
 flowchart LR
@@ -29,7 +30,7 @@ flowchart LR
         D["1. 다양성 생성기 (Vertical / Horizontal / Random + Seed)"] --> E["2. 2계층 실행 및 정리 (Dry-Run 또는 예산 제한 Live + Cleanup)"]
         E --> DB["3. PostgreSQL 16 저장소 (Relational + JSONB + DAG 계보)"]
         DB --> C["4. 귀책 분류 및 중복 병합 (Beetle / TB / Spider / CSP)"]
-        C --> R["5. 6W 이슈 초안 및 리포트 (run-summary.md + issues/*.md)"]
+        C --> R["5. 5W1H 이슈 초안 및 리포트 (run-summary.md + issues/*.md)"]
         R --> H{"6. 사람 검토 및 트리거 (재실행 / 이슈 등록 / 개발 착수)"}
         H -->|"수정 후 --replay 재검증"| D
     end
@@ -55,13 +56,13 @@ flowchart LR
 | **5**  | **다양성 테스트 파이프라인**      | 통합 `onpremiseInfraModel` 생성기로 VM/DataDisk/NLB/GPU/K8s 생성: `dry-run`(\$0)은 전체 파이프라인 커버, `live`는 Infra(DataDisk + 선택 NLB) 기본 및 GPU/K8s는 명시적 opt-in(`allowExpensiveLive: true`) 시에만 허용       |
 | **6**  | **Horizontal 리전/존 선택**       | `test-config.yaml`의 `targets` 명시 목록 기본 + `dry-run` 전용 `autoDiscoverRegions: true` 옵션으로 Tumblebug 등록 리전/존 자동 확장 지원                                                                                  |
 | **7**  | **Live 안전 정책**                | 케이스 실패 후 정리 완료(`orphans == 0`)면 다음 케이스 진행, 고아 자원 잔류(`orphans > 0`) 시 해당 CSP 즉시 중단 및 잔여 리소스 ID 경고 출력                                                                               |
-| **8**  | **사람 트리거 UX**                | 자동 등록 커맨드(`gh` CLI 실행 등) 없이 **순수 6W Markdown 파일(`issues/<fingerprint>.md`)만 생성**, 사람이 직접 검토 후 GitHub 웹 UI에서 복사/등록 및 수동 관리                                                           |
+| **8**  | **사람 트리거 UX**                | 자동 등록 커맨드(`gh` CLI 실행 등) 없이 **순수 5W1H Markdown 파일(`issues/<fingerprint>.md`)만 생성**, 사람이 직접 검토 후 GitHub 웹 UI에서 복사/등록 및 수동 관리                                                           |
 | **9**  | **기존 JSON 이관**                | 서버 기동 시 `./db/artifacts/*.json` 1회성 멱등 자동 임포트 (`ON CONFLICT DO NOTHING`, 기존 DB 행 보존, 임포트 건수 로그 출력)                                                                                             |
 | **10** | **삭제 및 아카이브**              | 단일 트랜잭션으로 민감정보 마스킹(Fail-Close) -> `artifact_archives` 테이블 보관 -> `artifacts`에서 삭제 (동일 커스텀 ID 재생성 PK 충돌 방지)                                                                              |
 | **11** | **기동 시 DB 연결**               | 2초 간격 최대 15회(30초) 재시도 후 실패 시 즉시 종료(`log.Fatal`, `No Fallback`)                                                                                                                                           |
 | **12** | **테스트/이슈 API 및 네이밍**     | DB 테이블 `test_runs`, `test_cases`, `test_issues`, `test_case_issues` + Swagger `[Testing]` 태그 최소 3개 API (`POST /beetle/testing/runs`, `GET /beetle/testing/runs`, `GET /beetle/testing/issues`)                     |
 | **13** | **스키마 업캐스팅**               | 쓰기 시 `schema_version` + 정규화 `JSONB` 그대로 저장, 조회(`Get`/`List`) 시 기존과 동일한 Lazy Upcasting 유지                                                                                                             |
-| **14** | **동일 Fingerprint 재발**         | `test_issues` UPSERT (`occurrence_count` 증가, `affected_csps` 병합, 최신 통합 6W `issue_markdown` 갱신) + 개별 발생 케이스는 `test_case_issues` 연결 보존                                                                 |
+| **14** | **동일 Fingerprint 재발**         | `test_issues` UPSERT (`occurrence_count` 증가, `affected_csps` 병합, 최신 통합 5W1H `issue_markdown` 갱신) + 개별 발생 케이스는 `test_case_issues` 연결 보존                                                                 |
 
 ### ADR-1: 주 저장소로 PostgreSQL 16 (`Relational + JSONB`) 단일 운영 백엔드 채택
 
@@ -87,12 +88,12 @@ flowchart LR
   - 로컬 S3 서버가 필요한 경우 **Apache 2.0 라이선스의 `SeaweedFS`**(Go 작성, Haystack $O(1)$ 소형 파일 구조)를 채택합니다.
   - 단, SeaweedFS는 Artifact 주 저장소로 억지 도입하지 않고, (1) 향후 대용량 불변 Blob(압축 아카이브/원시 로그) 오프로드 옵션 및 (2) **로컬 S3 서버/데이터 마이그레이션 실증 테스트베드**(`deployments/docker-compose/docker-compose.seaweedfs.yaml`, 선택 프로필)로만 활용합니다.
 
-### ADR-3: 중복 제거된 6W 이슈 초안 + 사람 검토 후 등록 + 순수 6W Markdown 출력
+### ADR-3: 중복 제거된 5W1H 이슈 초안 + 사람 검토 후 등록 + 순수 5W1H Markdown 출력
 
-- 이슈 리포트는 자동 외부 등록(Auto-Filing)이 아닌 **중복 제거된 6W 초안(Draft Candidate) 생성 + 사람 검토 후 등록** 방식으로 확정합니다.
+- 이슈 리포트는 자동 외부 등록(Auto-Filing)이 아닌 **중복 제거된 5W1H 초안(Draft Candidate) 생성 + 사람 검토 후 등록** 방식으로 확정합니다.
 - 1차 귀책 근거는 [`pkg/core/common/request_manager.go`](../../pkg/core/common/request_manager.go) 및 [`pkg/core/common/subrequest.go`](../../pkg/core/common/subrequest.go) (`GET /beetle/request/{reqId}`)의 호출 체인입니다.
 - `Failure Fingerprint` (`sha256`)로 동일 버그를 1개의 이슈 후보로 병합하고 재발 시 `occurrence_count`, `affected_csps`, 최신 통합 `issue_markdown`을 UPSERT로 갱신합니다.
-- **1단계 API 및 검토 수단**: `POST /beetle/testing/runs`, `GET /beetle/testing/runs`, `GET /beetle/testing/issues` 최소 3개 API(Swagger `[Testing]` 태그)와 **순수 6W Markdown 파일(`issues/<fingerprint>.md`)**, `run-data.json`, `run-summary.md`만 제공합니다. 트리아지 상태 변경(`PATCH`) 및 UX Lab UI 통합은 후속 단계로 보류합니다.
+- **1단계 API 및 검토 수단**: `POST /beetle/testing/runs`, `GET /beetle/testing/runs`, `GET /beetle/testing/issues` 최소 3개 API(Swagger `[Testing]` 태그)와 **순수 5W1H Markdown 파일(`issues/<fingerprint>.md`)**, `run-data.json`, `run-summary.md`만 제공합니다. 트리아지 상태 변경(`PATCH`) 및 UX Lab UI 통합은 후속 단계로 보류합니다.
 
 ### ADR-4: 기존 `test-config` 무영향 별도 개발 + 동일 Depth 표준 스키마 + 공통 `internal/diversity` 패키지
 
@@ -119,7 +120,7 @@ AI Agent 기능 자체는 이번 범위에 구현하지 않되(`Design for Today
 |  **High**  | **기존 `artifact.Store`의 전량 RAM 적재 및 도메인 혼재**    | `SRP`, 메모리 안정성                 | [`store.go`](../../pkg/core/artifact/store.go)가 기동 시 모든 `.json`을 RAM에 적재함. 테스트 실행/증거를 혼합하면 OOM 및 마이그레이션 목록 오염 발생 | PostgreSQL 테이블 분리(`artifacts` / `artifact_edges` / `artifact_archives` vs `test_runs` / `test_cases` / `test_issues`) 및 온디맨드 쿼리                             | 대량 테스트 데이터 적재 후 `GET /beetle/artifacts` 미노출 및 메모리 사용량 확인               |
 |  **High**  | **서브시스템 귀책 오판 및 동일 버그 중복 리포트 폭주**      | `No Fallback`, 운영 피로도           | 단순 에러 문자열 매칭 시 8개 CSP에서 발생한 동일 Tumblebug 버그가 수십 개 중복 이슈로 쌓여 트리아지 마비                                             | `SubRequest` 체인을 1차 근거로 활용 + `Failure Fingerprint` 해시 병합 + `code-bug` / `csp-policy` / `quota-or-rate-limit` 분류                                          | 모의 실패 4종(`cm-beetle`, `cb-tumblebug`, `cb-spider`, `csp-constraint`) 분류 및 병합 테스트 |
 | **Medium** | **ORM 추상화로 인한 JSONB/DAG 쿼리 복잡화 및 DDL 불투명성** | `Simple > Complex`, `Clear > Clever` | GORM `AutoMigrate` 및 zero-value 업데이트 누락, Raw SQL 혼재로 유지보수 난이도 상승                                                                  | `pgx/v5` + 명시적 SQL 마이그레이션(`migrations/*.sql`)으로 투명한 스키마 및 직접 쿼리 제어                                                                              | 마이그레이션 순차 적용 및 `go test -race` 통합 테스트                                         |
-| **Medium** | **증거 및 6W 이슈 초안 내 민감정보 유출**                   | 보안 (Fail-Close)                    | 실패 요청/응답 덤프의 CSP 자격증명, Basic Auth, SSH 키, 공인 IP가 DB 또는 6W Markdown에 평문 저장                                                    | [`plan-for-artifact-and-lkvstore-management.md`](./plan-for-artifact-and-lkvstore-management.md)의 다계층 마스킹(`pkg/redact` + AST/Regex 마스킹)을 저장 직전 강제 통과 | 시크릿/공인 IP 포함 모의 페이로드 저장 시 평문 0건 검증 테스트                                |
+| **Medium** | **증거 및 5W1H 이슈 초안 내 민감정보 유출**                   | 보안 (Fail-Close)                    | 실패 요청/응답 덤프의 CSP 자격증명, Basic Auth, SSH 키, 공인 IP가 DB 또는 5W1H Markdown에 평문 저장                                                    | [`plan-for-artifact-and-lkvstore-management.md`](./plan-for-artifact-and-lkvstore-management.md)의 다계층 마스킹(`pkg/redact` + AST/Regex 마스킹)을 저장 직전 강제 통과 | 시크릿/공인 IP 포함 모의 페이로드 저장 시 평문 0건 검증 테스트                                |
 
 ---
 
@@ -278,7 +279,7 @@ CREATE INDEX IF NOT EXISTS idx_artifact_archives_artifact_id
 
 #### `migrations/002_testing_feedback_loop.sql`
 
-동일 `fingerprint` 재발 시 `test_issues`에 UPSERT를 수행하여 `occurrence_count`를 증가시키고 `affected_csps`를 중복 없이 병합하며 최신 통합 6W `issue_markdown`을 갱신합니다. 개별 발생 이력은 `test_case_issues`로 보존합니다.
+동일 `fingerprint` 재발 시 `test_issues`에 UPSERT를 수행하여 `occurrence_count`를 증가시키고 `affected_csps`를 중복 없이 병합하며 최신 통합 5W1H `issue_markdown`을 갱신합니다. 개별 발생 이력은 `test_case_issues`로 보존합니다.
 
 ```sql
 CREATE TABLE IF NOT EXISTS test_runs (
@@ -388,7 +389,7 @@ ORDER BY depth, id;
 
 ---
 
-## 5. 테스트 다양성 엔진, 동일 Depth `test-config.yaml` 및 6W 이슈 템플릿
+## 5. 테스트 다양성 엔진, 동일 Depth `test-config.yaml` 및 5W1H 이슈 템플릿
 
 ### 5.1 다양성 축 및 안전 가드레일 (`cmd/test-cli/internal/diversity`)
 
@@ -457,14 +458,14 @@ diversity:
     dataDiskCount: { min: 0, max: 2 }
     dataDiskGb: { min: 10, max: 50 }
 
-# 5. 결과 및 순수 6W 이슈 초안 출력
+# 5. 결과 및 순수 5W1H 이슈 초안 출력
 report:
   outputDir: testresult
-  generateIssueDrafts: true # 순수 6W Markdown 파일만 생성 (수동 검토 후 등록)
+  generateIssueDrafts: true # 순수 5W1H Markdown 파일만 생성 (수동 검토 후 등록)
   saveToBeetleDb: false # true 시 QA 실행/이슈를 CM-Beetle PostgreSQL에 적재
 ```
 
-### 5.3 서브시스템 귀책 분류 및 6W Markdown 이슈 초안 템플릿
+### 5.3 서브시스템 귀책 분류 및 5W1H Markdown 이슈 초안 템플릿
 
 - **귀책 분류 규칙 (`classifier.go`)**:
   1. `GET /beetle/request/{reqId}`의 `SubRequests` 중 실패 지점(HTTP status, targetPath) 확인
@@ -476,7 +477,7 @@ report:
      - `env-transient`: 타임아웃, 429 Rate Limit, 회로차단기 일시 차단
   3. `Fingerprint = sha256(subsystem + normalizedEndpoint + statusCode + normalizedErrorCore)`로 동일 버그 병합
 
-- **6W 이슈 초안 템플릿 (`issues/<fingerprint>.md`)**:
+- **5W1H 이슈 초안 템플릿 (`issues/<fingerprint>.md`)**:
 
 ```markdown
 # [Draft][cb-tumblebug] <1줄 증상 요약>
@@ -484,7 +485,7 @@ report:
 - **Fingerprint**: `sha256:9f8a...` | **Category**: `code-bug` | **Status**: `draft`
 - **Occurrences**: 3 cases across 2 CSPs (`aws`, `gcp`)
 
-## 6W Summary
+## 5W1H Summary
 
 - **Who (Subsystem)**: `cb-tumblebug` (`v0.14.0`) via `cm-beetle` (`v0.6.7`)
 - **What (Symptom)**: HTTP `500` on `POST /beetle/migration/infra` during DataDisk attachment check
@@ -532,7 +533,7 @@ report:
 2. `pkg/core/common/request_manager.go` & `pkg/api/rest/middlewares/`: 요청 추적 저장소 백엔드를 PostgreSQL(`api_requests`)로 전환(요청 추적 기록 실패 시 본 API 응답 격리 정책 포함) 및 7일 TTL 배치 정리 연결.
 3. `./db/beetle.db` 및 `pkg/lkvstore` 의존성 점진적 제거로 CM-Beetle 상태 저장소를 PostgreSQL 단일화.
 
-### Milestone 2: 다양성 테스트 엔진 + `varifier` (`make varify`) + 6W 이슈 초안
+### Milestone 2: 다양성 테스트 엔진 + `varifier` (`make varify`) + 5W1H 이슈 초안
 
 1. `cmd/test-cli/internal/diversity/`:
    - 동일 Depth 설정 구조체 및 `Validate()` (`Bounds` 검증, `pollIntervalSeconds >= 10s`)
@@ -549,7 +550,7 @@ report:
 
 ### Future Roadmap (후속 단계)
 
-- **Beetle UX Lab UI**: 안정화된 `test_runs` / `test_issues` API를 연결하여 6W 이슈 카드, 트리아지 상태 변경(`PATCH /beetle/testing/issues/{fingerprint}`), `Copy Markdown`, `Copy Replay Command` 버튼 제공.
+- **Beetle UX Lab UI**: 안정화된 `test_runs` / `test_issues` API를 연결하여 5W1H 이슈 카드, 트리아지 상태 변경(`PATCH /beetle/testing/issues/{fingerprint}`), `Copy Markdown`, `Copy Replay Command` 버튼 제공.
 - **AI Agent 연계**: `pgvector` 유사 이슈 검색, 주기적 CSP 스펙/존 스냅샷 Diff, 저토큰 테스트 이력 조회 인터페이스, `--replay` 검증 기반 Draft PR 제출 루프 구축.
 
 ---
@@ -564,5 +565,5 @@ report:
   - `go test -race ./pkg/core/common/... ./pkg/api/rest/middlewares/...` (`api_requests` 상태 분리 갱신 및 7일 TTL 정리 검증)
 - **Milestone 2 테스트**:
   - `go test -race ./cmd/test-cli/internal/diversity/... ./cmd/test-cli/varifier/...` (동일 `seed` 재현성, `Bounds` 및 예산 상한 초과 차단, 4종 귀책 분류 및 Fingerprint 병합)
-  - 8개 CSP 대상 `make varify EXTRA_ARGS="-tier dry-run"` 파일럿 실행 -> `run-summary.md` 및 `issues/*.md` 6W 품질 점검
+  - 8개 CSP 대상 `make varify EXTRA_ARGS="-tier dry-run"` 파일럿 실행 -> `run-summary.md` 및 `issues/*.md` 5W1H 품질 점검
   - 단일 CSP 소규모 `make varify EXTRA_ARGS="-tier live"` 파일럿 실행 -> `orphans == 0` 및 `--replay` 재현 확인
