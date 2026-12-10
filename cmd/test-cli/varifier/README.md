@@ -8,7 +8,7 @@
 
 **Vary** *(Inject Diversity)* → **Verify** *(Run Tests)* → **Triage** *(Surface & Track Issues)* → **Harden** *(Improve System)*
 
-- **Vary**: Generates bounded `Vertical`, `Horizontal`, and `Random` test variations from a deterministic seed.
+- **Vary**: Generates fixed baseline (`Fixed`) and bounded variable (`Vertical`, `Horizontal`, `Random`) test scenarios from a deterministic seed.
 - **Verify**: Executes dry-run (`$0`) or budget-capped live migration pipelines with guaranteed 2-stage cleanup.
 - **Triage**: Collects `SubRequest` evidence (`X-Request-Id`), attributes failures by subsystem (`cm-beetle`, `cb-tumblebug`, `cb-spider`, `csp-constraint`, `env-transient`), and outputs deduplicated 5W1H Markdown issue drafts (`issues/<fingerprint>.md`).
 - **Harden**: Reproduces failures deterministically via a single `-replay` command and tracks runs/issues in CM-Beetle PostgreSQL.
@@ -21,6 +21,12 @@ make varify
 
 # Free dry-run with Beetle PostgreSQL persistence
 make varify EXTRA_ARGS="-tier dry-run -save-db"
+
+# Fixed regression test only (using scenarios.baseRequestFile)
+make varify EXTRA_ARGS="-modes fixed"
+
+# Combine fixed baseline + variable scenarios in one run
+make varify EXTRA_ARGS="-modes fixed,vertical,horizontal,random"
 
 # Deterministic 1-line replay from a 5W1H issue draft
 make varify EXTRA_ARGS="-seed 20261209 -replay run-20261209-141000/case-004"

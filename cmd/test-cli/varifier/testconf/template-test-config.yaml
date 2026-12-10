@@ -1,10 +1,9 @@
-# 1. CM-Beetle connection and base fixture
+# 1. CM-Beetle and CB-Tumblebug connectivity
 beetle:
   endpoint: http://localhost:8056
-  tumblebugEndpoint: http://localhost:1323 # used when diversity.autoDiscoverRegions is true
+  tumblebugEndpoint: http://localhost:1323 # used when scenarios.autoDiscoverRegions is true
   namespaceId: mig01
   authConfigFile: testconf/auth-config.json
-  baseRequestFile: testconf/recommendation-request.json
 
 # 2. Execution control (tier, parallelism, polling protection, budget/orphan guardrails)
 execution:
@@ -27,24 +26,24 @@ targets:
   - csp: aws
     regions: [ap-northeast-2, us-east-1]
     zones: []
-    execute: true
+    enabled: true
   - csp: azure
     regions: [koreasouth, koreacentral]
     zones: []
-    execute: true
+    enabled: true
   - csp: gcp
     regions: [asia-northeast3]
     zones: []
-    execute: false
+    enabled: false
 
-# 4. Diversity mutation rules and hard bounds
-diversity:
-  enabled: true
-  modes: [vertical, horizontal, random]
+# 4. Fixed and variable test scenarios
+scenarios:
+  modes: [fixed, vertical, horizontal, random] # fixed | vertical (depth) | horizontal (breadth) | random (mixed)
+  baseRequestFile: testconf/recommendation-request.json
   autoDiscoverRegions: false # dry-run only: true expands regions registered in Tumblebug
   seed: 20261209             # deterministic seed for 1-line -replay
   randomCases: 10
-  bounds:
+  ranges:
     nodes:         { min: 1, max: 3 }
     vcpu:          { min: 1, max: 8 }
     memoryGb:      { min: 2, max: 16 }

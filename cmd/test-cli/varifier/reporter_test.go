@@ -61,15 +61,14 @@ func TestVarifier_EndToEndMockServer(t *testing.T) {
 			},
 		},
 		Targets: []diversity.TargetConfig{
-			{CSP: "aws", Regions: []string{"ap-northeast-2"}, Execute: true},
-			{CSP: "azure", Regions: []string{"koreasouth"}, Execute: true},
+			{CSP: "aws", Regions: []string{"ap-northeast-2"}, Enabled: true},
+			{CSP: "azure", Regions: []string{"koreasouth"}, Enabled: true},
 		},
-		Diversity: diversity.DiversityConfig{
-			Enabled:     true,
+		Scenarios: diversity.ScenariosConfig{
 			Modes:       []string{diversity.ModeVertical, diversity.ModeRandom},
 			Seed:        20261209,
 			RandomCases: 2,
-			Bounds: diversity.BoundsConfig{
+			Ranges: diversity.RangesConfig{
 				Nodes:         diversity.RangeBound{Min: 1, Max: 2},
 				VCPU:          diversity.RangeBound{Min: 1, Max: 4},
 				MemoryGB:      diversity.RangeBound{Min: 2, Max: 8},
@@ -101,8 +100,8 @@ func TestVarifier_EndToEndMockServer(t *testing.T) {
 		SchemaVersion: "v1",
 		RunID:         runID,
 		Tier:          cfg.Execution.Tier,
-		Seed:          cfg.Diversity.Seed,
-		Modes:         cfg.Diversity.Modes,
+		Seed:          cfg.Scenarios.Seed,
+		Modes:         cfg.Scenarios.Modes,
 		StartedAt:     time.Now().UTC(),
 		FinishedAt:    time.Now().UTC(),
 		Config:        cfg,

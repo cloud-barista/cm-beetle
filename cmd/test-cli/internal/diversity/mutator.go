@@ -49,10 +49,11 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 		return nil, fmt.Errorf("no active csp/region targets to execute")
 	}
 
-	rng := rand.New(rand.NewSource(cfg.Diversity.Seed))
+	rng := rand.New(rand.NewSource(cfg.Scenarios.Seed))
 	maxCases := cfg.Execution.Budget.MaxTotalCases
 	cases := make([]GeneratedCase, 0, min(maxCases, 32))
 	caseNum := 0
+	modesCSV := strings.Join(normalizedModes(cfg.Scenarios.Modes), ",")
 
 	appendCase := func(t targetPoint, axis, pipeline string, nodes, vcpu, memGB, rootGB, dataDiskCnt, dataDiskGB int, withNLB, withGPU, withK8s bool) bool {
 		if len(cases) >= maxCases {
@@ -83,58 +84,56 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 			Zone:          t.zone,
 			Axis:          axis,
 			Pipeline:      pipeline,
-			Seed:          cfg.Diversity.Seed,
+			Seed:          cfg.Scenarios.Seed,
 			NodeCount:     nodes,
 			TotalVCPU:     totalVCPU,
-			ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/varifier -config testconf/test-config.yaml -seed %d -replay %s/%s", cfg.Diversity.Seed, runID, caseID),
+			ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/varifier -config testconf/test-config.yaml -modes %s -seed %d -replay %s/%s", modesCSV, cfg.Scenarios.Seed, runID, caseID),
 			Infra:         infra,
 		})
 		return len(cases) < maxCases
 	}
 
-	if !cfg.Diversity.Enabled {
-		if strings.TrimSpace(cfg.Beetle.BaseRequestFile) != "" {
-			baseInfra, err := loadBaseInfraFixture(cfg.Beetle.BaseRequestFile)
+	modes := makeModeSet(cfg.Scenarios.Modes)
+	b := cfg.Scenarios.Ranges
+
+	// 0. Fixed axis: execute unmutated baseRequestFile fixture or minimal range baseline.
+	if modes[ModeFixed] {
+		if strings.TrimSpace(cfg.Scenarios.BaseRequestFile) != "" {
+			baseInfra, err := loadBaseInfraFixture(cfg.Scenarios.BaseRequestFile)
 			if err != nil {
 				return nil, err
 			}
+			pipeline := detectFixturePipeline(baseInfra)
+			vcpuSum := sumFixtureVCPU(baseInfra)
 			for _, t := range activeTargets {
 				if len(cases) >= maxCases {
-					break
+					return cases, nil
 				}
 				caseNum++
 				caseID := fmt.Sprintf("case-%03d", caseNum)
-				pipeline := detectFixturePipeline(baseInfra)
-				vcpuSum := sumFixtureVCPU(baseInfra)
 				cases = append(cases, GeneratedCase{
 					CaseID:        caseID,
 					RunID:         runID,
 					CSP:           t.csp,
 					Region:        t.region,
 					Zone:          t.zone,
-					Axis:          "baseline",
+					Axis:          ModeFixed,
 					Pipeline:      pipeline,
-					Seed:          cfg.Diversity.Seed,
+					Seed:          cfg.Scenarios.Seed,
 					NodeCount:     len(baseInfra.Nodes),
 					TotalVCPU:     vcpuSum,
-					ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/varifier -config testconf/test-config.yaml -seed %d -replay %s/%s", cfg.Diversity.Seed, runID, caseID),
+					ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/varifier -config testconf/test-config.yaml -modes %s -seed %d -replay %s/%s", modesCSV, cfg.Scenarios.Seed, runID, caseID),
 					Infra:         baseInfra,
 				})
 			}
-			return cases, nil
-		}
-
-		b := cfg.Diversity.Bounds
-		for _, t := range activeTargets {
-			if !appendCase(t, "baseline", PipelineInfra, b.Nodes.Min, b.VCPU.Min, b.MemoryGB.Min, b.RootDiskGB.Min, b.DataDiskCount.Min, b.DataDiskGB.Min, false, false, false) {
-				break
+		} else {
+			for _, t := range activeTargets {
+				if !appendCase(t, ModeFixed, PipelineInfra, b.Nodes.Min, b.VCPU.Min, b.MemoryGB.Min, b.RootDiskGB.Min, b.DataDiskCount.Min, b.DataDiskGB.Min, false, false, false) {
+					return cases, nil
+				}
 			}
 		}
-		return cases, nil
 	}
-
-	modes := makeModeSet(cfg.Diversity.Modes)
-	b := cfg.Diversity.Bounds
 
 	// 1. Vertical axis: scale specs down/mid/up and vary DataDisk, NLB, GPU, and K8s profiles.
 	if modes[ModeVertical] {
@@ -183,7 +182,7 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 
 	// 3. Random axis: seeded bounded combinations across active targets.
 	if modes[ModeRandom] {
-		count := cfg.Diversity.RandomCases
+		count := cfg.Scenarios.RandomCases
 		if count <= 0 {
 			count = 5
 		}
@@ -227,7 +226,7 @@ func FindReplayCase(runID, caseID string, cfg Config, discoveredTargets []Target
 			return c, nil
 		}
 	}
-	return GeneratedCase{}, fmt.Errorf("replay case '%s' not found under seed %d", caseID, cfg.Diversity.Seed)
+	return GeneratedCase{}, fmt.Errorf("replay case '%s' not found under seed %d", caseID, cfg.Scenarios.Seed)
 }
 
 type targetPoint struct {
@@ -239,7 +238,7 @@ type targetPoint struct {
 func expandTargets(targets []TargetConfig) []targetPoint {
 	var out []targetPoint
 	for _, t := range targets {
-		if !t.Execute {
+		if !t.Enabled {
 			continue
 		}
 		csp := strings.ToLower(strings.TrimSpace(t.CSP))
@@ -267,6 +266,16 @@ func makeModeSet(modes []string) map[string]bool {
 	out := make(map[string]bool, len(modes))
 	for _, m := range modes {
 		out[strings.ToLower(strings.TrimSpace(m))] = true
+	}
+	return out
+}
+
+func normalizedModes(modes []string) []string {
+	out := make([]string, 0, len(modes))
+	for _, m := range modes {
+		if norm := strings.ToLower(strings.TrimSpace(m)); norm != "" {
+			out = append(out, norm)
+		}
 	}
 	return out
 }
