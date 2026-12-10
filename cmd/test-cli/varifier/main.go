@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	cfgPath := flag.String("config", "testconf/template-test-config.yaml", "path to varifier test-config.yaml")
+	cfgPath := flag.String("config", "testconf/template-test-config.yaml", "path to Varifier test-config.yaml")
 	tierFlag := flag.String("tier", "", "override execution tier (dry-run or live)")
 	seedFlag := flag.Int64("seed", 0, "override deterministic diversity seed")
 	replayFlag := flag.String("replay", "", "replay a specific <runId>/<caseId> case deterministically")
@@ -20,7 +20,14 @@ func main() {
 	maxCasesFlag := flag.Int("max-cases", 0, "override execution.budget.maxTotalCases")
 	saveDBFlag := flag.Bool("save-db", false, "persist run, cases, and 5W1H issues to Beetle PostgreSQL API")
 	beetleVersionFlag := flag.String("beetle-version", "", "override CM-Beetle version recorded in run and 5W1H drafts")
+	verifyIssueFlag := flag.String("verify-issue", "", "re-run failing cases for an issue fingerprint and mark resolved if all pass")
+	diffWithFlag := flag.String("diff-with", "", "compare current run results against a previous runId and write run-diff.md")
 	flag.Parse()
+
+	if strings.TrimSpace(*replayFlag) != "" && strings.TrimSpace(*verifyIssueFlag) != "" {
+		fmt.Fprintln(os.Stderr, "Flags -replay and -verify-issue cannot be used together")
+		os.Exit(1)
+	}
 
 	cfg, err := diversity.LoadConfig(*cfgPath)
 	if err != nil {
@@ -67,7 +74,18 @@ func main() {
 
 	runID := fmt.Sprintf("run-%s", time.Now().UTC().Format("20060102-150405"))
 	var cases []diversity.GeneratedCase
-	if strings.TrimSpace(*replayFlag) != "" {
+	verifyFP := strings.TrimSpace(*verifyIssueFlag)
+	switch {
+	case verifyFP != "":
+		runID = fmt.Sprintf("verify-%s", time.Now().UTC().Format("20060102-150405"))
+		detail, verifyCases, err := BuildVerifyIssueCases(ctx, client, verifyFP, cfg, discovered)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Verify-issue error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("Verifying issue %s (%s) across %d linked case(s)\n", detail.Issue.Fingerprint, detail.Issue.TriageStatus, len(verifyCases))
+		cases = verifyCases
+	case strings.TrimSpace(*replayFlag) != "":
 		parts := strings.SplitN(strings.TrimSpace(*replayFlag), "/", 2)
 		if len(parts) != 2 {
 			fmt.Fprintf(os.Stderr, "Invalid -replay format '%s': expected <runId>/<caseId>\n", *replayFlag)
@@ -80,7 +98,7 @@ func main() {
 			os.Exit(1)
 		}
 		cases = []diversity.GeneratedCase{c}
-	} else {
+	default:
 		cases, err = diversity.GenerateCases(runID, cfg, discovered)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Case generation error: %v\n", err)
@@ -93,7 +111,7 @@ func main() {
 	if beetleVersion == "" {
 		beetleVersion = client.FetchBeetleVersion(ctx)
 	}
-	fmt.Printf("Starting varifier %s (tier=%s, seed=%d, cases=%d)\n", runID, cfg.Execution.Tier, cfg.Diversity.Seed, len(cases))
+	fmt.Printf("Starting Varifier %s (tier=%s, seed=%d, cases=%d)\n", runID, cfg.Execution.Tier, cfg.Diversity.Seed, len(cases))
 	results := RunSuite(ctx, cfg, client, cases)
 	finishedAt := time.Now().UTC()
 
@@ -130,5 +148,34 @@ func main() {
 			os.Exit(1)
 		}
 		fmt.Printf("Recorded run %s in Beetle PostgreSQL (cases=%d, issues=%d)\n", resp.RunId, resp.CasesStored, resp.IssuesUpserted)
+	}
+
+	if prevRunID := strings.TrimSpace(*diffWithFlag); prevRunID != "" {
+		baseline, err := LoadBaselineCases(ctx, client, outDir, prevRunID)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Run diff error: %v\n", err)
+			os.Exit(1)
+		}
+		diff := ComputeRunDiff(prevRunID, runID, baseline, results)
+		diffPath, err := WriteRunDiffReport(runDir, diff)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Run diff report error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("Saved run diff report to %s (newFailures=%d, fixed=%d, persistent=%d, orphanDelta=%+d)\n",
+			diffPath, len(diff.NewFailures), len(diff.FixedCases), len(diff.PersistentFailures), diff.OrphanDelta)
+	}
+
+	if verifyFP != "" {
+		resolved, err := FinalizeVerifyIssue(ctx, client, verifyFP, runID, beetleVersion, results)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Failed to finalize issue '%s': %v\n", verifyFP, err)
+			os.Exit(1)
+		}
+		if resolved {
+			fmt.Printf("Issue %s passed all %d verification case(s) and is now resolved\n", verifyFP, len(results))
+		} else {
+			fmt.Printf("Issue %s still has failing or orphan cases and remains open\n", verifyFP)
+		}
 	}
 }
