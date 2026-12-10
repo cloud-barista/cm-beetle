@@ -4,7 +4,7 @@ import React from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore } from '../../store/migrationStore';
 import { useGlobalJobPolling } from '../../hooks/useGlobalJobPolling';
-import { Database, Cpu, Compass, HardDrive, Sun, Moon, Maximize2, Sliders, Server, Key } from 'lucide-react';
+import { Database, Cpu, Compass, HardDrive, Sun, Moon, Maximize2, Sliders, Server, Key, FlaskConical } from 'lucide-react';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -41,6 +41,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const dashboardNavItems = [
     { id: 'overview', label: 'Overview', icon: Server, desc: 'Multi-cloud topology & resource overview' },
     { id: 'credential', label: 'Credential', icon: Key, desc: 'Ephemeral session credentials (not stored)', badge: 'Volatile' },
+    { id: 'testing', label: 'Varifier & Issues', icon: FlaskConical, desc: 'Diversity test runs & 5W1H issue triage' },
   ] as const;
 
   const migrationNavItems = [
@@ -120,13 +121,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         <div className="mx-auto px-6 py-3 flex flex-wrap items-stretch gap-4" style={{ width: `${layoutWidth}px`, maxWidth: '100%' }}>
           
           {/* Group 1: Dashboard (Left Side) */}
-          <div className="flex-[2] min-w-[500px] border border-border-main rounded-2xl p-3 bg-bg-main/30 flex flex-col justify-between">
+          <div className="flex-[3] min-w-[600px] border border-border-main rounded-2xl p-3 bg-bg-main/30 flex flex-col justify-between">
             <div className="flex items-center mb-2 px-1">
               <span className="px-3 py-1 text-xs font-extrabold text-teal-600 dark:text-teal-400 bg-teal-500/10 border border-teal-500/20 rounded-md font-mono">
                 Dashboard
               </span>
             </div>
-            <nav className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <nav className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {dashboardNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = isTabActive(item.id);
