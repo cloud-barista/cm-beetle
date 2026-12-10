@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-brand-emerald: #10b981;
@@ -79,6 +80,11 @@ select,
 input,
 textarea {
   border: 1px solid var(--border-input);
+}
+
+select option {
+  background-color: var(--bg-input);
+  color: var(--text-main);
 }
 
 /* Glassmorphism panel styling helper using variable variables */

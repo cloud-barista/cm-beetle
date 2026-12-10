@@ -36,7 +36,6 @@ CM-Beetle에 도입된 **Artifact / DAG Lineage / Varifier / 이슈 리포트 / 
    - 세부 변이 축(`osPreset`, 다중 서브넷/보안그룹, `autoDiscoverRegions`의 존(Zone) 자동 확장)
    - 실환경 파일럿 검증 (8개 CSP 대상 `dry-run` + 단일 CSP 소규모 `live`)
 3. **Milestone 3 및 Future Roadmap (미착수)**:
-   - SeaweedFS 로컬 S3 테스트베드(`deployments/docker-compose/docker-compose.seaweedfs.yaml`) 및 S3 마이그레이션 메타데이터 Gap 실증
    - 기존 `cmd/test-cli/` 중 `varifier`로 대체 가능한 구 테스트 CLI의 deprecated/archive 정리
    - `PATCH /beetle/testing/issues/{fingerprint}` 및 Beetle UX Lab UI 통합
    - AI Agent 연계 (`pgvector` 유사 이슈 검색, CSP 스펙/존 스냅샷 Diff, `--replay` 검증 기반 Draft PR 루프)
@@ -143,7 +142,7 @@ CM-Beetle에 도입된 **Artifact / DAG Lineage / Varifier / 이슈 리포트 / 
    - [`ui/src/api/client.ts`](../../ui/src/api/client.ts)의 `getArtifactLineage`를 `nodes`/`edges` 기반 DAG 그래프 뷰로 확장.
    - **Varifier Testing & 5W1H Issue Triage** 화면 신설: Run 목록/상세, 5W1H 이슈 카드(서브시스템/CSP/발생횟수 필터), `Copy Replay Command`, `Copy 5W1H Markdown`, Triage 상태/이슈 URL 저장 UI 제공.
 5. **기존 계획 Milestone 3 선택 트랙 (Optional)**:
-   - `deployments/docker-compose/docker-compose.seaweedfs.yaml` (Apache 2.0) 기반 로컬 S3 테스트베드 구축 및 구 `cmd/test-cli/` 정리.
+   - 기존 `cmd/test-cli/` 중 `varifier`로 대체 가능한 구 테스트 CLI 정리.
 
 ---
 

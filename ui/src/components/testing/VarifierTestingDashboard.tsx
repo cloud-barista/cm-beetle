@@ -256,7 +256,7 @@ export const VarifierTestingDashboard: React.FC = () => {
               className={`px-3.5 py-1.5 rounded-lg text-sm font-extrabold transition cursor-pointer ${
                 view === 'issues'
                   ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-text-muted hover:text-text-main'
+                  : 'text-text-main/80 hover:text-text-main'
               }`}
             >
               5W1H Issue Triage ({visibleIssues.length})
@@ -267,7 +267,7 @@ export const VarifierTestingDashboard: React.FC = () => {
               className={`px-3.5 py-1.5 rounded-lg text-sm font-extrabold transition cursor-pointer ${
                 view === 'runs'
                   ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-text-muted hover:text-text-main'
+                  : 'text-text-main/80 hover:text-text-main'
               }`}
             >
               Varifier Runs ({runs.length})
@@ -328,7 +328,7 @@ export const VarifierTestingDashboard: React.FC = () => {
               <select
                 value={subsystemFilter}
                 onChange={(e) => setSubsystemFilter(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-slate-800 dark:text-text-main"
+                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
               >
                 <option value="">All Subsystems</option>
                 {SUBSYSTEM_OPTIONS.filter(Boolean).map((sub) => (
@@ -344,7 +344,7 @@ export const VarifierTestingDashboard: React.FC = () => {
               <select
                 value={triageFilter}
                 onChange={(e) => setTriageFilter(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-slate-800 dark:text-text-main"
+                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
               >
                 <option value="">All Statuses</option>
                 {TRIAGE_STATUS_OPTIONS.map((st) => (
@@ -362,7 +362,7 @@ export const VarifierTestingDashboard: React.FC = () => {
                 placeholder="e.g. aws, azure, gcp"
                 value={cspFilter}
                 onChange={(e) => setCspFilter(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-slate-800 dark:text-text-main"
+                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
               />
             </label>
 
@@ -373,7 +373,7 @@ export const VarifierTestingDashboard: React.FC = () => {
                 min={1}
                 value={minOccurrences}
                 onChange={(e) => setMinOccurrences(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-slate-800 dark:text-text-main"
+                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
               />
             </label>
           </div>
@@ -472,7 +472,7 @@ export const VarifierTestingDashboard: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleCopy('replay', sampleReplayCmd)}
-                          className="px-3 py-1.5 rounded-xl border border-border-input bg-bg-input hover:border-emerald-500/50 text-sm font-extrabold text-slate-800 dark:text-text-main flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl border border-border-input bg-bg-input hover:border-emerald-500/50 text-sm font-extrabold text-text-main flex items-center gap-1.5 cursor-pointer"
                         >
                           {copiedKey === 'replay' ? (
                             <ClipboardCheck className="w-4 h-4 text-emerald-500" />
@@ -501,7 +501,7 @@ export const VarifierTestingDashboard: React.FC = () => {
                         <select
                           value={formStatus}
                           onChange={(e) => setFormStatus(e.target.value as TriageStatus)}
-                          className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-slate-800 dark:text-text-main"
+                          className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
                         >
                           {TRIAGE_STATUS_OPTIONS.map((st) => (
                             <option key={st} value={st}>
@@ -518,7 +518,7 @@ export const VarifierTestingDashboard: React.FC = () => {
                           placeholder="https://github.com/..."
                           value={formIssueUrl}
                           onChange={(e) => setFormIssueUrl(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-slate-800 dark:text-text-main"
+                          className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
                         />
                       </label>
 
@@ -529,7 +529,7 @@ export const VarifierTestingDashboard: React.FC = () => {
                           placeholder="e.g. v0.6.8"
                           value={formResolvedVersion}
                           onChange={(e) => setFormResolvedVersion(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-slate-800 dark:text-text-main"
+                          className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
                         />
                       </label>
                     </div>
@@ -541,7 +541,7 @@ export const VarifierTestingDashboard: React.FC = () => {
                         placeholder="Root cause notes, owner, or verification comments..."
                         value={formNote}
                         onChange={(e) => setFormNote(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-slate-800 dark:text-text-main"
+                        className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
                       />
                     </label>
 
@@ -563,7 +563,7 @@ export const VarifierTestingDashboard: React.FC = () => {
                   {/* 5W1H Markdown Preview */}
                   <div className="space-y-2">
                     <span className="text-sm font-normal text-text-muted block">5W1H Issue Draft</span>
-                    <pre className="p-4 rounded-xl bg-bg-input/70 border border-border-input text-sm font-mono text-slate-800 dark:text-text-main whitespace-pre-wrap overflow-x-auto max-h-[280px]">
+                    <pre className="p-4 rounded-xl bg-bg-input/70 border border-border-input text-sm font-mono text-text-main whitespace-pre-wrap overflow-x-auto max-h-[280px]">
                       {issueDetail.issue.issueMarkdown}
                     </pre>
                   </div>
@@ -634,7 +634,7 @@ export const VarifierTestingDashboard: React.FC = () => {
               <select
                 value={tierFilter}
                 onChange={(e) => setTierFilter(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-slate-800 dark:text-text-main"
+                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
               >
                 <option value="">All Tiers</option>
                 <option value="dry-run">dry-run</option>
@@ -647,7 +647,7 @@ export const VarifierTestingDashboard: React.FC = () => {
               <select
                 value={runStatusFilter}
                 onChange={(e) => setRunStatusFilter(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-slate-800 dark:text-text-main"
+                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
               >
                 <option value="">All Statuses</option>
                 <option value="completed">completed</option>
@@ -764,7 +764,7 @@ export const VarifierTestingDashboard: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleCopy('run-replay-' + tc.caseId, tc.replayCommand || '')}
-                              className="px-2.5 py-1 rounded-lg border border-border-input bg-bg-input text-xs font-extrabold text-slate-800 dark:text-text-main inline-flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg border border-border-input bg-bg-input text-xs font-extrabold text-text-main inline-flex items-center gap-1 cursor-pointer"
                             >
                               {copiedKey === 'run-replay-' + tc.caseId ? (
                                 <ClipboardCheck className="w-3.5 h-3.5 text-emerald-500" />

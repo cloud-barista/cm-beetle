@@ -462,8 +462,7 @@ func RecommendInfraWithNlbCandidates(ctx context.Context, desiredCsp, desiredReg
 		candidate.TargetOsImageList = candidateImageList
 		candidate.TargetNlbList = targetNlbList
 		candidate.TargetDataDiskList = candidateDataDiskList
-		alignCandidateSubnetsWithSpecZones(&candidate)
-		assignDisjointZoneSubnets(&candidate)
+		alignAndEnrichCandidateSubnets(ctx, &candidate)
 		applyCandidatePreflightChecks(ctx, &candidate, PreflightCheckCspProvisioning)
 
 		overallStatus, overallStatusDesc, summary := calculateCandidateMatchRateWithDetails(
