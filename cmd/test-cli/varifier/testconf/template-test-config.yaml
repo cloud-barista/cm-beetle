@@ -1,6 +1,7 @@
 # 1. CM-Beetle connection and base fixture
 beetle:
   endpoint: http://localhost:8056
+  tumblebugEndpoint: http://localhost:1323 # used when diversity.autoDiscoverRegions is true
   namespaceId: mig01
   authConfigFile: testconf/auth-config.json
   baseRequestFile: testconf/recommendation-request.json

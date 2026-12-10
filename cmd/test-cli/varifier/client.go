@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"sort"
 	"strings"
 	"time"
 
@@ -19,17 +20,22 @@ import (
 	"github.com/rs/xid"
 )
 
-// AuthConfig holds HTTP Basic Auth credentials for CM-Beetle.
+// AuthConfig holds HTTP Basic Auth credentials for CM-Beetle and optional CB-Tumblebug overrides.
 type AuthConfig struct {
-	BeetleAPIUsername string `json:"beetleApiUsername"`
-	BeetleAPIPassword string `json:"beetleApiPassword"`
+	BeetleAPIUsername    string `json:"beetleApiUsername"`
+	BeetleAPIPassword    string `json:"beetleApiPassword"`
+	TumblebugAPIUsername string `json:"tumblebugApiUsername,omitempty"`
+	TumblebugAPIPassword string `json:"tumblebugApiPassword,omitempty"`
 }
 
 // BeetleClient wraps HTTP communication with CM-Beetle APIs.
 type BeetleClient struct {
 	baseURL      string
+	tumblebugURL string
 	username     string
 	password     string
+	tbUsername   string
+	tbPassword   string
 	pollInterval time.Duration
 	httpClient   *http.Client
 }
@@ -50,13 +56,30 @@ func NewBeetleClient(endpoint, authFile string, pollIntervalSec int) (*BeetleCli
 			return nil, fmt.Errorf("failed to parse authConfigFile '%s': %w", authFile, err)
 		}
 	}
+	tbUser := auth.TumblebugAPIUsername
+	if strings.TrimSpace(tbUser) == "" {
+		tbUser = auth.BeetleAPIUsername
+	}
+	tbPass := auth.TumblebugAPIPassword
+	if strings.TrimSpace(tbPass) == "" {
+		tbPass = auth.BeetleAPIPassword
+	}
 	return &BeetleClient{
 		baseURL:      strings.TrimRight(endpoint, "/"),
 		username:     auth.BeetleAPIUsername,
 		password:     auth.BeetleAPIPassword,
+		tbUsername:   tbUser,
+		tbPassword:   tbPass,
 		pollInterval: interval,
 		httpClient:   &http.Client{Timeout: 15 * time.Minute},
 	}, nil
+}
+
+// SetTumblebugEndpoint configures the base CB-Tumblebug URL used by DiscoverDryRunTargets.
+func (c *BeetleClient) SetTumblebugEndpoint(endpoint string) {
+	trimmed := strings.TrimRight(strings.TrimSpace(endpoint), "/")
+	trimmed = strings.TrimSuffix(trimmed, "/tumblebug")
+	c.tumblebugURL = trimmed
 }
 
 // DoJSON sends a JSON HTTP request with an explicit X-Request-Id and returns status, body, and request ID.
@@ -223,59 +246,106 @@ func (c *BeetleClient) CreateArtifact(ctx context.Context, req artifact.CreateRe
 	return apiResp.Data.Id, nil
 }
 
-// DiscoverDryRunTargets optionally expands regions and zones for enabled CSPs in dry-run mode.
+// DiscoverDryRunTargets optionally expands regions and zones for enabled CSPs via CB-Tumblebug.
 func (c *BeetleClient) DiscoverDryRunTargets(ctx context.Context, baseTargets []diversity.TargetConfig) []diversity.TargetConfig {
-	status, body, _, err := c.DoJSON(ctx, http.MethodGet, "/tumblebug/region", nil)
-	if err != nil || status >= 400 {
+	if strings.TrimSpace(c.tumblebugURL) == "" {
+		fmt.Println("[discover warning] autoDiscoverRegions is enabled but beetle.tumblebugEndpoint is empty; keeping configured regions")
 		return baseTargets
-	}
-	var parsed struct {
-		Region []struct {
-			ProviderName string   `json:"ProviderName"`
-			RegionName   string   `json:"RegionName"`
-			Zones        []string `json:"Zones"`
-		} `json:"region"`
-	}
-	if err := json.Unmarshal(body, &parsed); err != nil || len(parsed.Region) == 0 {
-		return baseTargets
-	}
-
-	byCSP := make(map[string][]string)
-	zonesByCSP := make(map[string]map[string]struct{})
-	for _, r := range parsed.Region {
-		csp := strings.ToLower(strings.TrimSpace(r.ProviderName))
-		if csp == "" || r.RegionName == "" {
-			continue
-		}
-		byCSP[csp] = append(byCSP[csp], r.RegionName)
-		if zonesByCSP[csp] == nil {
-			zonesByCSP[csp] = make(map[string]struct{})
-		}
-		for _, z := range r.Zones {
-			if zClean := strings.TrimSpace(z); zClean != "" {
-				zonesByCSP[csp][zClean] = struct{}{}
-			}
-		}
 	}
 
 	out := make([]diversity.TargetConfig, len(baseTargets))
 	copy(out, baseTargets)
+
 	for i := range out {
 		if !out[i].Execute {
 			continue
 		}
 		csp := strings.ToLower(strings.TrimSpace(out[i].CSP))
-		if len(byCSP[csp]) > 0 {
-			out[i].Regions = byCSP[csp]
+		if csp == "" {
+			continue
 		}
-		if len(out[i].Zones) == 0 && len(zonesByCSP[csp]) > 0 {
-			for z := range zonesByCSP[csp] {
-				out[i].Zones = append(out[i].Zones, z)
-				if len(out[i].Zones) >= 2 {
-					break
-				}
+
+		regions, zones, err := c.fetchProviderRegions(ctx, csp)
+		if err != nil {
+			fmt.Printf("[discover warning] failed to discover regions for csp=%s: %v\n", csp, err)
+			continue
+		}
+		if len(regions) > 0 {
+			out[i].Regions = regions
+		}
+		if len(out[i].Zones) == 0 && len(zones) > 0 {
+			limit := 2
+			if len(zones) < limit {
+				limit = len(zones)
 			}
+			out[i].Zones = zones[:limit]
 		}
 	}
 	return out
+}
+
+func (c *BeetleClient) fetchProviderRegions(ctx context.Context, csp string) ([]string, []string, error) {
+	reqURL := fmt.Sprintf("%s/tumblebug/provider/%s/region", c.tumblebugURL, url.PathEscape(csp))
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	if c.tbUsername != "" {
+		req.SetBasicAuth(c.tbUsername, c.tbPassword)
+	}
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, nil, err
+	}
+	body, readErr := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if readErr != nil {
+		return nil, nil, readErr
+	}
+	if resp.StatusCode >= 400 {
+		return nil, nil, fmt.Errorf("HTTP %d from %s", resp.StatusCode, reqURL)
+	}
+
+	var parsed struct {
+		Regions []struct {
+			RegionID   string   `json:"regionId"`
+			RegionName string   `json:"regionName"`
+			Zones      []string `json:"zones"`
+		} `json:"regions"`
+	}
+	if err := json.Unmarshal(body, &parsed); err != nil {
+		return nil, nil, err
+	}
+
+	regionSet := make(map[string]struct{})
+	zoneSet := make(map[string]struct{})
+	for _, r := range parsed.Regions {
+		name := strings.TrimSpace(r.RegionName)
+		if name == "" {
+			name = strings.TrimSpace(r.RegionID)
+		}
+		if name != "" {
+			regionSet[name] = struct{}{}
+		}
+		for _, z := range r.Zones {
+			if zClean := strings.TrimSpace(z); zClean != "" {
+				zoneSet[zClean] = struct{}{}
+			}
+		}
+	}
+
+	regions := make([]string, 0, len(regionSet))
+	for r := range regionSet {
+		regions = append(regions, r)
+	}
+	sort.Strings(regions)
+
+	zones := make([]string, 0, len(zoneSet))
+	for z := range zoneSet {
+		zones = append(zones, z)
+	}
+	sort.Strings(zones)
+	return regions, zones, nil
 }
