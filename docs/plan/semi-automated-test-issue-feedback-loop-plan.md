@@ -79,14 +79,13 @@ flowchart LR
   - 무거운 ORM(GORM) 대신 `jackc/pgx/v5` + 임베디드 SQL 마이그레이션(`migrations/001_init_artifacts.sql`, `002_testing_feedback_loop.sql`, `003_api_requests.sql`)을 사용합니다.
   - `JSONB` 연산(`payload->>'csp'`), `GIN` 인덱스, `WITH RECURSIVE` 계보 쿼리를 우회 없이 직관적으로 제어하고, PR 리뷰에서 DDL 변경을 100% 투명하게 검토할 수 있습니다(`Clear > Clever`).
 
-### ADR-2: MinIO 서버(AGPLv3) 배제 및 선택적 로컬 S3 테스트베드 (`SeaweedFS`, Apache 2.0)
+### ADR-2: MinIO 서버(AGPLv3) 배제 및 PostgreSQL 단일 저장소 유지
 
 - **라이선스 검토 결과**:
   - `github.com/minio/minio-go/v7` 클라이언트 SDK(현재 `go.mod` 및 `transx/go.mod` 포함)는 **Apache License 2.0**이므로 라이선스 충돌이 없습니다.
   - 반면 `minio/minio` 서버는 **AGPLv3**이며 커뮤니티 에디션 기능 축소 및 유지보수 모드 전환으로 인해 Cloud-Barista 배포 구성에서 배제합니다.
-- **대체 및 포지셔닝**:
-  - 로컬 S3 서버가 필요한 경우 **Apache 2.0 라이선스의 `SeaweedFS`**(Go 작성, Haystack $O(1)$ 소형 파일 구조)를 채택합니다.
-  - 단, SeaweedFS는 Artifact 주 저장소로 억지 도입하지 않고, (1) 향후 대용량 불변 Blob(압축 아카이브/원시 로그) 오프로드 옵션 및 (2) **로컬 S3 서버/데이터 마이그레이션 실증 테스트베드**(`deployments/docker-compose/docker-compose.seaweedfs.yaml`, 선택 프로필)로만 활용합니다.
+- **범위 결정**:
+  - Artifact, DAG 계보, `api_requests`, Varifier 테스트/이슈 저장소는 모두 PostgreSQL 단일 저장소로 운영하며, 별도의 로컬 S3 서버 테스트베드(`SeaweedFS` 등) 도입은 본 계획 범위에서 제외합니다.
 
 ### ADR-3: 중복 제거된 5W1H 이슈 초안 + 사람 검토 후 등록 + 순수 5W1H Markdown 출력
 
@@ -500,17 +499,9 @@ report:
 
 ---
 
-## 6. 선택 트랙: 로컬 SeaweedFS 기반 온프레미스 S3 마이그레이션 메타데이터 실증
+## 6. (제외됨) 로컬 S3 테스트베드 트랙
 
-본 트랙은 Artifact 주 저장소와 무관한 **독립 선택 프로필**입니다. Apache 2.0 라이선스인 `SeaweedFS`를 로컬에 띄워 [`pkg/api/rest/controller/test_client_helper.go`](../../pkg/api/rest/controller/test_client_helper.go)와 [`transx/s3-minio.go`](../../transx/s3-minio.go)(`minio-go/v7`, Apache 2.0)로 S3 마이그레이션 누락 메타데이터를 실증 검증합니다.
-
-| 계층             | 마이그레이션 필수 메타데이터                                          | 수집 수단                   | 현재 Beetle / `transx` 상태                             | 실무 주의사항 및 Gap                                         |
-| :--------------- | :-------------------------------------------------------------------- | :-------------------------- | :------------------------------------------------------ | :----------------------------------------------------------- |
-| **Bucket 기본**  | 버킷명, 리전, Versioning, Encryption, Policy, Tagging, CORS           | 표준 S3 API (`minio-go/v7`) | **조회 구현됨** (`test_client_helper.go`)               | 클라우드 전역 버킷명 유일성 충돌 시 리네임 매핑 필요         |
-| **Bucket 확장**  | Lifecycle(ILM 만료/티어링), Object Lock(WORM), Event Notification     | 표준 S3 API (`minio-go/v7`) | **미지원 (Gap)**                                        | Object Lock은 타깃 버킷 생성 시점에만 활성화 가능            |
-| **Object 레벨**  | Key, 크기, Content-Type, Custom Metadata(`x-amz-meta-*`), Object Tags | 표준 S3 API (`minio-go/v7`) | **부분 지원** (`transx` 전송, 메타/태그 전파 보강 필요) | Multipart 객체의 ETag는 MD5가 아니므로 크기/SHA256 검증 필요 |
-| **Object 이력**  | 과거 Version ID, Delete Marker, Storage Class                         | `ListObjects(WithVersions)` | **미지원 (Gap)**                                        | 최신 버전만 이관 vs 전체 이력 이관 정책 분리 필요            |
-| **Server / IAM** | IAM Users/Groups/Policies, Service Accounts, Quota, 총 용량/객체 수   | S3 Admin / `cm-honeybee`    | **미지원 (Gap)**                                        | 표준 S3 API로 조회 불가, IAM 문법 매핑 필요                  |
+로컬 S3 서버 기반 메타데이터 Gap 실증 테스트베드 트랙은 본 계획 범위에서 제외되었습니다. (기존 `minio/minio` AGPLv3 배제 원칙과 PostgreSQL 단일 저장소 원칙만 유지합니다.)
 
 ---
 
@@ -543,10 +534,9 @@ report:
    - `X-Request-Id` 기반 `SubRequests` 증거 수집 + 마스킹(Fail-Close)
    - 서브시스템 귀책 분류(`classifier.go`) + `Fingerprint` 중복 병합 + `run-data.json`, `run-summary.md`, `issues/<fingerprint>.md` 생성 (`saveToBeetleDb: true` 시 Milestone 1 API 연동)
 
-### Milestone 3: 선택 트랙 (SeaweedFS S3 실증) 및 구 `test-cli` 정리
+### Milestone 3: 구 `test-cli` 정리
 
-1. `deployments/docker-compose/docker-compose.seaweedfs.yaml` (Apache 2.0) 및 S3 마이그레이션 메타데이터 검증 테스트베드 구축.
-2. 기존 `cmd/test-cli/` 중 `varifier`로 대체 가능한 구 테스트 CLI를 검증 후 순차적으로 deprecated/archive 처리.
+1. 기존 `cmd/test-cli/` 중 `varifier`로 대체 가능한 구 테스트 CLI를 검증 후 순차적으로 deprecated/archive 처리.
 
 ### Future Roadmap (후속 단계)
 
