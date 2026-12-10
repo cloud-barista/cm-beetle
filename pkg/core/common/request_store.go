@@ -39,10 +39,36 @@ func InitPostgresRequestStore(pool *pgxpool.Pool) error {
 	if pool == nil {
 		return fmt.Errorf("postgres pool is required for request store")
 	}
+	store := &postgresRequestStore{pool: pool}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	recovered, err := store.recoverInterruptedHandling(ctx)
+	cancel()
+	if err != nil {
+		log.Warn().Err(err).Msg("Failed to recover interrupted Handling rows in api_requests")
+	} else if recovered > 0 {
+		log.Info().Int("recoveredCount", recovered).Msg("Marked interrupted Handling rows as Error on startup")
+	}
+
 	reqStoreMu.Lock()
-	reqStore = &postgresRequestStore{pool: pool}
+	reqStore = store
 	reqStoreMu.Unlock()
 	return nil
+}
+
+// RecoverInterruptedRequests marks leftover Handling rows as Error when PostgreSQL request tracking is active.
+func RecoverInterruptedRequests() int {
+	pgStore, ok := activeRequestStore().(*postgresRequestStore)
+	if !ok {
+		return 0
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	recovered, err := pgStore.recoverInterruptedHandling(ctx)
+	if err != nil {
+		log.Warn().Err(err).Msg("Failed to recover interrupted Handling rows")
+		return 0
+	}
+	return recovered
 }
 
 // InitLkvRequestStore switches API request tracking back to lkvstore (used by unit tests).
@@ -415,6 +441,24 @@ func (s *postgresRequestStore) CleanupOld(maxAge time.Duration) int {
 		log.Info().Int("removedCount", removed).Dur("maxAge", maxAge).Msg("Cleaned up old api_requests rows")
 	}
 	return removed
+}
+
+func (s *postgresRequestStore) recoverInterruptedHandling(ctx context.Context) (int, error) {
+	tag, err := s.pool.Exec(ctx, `
+		UPDATE api_requests
+		SET status = 'Error',
+			error_response = CASE
+				WHEN error_response = '' THEN 'interrupted by server restart'
+				ELSE error_response
+			END,
+			end_time = COALESCE(end_time, NOW()),
+			updated_at = NOW()
+		WHERE status = 'Handling'
+	`)
+	if err != nil {
+		return 0, err
+	}
+	return int(tag.RowsAffected()), nil
 }
 
 type pgRowScanner interface {

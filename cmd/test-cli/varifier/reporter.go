@@ -27,7 +27,7 @@ type RunReportDataset struct {
 	Issues        []IssueDraft          `json:"issues"`
 }
 
-// WriteRunArtifacts writes masked run-data.json, run-summary.md, and pure 6W issues/*.md files.
+// WriteRunArtifacts writes masked run-data.json, run-summary.md, and pure 5W1H issues/*.md files.
 func WriteRunArtifacts(baseDir string, dataset RunReportDataset) (string, error) {
 	runDir := filepath.Join(baseDir, filepath.Base(dataset.RunID))
 	issuesDir := filepath.Join(runDir, "issues")
@@ -87,7 +87,7 @@ func renderRunSummaryMarkdown(d RunReportDataset) string {
 	fmt.Fprintf(&b, "# Varifier Run Summary (%s)\n\n", d.RunID)
 	fmt.Fprintf(&b, "- **Tier**: `%s` | **Seed**: `%d` | **Modes**: `%s`\n", d.Tier, d.Seed, strings.Join(d.Modes, ", "))
 	fmt.Fprintf(&b, "- **Results**: Pass `%d`, Fail `%d`, Skipped `%d` | **Total Orphans**: `%d`\n", passCount, failCount, skipCount, orphanTotal)
-	fmt.Fprintf(&b, "- **Deduplicated 6W Issue Candidates**: `%d`\n\n", len(d.Issues))
+	fmt.Fprintf(&b, "- **Deduplicated 5W1H Issue Candidates**: `%d`\n\n", len(d.Issues))
 
 	b.WriteString("## Case Matrix\n\n")
 	b.WriteString("| Case ID | CSP | Region | Axis | Pipeline | Status | HTTP | Orphans | Duration (ms) |\n")
@@ -98,7 +98,7 @@ func renderRunSummaryMarkdown(d RunReportDataset) string {
 	}
 
 	if len(d.Issues) > 0 {
-		b.WriteString("\n## Deduplicated 6W Issue Drafts\n\n")
+		b.WriteString("\n## Deduplicated 5W1H Issue Drafts\n\n")
 		for _, iss := range d.Issues {
 			fname := strings.ReplaceAll(iss.Fingerprint, ":", "_") + ".md"
 			fmt.Fprintf(&b, "- [%s](issues/%s) (%s, %s, occurrences: %d, CSPs: `%s`)\n",
@@ -131,6 +131,8 @@ func BuildRecordTestRunReq(d RunReportDataset) artifact.RecordTestRunReq {
 			DiversityAxis:     r.Axis,
 			Status:            r.Status,
 			RequestId:         r.RequestID,
+			InputArtifactId:   r.InputArtifactID,
+			OutputArtifactId:  r.OutputArtifactID,
 			SubrequestSummary: subSummaryBytes,
 			ErrorMessage:      r.ErrorMessage,
 			ReplayCommand:     r.ReplayCommand,

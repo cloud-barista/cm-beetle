@@ -38,7 +38,7 @@ func InitPostgresStore(pool *pgxpool.Pool) (*PostgresRepository, error) {
 	return repo, nil
 }
 
-func (r *PostgresRepository) SaveArtifact(ctx context.Context, art RawArtifact, relations []ArtifactRelation) error {
+func (r *PostgresRepository) SaveArtifact(ctx context.Context, art RawArtifact, relations []ArtifactRelation, replaceEdges bool) error {
 	lineageBytes, err := json.Marshal(art.Lineage)
 	if err != nil {
 		return fmt.Errorf("failed to marshal lineage: %w", err)
@@ -88,6 +88,12 @@ func (r *PostgresRepository) SaveArtifact(ctx context.Context, art RawArtifact, 
 	)
 	if err != nil {
 		return fmt.Errorf("failed to upsert artifact '%s': %w", art.Id, err)
+	}
+
+	if replaceEdges {
+		if _, err = tx.Exec(ctx, `DELETE FROM artifact_edges WHERE child_id = $1`, art.Id); err != nil {
+			return fmt.Errorf("failed to clear existing edges for '%s': %w", art.Id, err)
+		}
 	}
 
 	for _, rel := range relations {
@@ -203,7 +209,38 @@ func (r *PostgresRepository) DeleteArtifactWithArchive(ctx context.Context, id s
 	if err != nil {
 		return err
 	}
-	lineageBytes, err := json.Marshal(art.Lineage)
+
+	edgeRows, err := tx.Query(ctx, `
+		SELECT parent_id, child_id, relation_type, metadata
+		FROM artifact_edges
+		WHERE parent_id = $1 OR child_id = $1
+		ORDER BY parent_id ASC, child_id ASC, relation_type ASC
+	`, id)
+	if err != nil {
+		return fmt.Errorf("failed to snapshot artifact edges for '%s': %w", id, err)
+	}
+	var adjacentEdges []LineageEdge
+	for edgeRows.Next() {
+		var e LineageEdge
+		var meta []byte
+		if err := edgeRows.Scan(&e.ParentId, &e.ChildId, &e.RelationType, &meta); err != nil {
+			edgeRows.Close()
+			return err
+		}
+		if len(meta) > 0 && string(meta) != "{}" {
+			e.Metadata = meta
+		}
+		adjacentEdges = append(adjacentEdges, e)
+	}
+	edgeRows.Close()
+	if err := edgeRows.Err(); err != nil {
+		return err
+	}
+
+	lineageBytes, err := json.Marshal(ArchiveLineageSnapshot{
+		Legacy: art.Lineage,
+		Edges:  adjacentEdges,
+	})
 	if err != nil {
 		return fmt.Errorf("failed to marshal lineage snapshot: %w", err)
 	}
@@ -459,12 +496,15 @@ func (r *PostgresRepository) RecordTestRun(ctx context.Context, req RecordTestRu
 		_, err = tx.Exec(ctx, `
 			INSERT INTO test_issues (
 				fingerprint, subsystem, category, triage_status, title, issue_markdown,
-				affected_csps, external_issue_url, occurrence_count, first_seen_at, last_seen_at
-			) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10)
+				affected_csps, external_issue_url, last_seen_version, occurrence_count, first_seen_at, last_seen_at
+			) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11)
 			ON CONFLICT (fingerprint) DO UPDATE SET
-				title = EXCLUDED.title,
-				issue_markdown = EXCLUDED.issue_markdown,
-				occurrence_count = test_issues.occurrence_count + EXCLUDED.occurrence_count,
+				triage_status = CASE WHEN test_issues.triage_status = 'resolved' THEN 'confirmed' ELSE test_issues.triage_status END,
+				reopened_count = CASE WHEN test_issues.triage_status = 'resolved' THEN test_issues.reopened_count + 1 ELSE test_issues.reopened_count END,
+				title = CASE WHEN test_issues.triage_status = 'draft' THEN EXCLUDED.title ELSE test_issues.title END,
+				issue_markdown = CASE WHEN test_issues.triage_status = 'draft' THEN EXCLUDED.issue_markdown ELSE test_issues.issue_markdown END,
+				last_seen_version = CASE WHEN EXCLUDED.last_seen_version <> '' THEN EXCLUDED.last_seen_version ELSE test_issues.last_seen_version END,
+				occurrence_count = GREATEST(test_issues.occurrence_count, EXCLUDED.occurrence_count),
 				affected_csps = ARRAY(
 					SELECT DISTINCT x
 					FROM unnest(test_issues.affected_csps || EXCLUDED.affected_csps) AS t(x)
@@ -473,7 +513,7 @@ func (r *PostgresRepository) RecordTestRun(ctx context.Context, req RecordTestRu
 				last_seen_at = EXCLUDED.last_seen_at
 		`,
 			iss.Fingerprint, iss.Subsystem, iss.Category, triage, iss.Title, iss.IssueMarkdown,
-			csps, iss.ExternalIssueURL, occ, now,
+			csps, iss.ExternalIssueURL, sanitized.Run.BeetleVersion, occ, now,
 		)
 		if err != nil {
 			return RecordTestRunResp{}, fmt.Errorf("failed to upsert test issue '%s': %w", iss.Fingerprint, err)
@@ -487,6 +527,17 @@ func (r *PostgresRepository) RecordTestRun(ctx context.Context, req RecordTestRu
 			`, cid, iss.Fingerprint)
 			if err != nil {
 				return RecordTestRunResp{}, fmt.Errorf("failed to link case '%s' to issue '%s': %w", cid, iss.Fingerprint, err)
+			}
+		}
+
+		if len(iss.CaseIds) > 0 {
+			_, err = tx.Exec(ctx, `
+				UPDATE test_issues
+				SET occurrence_count = GREATEST(1, (SELECT COUNT(*) FROM test_case_issues WHERE fingerprint = $1))
+				WHERE fingerprint = $1
+			`, iss.Fingerprint)
+			if err != nil {
+				return RecordTestRunResp{}, fmt.Errorf("failed to recompute occurrence_count for '%s': %w", iss.Fingerprint, err)
 			}
 		}
 	}
@@ -566,7 +617,8 @@ func (r *PostgresRepository) ListTestIssues(ctx context.Context, filter TestIssu
 
 	query := `
 		SELECT fingerprint, subsystem, category, triage_status, title, issue_markdown,
-			affected_csps, external_issue_url, occurrence_count, first_seen_at, last_seen_at
+			affected_csps, external_issue_url, triage_note, resolved_in_version,
+			last_seen_version, reopened_count, occurrence_count, first_seen_at, last_seen_at
 		FROM test_issues`
 	if len(conds) > 0 {
 		query += " WHERE " + strings.Join(conds, " AND ")
@@ -589,6 +641,7 @@ func (r *PostgresRepository) ListTestIssues(ctx context.Context, filter TestIssu
 		if err := rows.Scan(
 			&iss.Fingerprint, &iss.Subsystem, &iss.Category, &iss.TriageStatus, &iss.Title,
 			&iss.IssueMarkdown, &iss.AffectedCSPs, &iss.ExternalIssueURL,
+			&iss.TriageNote, &iss.ResolvedInVersion, &iss.LastSeenVersion, &iss.ReopenedCount,
 			&iss.OccurrenceCount, &iss.FirstSeenAt, &iss.LastSeenAt,
 		); err != nil {
 			return nil, err
@@ -596,6 +649,215 @@ func (r *PostgresRepository) ListTestIssues(ctx context.Context, filter TestIssu
 		out = append(out, iss)
 	}
 	return out, rows.Err()
+}
+
+func (r *PostgresRepository) ListArtifactArchives(ctx context.Context, filter ArchiveFilter) ([]ArchivedArtifactRecord, error) {
+	var conds []string
+	var args []any
+	if strings.TrimSpace(filter.ArtifactId) != "" {
+		args = append(args, strings.TrimSpace(filter.ArtifactId))
+		conds = append(conds, fmt.Sprintf("artifact_id = $%d", len(args)))
+	}
+
+	query := `
+		SELECT archive_id, artifact_id, name, category, stage, schema_type, schema_version,
+			masking_version, masked_payload, lineage_snapshot, archived_at
+		FROM artifact_archives`
+	if len(conds) > 0 {
+		query += " WHERE " + strings.Join(conds, " AND ")
+	}
+	query += " ORDER BY archived_at DESC"
+	if filter.Limit > 0 {
+		args = append(args, filter.Limit)
+		query += fmt.Sprintf(" LIMIT $%d", len(args))
+	}
+
+	rows, err := r.pool.Query(ctx, query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list artifact archives: %w", err)
+	}
+	defer rows.Close()
+
+	var out []ArchivedArtifactRecord
+	for rows.Next() {
+		var rec ArchivedArtifactRecord
+		var cat, stg string
+		var maskedBytes, lineageBytes []byte
+		if err := rows.Scan(
+			&rec.ArchiveId, &rec.ArtifactId, &rec.Name, &cat, &stg, &rec.SchemaType,
+			&rec.SchemaVersion, &rec.MaskingVersion, &maskedBytes, &lineageBytes, &rec.ArchivedAt,
+		); err != nil {
+			return nil, err
+		}
+		rec.Category = Category(cat)
+		rec.Stage = Stage(stg)
+		rec.MaskedPayload = maskedBytes
+		rec.LineageSnapshot = lineageBytes
+		out = append(out, rec)
+	}
+	return out, rows.Err()
+}
+
+func (r *PostgresRepository) GetTestRunDetail(ctx context.Context, runID string) (TestRunDetail, error) {
+	var run TestRun
+	var cfg []byte
+	err := r.pool.QueryRow(ctx, `
+		SELECT run_id, tier, modes, seed, beetle_version, status, config_snapshot, started_at, finished_at
+		FROM test_runs
+		WHERE run_id = $1
+	`, runID).Scan(&run.RunId, &run.Tier, &run.Modes, &run.Seed, &run.BeetleVersion, &run.Status, &cfg, &run.StartedAt, &run.FinishedAt)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return TestRunDetail{}, fmt.Errorf("%w: %s", ErrTestRunNotFound, runID)
+		}
+		return TestRunDetail{}, fmt.Errorf("failed to get test run '%s': %w", runID, err)
+	}
+	run.ConfigSnapshot = cfg
+
+	rows, err := r.pool.Query(ctx, `
+		SELECT case_id, run_id, csp, region, zone, diversity_axis, status, request_id,
+			COALESCE(input_artifact_id, ''), COALESCE(output_artifact_id, ''),
+			subrequest_summary, error_message, replay_command, duration_ms, orphan_count, created_at
+		FROM test_cases
+		WHERE run_id = $1
+		ORDER BY created_at ASC, case_id ASC
+	`, runID)
+	if err != nil {
+		return TestRunDetail{}, fmt.Errorf("failed to list cases for run '%s': %w", runID, err)
+	}
+	defer rows.Close()
+
+	var cases []TestCase
+	var summary TestRunCaseSummary
+	for rows.Next() {
+		var tc TestCase
+		var subBytes []byte
+		if err := rows.Scan(
+			&tc.CaseId, &tc.RunId, &tc.CSP, &tc.Region, &tc.Zone, &tc.DiversityAxis, &tc.Status, &tc.RequestId,
+			&tc.InputArtifactId, &tc.OutputArtifactId, &subBytes, &tc.ErrorMessage, &tc.ReplayCommand,
+			&tc.DurationMs, &tc.OrphanCount, &tc.CreatedAt,
+		); err != nil {
+			return TestRunDetail{}, err
+		}
+		tc.SubrequestSummary = subBytes
+		cases = append(cases, tc)
+		summary.Total++
+		summary.Orphans += tc.OrphanCount
+		switch tc.Status {
+		case "pass":
+			summary.Pass++
+		case "fail":
+			summary.Fail++
+		default:
+			summary.Skipped++
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return TestRunDetail{}, err
+	}
+	return TestRunDetail{Run: run, Cases: cases, Summary: summary}, nil
+}
+
+func (r *PostgresRepository) GetTestIssueDetail(ctx context.Context, fingerprint string) (TestIssueDetail, error) {
+	var iss TestIssue
+	err := r.pool.QueryRow(ctx, `
+		SELECT fingerprint, subsystem, category, triage_status, title, issue_markdown,
+			affected_csps, external_issue_url, triage_note, resolved_in_version,
+			last_seen_version, reopened_count, occurrence_count, first_seen_at, last_seen_at
+		FROM test_issues
+		WHERE fingerprint = $1
+	`, fingerprint).Scan(
+		&iss.Fingerprint, &iss.Subsystem, &iss.Category, &iss.TriageStatus, &iss.Title,
+		&iss.IssueMarkdown, &iss.AffectedCSPs, &iss.ExternalIssueURL,
+		&iss.TriageNote, &iss.ResolvedInVersion, &iss.LastSeenVersion, &iss.ReopenedCount,
+		&iss.OccurrenceCount, &iss.FirstSeenAt, &iss.LastSeenAt,
+	)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return TestIssueDetail{}, fmt.Errorf("%w: %s", ErrTestIssueNotFound, fingerprint)
+		}
+		return TestIssueDetail{}, fmt.Errorf("failed to get test issue '%s': %w", fingerprint, err)
+	}
+
+	rows, err := r.pool.Query(ctx, `
+		SELECT tc.case_id, tc.run_id, tc.csp, tc.region, tc.zone, tc.diversity_axis, tc.status, tc.request_id,
+			COALESCE(tc.input_artifact_id, ''), COALESCE(tc.output_artifact_id, ''),
+			tc.subrequest_summary, tc.error_message, tc.replay_command, tc.duration_ms, tc.orphan_count, tc.created_at
+		FROM test_case_issues tci
+		JOIN test_cases tc ON tc.case_id = tci.case_id
+		WHERE tci.fingerprint = $1
+		ORDER BY tc.created_at DESC, tc.case_id ASC
+	`, fingerprint)
+	if err != nil {
+		return TestIssueDetail{}, fmt.Errorf("failed to list cases for issue '%s': %w", fingerprint, err)
+	}
+	defer rows.Close()
+
+	var cases []TestCase
+	for rows.Next() {
+		var tc TestCase
+		var subBytes []byte
+		if err := rows.Scan(
+			&tc.CaseId, &tc.RunId, &tc.CSP, &tc.Region, &tc.Zone, &tc.DiversityAxis, &tc.Status, &tc.RequestId,
+			&tc.InputArtifactId, &tc.OutputArtifactId, &subBytes, &tc.ErrorMessage, &tc.ReplayCommand,
+			&tc.DurationMs, &tc.OrphanCount, &tc.CreatedAt,
+		); err != nil {
+			return TestIssueDetail{}, err
+		}
+		tc.SubrequestSummary = subBytes
+		cases = append(cases, tc)
+		iss.CaseIds = append(iss.CaseIds, tc.CaseId)
+	}
+	if err := rows.Err(); err != nil {
+		return TestIssueDetail{}, err
+	}
+	return TestIssueDetail{Issue: iss, Cases: cases}, nil
+}
+
+func (r *PostgresRepository) UpdateTestIssueTriage(ctx context.Context, fingerprint string, req UpdateTestIssueTriageReq) (TestIssue, error) {
+	status := strings.ToLower(strings.TrimSpace(req.TriageStatus))
+	if !IsValidTriageStatus(status) {
+		return TestIssue{}, fmt.Errorf("%w: invalid triageStatus '%s'", ErrInvalidInput, req.TriageStatus)
+	}
+
+	var extURL, note, resolvedVer *string
+	if req.ExternalIssueURL != nil {
+		v := strings.TrimSpace(*req.ExternalIssueURL)
+		extURL = &v
+	}
+	if req.TriageNote != nil {
+		v := strings.TrimSpace(*req.TriageNote)
+		note = &v
+	}
+	if req.ResolvedInVersion != nil {
+		v := strings.TrimSpace(*req.ResolvedInVersion)
+		resolvedVer = &v
+	}
+
+	var iss TestIssue
+	err := r.pool.QueryRow(ctx, `
+		UPDATE test_issues
+		SET triage_status = $2,
+			external_issue_url = COALESCE($3, external_issue_url),
+			triage_note = COALESCE($4, triage_note),
+			resolved_in_version = COALESCE($5, resolved_in_version)
+		WHERE fingerprint = $1
+		RETURNING fingerprint, subsystem, category, triage_status, title, issue_markdown,
+			affected_csps, external_issue_url, triage_note, resolved_in_version,
+			last_seen_version, reopened_count, occurrence_count, first_seen_at, last_seen_at
+	`, fingerprint, status, extURL, note, resolvedVer).Scan(
+		&iss.Fingerprint, &iss.Subsystem, &iss.Category, &iss.TriageStatus, &iss.Title,
+		&iss.IssueMarkdown, &iss.AffectedCSPs, &iss.ExternalIssueURL,
+		&iss.TriageNote, &iss.ResolvedInVersion, &iss.LastSeenVersion, &iss.ReopenedCount,
+		&iss.OccurrenceCount, &iss.FirstSeenAt, &iss.LastSeenAt,
+	)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return TestIssue{}, fmt.Errorf("%w: %s", ErrTestIssueNotFound, fingerprint)
+		}
+		return TestIssue{}, fmt.Errorf("failed to update triage for issue '%s': %w", fingerprint, err)
+	}
+	return iss, nil
 }
 
 type rowScanner interface {

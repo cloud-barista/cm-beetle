@@ -18,7 +18,8 @@ func main() {
 	replayFlag := flag.String("replay", "", "replay a specific <runId>/<caseId> case deterministically")
 	cspFlag := flag.String("csp", "", "optional comma-separated CSP filter (e.g., aws,azure)")
 	maxCasesFlag := flag.Int("max-cases", 0, "override execution.budget.maxTotalCases")
-	saveDBFlag := flag.Bool("save-db", false, "persist run, cases, and 6W issues to Beetle PostgreSQL API")
+	saveDBFlag := flag.Bool("save-db", false, "persist run, cases, and 5W1H issues to Beetle PostgreSQL API")
+	beetleVersionFlag := flag.String("beetle-version", "", "override CM-Beetle version recorded in run and 5W1H drafts")
 	flag.Parse()
 
 	cfg, err := diversity.LoadConfig(*cfgPath)
@@ -88,17 +89,22 @@ func main() {
 	}
 
 	startedAt := time.Now().UTC()
+	beetleVersion := strings.TrimSpace(*beetleVersionFlag)
+	if beetleVersion == "" {
+		beetleVersion = client.FetchBeetleVersion(ctx)
+	}
 	fmt.Printf("Starting varifier %s (tier=%s, seed=%d, cases=%d)\n", runID, cfg.Execution.Tier, cfg.Diversity.Seed, len(cases))
 	results := RunSuite(ctx, cfg, client, cases)
 	finishedAt := time.Now().UTC()
 
-	issues := DeduplicateIssues(runID, "", results)
+	issues := DeduplicateIssues(runID, beetleVersion, results)
 	dataset := RunReportDataset{
 		SchemaVersion: "v1",
 		RunID:         runID,
 		Tier:          cfg.Execution.Tier,
 		Seed:          cfg.Diversity.Seed,
 		Modes:         cfg.Diversity.Modes,
+		BeetleVersion: beetleVersion,
 		StartedAt:     startedAt,
 		FinishedAt:    finishedAt,
 		Config:        cfg,
@@ -115,7 +121,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Report generation error: %v\n", err)
 		os.Exit(1)
 	}
-	fmt.Printf("Saved run artifacts and %d 6W issue draft(s) to %s\n", len(issues), runDir)
+	fmt.Printf("Saved run artifacts and %d 5W1H issue draft(s) to %s\n", len(issues), runDir)
 
 	if cfg.Report.SaveToBeetleDb {
 		resp, err := client.RecordTestRun(ctx, BuildRecordTestRunReq(dataset))

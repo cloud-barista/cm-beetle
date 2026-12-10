@@ -56,3 +56,19 @@ func TestMaskJSONBytes_FailClose(t *testing.T) {
 	_, err = MaskJSONBytes(nil)
 	require.Error(t, err)
 }
+
+func TestMaskJSONBytes_PreservesIssueFingerprintMasksSSHFingerprint(t *testing.T) {
+	input := []byte(`{
+		"fingerprint": "sha256:9f8a1234abcd5678",
+		"sshFingerprint": "SHA256:secretsshfp",
+		"keyFingerprint": "aa:bb:cc"
+	}`)
+
+	maskedBytes, err := MaskJSONBytes(input)
+	require.NoError(t, err)
+	masked := string(maskedBytes)
+
+	assert.Contains(t, masked, `"fingerprint":"sha256:9f8a1234abcd5678"`)
+	assert.Contains(t, masked, `"sshFingerprint":"[MASKED]"`)
+	assert.Contains(t, masked, `"keyFingerprint":"[MASKED]"`)
+}

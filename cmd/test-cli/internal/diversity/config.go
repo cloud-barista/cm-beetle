@@ -42,6 +42,7 @@ type BeetleConfig struct {
 // ExecutionConfig controls execution tier, parallelism, polling guardrails, and cost budgets.
 type ExecutionConfig struct {
 	Tier                   string         `yaml:"tier" json:"tier"`
+	ValidateInDryRun       bool           `yaml:"validateInDryRun" json:"validateInDryRun"`
 	AllowExpensiveLive     bool           `yaml:"allowExpensiveLive" json:"allowExpensiveLive"`
 	AbortCspOnOrphan       bool           `yaml:"abortCspOnOrphan" json:"abortCspOnOrphan"`
 	Parallel               ParallelConfig `yaml:"parallel" json:"parallel"`
@@ -102,6 +103,7 @@ type ReportConfig struct {
 	OutputDir           string `yaml:"outputDir" json:"outputDir"`
 	GenerateIssueDrafts bool   `yaml:"generateIssueDrafts" json:"generateIssueDrafts"`
 	SaveToBeetleDb      bool   `yaml:"saveToBeetleDb" json:"saveToBeetleDb"`
+	SaveArtifactsOnFail bool   `yaml:"saveArtifactsOnFail" json:"saveArtifactsOnFail"`
 }
 
 // LoadConfig reads and validates a diversity test YAML configuration file.

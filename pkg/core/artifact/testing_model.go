@@ -2,7 +2,18 @@ package artifact
 
 import (
 	"encoding/json"
+	"errors"
+	"strings"
 	"time"
+
+	"github.com/cloud-barista/cm-beetle/imdl/lineage"
+)
+
+// Sentinel errors for testing and artifact validation.
+var (
+	ErrInvalidInput      = errors.New("invalid input")
+	ErrTestRunNotFound   = errors.New("test run not found")
+	ErrTestIssueNotFound = errors.New("test issue not found")
 )
 
 // Standard DAG lineage edge relation types across Infra, Software, and Data models.
@@ -87,23 +98,79 @@ type TestCase struct {
 	CreatedAt         time.Time       `json:"createdAt,omitempty"`
 }
 
-// TestIssue represents a deduplicated 6W issue candidate keyed by failure fingerprint.
+// TestIssue represents a deduplicated 5W1H issue candidate keyed by failure fingerprint.
 type TestIssue struct {
-	Fingerprint      string    `json:"fingerprint" validate:"required"`
-	Subsystem        string    `json:"subsystem" validate:"required" example:"cb-tumblebug"`
-	Category         string    `json:"category" validate:"required" example:"code-bug"`
-	TriageStatus     string    `json:"triageStatus,omitempty" enums:"draft,confirmed,filed,dismissed" example:"draft"`
-	Title            string    `json:"title" validate:"required"`
-	IssueMarkdown    string    `json:"issueMarkdown" validate:"required"`
-	AffectedCSPs     []string  `json:"affectedCsps,omitempty"`
-	ExternalIssueURL string    `json:"externalIssueUrl,omitempty"`
-	OccurrenceCount  int       `json:"occurrenceCount,omitempty"`
-	CaseIds          []string  `json:"caseIds,omitempty"`
-	FirstSeenAt      time.Time `json:"firstSeenAt,omitempty"`
-	LastSeenAt       time.Time `json:"lastSeenAt,omitempty"`
+	Fingerprint       string    `json:"fingerprint" validate:"required"`
+	Subsystem         string    `json:"subsystem" validate:"required" example:"cb-tumblebug"`
+	Category          string    `json:"category" validate:"required" example:"code-bug"`
+	TriageStatus      string    `json:"triageStatus,omitempty" enums:"draft,confirmed,filed,resolved,dismissed" example:"draft"`
+	Title             string    `json:"title" validate:"required"`
+	IssueMarkdown     string    `json:"issueMarkdown" validate:"required"`
+	AffectedCSPs      []string  `json:"affectedCsps,omitempty"`
+	ExternalIssueURL  string    `json:"externalIssueUrl,omitempty"`
+	TriageNote        string    `json:"triageNote,omitempty"`
+	ResolvedInVersion string    `json:"resolvedInVersion,omitempty"`
+	LastSeenVersion   string    `json:"lastSeenVersion,omitempty"`
+	ReopenedCount     int       `json:"reopenedCount,omitempty"`
+	OccurrenceCount   int       `json:"occurrenceCount,omitempty"`
+	CaseIds           []string  `json:"caseIds,omitempty"`
+	FirstSeenAt       time.Time `json:"firstSeenAt,omitempty"`
+	LastSeenAt        time.Time `json:"lastSeenAt,omitempty"`
 }
 
-// RecordTestRunReq submits a test run, its cases, and deduplicated 6W issue drafts for storage.
+// IsValidTriageStatus reports whether status is a supported triage lifecycle state.
+func IsValidTriageStatus(status string) bool {
+	switch strings.ToLower(strings.TrimSpace(status)) {
+	case "draft", "confirmed", "filed", "resolved", "dismissed":
+		return true
+	default:
+		return false
+	}
+}
+
+// TestRunCaseSummary aggregates case execution counts for a single TestRun.
+type TestRunCaseSummary struct {
+	Total   int `json:"total"`
+	Pass    int `json:"pass"`
+	Fail    int `json:"fail"`
+	Skipped int `json:"skipped"`
+	Orphans int `json:"orphans"`
+}
+
+// TestRunDetail combines a TestRun with its executed cases and aggregate counts.
+type TestRunDetail struct {
+	Run     TestRun            `json:"run"`
+	Cases   []TestCase         `json:"cases"`
+	Summary TestRunCaseSummary `json:"summary"`
+}
+
+// TestIssueDetail combines a TestIssue with all linked failing TestCases.
+type TestIssueDetail struct {
+	Issue TestIssue  `json:"issue"`
+	Cases []TestCase `json:"cases"`
+}
+
+// UpdateTestIssueTriageReq updates triage metadata for a TestIssue.
+type UpdateTestIssueTriageReq struct {
+	TriageStatus      string  `json:"triageStatus" validate:"required" enums:"draft,confirmed,filed,resolved,dismissed"`
+	ExternalIssueURL  *string `json:"externalIssueUrl,omitempty"`
+	TriageNote        *string `json:"triageNote,omitempty"`
+	ResolvedInVersion *string `json:"resolvedInVersion,omitempty"`
+}
+
+// ArchiveFilter filters GET /beetle/artifacts/archives queries.
+type ArchiveFilter struct {
+	ArtifactId string `json:"artifactId,omitempty"`
+	Limit      int    `json:"limit,omitempty"`
+}
+
+// ArchiveLineageSnapshot preserves legacy lineage fields and adjacent DAG edges before deletion.
+type ArchiveLineageSnapshot struct {
+	Legacy lineage.MigrationLineage `json:"legacy"`
+	Edges  []LineageEdge            `json:"edges,omitempty"`
+}
+
+// RecordTestRunReq submits a test run, its cases, and deduplicated 5W1H issue drafts for storage.
 type RecordTestRunReq struct {
 	Run    TestRun     `json:"run" validate:"required"`
 	Cases  []TestCase  `json:"cases"`

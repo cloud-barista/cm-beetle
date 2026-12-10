@@ -306,6 +306,7 @@ func RunServer(port string) {
 	gArtifacts := gBeetle.Group("/artifacts")
 	gArtifacts.POST("", controller.CreateArtifact)
 	gArtifacts.GET("", controller.ListArtifacts)
+	gArtifacts.GET("/archives", controller.ListArtifactArchives)
 	gArtifacts.GET("/:id", controller.GetArtifact)
 	gArtifacts.PUT("/:id", controller.UpdateArtifact)
 	gArtifacts.DELETE("/:id", controller.DeleteArtifact)
@@ -315,7 +316,10 @@ func RunServer(port string) {
 	gTesting := gBeetle.Group("/testing")
 	gTesting.POST("/runs", controller.RecordTestRun)
 	gTesting.GET("/runs", controller.ListTestRuns)
+	gTesting.GET("/runs/:runId", controller.GetTestRun)
 	gTesting.GET("/issues", controller.ListTestIssues)
+	gTesting.GET("/issues/:fingerprint", controller.GetTestIssue)
+	gTesting.PATCH("/issues/:fingerprint", controller.UpdateTestIssueTriage)
 
 	/*
 	 * API group for computing infra recommendation

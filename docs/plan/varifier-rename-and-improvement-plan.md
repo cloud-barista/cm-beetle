@@ -59,12 +59,12 @@ git mv cmd/test-cli/diversity-runner cmd/test-cli/varifier
 | :--- | :--- | :--- |
 | `.PHONY` (Line 12) | `test-diversity` 미등록 | `varify` 추가 |
 | `clean` (Lines 98-116) | `diversity-runner` 미포함 | `@cd cmd/test-cli/varifier && $(GO) clean` 추가 |
-| 타깃명 및 본문 (Lines 158-167) | `test-diversity: ## Run the diversity test CLI ...`, `cmd/test-cli/diversity-runner` | `varify: ## Run Varifier (variation-based test verifier: Vertical, Horizontal, Random + 6W issue drafts)`, `cmd/test-cli/varifier` 경로 및 출력 메시지(`Running Varifier...`) 갱신 |
+| 타깃명 및 본문 (Lines 158-167) | `test-diversity: ## Run the diversity test CLI ...`, `cmd/test-cli/diversity-runner` | `varify: ## Run Varifier (variation-based test verifier: Vertical, Horizontal, Random + 5W1H issue drafts)`, `cmd/test-cli/varifier` 경로 및 출력 메시지(`Running Varifier...`) 갱신 |
 
 ### Step 3: [mutator.go](../../cmd/test-cli/internal/diversity/mutator.go) 수정
 | 위치 | 구분 | 변경 내용 |
 | :--- | :--- | :--- |
-| Line 87 | 필수 | `ReplayCommand` 경로를 `go run ./cmd/test-cli/diversity-runner ...` -> `go run ./cmd/test-cli/varifier ...`로 수정 (미수정 시 6W 이슈 초안의 1줄 재현 명령 동작 불가) |
+| Line 87 | 필수 | `ReplayCommand` 경로를 `go run ./cmd/test-cli/diversity-runner ...` -> `go run ./cmd/test-cli/varifier ...`로 수정 (미수정 시 5W1H 이슈 초안의 1줄 재현 명령 동작 불가) |
 | Lines 258, 287, 345, 352 | 식별자 통일 | `div-` 접두어를 `varify-`로 통일 (`MachineId`, `Hostname`, NLB `Backend.Name`, `K8sCluster.Name`) |
 
 ### Step 4: `cmd/test-cli/varifier/` 코드 및 테스트 수정
@@ -102,7 +102,7 @@ git mv cmd/test-cli/diversity-runner cmd/test-cli/varifier
 
 - **Vary**: Generates bounded `Vertical`, `Horizontal`, and `Random` test variations from a deterministic seed.
 - **Verify**: Executes dry-run (`$0`) or budget-capped live migration pipelines with guaranteed 2-stage cleanup.
-- **Triage**: Collects `SubRequest` evidence (`X-Request-Id`), attributes failures by subsystem (`cm-beetle`, `cb-tumblebug`, `cb-spider`, `csp-constraint`, `env-transient`), and outputs deduplicated 6W Markdown issue drafts (`issues/<fingerprint>.md`).
+- **Triage**: Collects `SubRequest` evidence (`X-Request-Id`), attributes failures by subsystem (`cm-beetle`, `cb-tumblebug`, `cb-spider`, `csp-constraint`, `env-transient`), and outputs deduplicated 5W1H Markdown issue drafts (`issues/<fingerprint>.md`).
 - **Harden**: Reproduces failures deterministically via a single `-replay` command and tracks runs/issues in CM-Beetle PostgreSQL.
 
 ## Quick Start
@@ -114,7 +114,7 @@ make varify
 # Free dry-run with Beetle PostgreSQL persistence
 make varify EXTRA_ARGS="-tier dry-run -save-db"
 
-# Deterministic 1-line replay from a 6W issue draft
+# Deterministic 1-line replay from a 5W1H issue draft
 make varify EXTRA_ARGS="-seed 20261209 -replay run-20261209-141000/case-004"
 ```
 

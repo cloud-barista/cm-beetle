@@ -16,11 +16,16 @@ import (
 
 // Create validates, upcasts, and persists a new artifact in the active repository.
 func Create(req CreateReq) (*RawArtifact, error) {
+	return CreateWithContext(context.Background(), req)
+}
+
+// CreateWithContext validates, upcasts, and persists a new artifact using the caller context.
+func CreateWithContext(ctx context.Context, req CreateReq) (*RawArtifact, error) {
 	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return CreateInRepo(context.Background(), repo, req)
+	return CreateInRepo(ctx, repo, req)
 }
 
 // CreateInStore validates, upcasts, and persists a new artifact in the given store.
@@ -85,7 +90,10 @@ func CreateInRepo(ctx context.Context, repo Repository, req CreateReq) (*RawArti
 	}
 
 	rels := normalizeRelations(id, req.ParentId, req.Relations)
-	if err := repo.SaveArtifact(ctx, normalized, rels); err != nil {
+	if err := validateParentArtifacts(ctx, repo, rels); err != nil {
+		return nil, err
+	}
+	if err := repo.SaveArtifact(ctx, normalized, rels, false); err != nil {
 		return nil, err
 	}
 	return &normalized, nil
@@ -93,11 +101,16 @@ func CreateInRepo(ctx context.Context, repo Repository, req CreateReq) (*RawArti
 
 // Get retrieves an artifact by ID and ensures its payload is upcasted to the latest registered schema.
 func Get(id string) (*RawArtifact, error) {
+	return GetWithContext(context.Background(), id)
+}
+
+// GetWithContext retrieves an artifact by ID using the caller context.
+func GetWithContext(ctx context.Context, id string) (*RawArtifact, error) {
 	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return GetFromRepo(context.Background(), repo, id)
+	return GetFromRepo(ctx, repo, id)
 }
 
 // GetFromStore retrieves an artifact by ID from the given store and ensures latest schema normalization.
@@ -120,11 +133,16 @@ func GetFromRepo(ctx context.Context, repo Repository, id string) (*RawArtifact,
 
 // List returns all artifacts matching Filter from the active repository.
 func List(filter Filter) ([]RawArtifact, error) {
+	return ListWithContext(context.Background(), filter)
+}
+
+// ListWithContext returns all artifacts matching Filter using the caller context.
+func ListWithContext(ctx context.Context, filter Filter) ([]RawArtifact, error) {
 	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return ListFromRepo(context.Background(), repo, filter)
+	return ListFromRepo(ctx, repo, filter)
 }
 
 // ListFromStore returns all artifacts matching Filter from the given store.
@@ -158,11 +176,16 @@ func ListFromRepo(ctx context.Context, repo Repository, filter Filter) ([]RawArt
 
 // Update modifies an existing artifact in-place, upcasts the updated payload, and persists it atomically.
 func Update(id string, req UpdateReq) (*RawArtifact, error) {
+	return UpdateWithContext(context.Background(), id, req)
+}
+
+// UpdateWithContext modifies an existing artifact in-place using the caller context.
+func UpdateWithContext(ctx context.Context, id string, req UpdateReq) (*RawArtifact, error) {
 	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return UpdateInRepo(context.Background(), repo, id, req)
+	return UpdateInRepo(ctx, repo, id, req)
 }
 
 // UpdateInStore modifies an existing artifact in the given store.
@@ -234,28 +257,62 @@ func UpdateInRepo(ctx context.Context, repo Repository, id string, req UpdateReq
 	}
 
 	rels := normalizeRelations(existing.Id, req.ParentId, req.Relations)
-	if err := repo.SaveArtifact(ctx, normalized, rels); err != nil {
+	replaceEdges := len(req.Relations) > 0 || strings.TrimSpace(req.ParentId) != ""
+	if replaceEdges {
+		if err := validateParentArtifacts(ctx, repo, rels); err != nil {
+			return nil, err
+		}
+	}
+	if err := repo.SaveArtifact(ctx, normalized, rels, replaceEdges); err != nil {
 		return nil, err
 	}
 	return &normalized, nil
 }
 
-// Delete removes an artifact by ID (archiving masked snapshot when supported by active repository).
-func Delete(id string) error {
-	repo, err := GetDefaultRepository()
-	if err != nil {
-		return err
+func validateParentArtifacts(ctx context.Context, repo Repository, rels []ArtifactRelation) error {
+	for _, rel := range rels {
+		if _, err := repo.GetArtifact(ctx, rel.ParentId); err != nil {
+			return fmt.Errorf("%w: parent artifact '%s' not found", ErrInvalidInput, rel.ParentId)
+		}
 	}
-	return repo.DeleteArtifactWithArchive(context.Background(), id)
+	return nil
 }
 
-// GetLineageGraph builds the full derivation chain and DAG graph for an artifact ID.
-func GetLineageGraph(id string) (*LineageGraph, error) {
+// ListArchivesWithContext retrieves archived artifact snapshots matching filter.
+func ListArchivesWithContext(ctx context.Context, filter ArchiveFilter) ([]ArchivedArtifactRecord, error) {
 	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
-	return GetLineageGraphFromRepo(context.Background(), repo, id)
+	return repo.ListArtifactArchives(ctx, filter)
+}
+
+// Delete removes an artifact by ID (archiving masked snapshot when supported by active repository).
+func Delete(id string) error {
+	return DeleteWithContext(context.Background(), id)
+}
+
+// DeleteWithContext removes an artifact by ID using the caller context.
+func DeleteWithContext(ctx context.Context, id string) error {
+	repo, err := GetDefaultRepository()
+	if err != nil {
+		return err
+	}
+	return repo.DeleteArtifactWithArchive(ctx, id)
+}
+
+// GetLineageGraph builds the full derivation chain and DAG graph for an artifact ID.
+func GetLineageGraph(id string) (*LineageGraph, error) {
+	return GetLineageGraphWithContext(context.Background(), id)
+}
+
+// GetLineageGraphWithContext builds the full derivation chain and DAG graph using the caller context.
+func GetLineageGraphWithContext(ctx context.Context, id string) (*LineageGraph, error) {
+	repo, err := GetDefaultRepository()
+	if err != nil {
+		return nil, err
+	}
+	return GetLineageGraphFromRepo(ctx, repo, id)
 }
 
 // GetLineageGraphFromStore builds the full derivation chain from the given store.
@@ -380,7 +437,7 @@ func GetAsFromRepo[T any](ctx context.Context, repo Repository, id string) (*Art
 	return CastPayload[T](rawArt)
 }
 
-// RecordTestRun persists a diversity test run, its cases, and deduplicated 6W issue drafts.
+// RecordTestRun persists a diversity test run, its cases, and deduplicated 5W1H issue drafts.
 func RecordTestRun(ctx context.Context, req RecordTestRunReq) (RecordTestRunResp, error) {
 	repo, err := GetDefaultRepository()
 	if err != nil {
@@ -398,13 +455,40 @@ func ListTestRuns(ctx context.Context, filter TestRunFilter) ([]TestRun, error) 
 	return repo.ListTestRuns(ctx, filter)
 }
 
-// ListTestIssues retrieves deduplicated 6W issue candidates matching filter.
+// ListTestIssues retrieves deduplicated 5W1H issue candidates matching filter.
 func ListTestIssues(ctx context.Context, filter TestIssueFilter) ([]TestIssue, error) {
 	repo, err := GetDefaultRepository()
 	if err != nil {
 		return nil, err
 	}
 	return repo.ListTestIssues(ctx, filter)
+}
+
+// GetTestRunDetail retrieves a single test run with its executed cases and summary counts.
+func GetTestRunDetail(ctx context.Context, runID string) (TestRunDetail, error) {
+	repo, err := GetDefaultRepository()
+	if err != nil {
+		return TestRunDetail{}, err
+	}
+	return repo.GetTestRunDetail(ctx, runID)
+}
+
+// GetTestIssueDetail retrieves a single test issue with all linked failing test cases.
+func GetTestIssueDetail(ctx context.Context, fingerprint string) (TestIssueDetail, error) {
+	repo, err := GetDefaultRepository()
+	if err != nil {
+		return TestIssueDetail{}, err
+	}
+	return repo.GetTestIssueDetail(ctx, fingerprint)
+}
+
+// UpdateTestIssueTriage updates triage metadata for a test issue.
+func UpdateTestIssueTriage(ctx context.Context, fingerprint string, req UpdateTestIssueTriageReq) (TestIssue, error) {
+	repo, err := GetDefaultRepository()
+	if err != nil {
+		return TestIssue{}, err
+	}
+	return repo.UpdateTestIssueTriage(ctx, fingerprint, req)
 }
 
 // CastPayload validates schemaType compatibility and upcasts a RawArtifact into a typed Artifact[T].

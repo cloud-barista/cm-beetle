@@ -1,8 +1,10 @@
 package diversity
 
 import (
+	"encoding/json"
 	"fmt"
 	"math/rand"
+	"os"
 	"strings"
 
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
@@ -91,6 +93,37 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 	}
 
 	if !cfg.Diversity.Enabled {
+		if strings.TrimSpace(cfg.Beetle.BaseRequestFile) != "" {
+			baseInfra, err := loadBaseInfraFixture(cfg.Beetle.BaseRequestFile)
+			if err != nil {
+				return nil, err
+			}
+			for _, t := range activeTargets {
+				if len(cases) >= maxCases {
+					break
+				}
+				caseNum++
+				caseID := fmt.Sprintf("case-%03d", caseNum)
+				pipeline := detectFixturePipeline(baseInfra)
+				vcpuSum := sumFixtureVCPU(baseInfra)
+				cases = append(cases, GeneratedCase{
+					CaseID:        caseID,
+					RunID:         runID,
+					CSP:           t.csp,
+					Region:        t.region,
+					Zone:          t.zone,
+					Axis:          "baseline",
+					Pipeline:      pipeline,
+					Seed:          cfg.Diversity.Seed,
+					NodeCount:     len(baseInfra.Nodes),
+					TotalVCPU:     vcpuSum,
+					ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/varifier -config testconf/test-config.yaml -seed %d -replay %s/%s", cfg.Diversity.Seed, runID, caseID),
+					Infra:         baseInfra,
+				})
+			}
+			return cases, nil
+		}
+
 		b := cfg.Diversity.Bounds
 		for _, t := range activeTargets {
 			if !appendCase(t, "baseline", PipelineInfra, b.Nodes.Min, b.VCPU.Min, b.MemoryGB.Min, b.RootDiskGB.Min, b.DataDiskCount.Min, b.DataDiskGB.Min, false, false, false) {
@@ -243,6 +276,61 @@ func randRange(rng *rand.Rand, rb RangeBound) int {
 		return rb.Min
 	}
 	return rb.Min + rng.Intn(rb.Max-rb.Min+1)
+}
+
+func loadBaseInfraFixture(path string) (onpremmodel.OnpremInfra, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return onpremmodel.OnpremInfra{}, fmt.Errorf("failed to read baseRequestFile '%s': %w", path, err)
+	}
+	var wrapped struct {
+		OnpremiseInfraModel *onpremmodel.OnpremInfra `json:"onpremiseInfraModel"`
+	}
+	if err := json.Unmarshal(raw, &wrapped); err == nil && wrapped.OnpremiseInfraModel != nil && len(wrapped.OnpremiseInfraModel.Nodes) > 0 {
+		return *wrapped.OnpremiseInfraModel, nil
+	}
+	var bare onpremmodel.OnpremInfra
+	if err := json.Unmarshal(raw, &bare); err != nil {
+		return onpremmodel.OnpremInfra{}, fmt.Errorf("failed to parse baseRequestFile '%s': %w", path, err)
+	}
+	if len(bare.Nodes) == 0 {
+		return onpremmodel.OnpremInfra{}, fmt.Errorf("baseRequestFile '%s' contains no nodes", path)
+	}
+	return bare, nil
+}
+
+func detectFixturePipeline(infra onpremmodel.OnpremInfra) string {
+	if infra.K8sCluster != nil {
+		return PipelineK8s
+	}
+	for _, n := range infra.Nodes {
+		if len(n.GPUCards) > 0 {
+			return PipelineGPU
+		}
+	}
+	if len(infra.NLBs) > 0 {
+		return PipelineNLB
+	}
+	return PipelineInfra
+}
+
+func sumFixtureVCPU(infra onpremmodel.OnpremInfra) int {
+	total := 0
+	for _, n := range infra.Nodes {
+		threads := int(n.CPU.Threads)
+		if threads == 0 {
+			threads = int(n.CPU.Cores)
+		}
+		if threads == 0 {
+			threads = 1
+		}
+		cpus := int(n.CPU.Cpus)
+		if cpus == 0 {
+			cpus = 1
+		}
+		total += cpus * threads
+	}
+	return total
 }
 
 func buildOnpremInfra(rng *rand.Rand, nodes, vcpu, memGB, rootGB, dataDiskCnt, dataDiskGB int, withNLB, withGPU, withK8s bool) onpremmodel.OnpremInfra {

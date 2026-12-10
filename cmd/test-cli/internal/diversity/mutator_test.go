@@ -1,6 +1,8 @@
 package diversity
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -101,4 +103,24 @@ func TestGenerateCases_LiveBlocksExpensiveWithoutOptIn(t *testing.T) {
 		assert.Empty(t, c.Infra.Nodes[0].GPUCards)
 		assert.Nil(t, c.Infra.K8sCluster)
 	}
+}
+
+func TestGenerateCases_BaselineLoadsBaseRequestFile(t *testing.T) {
+	fixturePath := filepath.Join(t.TempDir(), "base-req.json")
+	fixture := `{"onpremiseInfraModel":{"nodes":[{"hostname":"fixture-node-01","machineId":"fx-1","cpu":{"cpus":2,"cores":4,"threads":8},"memory":{"totalSize":32}}]}}`
+	require.NoError(t, os.WriteFile(fixturePath, []byte(fixture), 0600))
+
+	cfg := sampleValidConfig()
+	cfg.Diversity.Enabled = false
+	cfg.Beetle.BaseRequestFile = fixturePath
+
+	cases, err := GenerateCases("run-base", cfg, nil)
+	require.NoError(t, err)
+	require.NotEmpty(t, cases)
+	assert.Equal(t, "fixture-node-01", cases[0].Infra.Nodes[0].Hostname)
+	assert.Equal(t, 16, cases[0].TotalVCPU)
+
+	cfg.Beetle.BaseRequestFile = filepath.Join(t.TempDir(), "missing.json")
+	_, err = GenerateCases("run-base-missing", cfg, nil)
+	require.Error(t, err)
 }

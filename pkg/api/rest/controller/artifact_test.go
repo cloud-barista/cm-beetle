@@ -122,5 +122,30 @@ func TestArtifactController_CRUDAndLineage(t *testing.T) {
 	cDel.SetParamValues("art-http-plan")
 	require.NoError(t, DeleteArtifact(cDel))
 	assert.Equal(t, http.StatusOK, recDel.Code)
+
+	// 7. GET /beetle/artifacts/archives with MemoryRepository
+	artifact.InitMemoryStore()
+	srcReq := httptest.NewRequest(http.MethodPost, "/beetle/artifacts", bytes.NewBufferString(createBody))
+	srcReq.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
+	srcRec := httptest.NewRecorder()
+	require.NoError(t, CreateArtifact(e.NewContext(srcReq, srcRec)))
+	assert.Equal(t, http.StatusCreated, srcRec.Code)
+
+	delMemReq := httptest.NewRequest(http.MethodDelete, "/beetle/artifacts/art-http-src", nil)
+	delMemRec := httptest.NewRecorder()
+	cDelMem := e.NewContext(delMemReq, delMemRec)
+	cDelMem.SetParamNames("id")
+	cDelMem.SetParamValues("art-http-src")
+	require.NoError(t, DeleteArtifact(cDelMem))
+	assert.Equal(t, http.StatusOK, delMemRec.Code)
+
+	arcReq := httptest.NewRequest(http.MethodGet, "/beetle/artifacts/archives?artifactId=art-http-src", nil)
+	arcRec := httptest.NewRecorder()
+	require.NoError(t, ListArtifactArchives(e.NewContext(arcReq, arcRec)))
+	assert.Equal(t, http.StatusOK, arcRec.Code)
+	var arcResp model.ApiResponse[[]artifact.ArchivedArtifactRecord]
+	require.NoError(t, json.Unmarshal(arcRec.Body.Bytes(), &arcResp))
+	require.Len(t, arcResp.Data, 1)
+	assert.Equal(t, "art-http-src", arcResp.Data[0].ArtifactId)
 }
 
