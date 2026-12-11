@@ -156,3 +156,40 @@ func TestGenerateCases_FixedCombinedWithVariableModes(t *testing.T) {
 	assert.True(t, seenAxes[ModeVertical])
 	assert.True(t, seenAxes[ModeRandom])
 }
+
+func TestGenerateCases_MiddlewarePipelinesInDryRunAndLive(t *testing.T) {
+	cfg := sampleValidConfig()
+	cfg.Scenarios.Modes = []string{ModeVertical}
+	cfg.Targets = []TargetConfig{
+		{CSP: "aws", Regions: []string{"ap-northeast-2", "us-east-1"}, Enabled: true},
+		{CSP: "azure", Regions: []string{"koreasouth", "koreacentral"}, Enabled: true},
+		{CSP: "gcp", Regions: []string{"asia-northeast3", "us-central1"}, Enabled: true},
+		{CSP: "alibaba", Regions: []string{"ap-northeast-2", "ap-southeast-1"}, Enabled: true},
+	}
+
+	dryCases, err := GenerateCases("run-mw-dry", cfg, nil)
+	require.NoError(t, err)
+	var seenRDBMS, seenStorage bool
+	for _, c := range dryCases {
+		if c.Pipeline == PipelineRDBMS {
+			seenRDBMS = true
+			require.NotNil(t, c.RDBMS)
+			require.NotEmpty(t, c.RDBMS.SourceRDBMSInstances)
+		}
+		if c.Pipeline == PipelineObjectStorage {
+			seenStorage = true
+			require.NotNil(t, c.ObjectStorage)
+			require.NotEmpty(t, c.ObjectStorage.SourceObjectStorages)
+		}
+	}
+	assert.True(t, seenRDBMS)
+	assert.True(t, seenStorage)
+
+	cfg.Execution.Tier = TierLive
+	liveCases, err := GenerateCases("run-mw-live", cfg, nil)
+	require.NoError(t, err)
+	for _, c := range liveCases {
+		assert.NotEqual(t, PipelineRDBMS, c.Pipeline)
+		assert.NotEqual(t, PipelineObjectStorage, c.Pipeline)
+	}
+}

@@ -3,17 +3,21 @@
 import React from 'react';
 import {
   AlertTriangle,
+  Archive,
+  ArrowRight,
   CheckCircle2,
   ClipboardCheck,
   Copy,
   FlaskConical,
   GitBranch,
+  GitCompare,
   RefreshCw,
   RotateCcw,
   Save,
 } from 'lucide-react';
 import { artifactApi, testingApi } from '../../api/client';
 import {
+  ArchivedArtifactRecord,
   ArtifactLineageGraph,
   TestIssue,
   TestIssueDetail,
@@ -23,7 +27,26 @@ import {
 } from '../../types/testing';
 import { ArtifactLineageDAG } from '../common/ArtifactLineageDAG';
 
-type DashboardView = 'issues' | 'runs';
+type DashboardView = 'issues' | 'runs' | 'diff' | 'archives';
+
+interface DiffBucketItem {
+  key: string;
+  csp: string;
+  region: string;
+  axis: string;
+  prevStatus: string;
+  currStatus: string;
+  detail: string;
+}
+
+interface ComputedRunDiff {
+  newFailures: DiffBucketItem[];
+  fixedCases: DiffBucketItem[];
+  persistentFailures: DiffBucketItem[];
+  prevOrphans: number;
+  currOrphans: number;
+  orphanDelta: number;
+}
 
 const SUBSYSTEM_OPTIONS = ['', 'cm-beetle', 'cb-tumblebug', 'cb-spider', 'csp-constraint', 'env-transient'] as const;
 const TRIAGE_STATUS_OPTIONS: TriageStatus[] = ['draft', 'confirmed', 'filed', 'resolved', 'dismissed'];
@@ -67,6 +90,18 @@ export const VarifierTestingDashboard: React.FC = () => {
   const [activeDag, setActiveDag] = React.useState<ArtifactLineageGraph | null>(null);
   const [dagError, setDagError] = React.useState<string | null>(null);
 
+  // Run Diff states
+  const [diffBaseRunId, setDiffBaseRunId] = React.useState<string>('');
+  const [diffTargetRunId, setDiffTargetRunId] = React.useState<string>('');
+  const [diffLoading, setDiffLoading] = React.useState(false);
+  const [diffResult, setDiffResult] = React.useState<ComputedRunDiff | null>(null);
+
+  // Artifact Archives states
+  const [archiveFilterId, setArchiveFilterId] = React.useState<string>('');
+  const [archivesLoading, setArchivesLoading] = React.useState(false);
+  const [archives, setArchives] = React.useState<ArchivedArtifactRecord[]>([]);
+  const [selectedArchiveId, setSelectedArchiveId] = React.useState<string | null>(null);
+
   const fetchAll = React.useCallback(async () => {
     setLoading(true);
     setErrorMsg(null);
@@ -92,6 +127,8 @@ export const VarifierTestingDashboard: React.FC = () => {
       }
       if (fetchedRuns.length > 0) {
         setSelectedRunId((curr) => curr ?? fetchedRuns[0].runId);
+        setDiffTargetRunId((curr) => curr || fetchedRuns[0].runId);
+        setDiffBaseRunId((curr) => curr || (fetchedRuns[1]?.runId ?? fetchedRuns[0].runId));
       }
     } catch (err: any) {
       setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to load Varifier testing data');
@@ -207,6 +244,116 @@ export const VarifierTestingDashboard: React.FC = () => {
     }
   };
 
+  const handleCompareRuns = React.useCallback(async () => {
+    if (!diffBaseRunId || !diffTargetRunId) return;
+    setDiffLoading(true);
+    setErrorMsg(null);
+    try {
+      const [baseDetail, targetDetail] = await Promise.all([
+        testingApi.getRunDetail(diffBaseRunId),
+        testingApi.getRunDetail(diffTargetRunId),
+      ]);
+
+      const buildKey = (
+        tc: { csp: string; region: string; zone?: string; diversityAxis: string },
+        counts: Map<string, number>
+      ) => {
+        const base = [
+          (tc.csp || '').toLowerCase().trim(),
+          (tc.region || '').trim(),
+          (tc.zone || '').trim(),
+          (tc.diversityAxis || '').toLowerCase().trim(),
+        ].join('|');
+        const next = (counts.get(base) ?? 0) + 1;
+        counts.set(base, next);
+        return next > 1 ? `${base}#${next}` : base;
+      };
+
+      const prevCounts = new Map<string, number>();
+      const prevMap = new Map<string, typeof baseDetail.cases[number]>();
+      let prevOrphans = 0;
+      for (const tc of baseDetail.cases) {
+        prevOrphans += tc.orphanCount || 0;
+        prevMap.set(buildKey(tc, prevCounts), tc);
+      }
+
+      const currCounts = new Map<string, number>();
+      const newFailures: DiffBucketItem[] = [];
+      const fixedCases: DiffBucketItem[] = [];
+      const persistentFailures: DiffBucketItem[] = [];
+      let currOrphans = 0;
+      for (const tc of targetDetail.cases) {
+        currOrphans += tc.orphanCount || 0;
+        const key = buildKey(tc, currCounts);
+        const prev = prevMap.get(key);
+        const prevStatus = prev ? prev.status : 'missing';
+        const item: DiffBucketItem = {
+          key,
+          csp: tc.csp,
+          region: tc.region,
+          axis: tc.diversityAxis,
+          prevStatus,
+          currStatus: tc.status,
+          detail: tc.errorMessage || prev?.errorMessage || '-',
+        };
+        if (tc.status === 'fail') {
+          if (!prev || prevStatus !== 'fail') {
+            newFailures.push(item);
+          } else {
+            persistentFailures.push(item);
+          }
+        } else if (prev && prevStatus === 'fail' && tc.status === 'pass') {
+          fixedCases.push(item);
+        }
+      }
+
+      setDiffResult({
+        newFailures,
+        fixedCases,
+        persistentFailures,
+        prevOrphans,
+        currOrphans,
+        orphanDelta: currOrphans - prevOrphans,
+      });
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to compare runs');
+    } finally {
+      setDiffLoading(false);
+    }
+  }, [diffBaseRunId, diffTargetRunId]);
+
+  const fetchArchives = React.useCallback(async (artifactIdQuery?: string) => {
+    setArchivesLoading(true);
+    setErrorMsg(null);
+    try {
+      const list = await artifactApi.listArtifactArchives({
+        artifactId: (artifactIdQuery ?? archiveFilterId).trim() || undefined,
+        limit: 50,
+      });
+      setArchives(list);
+      setSelectedArchiveId((curr) => {
+        if (curr && list.some((a) => a.archiveId === curr)) return curr;
+        return list[0]?.archiveId ?? null;
+      });
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to load artifact archives');
+    } finally {
+      setArchivesLoading(false);
+    }
+  }, [archiveFilterId]);
+
+  React.useEffect(() => {
+    if (view === 'archives') {
+      fetchArchives();
+    }
+  }, [view, fetchArchives]);
+
+  React.useEffect(() => {
+    if (view === 'diff' && diffBaseRunId && diffTargetRunId && !diffResult) {
+      handleCompareRuns();
+    }
+  }, [view, diffBaseRunId, diffTargetRunId, diffResult, handleCompareRuns]);
+
   const visibleIssues = React.useMemo(
     () => issues.filter((iss) => (iss.occurrenceCount ?? 1) >= minOccurrences),
     [issues, minOccurrences]
@@ -272,6 +419,30 @@ export const VarifierTestingDashboard: React.FC = () => {
             >
               Varifier Runs ({runs.length})
             </button>
+            <button
+              type="button"
+              onClick={() => setView('diff')}
+              className={`px-3.5 py-1.5 rounded-lg text-sm font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                view === 'diff'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-text-main/80 hover:text-text-main'
+              }`}
+            >
+              <GitCompare className="w-4 h-4" />
+              <span>Run Diff</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('archives')}
+              className={`px-3.5 py-1.5 rounded-lg text-sm font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                view === 'archives'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-text-main/80 hover:text-text-main'
+              }`}
+            >
+              <Archive className="w-4 h-4" />
+              <span>Artifact Archives</span>
+            </button>
           </div>
 
           <button
@@ -319,7 +490,7 @@ export const VarifierTestingDashboard: React.FC = () => {
         </div>
       </div>
 
-      {view === 'issues' ? (
+      {view === 'issues' && (
         <div className="space-y-4">
           {/* Issue Filters */}
           <div className="glass-panel p-4 rounded-2xl border border-border-main grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -625,7 +796,9 @@ export const VarifierTestingDashboard: React.FC = () => {
             </div>
           </div>
         </div>
-      ) : (
+      )}
+
+      {view === 'runs' && (
         <div className="space-y-4">
           {/* Run Filters */}
           <div className="glass-panel p-4 rounded-2xl border border-border-main grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -798,6 +971,253 @@ export const VarifierTestingDashboard: React.FC = () => {
                   </div>
                 </>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {view === 'diff' && (
+        <div className="space-y-4">
+          <div className="glass-panel p-4 rounded-2xl border border-border-main grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <label className="md:col-span-5 space-y-1 block">
+              <span className="text-sm font-normal text-text-muted block">Baseline Run (Previous)</span>
+              <select
+                value={diffBaseRunId}
+                onChange={(e) => setDiffBaseRunId(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
+              >
+                {runs.map((r) => (
+                  <option key={r.runId} value={r.runId}>
+                    {r.runId} ({r.tier}, seed={r.seed})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="md:col-span-5 space-y-1 block">
+              <span className="text-sm font-normal text-text-muted block">Target Run (Current)</span>
+              <select
+                value={diffTargetRunId}
+                onChange={(e) => setDiffTargetRunId(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
+              >
+                {runs.map((r) => (
+                  <option key={r.runId} value={r.runId}>
+                    {r.runId} ({r.tier}, seed={r.seed})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="md:col-span-2">
+              <button
+                type="button"
+                onClick={handleCompareRuns}
+                disabled={diffLoading || !diffBaseRunId || !diffTargetRunId}
+                className="w-full px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-extrabold cursor-pointer"
+              >
+                {diffLoading ? 'Comparing...' : 'Compare Runs'}
+              </button>
+            </div>
+          </div>
+
+          {diffResult && (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="glass-panel p-4 rounded-2xl border border-rose-500/30 space-y-1">
+                  <span className="text-sm font-normal text-text-muted block">New Failures</span>
+                  <span className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 block">
+                    {diffResult.newFailures.length}
+                  </span>
+                </div>
+                <div className="glass-panel p-4 rounded-2xl border border-emerald-500/30 space-y-1">
+                  <span className="text-sm font-normal text-text-muted block">Fixed Cases</span>
+                  <span className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 block">
+                    {diffResult.fixedCases.length}
+                  </span>
+                </div>
+                <div className="glass-panel p-4 rounded-2xl border border-amber-500/30 space-y-1">
+                  <span className="text-sm font-normal text-text-muted block">Persistent Failures</span>
+                  <span className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 block">
+                    {diffResult.persistentFailures.length}
+                  </span>
+                </div>
+                <div className="glass-panel p-4 rounded-2xl border border-border-main space-y-1">
+                  <span className="text-sm font-normal text-text-muted block">Orphan Delta</span>
+                  <span className="text-2xl font-extrabold text-text-main block">
+                    {diffResult.orphanDelta >= 0 ? `+${diffResult.orphanDelta}` : diffResult.orphanDelta}
+                  </span>
+                </div>
+              </div>
+
+              {(
+                [
+                  { title: 'New Failures', items: diffResult.newFailures, tone: 'text-rose-600 dark:text-rose-400' },
+                  { title: 'Fixed Cases', items: diffResult.fixedCases, tone: 'text-emerald-600 dark:text-emerald-400' },
+                  {
+                    title: 'Persistent Failures',
+                    items: diffResult.persistentFailures,
+                    tone: 'text-amber-600 dark:text-amber-400',
+                  },
+                ] as const
+              ).map((section) => (
+                <div key={section.title} className="glass-panel p-4 rounded-2xl border border-border-main space-y-2">
+                  <h3 className={`text-base font-extrabold ${section.tone}`}>
+                    {section.title} ({section.items.length})
+                  </h3>
+                  {section.items.length === 0 ? (
+                    <p className="text-sm text-text-muted">None</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {section.items.map((item) => (
+                        <div
+                          key={item.key}
+                          className="p-3 rounded-xl border border-border-main bg-bg-main/30 flex flex-wrap items-center justify-between gap-2 text-sm"
+                        >
+                          <div className="space-y-0.5 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-extrabold font-mono text-text-main">{item.key}</span>
+                              <span className="px-2 py-0.5 text-xs font-extrabold uppercase rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                                {item.csp}
+                              </span>
+                              <span className="text-xs font-mono text-text-muted">{item.region}</span>
+                            </div>
+                            <div className="text-xs text-text-muted truncate max-w-[680px]">{item.detail}</div>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase">
+                            <span className="text-text-muted">{item.prevStatus}</span>
+                            <ArrowRight className="w-3.5 h-3.5 text-emerald-500" />
+                            <span className="text-text-main">{item.currStatus}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      )}
+
+      {view === 'archives' && (
+        <div className="space-y-4">
+          <div className="glass-panel p-4 rounded-2xl border border-border-main flex flex-wrap items-end gap-3">
+            <label className="flex-1 min-w-[240px] space-y-1 block">
+              <span className="text-sm font-normal text-text-muted block">Filter by Artifact ID</span>
+              <input
+                type="text"
+                placeholder="e.g. art-..."
+                value={archiveFilterId}
+                onChange={(e) => setArchiveFilterId(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-bg-input border border-border-input text-sm font-extrabold text-text-main"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => fetchArchives(archiveFilterId)}
+              disabled={archivesLoading}
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-extrabold cursor-pointer"
+            >
+              {archivesLoading ? 'Loading...' : 'Search Archives'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-5 glass-panel p-4 rounded-2xl border border-border-main space-y-2.5 max-h-[640px] overflow-y-auto">
+              {archives.length === 0 ? (
+                <div className="p-6 text-center text-sm text-text-muted">No archived artifacts found.</div>
+              ) : (
+                archives.map((rec) => {
+                  const selected = rec.archiveId === selectedArchiveId;
+                  return (
+                    <button
+                      key={rec.archiveId}
+                      type="button"
+                      onClick={() => setSelectedArchiveId(rec.archiveId)}
+                      className={`w-full text-left p-3.5 rounded-xl border transition cursor-pointer space-y-1.5 ${
+                        selected
+                          ? 'border-emerald-500 bg-emerald-500/10'
+                          : 'border-border-main bg-bg-main/30 hover:border-teal-500/40'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-extrabold text-text-main truncate">{rec.name || rec.artifactId}</span>
+                        <span className="px-2 py-0.5 text-xs font-extrabold uppercase rounded bg-teal-500/15 text-teal-700 dark:text-teal-300">
+                          {rec.stage}
+                        </span>
+                      </div>
+                      <div className="text-xs font-mono text-text-muted truncate">{rec.artifactId}</div>
+                      <div className="flex flex-wrap items-center gap-3 text-xs">
+                        <span className="font-normal text-text-muted">Masking:</span>
+                        <span className="font-extrabold text-text-main">{rec.maskingVersion}</span>
+                        <span className="font-normal text-text-muted">Category:</span>
+                        <span className="font-extrabold text-text-main">{rec.category}</span>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="lg:col-span-7 glass-panel p-5 rounded-2xl border border-border-main space-y-4">
+              {(() => {
+                const activeArchive = archives.find((a) => a.archiveId === selectedArchiveId);
+                if (!activeArchive) {
+                  return (
+                    <div className="p-8 text-center text-sm text-text-muted">
+                      Select an archived artifact to inspect its preserved DAG snapshot and masked payload.
+                    </div>
+                  );
+                }
+                const edges = activeArchive.lineageSnapshot?.edges ?? [];
+                return (
+                  <>
+                    <div className="border-b border-border-main pb-3 space-y-1">
+                      <h3 className="text-base font-extrabold text-text-main">{activeArchive.name || activeArchive.artifactId}</h3>
+                      <div className="flex flex-wrap items-center gap-3 text-sm">
+                        <span className="font-normal text-text-muted">Archive ID:</span>
+                        <span className="font-extrabold font-mono text-text-main">{activeArchive.archiveId}</span>
+                        <span className="font-normal text-text-muted">Artifact ID:</span>
+                        <span className="font-extrabold font-mono text-text-main">{activeArchive.artifactId}</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <span className="text-sm font-normal text-text-muted block">
+                        Preserved DAG Edges ({edges.length})
+                      </span>
+                      {edges.length === 0 ? (
+                        <div className="text-sm text-text-muted">No adjacent edges recorded at deletion time.</div>
+                      ) : (
+                        <div className="flex flex-wrap gap-2">
+                          {edges.map((edge, idx) => (
+                            <div
+                              key={`${edge.parentId}-${edge.childId}-${idx}`}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-bg-input/60 border border-border-main text-xs"
+                            >
+                              <span className="font-extrabold font-mono text-text-main">{edge.parentId}</span>
+                              <ArrowRight className="w-3.5 h-3.5 text-emerald-500" />
+                              <span className="px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-300 font-mono font-extrabold">
+                                {edge.relationType}
+                              </span>
+                              <ArrowRight className="w-3.5 h-3.5 text-emerald-500" />
+                              <span className="font-extrabold font-mono text-text-main">{edge.childId}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <span className="text-sm font-normal text-text-muted block">Masked Payload Snapshot</span>
+                      <pre className="p-4 rounded-xl bg-bg-input/70 border border-border-input text-sm font-mono text-text-main whitespace-pre-wrap overflow-x-auto max-h-[360px]">
+                        {JSON.stringify(activeArchive.maskedPayload, null, 2)}
+                      </pre>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
           </div>
         </div>

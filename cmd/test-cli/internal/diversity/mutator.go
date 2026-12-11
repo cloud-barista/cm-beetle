@@ -8,30 +8,36 @@ import (
 	"strings"
 
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
+	rdbmsmodel "github.com/cloud-barista/cm-beetle/imdl/rdbms-model"
+	storagemodel "github.com/cloud-barista/cm-beetle/imdl/storage-model"
 )
 
 // Pipeline constants identify which CM-Beetle recommendation/migration path a case exercises.
 const (
-	PipelineInfra = "infra"
-	PipelineNLB   = "nlb"
-	PipelineGPU   = "gpu"
-	PipelineK8s   = "k8s"
+	PipelineInfra         = "infra"
+	PipelineNLB           = "nlb"
+	PipelineGPU           = "gpu"
+	PipelineK8s           = "k8s"
+	PipelineRDBMS         = "rdbms"
+	PipelineObjectStorage = "object-storage"
 )
 
 // GeneratedCase describes one deterministic mutated test case ready for execution.
 type GeneratedCase struct {
-	CaseID        string                  `json:"caseId"`
-	RunID         string                  `json:"runId"`
-	CSP           string                  `json:"csp"`
-	Region        string                  `json:"region"`
-	Zone          string                  `json:"zone,omitempty"`
-	Axis          string                  `json:"axis"`
-	Pipeline      string                  `json:"pipeline"`
-	Seed          int64                   `json:"seed"`
-	NodeCount     int                     `json:"nodeCount"`
-	TotalVCPU     int                     `json:"totalVcpu"`
-	ReplayCommand string                  `json:"replayCommand"`
-	Infra         onpremmodel.OnpremInfra `json:"infra"`
+	CaseID        string                            `json:"caseId"`
+	RunID         string                            `json:"runId"`
+	CSP           string                            `json:"csp"`
+	Region        string                            `json:"region"`
+	Zone          string                            `json:"zone,omitempty"`
+	Axis          string                            `json:"axis"`
+	Pipeline      string                            `json:"pipeline"`
+	Seed          int64                             `json:"seed"`
+	NodeCount     int                               `json:"nodeCount"`
+	TotalVCPU     int                               `json:"totalVcpu"`
+	ReplayCommand string                            `json:"replayCommand"`
+	Infra         onpremmodel.OnpremInfra           `json:"infra"`
+	RDBMS         *rdbmsmodel.SourceRDBMS           `json:"rdbms,omitempty"`
+	ObjectStorage *storagemodel.SourceObjectStorage `json:"objectStorage,omitempty"`
 }
 
 // GenerateCases deterministically creates bounded Vertical, Horizontal, and Random test cases.
@@ -59,7 +65,7 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 		if len(cases) >= maxCases {
 			return false
 		}
-		if cfg.Execution.Tier == TierLive && !cfg.Execution.AllowExpensiveLive && (withGPU || withK8s) {
+		if cfg.Execution.Tier == TierLive && (!cfg.Execution.AllowExpensiveLive && (withGPU || withK8s) || pipeline == PipelineRDBMS || pipeline == PipelineObjectStorage) {
 			return true
 		}
 		if withK8s && nodes < 2 {
@@ -76,6 +82,14 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 		caseNum++
 		caseID := fmt.Sprintf("case-%03d", caseNum)
 		infra := buildOnpremInfra(rng, nodes, vcpu, memGB, rootGB, dataDiskCnt, dataDiskGB, withNLB, withGPU, withK8s)
+		var rdbmsModel *rdbmsmodel.SourceRDBMS
+		if pipeline == PipelineRDBMS {
+			rdbmsModel = buildSourceRDBMS(rng, t.csp, vcpu, memGB, max(20, dataDiskGB))
+		}
+		var storageModel *storagemodel.SourceObjectStorage
+		if pipeline == PipelineObjectStorage {
+			storageModel = buildSourceObjectStorage(rng)
+		}
 		cases = append(cases, GeneratedCase{
 			CaseID:        caseID,
 			RunID:         runID,
@@ -89,6 +103,8 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 			TotalVCPU:     totalVCPU,
 			ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/varifier -config testconf/test-config.yaml -modes %s -seed %d -replay %s/%s", modesCSV, cfg.Scenarios.Seed, runID, caseID),
 			Infra:         infra,
+			RDBMS:         rdbmsModel,
+			ObjectStorage: storageModel,
 		})
 		return len(cases) < maxCases
 	}
@@ -158,6 +174,8 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 			{PipelineNLB, midVCPU, midMem, midRoot, 0, 0, true, false, false},
 			{PipelineGPU, midVCPU, b.MemoryGB.Max, midRoot, 0, 0, false, true, false},
 			{PipelineK8s, midVCPU, midMem, midRoot, 0, 0, false, false, true},
+			{PipelineRDBMS, midVCPU, midMem, midRoot, 0, max(20, b.DataDiskGB.Min), false, false, false},
+			{PipelineObjectStorage, b.VCPU.Min, b.MemoryGB.Min, b.RootDiskGB.Min, 0, 0, false, false, false},
 		}
 
 		for idx, t := range activeTargets {
@@ -199,6 +217,10 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 			withK8s := !withGPU && rng.Intn(6) == 0
 			pipeline := PipelineInfra
 			switch {
+			case cfg.Execution.Tier == TierDryRun && rng.Intn(7) == 0:
+				pipeline = PipelineRDBMS
+			case cfg.Execution.Tier == TierDryRun && rng.Intn(7) == 0:
+				pipeline = PipelineObjectStorage
 			case withK8s:
 				pipeline = PipelineK8s
 			case withGPU:
@@ -453,4 +475,71 @@ func buildOnpremInfra(rng *rand.Rand, nodes, vcpu, memGB, rootGB, dataDiskCnt, d
 		}
 	}
 	return infra
+}
+
+func buildSourceRDBMS(rng *rand.Rand, cspName string, vcpu, memGB, diskGB int) *rdbmsmodel.SourceRDBMS {
+	engine := "mysql"
+	version := "8.0"
+	port := 3306
+	if !strings.EqualFold(strings.TrimSpace(cspName), "ncp") && rng.Intn(2) == 1 {
+		engine = "mariadb"
+		version = "10.11"
+	}
+	return &rdbmsmodel.SourceRDBMS{
+		Description: "Varifier synthetic source RDBMS",
+		SourceRDBMSInstances: []rdbmsmodel.SourceRDBMSProperty{
+			{
+				DisplayName: fmt.Sprintf("varify-db-%02d", rng.Intn(90)+10),
+				DBNode: rdbmsmodel.DBNodeProperty{
+					Hostname:  "varify-db-01",
+					MachineId: "varify-db-m01",
+					CPU: rdbmsmodel.CpuProperty{
+						Architecture: "x86_64",
+						Cpus:         1,
+						Cores:        uint32(max(1, vcpu/2)),
+						Threads:      uint32(max(1, vcpu)),
+					},
+					Memory: rdbmsmodel.MemoryProperty{
+						Type:      "DDR4",
+						TotalSize: uint64(max(2, memGB)),
+					},
+					RootDisk: rdbmsmodel.DiskProperty{
+						Label:     "/",
+						Type:      "SSD",
+						TotalSize: uint64(max(20, diskGB)),
+					},
+				},
+				DBEngine: rdbmsmodel.DBEngineProperty{
+					Engine:        engine,
+					EngineVersion: version,
+					Port:          port,
+					Role:          "standalone",
+				},
+				InnerDatabases: []rdbmsmodel.InnerDatabaseProperty{
+					{
+						DatabaseName: "sampledb",
+						CharacterSet: "utf8mb4",
+						Collation:    "utf8mb4_unicode_ci",
+					},
+				},
+			},
+		},
+	}
+}
+
+func buildSourceObjectStorage(rng *rand.Rand) *storagemodel.SourceObjectStorage {
+	return &storagemodel.SourceObjectStorage{
+		Description: "Varifier synthetic source object storage",
+		SourceObjectStorages: []storagemodel.SourceObjectStorageProperty{
+			{
+				BucketName: fmt.Sprintf("varify-bucket-%04d", rng.Intn(9000)+1000),
+				BucketFeatureProperty: storagemodel.BucketFeatureProperty{
+					VersioningEnabled:  rng.Intn(2) == 0,
+					CORSEnabled:        rng.Intn(2) == 0,
+					EncryptionEnabled: true,
+					IsPublic:          false,
+				},
+			},
+		},
+	}
 }

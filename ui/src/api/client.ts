@@ -1,5 +1,6 @@
 import axios from 'axios';
 import {
+  ArchivedArtifactRecord,
   ArtifactLineageGraph,
   TestIssue,
   TestIssueDetail,
@@ -917,7 +918,20 @@ export const artifactApi = {
   getArtifactLineage: async (id: string): Promise<ArtifactLineageGraph> => {
     const response = await api.get(`/beetle/artifacts/${encodeURIComponent(id)}/lineage`);
     return response.data?.data ?? response.data;
-  }
+  },
+
+  listArtifactArchives: async (filter?: {
+    artifactId?: string;
+    limit?: number;
+  }): Promise<ArchivedArtifactRecord[]> => {
+    const params = new URLSearchParams();
+    if (filter?.artifactId) params.set('artifactId', filter.artifactId);
+    if (filter?.limit) params.set('limit', String(filter.limit));
+    const qs = params.toString();
+    const response = await api.get(`/beetle/artifacts/archives${qs ? `?${qs}` : ''}`);
+    const data = response.data?.data ?? response.data;
+    return Array.isArray(data) ? data : [];
+  },
 };
 
 export const testingApi = {
