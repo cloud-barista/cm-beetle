@@ -110,3 +110,20 @@ export interface UpdateTestIssueTriageReq {
   triageNote?: string;
   resolvedInVersion?: string;
 }
+
+export interface ArchivedArtifactRecord {
+  archiveId: string;
+  artifactId: string;
+  name: string;
+  category: string;
+  stage: string;
+  schemaType?: string;
+  schemaVersion?: string;
+  maskingVersion: string;
+  maskedPayload: unknown;
+  lineageSnapshot?: {
+    legacy?: Record<string, string>;
+    edges?: LineageEdge[];
+  };
+  archivedAt: string;
+}

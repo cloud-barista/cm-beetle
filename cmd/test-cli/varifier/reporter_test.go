@@ -13,6 +13,8 @@ import (
 
 	"github.com/cloud-barista/cm-beetle/cmd/test-cli/internal/diversity"
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
+	rdbmsmodel "github.com/cloud-barista/cm-beetle/imdl/rdbms-model"
+	storagemodel "github.com/cloud-barista/cm-beetle/imdl/storage-model"
 	"github.com/cloud-barista/cm-beetle/pkg/api/rest/controller"
 	"github.com/cloud-barista/cm-beetle/pkg/core/artifact"
 	"github.com/labstack/echo/v4"
@@ -303,4 +305,56 @@ func TestVarifier_DryRunValidationAndFailureArtifactLinkage(t *testing.T) {
 	require.Len(t, detailResp.Data.Cases, 1)
 	assert.Equal(t, res.InputArtifactID, detailResp.Data.Cases[0].InputArtifactId)
 	assert.Equal(t, res.OutputArtifactID, detailResp.Data.Cases[0].OutputArtifactId)
+}
+
+func TestVarifier_DryRunRDBMSAndObjectStoragePipelines(t *testing.T) {
+	var calls []string
+	e := echo.New()
+	e.POST("/beetle/recommendation/middleware/rdbms", func(c echo.Context) error {
+		calls = append(calls, "POST rdbms")
+		return c.JSON(http.StatusOK, map[string]any{
+			"data": rdbmsmodel.RecommendedRDBMS{
+				Status: "recommended",
+				TargetRDBMSInstances: []rdbmsmodel.TargetRDBMSInstance{
+					{RDBMSName: "mig-rdbms-01", VNetId: "vnet-01", DBEngine: "mysql", DBEngineVersion: "8.0", DBInstanceSpec: "db.t3.small", StorageSize: 20},
+				},
+			},
+		})
+	})
+	e.POST("/beetle/recommendation/middleware/rdbms/validate", func(c echo.Context) error {
+		calls = append(calls, "POST rdbms/validate")
+		return c.JSON(http.StatusOK, map[string]any{"data": map[string]any{"name": "vr1-db"}})
+	})
+	e.POST("/beetle/recommendation/middleware/objectStorage", func(c echo.Context) error {
+		calls = append(calls, "POST objectStorage")
+		return c.JSON(http.StatusOK, map[string]any{
+			"data": storagemodel.RecommendedObjectStorage{
+				Status:               "recommended",
+				TargetObjectStorages: []storagemodel.TargetObjectStorage{{BucketName: "os-01"}},
+			},
+		})
+	})
+
+	srv := httptest.NewServer(e)
+	defer srv.Close()
+
+	client, err := NewBeetleClient(srv.URL, "", 10)
+	require.NoError(t, err)
+	cfg := diversity.Config{
+		Beetle:    diversity.BeetleConfig{Endpoint: srv.URL, NamespaceID: "mig01"},
+		Execution: diversity.ExecutionConfig{Tier: diversity.TierDryRun, ValidateInDryRun: true, PollIntervalSeconds: 10},
+	}
+
+	rdbmsRes := executeCase(context.Background(), cfg, client, diversity.GeneratedCase{
+		CaseID: "case-001", RunID: "run-mw-1", CSP: "aws", Region: "ap-northeast-2", Pipeline: diversity.PipelineRDBMS,
+		RDBMS: &rdbmsmodel.SourceRDBMS{SourceRDBMSInstances: []rdbmsmodel.SourceRDBMSProperty{{DisplayName: "db1"}}},
+	})
+	assert.Equal(t, "pass", rdbmsRes.Status)
+
+	objRes := executeCase(context.Background(), cfg, client, diversity.GeneratedCase{
+		CaseID: "case-002", RunID: "run-mw-1", CSP: "aws", Region: "ap-northeast-2", Pipeline: diversity.PipelineObjectStorage,
+		ObjectStorage: &storagemodel.SourceObjectStorage{SourceObjectStorages: []storagemodel.SourceObjectStorageProperty{{BucketName: "b1"}}},
+	})
+	assert.Equal(t, "pass", objRes.Status)
+	assert.Equal(t, []string{"POST rdbms", "POST rdbms/validate", "POST objectStorage"}, calls)
 }

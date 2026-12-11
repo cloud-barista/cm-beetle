@@ -15,6 +15,8 @@ import (
 	"github.com/cloud-barista/cm-beetle/cmd/test-cli/internal/diversity"
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
+	rdbmsmodel "github.com/cloud-barista/cm-beetle/imdl/rdbms-model"
+	storagemodel "github.com/cloud-barista/cm-beetle/imdl/storage-model"
 	restmodel "github.com/cloud-barista/cm-beetle/pkg/api/rest/model"
 	"github.com/cloud-barista/cm-beetle/pkg/core/artifact"
 	corecommon "github.com/cloud-barista/cm-beetle/pkg/core/common"
@@ -36,6 +38,17 @@ type k8sRecommendationRequest struct {
 	Csp                 string                  `json:"csp"`
 	Region              string                  `json:"region"`
 	OnpremiseInfraModel onpremmodel.OnpremInfra `json:"onpremiseInfraModel"`
+}
+
+type rdbmsRecommendationRequest struct {
+	DesiredCloud           rdbmsmodel.CloudProperty         `json:"desiredCloud"`
+	AutoFillSourceDefaults bool                             `json:"autoFillSourceDefaults"`
+	SourceRDBMSInstances   []rdbmsmodel.SourceRDBMSProperty `json:"sourceRDBMSInstances"`
+}
+
+type objectStorageRecommendationRequest struct {
+	DesiredCloud         storagemodel.CloudProperty                 `json:"desiredCloud"`
+	SourceObjectStorages []storagemodel.SourceObjectStorageProperty `json:"sourceObjectStorages"`
 }
 
 // RunSuite executes generated diversity cases sequentially or in bounded parallel workers.
@@ -178,6 +191,15 @@ func executeCase(ctx context.Context, cfg diversity.Config, client *BeetleClient
 }
 
 func validateDryRunRecommendation(ctx context.Context, cfg diversity.Config, client *BeetleClient, c diversity.GeneratedCase, recBody []byte, nameSeed string, res *CaseExecutionResult) *cloudmodel.RecommendedInfra {
+	if c.Pipeline == diversity.PipelineRDBMS {
+		validateDryRunRDBMS(ctx, cfg, client, c, recBody, nameSeed, res)
+		return nil
+	}
+	if c.Pipeline == diversity.PipelineObjectStorage {
+		validateDryRunObjectStorage(recBody, res)
+		return nil
+	}
+
 	var cand cloudmodel.RecommendedInfra
 	if c.Pipeline == diversity.PipelineK8s {
 		var recAPI restmodel.ApiResponse[cloudmodel.RecommendedInfra]
@@ -235,17 +257,126 @@ func validateDryRunRecommendation(ctx context.Context, cfg diversity.Config, cli
 	return &seeded
 }
 
+func validateDryRunRDBMS(ctx context.Context, cfg diversity.Config, client *BeetleClient, c diversity.GeneratedCase, recBody []byte, nameSeed string, res *CaseExecutionResult) {
+	var recAPI restmodel.ApiResponse[rdbmsmodel.RecommendedRDBMS]
+	if err := json.Unmarshal(recBody, &recAPI); err != nil {
+		res.Status = "fail"
+		res.ErrorMessage = fmt.Sprintf("failed to decode RDBMS recommendation response: %v", err)
+		return
+	}
+	if strings.EqualFold(recAPI.Data.Status, "failed") || len(recAPI.Data.TargetRDBMSInstances) == 0 {
+		res.Status = "fail"
+		res.ErrorMessage = fmt.Sprintf("RDBMS recommendation returned no usable instances (status=%s)", recAPI.Data.Status)
+		return
+	}
+
+	inst := recAPI.Data.TargetRDBMSInstances[0]
+	vNetID := strings.TrimSpace(inst.VNetId)
+	if vNetID == "" {
+		// Dry-run recommendations without a provisioned VNet cannot pass Tumblebug's live VNet resolution check.
+		if strings.TrimSpace(inst.DBEngine) == "" || strings.TrimSpace(inst.DBInstanceSpec) == "" {
+			res.Status = "fail"
+			res.ErrorMessage = "RDBMS recommendation missing required dbEngine or dbInstanceSpec"
+			return
+		}
+		res.Status = "pass"
+		return
+	}
+
+	connName := strings.ToLower(strings.TrimSpace(c.CSP)) + "-" + strings.ToLower(strings.TrimSpace(c.Region))
+	adminUser := strings.TrimSpace(inst.AdminUserName)
+	if adminUser == "" {
+		adminUser = "dbadmin"
+	}
+	adminPass := strings.TrimSpace(inst.AdminUserPassword)
+	if adminPass == "" {
+		adminPass = "VarifyPass123!"
+	}
+
+	valReq := rdbmsmodel.RDBMSCreateRequest{
+		Name:                      nameSeed + "-db",
+		ConnectionName:            connName,
+		VNetId:                    vNetID,
+		SubnetIds:                 inst.SubnetIds,
+		SecurityGroupIds:          inst.SecurityGroupIds,
+		DBEngine:                  inst.DBEngine,
+		DBEngineVersion:           inst.DBEngineVersion,
+		DBInstanceSpec:            inst.DBInstanceSpec,
+		StorageType:               inst.StorageType,
+		StorageSize:               inst.StorageSize,
+		Iops:                      inst.Iops,
+		AdminUserName:             adminUser,
+		AdminUserPassword:         adminPass,
+		HighAvailability:          inst.HighAvailability,
+		BackupRetentionDays:       inst.BackupRetentionDays,
+		PublicAccess:              inst.PublicAccess,
+		NHNDBSGToAllowAllInbound:  inst.NHNDBSGToAllowAllInbound,
+		NCPDBACGToAllowAllInbound: inst.NCPDBACGToAllowAllInbound,
+		DeletionProtection:        inst.DeletionProtection,
+		AutoFillDefaults:          false,
+	}
+
+	valPath := fmt.Sprintf("/beetle/recommendation/middleware/rdbms/validate?nsId=%s", cfg.Beetle.NamespaceID)
+	valStatus, valBody, valReqID, valErr := client.DoJSON(ctx, http.MethodPost, valPath, valReq)
+	res.Endpoint = valPath
+	res.RequestID = valReqID
+	res.HTTPStatus = valStatus
+	if valErr != nil || valStatus >= 400 {
+		res.Status = "fail"
+		if valErr != nil {
+			res.ErrorMessage = valErr.Error()
+		} else {
+			res.ErrorMessage = extractAPIError(valBody, valStatus)
+		}
+		res.SubRequests = client.FetchSubRequests(ctx, valReqID)
+		return
+	}
+	res.Status = "pass"
+}
+
+func validateDryRunObjectStorage(recBody []byte, res *CaseExecutionResult) {
+	var recAPI restmodel.ApiResponse[storagemodel.RecommendedObjectStorage]
+	if err := json.Unmarshal(recBody, &recAPI); err != nil {
+		res.Status = "fail"
+		res.ErrorMessage = fmt.Sprintf("failed to decode object storage recommendation response: %v", err)
+		return
+	}
+	if strings.EqualFold(recAPI.Data.Status, "failed") || len(recAPI.Data.TargetObjectStorages) == 0 {
+		res.Status = "fail"
+		res.ErrorMessage = fmt.Sprintf("object storage recommendation returned no usable targets (status=%s)", recAPI.Data.Status)
+		return
+	}
+	res.Status = "pass"
+}
+
 func persistFailureArtifacts(ctx context.Context, cfg diversity.Config, client *BeetleClient, c diversity.GeneratedCase, rec *cloudmodel.RecommendedInfra, res *CaseExecutionResult) {
-	srcBytes, err := json.Marshal(c.Infra)
+	var srcPayload any = c.Infra
+	category := artifact.CategoryInfra
+	schemaType := "OnpremInfra"
+	switch c.Pipeline {
+	case diversity.PipelineRDBMS:
+		if c.RDBMS != nil {
+			srcPayload = c.RDBMS
+			category = artifact.CategorySoftware
+			schemaType = "SourceRDBMS"
+		}
+	case diversity.PipelineObjectStorage:
+		if c.ObjectStorage != nil {
+			srcPayload = c.ObjectStorage
+			schemaType = "SourceObjectStorage"
+		}
+	}
+
+	srcBytes, err := json.Marshal(srcPayload)
 	if err != nil {
 		return
 	}
 	srcID, err := client.CreateArtifact(ctx, artifact.CreateReq{
 		Name:          fmt.Sprintf("%s-%s-source", c.RunID, c.CaseID),
 		Description:   fmt.Sprintf("Varifier failed input (%s/%s/%s)", c.CSP, c.Region, c.Pipeline),
-		Category:      artifact.CategoryInfra,
+		Category:      category,
 		Stage:         artifact.StageSource,
-		SchemaType:    "OnpremInfra",
+		SchemaType:    schemaType,
 		SourceGroupId: c.RunID,
 		Payload:       srcBytes,
 	})
@@ -480,6 +611,25 @@ func buildRecommendationRequest(c diversity.GeneratedCase) (string, any) {
 			Csp:                 c.CSP,
 			Region:              c.Region,
 			OnpremiseInfraModel: c.Infra,
+		}
+	case diversity.PipelineRDBMS:
+		var instances []rdbmsmodel.SourceRDBMSProperty
+		if c.RDBMS != nil {
+			instances = c.RDBMS.SourceRDBMSInstances
+		}
+		return "/beetle/recommendation/middleware/rdbms", rdbmsRecommendationRequest{
+			DesiredCloud:           rdbmsmodel.CloudProperty{Csp: c.CSP, Region: c.Region},
+			AutoFillSourceDefaults: true,
+			SourceRDBMSInstances:   instances,
+		}
+	case diversity.PipelineObjectStorage:
+		var buckets []storagemodel.SourceObjectStorageProperty
+		if c.ObjectStorage != nil {
+			buckets = c.ObjectStorage.SourceObjectStorages
+		}
+		return "/beetle/recommendation/middleware/objectStorage", objectStorageRecommendationRequest{
+			DesiredCloud:         storagemodel.CloudProperty{Csp: c.CSP, Region: c.Region},
+			SourceObjectStorages: buckets,
 		}
 	default:
 		return "/beetle/recommendation/infra", infraRecommendationRequest{

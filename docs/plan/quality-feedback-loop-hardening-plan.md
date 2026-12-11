@@ -1,6 +1,6 @@
 # Plan: 품질 피드백 루프(Artifact, Lineage, Varifier, 5W1H 이슈) 고도화 및 결함 개선 계획
 
-> **Status**: `In Progress (Phase 1, 2 & 3 Core Completed)`  
+> **Status**: `Completed (Core & Extended Scope; Milestone 3 Cleanup Deferred)`  
 > **Date**: 2026-12-10  
 > **Target Subsystems**: `pkg/core/artifact`, `pkg/core/common`, `pkg/redact`, `pkg/postgres/migrations`, `pkg/api/rest`, `cmd/test-cli/varifier`, `cmd/test-cli/internal/diversity`, `ui`  
 > **Related Documents**:
@@ -153,3 +153,20 @@ CM-Beetle에 도입된 **Artifact / DAG Lineage / Varifier / 이슈 리포트 / 
 | **Step 1 (Phase 1)** | P0 결함 6건 + `6W -> 5W1H` 표준화 + Swagger 갱신 | - `git grep -w "6W"` 0건<br>- `go vet ./cmd/test-cli/internal/diversity/... ./cmd/test-cli/varifier/... ./pkg/core/... ./pkg/api/...`<br>- `go test -v ./cmd/test-cli/internal/diversity/... ./cmd/test-cli/varifier/... ./pkg/core/artifact/... ./pkg/core/common/... ./pkg/api/rest/controller/...`<br>- `run-data.json` 내 `fingerprint` 보존, 동일 `runId` 2회 적재 시 `occurrence_count` 불변, `k8s`/`nlb` Live 분기 mock 테스트 통과 |
 | **Step 2 (Phase 2)** | `004` 마이그레이션 + Testing 조회/Triage API + Artifact-Varifier 연결 + Archive API + `make swag` | - `POST /runs -> GET /runs/{id} -> GET /issues/{fp} -> PATCH /issues/{fp}` 통합 테스트 통과<br>- `resolved` 이슈 재발 시 `confirmed` + `reopened_count` 증가 확인<br>- 실패 케이스의 `inputArtifactId`/`outputArtifactId` DAG 계보 조회 확인<br>- `GET /beetle/artifacts/archives` 및 삭제 시 `lineage_snapshot` 엣지 보존 확인 |
 | **Step 3 (Phase 3)** | 분류기 정밀화 + `-verify-issue` / `-diff-with` + 마스킹 통합 + UX Lab UI + 레거시 정리 | - 이중따옴표/동적 ID 병합 및 `-verify-issue` 기반 `draft -> resolved -> regression` 시나리오 검증<br>- `cd ui && npm run lint` 및 프로덕션 빌드 통과<br>- 8개 CSP 대상 `make varify EXTRA_ARGS="-tier dry-run"` 및 단일 CSP `live` 파일럿 검증 |
+
+---
+
+## 5. 최종 완료 및 실증 결과
+
+1. **첫 실전 Harden 사이클 (`enrichCandidateSpecZones`)**:
+   - 8개 CSP `dry-run` 파일럿(`run-20261210-063539`)에서 포착된 `aws/ap-northeast-2` `t2.small` 서브넷 존 누락 이슈(`sha256:1e90e30fbd94e410`)를 [`zone_resolver.go`](../../pkg/core/recommendation/zone_resolver.go)에서 수정.
+   - 재검증 실행(`run-20261210-072717`)에서 8개 CSP 16케이스 전량 통과 및 `run-diff.md` (`fixed=1`, `newFailures=0`) 확인.
+2. **단일 CSP `live` 파일럿 및 닫힌 루프 검증**:
+   - `aws/ap-northeast-2` `live` 파일럿(`run-20261210-071055`)에서 실 프로비저닝(`HTTP 201`) 및 2단계 정리(`orphans=0`) 통과.
+   - `autoDiscoverRegions: true` 실환경 파일럿(`run-20261210-072759`, 8/8 통과) 및 `-verify-issue` 자동 `resolved` 전환 검증 완료.
+3. **시나리오/파이프라인/UX Lab 확장**:
+   - `scenarios` (`modes: [fixed, vertical, horizontal, random]`, `baseRequestFile`, `ranges`, `targets[].enabled`) 통합 정비 및 4모드/혼합/`-replay` 실환경 통과.
+   - `Varifier`에 `rdbms` 및 `object-storage` 파이프라인 추가.
+   - 8개 CSP 대상 48케이스 `dry-run` 확장 스윕(`run-20261211-014959` -> `run-20261211-015143`)에서 `ncp` RDBMS 엔진 제약 및 `dry-run` VNet 검증 이슈 2건 수정 후 48/48 전량 통과.
+   - Beetle UX Lab(`ui/`)에 `Varifier & Issues`, `ArtifactLineageDAG`, `Run Diff`, `Artifact Archives` 뷰 통합 및 다크/라이트 모드 대비 검증 완료.
+   - 구 `cmd/test-cli/` 정리(Milestone 3)와 AI Agent 연계(Future Roadmap)는 테스트 케이스 축적 이후로 보류.
