@@ -16,6 +16,7 @@ package summary
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -210,6 +211,8 @@ func collectSourceComputeResources(infraData *onpremmodel.OnpremInfra) SourceSum
 			})
 		}
 
+		utilSummary := buildSourceNodeUtilizationSummary(node, &cpuInfo, &memoryInfo)
+
 		serverInfo := SourceServerInfo{
 			Hostname:     node.Hostname,
 			MachineId:    node.MachineId,
@@ -223,6 +226,7 @@ func collectSourceComputeResources(infraData *onpremmodel.OnpremInfra) SourceSum
 			Network:      networkBrief,
 			Interfaces:   interfaces,
 			RoutingTable: routingTable,
+			Utilization:  utilSummary,
 		}
 
 		servers = append(servers, serverInfo)
@@ -230,6 +234,92 @@ func collectSourceComputeResources(infraData *onpremmodel.OnpremInfra) SourceSum
 
 	return SourceSummaryComputeResources{
 		Servers: servers,
+	}
+}
+
+func roundOneDecimal(v float64) float64 {
+	return math.Round(v*10) / 10
+}
+
+func toSourceUtilizationStats(stats *onpremmodel.UtilizationStats) *SourceUtilizationStats {
+	if stats == nil {
+		return nil
+	}
+	return &SourceUtilizationStats{
+		AvgPercent: roundOneDecimal(stats.Avg * 100),
+		P95Percent: roundOneDecimal(stats.P95 * 100),
+		MaxPercent: roundOneDecimal(stats.Max * 100),
+	}
+}
+
+func buildSourceNodeUtilizationSummary(
+	node onpremmodel.NodeProperty,
+	cpuInfo *SourceCPUInfo,
+	memoryInfo *SourceMemoryInfo,
+) *SourceNodeUtilizationSummary {
+	if node.Utilization == nil {
+		return nil
+	}
+	u := node.Utilization
+	const headroom = 1.20
+
+	threads := node.CPU.Threads
+	if threads == 0 {
+		threads = 1
+	}
+	effVCPUs := int(node.CPU.Cpus * threads)
+	if u.CPU != nil && u.CPU.P95 > 0 && effVCPUs > 0 {
+		cpuInfo.Utilization = roundOneDecimal(u.CPU.P95 * 100)
+		effVCPUs = int(math.Ceil(float64(effVCPUs) * u.CPU.P95 * headroom))
+		if effVCPUs < 1 {
+			effVCPUs = 1
+		}
+	}
+
+	effMemGB := int(node.Memory.TotalSize)
+	if u.Memory != nil && u.Memory.P95 > 0 && effMemGB > 0 {
+		memoryInfo.Utilization = roundOneDecimal(u.Memory.P95 * 100)
+		effMemGB = int(math.Ceil(float64(effMemGB) * u.Memory.P95 * headroom))
+		if effMemGB < 1 {
+			effMemGB = 1
+		}
+	}
+
+	var effGpuVram float32
+	for _, g := range node.GPUCards {
+		if g.MemoryTotalGB > effGpuVram {
+			effGpuVram = g.MemoryTotalGB
+		}
+	}
+	if u.GPU != nil && u.GPU.P95 > 0 && effGpuVram > 0 {
+		scaled := float32(math.Ceil(float64(effGpuVram) * u.GPU.P95 * headroom))
+		if scaled > effGpuVram {
+			effGpuVram = scaled
+		}
+	}
+
+	var diskSummary *SourceDiskUtilizationSummary
+	if u.Disk != nil && (u.Disk.Iops != nil || u.Disk.ThroughputMBps != nil) {
+		diskSummary = &SourceDiskUtilizationSummary{}
+		if u.Disk.Iops != nil {
+			diskSummary.IopsP95 = u.Disk.Iops.P95
+		}
+		if u.Disk.ThroughputMBps != nil {
+			diskSummary.ThroughputMBpsP95 = u.Disk.ThroughputMBps.P95
+		}
+	}
+
+	return &SourceNodeUtilizationSummary{
+		Source:              u.Source,
+		WindowDays:          u.WindowDays,
+		CPU:                 toSourceUtilizationStats(u.CPU),
+		Memory:              toSourceUtilizationStats(u.Memory),
+		GPU:                 toSourceUtilizationStats(u.GPU),
+		Disk:                diskSummary,
+		NetEgressGBPerMonth: u.NetEgressGBPerMonth,
+		EffectiveVCPUs:      effVCPUs,
+		EffectiveMemoryGB:   effMemGB,
+		EffectiveGpuVramGB:  effGpuVram,
 	}
 }
 

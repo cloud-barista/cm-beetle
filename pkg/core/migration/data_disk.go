@@ -85,7 +85,7 @@ func attachManagedDisksAndRefreshInfra(
 	}
 	refreshed, err := tbclient.NewSession().SetContext(ctx).ReadInfra(nsId, infraInfo.Id)
 	if err != nil {
-		return fmt.Errorf("dataDisks attached to infra '%s', but failed to refresh infra state: %w", infraInfo.Id, err)
+		return fmt.Errorf("dataDisks attached to infra '%s', but failed to refresh infra state (verify via GET /migration/ns/%s/infra/%s): %w", infraInfo.Id, nsId, infraInfo.Id, err)
 	}
 	*infraInfo = refreshed
 	return nil
@@ -162,7 +162,10 @@ func provisionTargetDataDisks(
 			}
 
 			if _, err := sess.ProvisionNodeDataDisk(nsId, infraId, node.Id, nodeReq); err != nil {
-				return fmt.Errorf("failed to provision dataDisk '%s' for node '%s' in infra '%s': %w", instanceName, node.Id, infraId, err)
+				return fmt.Errorf(
+					"failed to provision dataDisk '%s' for node '%s' in infra '%s' (infra '%s' and prerequisite resources remain preserved; retry via POST /migration/ns/%s/infra/%s/node/%s/dataDisk or delete via DELETE /migration/ns/%s/infra/%s): %w",
+					instanceName, node.Id, infraId, infraId, nsId, infraId, node.Id, nsId, infraId, err,
+				)
 			}
 		}
 	}

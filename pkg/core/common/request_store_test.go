@@ -7,8 +7,6 @@ import (
 	"time"
 
 	"github.com/cloud-barista/cm-beetle/pkg/postgres"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestMemoryRequestStore_CRUDAndProgress(t *testing.T) {
@@ -25,17 +23,29 @@ func TestMemoryRequestStore_CRUDAndProgress(t *testing.T) {
 			URL:    "/beetle/recommendation/infra",
 		},
 	})
-	require.NoError(t, err)
-	assert.True(t, HasRequest(reqID))
+	if err != nil {
+		t.Fatalf("SetRequest failed: %v", err)
+	}
+	if !HasRequest(reqID) {
+		t.Errorf("expected HasRequest(%q) to be true", reqID)
+	}
 
 	UpdateRequestProgress(reqID, map[string]any{"step": "1"})
 	got, ok := GetRequest(reqID)
-	require.True(t, ok)
-	assert.Equal(t, RequestStatusHandling, got.Status)
-	assert.NotNil(t, got.ResponseData)
+	if !ok {
+		t.Fatalf("expected GetRequest(%q) to succeed", reqID)
+	}
+	if got.Status != RequestStatusHandling {
+		t.Errorf("got Status %v, want %v", got.Status, RequestStatusHandling)
+	}
+	if got.ResponseData == nil {
+		t.Errorf("expected non-nil ResponseData")
+	}
 
 	RemoveRequest(reqID)
-	assert.False(t, HasRequest(reqID))
+	if HasRequest(reqID) {
+		t.Errorf("expected HasRequest(%q) to be false after removal", reqID)
+	}
 }
 
 func TestPostgresRequestStore_Integration(t *testing.T) {
@@ -48,10 +58,16 @@ func TestPostgresRequestStore_Integration(t *testing.T) {
 	defer cancel()
 
 	pool, err := postgres.ConnectDSNWithRetry(ctx, dsn, 5, time.Second)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("ConnectDSNWithRetry failed: %v", err)
+	}
 	defer pool.Close()
-	require.NoError(t, postgres.ApplyMigrations(ctx, pool))
-	require.NoError(t, InitPostgresRequestStore(pool))
+	if err := postgres.ApplyMigrations(ctx, pool); err != nil {
+		t.Fatalf("ApplyMigrations failed: %v", err)
+	}
+	if err := InitPostgresRequestStore(pool); err != nil {
+		t.Fatalf("InitPostgresRequestStore failed: %v", err)
+	}
 	defer InitMemoryRequestStore()
 
 	_, _ = pool.Exec(ctx, `DELETE FROM api_requests WHERE req_id LIKE 'it-req-%'`)
@@ -68,7 +84,9 @@ func TestPostgresRequestStore_Integration(t *testing.T) {
 			Body:   map[string]any{"password": "plain-secret"},
 		},
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("SetRequest expired failed: %v", err)
+	}
 
 	err = SetRequest("it-req-handling", RequestDetails{
 		ReqId:     "it-req-handling",
@@ -79,29 +97,51 @@ func TestPostgresRequestStore_Integration(t *testing.T) {
 			URL:    "/beetle/recommendation/infra",
 		},
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("SetRequest handling failed: %v", err)
+	}
 
 	UpdateRequestProgress("it-req-handling", map[string]any{"phase": "collecting"})
 	gotHandling, ok := GetRequest("it-req-handling")
-	require.True(t, ok)
-	assert.NotNil(t, gotHandling.ResponseData)
+	if !ok {
+		t.Fatalf("expected GetRequest(it-req-handling) to succeed")
+	}
+	if gotHandling.ResponseData == nil {
+		t.Errorf("expected non-nil ResponseData")
+	}
 
 	// CleanupOld must delete expired Success rows while preserving Handling rows.
 	removed := CleanupOldRequests(7 * 24 * time.Hour)
-	assert.GreaterOrEqual(t, removed, 1)
-	assert.False(t, HasRequest("it-req-expired"))
-	assert.True(t, HasRequest("it-req-handling"))
+	if removed < 1 {
+		t.Errorf("got removed=%d, want >= 1", removed)
+	}
+	if HasRequest("it-req-expired") {
+		t.Errorf("expected it-req-expired to be deleted")
+	}
+	if !HasRequest("it-req-handling") {
+		t.Errorf("expected it-req-handling to be preserved")
+	}
 
 	all := GetAllRequests(&RequestFilter{Status: RequestStatusHandling})
-	assert.NotEmpty(t, all)
+	if len(all) == 0 {
+		t.Errorf("expected non-empty handling requests")
+	}
 
 	// RecoverInterruptedRequests must mark leftover Handling rows as Error.
 	recovered := RecoverInterruptedRequests()
-	assert.GreaterOrEqual(t, recovered, 1)
+	if recovered < 1 {
+		t.Errorf("got recovered=%d, want >= 1", recovered)
+	}
 	gotRecovered, ok := GetRequest("it-req-handling")
-	require.True(t, ok)
-	assert.Equal(t, RequestStatusError, gotRecovered.Status)
-	assert.Equal(t, "interrupted by server restart", gotRecovered.ErrorResponse)
+	if !ok {
+		t.Fatalf("expected GetRequest(it-req-handling) to succeed after recovery")
+	}
+	if gotRecovered.Status != RequestStatusError {
+		t.Errorf("got Status %v, want %v", gotRecovered.Status, RequestStatusError)
+	}
+	if gotRecovered.ErrorResponse != "interrupted by server restart" {
+		t.Errorf("got ErrorResponse %q, want %q", gotRecovered.ErrorResponse, "interrupted by server restart")
+	}
 
 	_, _ = pool.Exec(ctx, `DELETE FROM api_requests WHERE req_id LIKE 'it-req-%'`)
 }

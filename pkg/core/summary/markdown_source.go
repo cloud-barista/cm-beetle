@@ -156,6 +156,26 @@ func generateSourceComputeResourcesMarkdown(resources *SourceSummaryComputeResou
 			md.WriteString(fmt.Sprintf("| **Primary IP** | %s |\n", node.Network.IPAddress))
 		}
 
+		// Utilization and Right-Sized Effective Demand
+		if node.Utilization != nil {
+			u := node.Utilization
+			if u.CPU != nil {
+				md.WriteString(fmt.Sprintf("| **CPU Utilization (P95)** | %.1f%% (Right-Sized: %d vCPU) |\n", u.CPU.P95Percent, u.EffectiveVCPUs))
+			}
+			if u.Memory != nil {
+				md.WriteString(fmt.Sprintf("| **Memory Utilization (P95)** | %.1f%% (Right-Sized: %d GB) |\n", u.Memory.P95Percent, u.EffectiveMemoryGB))
+			}
+			if u.GPU != nil {
+				md.WriteString(fmt.Sprintf("| **GPU Utilization (P95)** | %.1f%% (Floor VRAM: %.0f GB) |\n", u.GPU.P95Percent, u.EffectiveGpuVramGB))
+			}
+			if u.Disk != nil && (u.Disk.IopsP95 > 0 || u.Disk.ThroughputMBpsP95 > 0) {
+				md.WriteString(fmt.Sprintf("| **Disk Utilization (P95)** | %.0f IOPS / %.1f MB/s |\n", u.Disk.IopsP95, u.Disk.ThroughputMBpsP95))
+			}
+			if u.NetEgressGBPerMonth != nil {
+				md.WriteString(fmt.Sprintf("| **Net Egress (Monthly)** | %.1f GB/month |\n", *u.NetEgressGBPerMonth))
+			}
+		}
+
 		md.WriteString("\n")
 	}
 

@@ -410,7 +410,7 @@ func GetInfra(c echo.Context) error {
 // @Produce  json
 // @Param nsId path string true "Namespace ID" default(mig01)
 // @Param infraId path string true "Migrated Cloud Infrastructure ID (the actual ID returned by the migration API; includes NameSeed prefix if used, e.g., 'test-infra101')"
-// @Param option query string false "Option for deletion" Enums(terminate,force) default(terminate)
+// @Param option query string false "Option for deletion (refine removes only Failed VMs while preserving healthy VMs and shared resources)" Enums(terminate,force,refine) default(terminate)
 // @Param deleteDataDisks query bool false "Whether to delete attached DataDisks after Infra deletion (default: false preserves/detaches DataDisks)" default(false)
 // @Param X-Request-Id header string false "Unique request ID (auto-generated if not provided). Used for tracking request status and correlating logs."
 // @Param Prefer header string false "Set to 'respond-async' to run this deletion asynchronously (RFC 7240)" Enums(respond-async)
@@ -440,7 +440,7 @@ func DeleteInfra(c echo.Context) error {
 	}
 
 	option := c.QueryParam("option")
-	if option != "" && option != "terminate" && option != "force" {
+	if option != "" && option != "terminate" && option != "force" && option != "refine" {
 		err := fmt.Errorf("invalid request, the option (option: %s) is invalid", option)
 		log.Warn().Msg(err.Error())
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))

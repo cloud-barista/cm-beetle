@@ -1,10 +1,8 @@
 package artifact
 
 import (
+	"strings"
 	"testing"
-
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestMaskJSONBytes_SecretsAndPublicIPs(t *testing.T) {
@@ -27,34 +25,50 @@ func TestMaskJSONBytes_SecretsAndPublicIPs(t *testing.T) {
 	}`)
 
 	maskedBytes, err := MaskJSONBytes(input)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("MaskJSONBytes failed: %v", err)
+	}
 	masked := string(maskedBytes)
 
 	// Sensitive values must never remain in plaintext.
-	assert.NotContains(t, masked, "SuperSecretPassword!")
-	assert.NotContains(t, masked, "AKIA1234567890ABCDEF")
-	assert.NotContains(t, masked, "pgpass99")
-	assert.NotContains(t, masked, "203.0.113.42")
-	assert.NotContains(t, masked, "admin@example.com")
-	assert.NotContains(t, masked, "user:pw123")
-	assert.NotContains(t, masked, "mytoken123")
-	assert.NotContains(t, masked, "abc123")
+	for _, secret := range []string{
+		"SuperSecretPassword!",
+		"AKIA1234567890ABCDEF",
+		"pgpass99",
+		"203.0.113.42",
+		"admin@example.com",
+		"user:pw123",
+		"mytoken123",
+		"abc123",
+	} {
+		if strings.Contains(masked, secret) {
+			t.Errorf("masked output should not contain %q", secret)
+		}
+	}
 
 	// Non-sensitive topology and private CIDRs must be preserved.
-	assert.Contains(t, masked, "ap-northeast-2")
-	assert.Contains(t, masked, "10.0.1.0/24")
-	assert.Contains(t, masked, "127.0.0.1")
-	assert.Contains(t, masked, "[MASKED_PUBLIC_IP]")
-	assert.Contains(t, masked, "[MASKED_EMAIL]")
-	assert.Contains(t, masked, "[MASKED PEM]")
+	for _, expected := range []string{
+		"ap-northeast-2",
+		"10.0.1.0/24",
+		"127.0.0.1",
+		"[MASKED_PUBLIC_IP]",
+		"[MASKED_EMAIL]",
+		"[MASKED PEM]",
+	} {
+		if !strings.Contains(masked, expected) {
+			t.Errorf("masked output should contain %q", expected)
+		}
+	}
 }
 
 func TestMaskJSONBytes_FailClose(t *testing.T) {
-	_, err := MaskJSONBytes([]byte(`{invalid-json`))
-	require.Error(t, err)
+	if _, err := MaskJSONBytes([]byte(`{invalid-json`)); err == nil {
+		t.Fatalf("expected error for invalid JSON, got nil")
+	}
 
-	_, err = MaskJSONBytes(nil)
-	require.Error(t, err)
+	if _, err := MaskJSONBytes(nil); err == nil {
+		t.Fatalf("expected error for nil input, got nil")
+	}
 }
 
 func TestMaskJSONBytes_PreservesIssueFingerprintMasksSSHFingerprint(t *testing.T) {
@@ -65,10 +79,18 @@ func TestMaskJSONBytes_PreservesIssueFingerprintMasksSSHFingerprint(t *testing.T
 	}`)
 
 	maskedBytes, err := MaskJSONBytes(input)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("MaskJSONBytes failed: %v", err)
+	}
 	masked := string(maskedBytes)
 
-	assert.Contains(t, masked, `"fingerprint":"sha256:9f8a1234abcd5678"`)
-	assert.Contains(t, masked, `"sshFingerprint":"[MASKED]"`)
-	assert.Contains(t, masked, `"keyFingerprint":"[MASKED]"`)
+	for _, expected := range []string{
+		`"fingerprint":"sha256:9f8a1234abcd5678"`,
+		`"sshFingerprint":"[MASKED]"`,
+		`"keyFingerprint":"[MASKED]"`,
+	} {
+		if !strings.Contains(masked, expected) {
+			t.Errorf("masked output should contain %q", expected)
+		}
+	}
 }

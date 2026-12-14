@@ -437,15 +437,12 @@ func calculateMatchRateVector(
 	vmSpec cloudmodel.SpecInfo,
 	vmImage cloudmodel.ImageInfo,
 ) MatchRateVector {
-	serverThreads := node.CPU.Threads
-	if serverThreads == 0 {
-		serverThreads = 1
-	}
-	serverVCPUs := float64(node.CPU.Cpus * serverThreads)
+	demand := ComputeEffectiveNodeDemand(node)
+	serverVCPUs := float64(demand.EffectiveVCPUs)
 	vmSpecVCPUs := float64(vmSpec.VCPU)
 	cpuMatchRate := calculateRelativeMatch(serverVCPUs, vmSpecVCPUs)
 
-	serverMemoryGB := float64(node.Memory.TotalSize)
+	serverMemoryGB := float64(demand.EffectiveMemory)
 	vmSpecMemoryGiB := float64(vmSpec.MemoryGiB)
 	memoryMatchRate := calculateRelativeMatch(serverMemoryGB, vmSpecMemoryGiB)
 
@@ -523,7 +520,7 @@ func calculateGpuVramMatchRate(node onpremmodel.NodeProperty, vmSpec cloudmodel.
 		return 0.0
 	}
 
-	sourceVram := float64(clusters[0].MemoryTotalGB)
+	sourceVram := float64(ComputeEffectiveNodeDemand(node).EffectiveGpuVram)
 	targetVram := float64(vmSpec.AcceleratorMemoryGB)
 
 	if sourceVram <= 0 {

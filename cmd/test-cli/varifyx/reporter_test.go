@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -18,8 +19,6 @@ import (
 	"github.com/cloud-barista/cm-beetle/pkg/api/rest/controller"
 	"github.com/cloud-barista/cm-beetle/pkg/core/artifact"
 	"github.com/labstack/echo/v4"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestVarifyX_EndToEndMockServer(t *testing.T) {
@@ -87,16 +86,24 @@ func TestVarifyX_EndToEndMockServer(t *testing.T) {
 	}
 
 	client, err := NewBeetleClient(srv.URL, "", cfg.Execution.PollIntervalSeconds)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("NewBeetleClient failed: %v", err)
+	}
 
 	runID := "run-e2e-mock"
 	cases, err := diversity.GenerateCases(runID, cfg, nil)
-	require.NoError(t, err)
-	require.NotEmpty(t, cases)
+	if err != nil {
+		t.Fatalf("GenerateCases failed: %v", err)
+	}
+	if len(cases) == 0 {
+		t.Fatalf("expected non-empty cases")
+	}
 
 	results := RunSuite(context.Background(), cfg, client, cases)
 	issues := DeduplicateIssues(runID, "v0.6.7", results)
-	require.NotEmpty(t, issues)
+	if len(issues) == 0 {
+		t.Fatalf("expected non-empty issues")
+	}
 
 	dataset := RunReportDataset{
 		SchemaVersion: "v1",
@@ -112,50 +119,98 @@ func TestVarifyX_EndToEndMockServer(t *testing.T) {
 	}
 
 	runDir, err := WriteRunArtifacts(cfg.Report.OutputDir, dataset)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("WriteRunArtifacts failed: %v", err)
+	}
 
 	rawData, err := os.ReadFile(filepath.Join(runDir, "run-data.json"))
-	require.NoError(t, err)
-	assert.NotContains(t, string(rawData), "leakpw123")
-	assert.NotContains(t, string(rawData), "203.0.113.99")
-	assert.Contains(t, string(rawData), `"fingerprint": "sha256:`)
+	if err != nil {
+		t.Fatalf("ReadFile run-data.json failed: %v", err)
+	}
+	if strings.Contains(string(rawData), "leakpw123") {
+		t.Errorf("expected run-data.json not to contain secret")
+	}
+	if strings.Contains(string(rawData), "203.0.113.99") {
+		t.Errorf("expected run-data.json not to contain IP")
+	}
+	if !strings.Contains(string(rawData), `"fingerprint": "sha256:`) {
+		t.Errorf("expected run-data.json to contain sha256 fingerprint")
+	}
 
 	summaryData, err := os.ReadFile(filepath.Join(runDir, "run-summary.md"))
-	require.NoError(t, err)
-	assert.Contains(t, string(summaryData), "# VarifyX Run Summary")
+	if err != nil {
+		t.Fatalf("ReadFile run-summary.md failed: %v", err)
+	}
+	if !strings.Contains(string(summaryData), "# VarifyX Run Summary") {
+		t.Errorf("expected run-summary.md to contain header")
+	}
 
 	issueFiles, err := filepath.Glob(filepath.Join(runDir, "issues", "*.md"))
-	require.NoError(t, err)
-	require.NotEmpty(t, issueFiles)
+	if err != nil {
+		t.Fatalf("Glob issues failed: %v", err)
+	}
+	if len(issueFiles) == 0 {
+		t.Fatalf("expected non-empty issueFiles")
+	}
 	issueContent, err := os.ReadFile(issueFiles[0])
-	require.NoError(t, err)
-	assert.Contains(t, string(issueContent), "## 5W1H Summary")
-	assert.NotContains(t, string(issueContent), "gh issue create")
-	assert.NotContains(t, string(issueContent), "203.0.113.99")
+	if err != nil {
+		t.Fatalf("ReadFile issue failed: %v", err)
+	}
+	if !strings.Contains(string(issueContent), "## 5W1H Summary") {
+		t.Errorf("expected issueContent to contain 5W1H Summary")
+	}
+	if strings.Contains(string(issueContent), "gh issue create") {
+		t.Errorf("expected issueContent not to contain gh issue create")
+	}
+	if strings.Contains(string(issueContent), "203.0.113.99") {
+		t.Errorf("expected issueContent not to contain 203.0.113.99")
+	}
 
 	recResp, err := client.RecordTestRun(context.Background(), BuildRecordTestRunReq(dataset))
-	require.NoError(t, err)
-	assert.Equal(t, runID, recResp.RunId)
-	assert.Equal(t, len(cases), recResp.CasesStored)
+	if err != nil {
+		t.Fatalf("RecordTestRun failed: %v", err)
+	}
+	if recResp.RunId != runID {
+		t.Errorf("expected RunId %q, got %q", runID, recResp.RunId)
+	}
+	if recResp.CasesStored != len(cases) {
+		t.Errorf("expected CasesStored %d, got %d", len(cases), recResp.CasesStored)
+	}
 
 	// Verify GET /beetle/testing/issues returns the persisted deduplicated issue.
 	status, body, _, err := client.DoJSON(context.Background(), http.MethodGet, "/beetle/testing/issues", nil)
-	require.NoError(t, err)
-	assert.Equal(t, http.StatusOK, status)
+	if err != nil {
+		t.Fatalf("DoJSON GET issues failed: %v", err)
+	}
+	if status != http.StatusOK {
+		t.Errorf("expected status %d, got %d", http.StatusOK, status)
+	}
 	var listResp struct {
 		Data []artifact.TestIssue `json:"data"`
 	}
-	require.NoError(t, json.Unmarshal(body, &listResp))
-	require.NotEmpty(t, listResp.Data)
-	assert.True(t, strings.HasPrefix(listResp.Data[0].Fingerprint, "sha256:"))
+	if err := json.Unmarshal(body, &listResp); err != nil {
+		t.Fatalf("Unmarshal issues failed: %v", err)
+	}
+	if len(listResp.Data) == 0 {
+		t.Fatalf("expected non-empty listResp.Data")
+	}
+	if !strings.HasPrefix(listResp.Data[0].Fingerprint, "sha256:") {
+		t.Errorf("expected sha256: prefix, got %q", listResp.Data[0].Fingerprint)
+	}
 }
 
 func TestVarifyX_LivePipelineDispatchAndCleanup(t *testing.T) {
 	seedA := buildCaseNameSeed("run-20261210-100000", "case-001")
 	seedB := buildCaseNameSeed("run-20261210-100001", "case-001")
-	assert.NotEqual(t, seedA, seedB)
-	assert.LessOrEqual(t, len(seedA), 12)
-	assert.True(t, strings.HasPrefix(seedA, "vr"))
+	if seedA == seedB {
+		t.Errorf("expected distinct seeds, both got %q", seedA)
+	}
+	if len(seedA) > 12 {
+		t.Errorf("expected len(seedA) <= 12, got %d", len(seedA))
+	}
+	if !strings.HasPrefix(seedA, "vr") {
+		t.Errorf("expected seedA to start with vr, got %q", seedA)
+	}
 
 	var calls []string
 	e := echo.New()
@@ -206,7 +261,9 @@ func TestVarifyX_LivePipelineDispatchAndCleanup(t *testing.T) {
 	defer srv.Close()
 
 	client, err := NewBeetleClient(srv.URL, "", 10)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("NewBeetleClient failed: %v", err)
+	}
 
 	cfg := diversity.Config{
 		Beetle: diversity.BeetleConfig{Endpoint: srv.URL, NamespaceID: "mig01"},
@@ -218,26 +275,37 @@ func TestVarifyX_LivePipelineDispatchAndCleanup(t *testing.T) {
 	k8sRes := executeCase(context.Background(), cfg, client, diversity.GeneratedCase{
 		CaseID: "case-001", RunID: "run-live-1", CSP: "aws", Region: "ap-northeast-2", Pipeline: diversity.PipelineK8s,
 	})
-	assert.Equal(t, "pass", k8sRes.Status)
-	assert.Equal(t, 0, k8sRes.OrphanCount)
+	if k8sRes.Status != "pass" {
+		t.Errorf("expected k8sRes.Status pass, got %q", k8sRes.Status)
+	}
+	if k8sRes.OrphanCount != 0 {
+		t.Errorf("expected k8sRes.OrphanCount 0, got %d", k8sRes.OrphanCount)
+	}
 
 	nlbRes := executeCase(context.Background(), cfg, client, diversity.GeneratedCase{
 		CaseID: "case-002", RunID: "run-live-1", CSP: "aws", Region: "ap-northeast-2", Pipeline: diversity.PipelineNLB,
 	})
-	assert.Equal(t, "pass", nlbRes.Status)
-	assert.Equal(t, 0, nlbRes.OrphanCount)
+	if nlbRes.Status != "pass" {
+		t.Errorf("expected nlbRes.Status pass, got %q", nlbRes.Status)
+	}
+	if nlbRes.OrphanCount != 0 {
+		t.Errorf("expected nlbRes.OrphanCount 0, got %d", nlbRes.OrphanCount)
+	}
 
 	expectedK8sName := buildCaseNameSeed("run-live-1", "case-001") + "-div-k8s"
 	expectedInfraSeed := buildCaseNameSeed("run-live-1", "case-002")
 	expectedInfraName := expectedInfraSeed + "-myinfra"
-	assert.Equal(t, []string{
+	wantCalls := []string{
 		"POST k8sCluster",
 		"DELETE k8sCluster " + expectedK8sName,
 		"POST infra",
 		"POST nlb " + expectedInfraName,
 		"DELETE nlb " + expectedInfraSeed + "-web",
 		"DELETE infra " + expectedInfraName,
-	}, calls)
+	}
+	if !reflect.DeepEqual(calls, wantCalls) {
+		t.Errorf("calls mismatch: got %v, want %v", calls, wantCalls)
+	}
 }
 
 func TestVarifyX_DryRunValidationAndFailureArtifactLinkage(t *testing.T) {
@@ -268,8 +336,12 @@ func TestVarifyX_DryRunValidationAndFailureArtifactLinkage(t *testing.T) {
 	defer srv.Close()
 
 	client, err := NewBeetleClient(srv.URL, "", 10)
-	require.NoError(t, err)
-	assert.Equal(t, "v0.6.8", client.FetchBeetleVersion(context.Background()))
+	if err != nil {
+		t.Fatalf("NewBeetleClient failed: %v", err)
+	}
+	if got := client.FetchBeetleVersion(context.Background()); got != "v0.6.8" {
+		t.Errorf("expected version v0.6.8, got %q", got)
+	}
 
 	cfg := diversity.Config{
 		Beetle: diversity.BeetleConfig{Endpoint: srv.URL, NamespaceID: "mig01"},
@@ -282,10 +354,18 @@ func TestVarifyX_DryRunValidationAndFailureArtifactLinkage(t *testing.T) {
 	res := executeCase(context.Background(), cfg, client, diversity.GeneratedCase{
 		CaseID: "case-001", RunID: "run-val-1", CSP: "aws", Region: "ap-northeast-2", Pipeline: diversity.PipelineInfra,
 	})
-	assert.Equal(t, "fail", res.Status)
-	assert.Contains(t, res.ErrorMessage, "validation failed: insufficient subnet count")
-	assert.NotEmpty(t, res.InputArtifactID)
-	assert.NotEmpty(t, res.OutputArtifactID)
+	if res.Status != "fail" {
+		t.Errorf("expected Status fail, got %q", res.Status)
+	}
+	if !strings.Contains(res.ErrorMessage, "validation failed: insufficient subnet count") {
+		t.Errorf("expected ErrorMessage to contain validation failure, got %q", res.ErrorMessage)
+	}
+	if res.InputArtifactID == "" {
+		t.Errorf("expected non-empty InputArtifactID")
+	}
+	if res.OutputArtifactID == "" {
+		t.Errorf("expected non-empty OutputArtifactID")
+	}
 
 	issues := DeduplicateIssues("run-val-1", "v0.6.8", []CaseExecutionResult{res})
 	dataset := RunReportDataset{
@@ -293,18 +373,32 @@ func TestVarifyX_DryRunValidationAndFailureArtifactLinkage(t *testing.T) {
 		BeetleVersion: "v0.6.8", Config: cfg, Results: []CaseExecutionResult{res}, Issues: issues,
 	}
 	_, err = client.RecordTestRun(context.Background(), BuildRecordTestRunReq(dataset))
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("RecordTestRun failed: %v", err)
+	}
 
 	status, body, _, err := client.DoJSON(context.Background(), http.MethodGet, "/beetle/testing/runs/run-val-1", nil)
-	require.NoError(t, err)
-	assert.Equal(t, http.StatusOK, status)
+	if err != nil {
+		t.Fatalf("DoJSON GET run failed: %v", err)
+	}
+	if status != http.StatusOK {
+		t.Errorf("expected status %d, got %d", http.StatusOK, status)
+	}
 	var detailResp struct {
 		Data artifact.TestRunDetail `json:"data"`
 	}
-	require.NoError(t, json.Unmarshal(body, &detailResp))
-	require.Len(t, detailResp.Data.Cases, 1)
-	assert.Equal(t, res.InputArtifactID, detailResp.Data.Cases[0].InputArtifactId)
-	assert.Equal(t, res.OutputArtifactID, detailResp.Data.Cases[0].OutputArtifactId)
+	if err := json.Unmarshal(body, &detailResp); err != nil {
+		t.Fatalf("Unmarshal detail failed: %v", err)
+	}
+	if len(detailResp.Data.Cases) != 1 {
+		t.Fatalf("expected 1 case, got %d", len(detailResp.Data.Cases))
+	}
+	if detailResp.Data.Cases[0].InputArtifactId != res.InputArtifactID {
+		t.Errorf("expected InputArtifactId %q, got %q", res.InputArtifactID, detailResp.Data.Cases[0].InputArtifactId)
+	}
+	if detailResp.Data.Cases[0].OutputArtifactId != res.OutputArtifactID {
+		t.Errorf("expected OutputArtifactId %q, got %q", res.OutputArtifactID, detailResp.Data.Cases[0].OutputArtifactId)
+	}
 }
 
 func TestVarifyX_DryRunRDBMSAndObjectStoragePipelines(t *testing.T) {
@@ -339,7 +433,9 @@ func TestVarifyX_DryRunRDBMSAndObjectStoragePipelines(t *testing.T) {
 	defer srv.Close()
 
 	client, err := NewBeetleClient(srv.URL, "", 10)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("NewBeetleClient failed: %v", err)
+	}
 	cfg := diversity.Config{
 		Beetle:    diversity.BeetleConfig{Endpoint: srv.URL, NamespaceID: "mig01"},
 		Execution: diversity.ExecutionConfig{Tier: diversity.TierDryRun, ValidateInDryRun: true, PollIntervalSeconds: 10},
@@ -349,12 +445,19 @@ func TestVarifyX_DryRunRDBMSAndObjectStoragePipelines(t *testing.T) {
 		CaseID: "case-001", RunID: "run-mw-1", CSP: "aws", Region: "ap-northeast-2", Pipeline: diversity.PipelineRDBMS,
 		RDBMS: &rdbmsmodel.SourceRDBMS{SourceRDBMSInstances: []rdbmsmodel.SourceRDBMSProperty{{DisplayName: "db1"}}},
 	})
-	assert.Equal(t, "pass", rdbmsRes.Status)
+	if rdbmsRes.Status != "pass" {
+		t.Errorf("expected rdbmsRes.Status pass, got %q", rdbmsRes.Status)
+	}
 
 	objRes := executeCase(context.Background(), cfg, client, diversity.GeneratedCase{
 		CaseID: "case-002", RunID: "run-mw-1", CSP: "aws", Region: "ap-northeast-2", Pipeline: diversity.PipelineObjectStorage,
 		ObjectStorage: &storagemodel.SourceObjectStorage{SourceObjectStorages: []storagemodel.SourceObjectStorageProperty{{BucketName: "b1"}}},
 	})
-	assert.Equal(t, "pass", objRes.Status)
-	assert.Equal(t, []string{"POST rdbms", "POST rdbms/validate", "POST objectStorage"}, calls)
+	if objRes.Status != "pass" {
+		t.Errorf("expected objRes.Status pass, got %q", objRes.Status)
+	}
+	wantCalls := []string{"POST rdbms", "POST rdbms/validate", "POST objectStorage"}
+	if !reflect.DeepEqual(calls, wantCalls) {
+		t.Errorf("calls mismatch: got %v, want %v", calls, wantCalls)
+	}
 }

@@ -17,25 +17,36 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"reflect"
 	"testing"
 
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	"github.com/cloud-barista/cm-beetle/pkg/ratelimit"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestDataDiskClientLifecycle(t *testing.T) {
 	t.Run("CreateDataDisk forwards option query and body", func(t *testing.T) {
 		cli := newLoopbackTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-			assert.Equal(t, http.MethodPost, r.Method)
-			assert.Equal(t, "/ns/mig01/resources/dataDisk", r.URL.Path)
-			assert.Equal(t, "register", r.URL.Query().Get("option"))
+			if r.Method != http.MethodPost {
+				t.Errorf("got method %q, want %q", r.Method, http.MethodPost)
+			}
+			if r.URL.Path != "/ns/mig01/resources/dataDisk" {
+				t.Errorf("got path %q, want %q", r.URL.Path, "/ns/mig01/resources/dataDisk")
+			}
+			if gotOpt := r.URL.Query().Get("option"); gotOpt != "register" {
+				t.Errorf("got option %q, want %q", gotOpt, "register")
+			}
 
 			var got tbmodel.DataDiskReq
-			require.NoError(t, json.NewDecoder(r.Body).Decode(&got))
-			assert.Equal(t, "dd-01", got.Name)
-			assert.Equal(t, 200, got.DiskSize)
+			if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
+				t.Fatalf("unexpected decode error: %v", err)
+			}
+			if got.Name != "dd-01" {
+				t.Errorf("got Name %q, want %q", got.Name, "dd-01")
+			}
+			if got.DiskSize != 200 {
+				t.Errorf("got DiskSize %d, want %d", got.DiskSize, 200)
+			}
 
 			w.Header().Set("Content-Type", "application/json")
 			_ = json.NewEncoder(w).Encode(tbmodel.DataDiskInfo{Id: "dd-01", Name: "dd-01", DiskSize: 200})
@@ -44,8 +55,12 @@ func TestDataDiskClientLifecycle(t *testing.T) {
 		info, err := cli.NewSession().CreateDataDisk("mig01", tbmodel.DataDiskReq{
 			Name: "dd-01", ConnectionName: "aws-ap-northeast-2", DiskType: "gp3", DiskSize: 200,
 		}, "register")
-		require.NoError(t, err)
-		assert.Equal(t, "dd-01", info.Id)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if info.Id != "dd-01" {
+			t.Errorf("got Id %q, want %q", info.Id, "dd-01")
+		}
 	})
 
 	t.Run("ReadDataDisk and ReadAllDataDisk decode payloads", func(t *testing.T) {
@@ -53,10 +68,14 @@ func TestDataDiskClientLifecycle(t *testing.T) {
 			w.Header().Set("Content-Type", "application/json")
 			switch r.URL.Path {
 			case "/ns/mig01/resources/dataDisk/dd-01":
-				assert.Equal(t, http.MethodGet, r.Method)
+				if r.Method != http.MethodGet {
+					t.Errorf("got method %q, want %q", r.Method, http.MethodGet)
+				}
 				_ = json.NewEncoder(w).Encode(tbmodel.DataDiskInfo{Id: "dd-01", DiskSize: 100, Status: tbmodel.DiskAvailable})
 			case "/ns/mig01/resources/dataDisk":
-				assert.Equal(t, http.MethodGet, r.Method)
+				if r.Method != http.MethodGet {
+					t.Errorf("got method %q, want %q", r.Method, http.MethodGet)
+				}
 				_ = json.NewEncoder(w).Encode(dataDiskListResponse{
 					DataDisk: []tbmodel.DataDiskInfo{{Id: "dd-01"}, {Id: "dd-02"}},
 				})
@@ -66,12 +85,20 @@ func TestDataDiskClientLifecycle(t *testing.T) {
 		})
 
 		one, err := cli.NewSession().ReadDataDisk("mig01", "dd-01")
-		require.NoError(t, err)
-		assert.Equal(t, tbmodel.DiskAvailable, one.Status)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if one.Status != tbmodel.DiskAvailable {
+			t.Errorf("got Status %q, want %q", one.Status, tbmodel.DiskAvailable)
+		}
 
 		all, err := cli.NewSession().ReadAllDataDisk("mig01")
-		require.NoError(t, err)
-		assert.Len(t, all, 2)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if len(all) != 2 {
+			t.Errorf("got len(all) = %d, want 2", len(all))
+		}
 	})
 
 	t.Run("UpsizeDataDisk and DeleteDataDisk", func(t *testing.T) {
@@ -79,29 +106,47 @@ func TestDataDiskClientLifecycle(t *testing.T) {
 			w.Header().Set("Content-Type", "application/json")
 			switch r.Method {
 			case http.MethodPut:
-				assert.Equal(t, "/ns/mig01/resources/dataDisk/dd-01", r.URL.Path)
+				if r.URL.Path != "/ns/mig01/resources/dataDisk/dd-01" {
+					t.Errorf("got path %q, want %q", r.URL.Path, "/ns/mig01/resources/dataDisk/dd-01")
+				}
 				var req tbmodel.DataDiskUpsizeReq
-				require.NoError(t, json.NewDecoder(r.Body).Decode(&req))
-				assert.Equal(t, 400, req.DiskSize)
+				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+					t.Fatalf("unexpected decode error: %v", err)
+				}
+				if req.DiskSize != 400 {
+					t.Errorf("got DiskSize %d, want 400", req.DiskSize)
+				}
 				_ = json.NewEncoder(w).Encode(tbmodel.DataDiskInfo{Id: "dd-01", DiskSize: 400})
 			case http.MethodDelete:
-				assert.Equal(t, "/ns/mig01/resources/dataDisk/dd-01", r.URL.Path)
+				if r.URL.Path != "/ns/mig01/resources/dataDisk/dd-01" {
+					t.Errorf("got path %q, want %q", r.URL.Path, "/ns/mig01/resources/dataDisk/dd-01")
+				}
 				_ = json.NewEncoder(w).Encode(tbmodel.SimpleMsg{Message: "deleted"})
 			}
 		})
 
 		up, err := cli.NewSession().UpsizeDataDisk("mig01", "dd-01", tbmodel.DataDiskUpsizeReq{DiskSize: 400})
-		require.NoError(t, err)
-		assert.Equal(t, 400, up.DiskSize)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if up.DiskSize != 400 {
+			t.Errorf("got DiskSize %d, want 400", up.DiskSize)
+		}
 
 		msg, err := cli.NewSession().DeleteDataDisk("mig01", "dd-01")
-		require.NoError(t, err)
-		assert.Equal(t, "deleted", msg.Message)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if msg.Message != "deleted" {
+			t.Errorf("got Message %q, want %q", msg.Message, "deleted")
+		}
 	})
 
 	t.Run("Node DataDisk endpoints (available, provision, attach/detach)", func(t *testing.T) {
 		cli := newLoopbackTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-			assert.Equal(t, "/ns/mig01/infra/infra01/node/node-1/dataDisk", r.URL.Path)
+			if r.URL.Path != "/ns/mig01/infra/infra01/node/node-1/dataDisk" {
+				t.Errorf("got path %q, want %q", r.URL.Path, "/ns/mig01/infra/infra01/node/node-1/dataDisk")
+			}
 			w.Header().Set("Content-Type", "application/json")
 			switch r.Method {
 			case http.MethodGet:
@@ -110,32 +155,56 @@ func TestDataDiskClientLifecycle(t *testing.T) {
 				})
 			case http.MethodPost:
 				var req tbmodel.DataDiskNodeReq
-				require.NoError(t, json.NewDecoder(r.Body).Decode(&req))
-				assert.Equal(t, "dd-node", req.Name)
+				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+					t.Fatalf("unexpected decode error: %v", err)
+				}
+				if req.Name != "dd-node" {
+					t.Errorf("got Name %q, want %q", req.Name, "dd-node")
+				}
 				_ = json.NewEncoder(w).Encode(tbmodel.NodeInfo{Id: "node-1", DataDiskIds: []string{"dd-node"}})
 			case http.MethodPut:
-				assert.Equal(t, "detach", r.URL.Query().Get("option"))
-				assert.Equal(t, "true", r.URL.Query().Get("force"))
+				if gotOpt := r.URL.Query().Get("option"); gotOpt != "detach" {
+					t.Errorf("got option %q, want %q", gotOpt, "detach")
+				}
+				if gotForce := r.URL.Query().Get("force"); gotForce != "true" {
+					t.Errorf("got force %q, want %q", gotForce, "true")
+				}
 				var req tbmodel.AttachDetachDataDiskReq
-				require.NoError(t, json.NewDecoder(r.Body).Decode(&req))
-				assert.Equal(t, "dd-node", req.DataDiskId)
+				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+					t.Fatalf("unexpected decode error: %v", err)
+				}
+				if req.DataDiskId != "dd-node" {
+					t.Errorf("got DataDiskId %q, want %q", req.DataDiskId, "dd-node")
+				}
 				_ = json.NewEncoder(w).Encode(tbmodel.NodeInfo{Id: "node-1", DataDiskIds: []string{}})
 			}
 		})
 
 		avail, err := cli.NewSession().ReadAvailableNodeDataDisks("mig01", "infra01", "node-1")
-		require.NoError(t, err)
-		require.Len(t, avail, 1)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if len(avail) != 1 {
+			t.Fatalf("got len(avail) = %d, want 1", len(avail))
+		}
 
 		node, err := cli.NewSession().ProvisionNodeDataDisk("mig01", "infra01", "node-1", tbmodel.DataDiskNodeReq{
 			Name: "dd-node", DiskType: "gp3", DiskSize: 100,
 		})
-		require.NoError(t, err)
-		assert.Equal(t, []string{"dd-node"}, node.DataDiskIds)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !reflect.DeepEqual(node.DataDiskIds, []string{"dd-node"}) {
+			t.Errorf("got DataDiskIds %v, want %v", node.DataDiskIds, []string{"dd-node"})
+		}
 
 		node, err = cli.NewSession().AttachDetachNodeDataDisk("mig01", "infra01", "node-1", "detach", true, "dd-node")
-		require.NoError(t, err)
-		assert.Empty(t, node.DataDiskIds)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if len(node.DataDiskIds) != 0 {
+			t.Errorf("expected empty DataDiskIds, got %v", node.DataDiskIds)
+		}
 	})
 
 	t.Run("Error responses map 429 and APIError and reject invalid params", func(t *testing.T) {
@@ -144,7 +213,9 @@ func TestDataDiskClientLifecycle(t *testing.T) {
 		})
 		_, err := cli429.NewSession().ReadDataDisk("mig01", "dd-01")
 		var limited *ratelimit.ErrLimited
-		assert.True(t, errors.As(err, &limited))
+		if !errors.As(err, &limited) {
+			t.Errorf("expected *ratelimit.ErrLimited, got %v", err)
+		}
 
 		cli404 := newLoopbackTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNotFound)
@@ -152,12 +223,20 @@ func TestDataDiskClientLifecycle(t *testing.T) {
 		})
 		_, err = cli404.NewSession().ReadDataDisk("mig01", "missing")
 		var apiErr *APIError
-		require.True(t, errors.As(err, &apiErr))
-		assert.Equal(t, http.StatusNotFound, apiErr.StatusCode)
+		if !errors.As(err, &apiErr) {
+			t.Fatalf("expected *APIError, got %v", err)
+		}
+		if apiErr.StatusCode != http.StatusNotFound {
+			t.Errorf("got StatusCode %d, want %d", apiErr.StatusCode, http.StatusNotFound)
+		}
 
 		_, err = cli404.NewSession().AttachDetachNodeDataDisk("mig01", "infra01", "node-1", "invalid", false, "dd-1")
-		assert.Error(t, err)
+		if err == nil {
+			t.Errorf("expected error for invalid attach/detach option")
+		}
 		_, err = cli404.NewSession().ReadDataDisk("", "dd-1")
-		assert.Error(t, err)
+		if err == nil {
+			t.Errorf("expected error for empty nsId")
+		}
 	})
 }

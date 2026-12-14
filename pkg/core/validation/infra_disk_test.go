@@ -3,13 +3,12 @@ package validation
 import (
 	"context"
 	"net/http"
+	"slices"
 	"testing"
 
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	"github.com/cloud-barista/cm-beetle/pkg/disk"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func init() {
@@ -223,43 +222,77 @@ func TestValidateTargetInfra_RootDiskRules(t *testing.T) {
 
 	t.Run("valid AWS root disk passes", func(t *testing.T) {
 		res := ValidateTargetInfra(ctx, testNsId, diskTarget("aws-ap-northeast-2", "aws+t3.medium", "aws+ami-ubuntu", "gp3", 100), false)
-		assert.True(t, res.Valid)
-		assert.Empty(t, res.Issues)
+		if !res.Valid {
+			t.Errorf("expected Valid=true, got false (issues=%+v)", res.Issues)
+		}
+		if len(res.Issues) != 0 {
+			t.Errorf("expected no issues, got %+v", res.Issues)
+		}
 	})
 
 	t.Run("invalid RootDiskType rejected", func(t *testing.T) {
 		res := ValidateTargetInfra(ctx, testNsId, diskTarget("aws-ap-northeast-2", "aws+t3.medium", "aws+ami-ubuntu", "invalid-disk", 50), false)
-		assert.False(t, res.Valid)
-		require.NotEmpty(t, res.Issues)
-		assert.Equal(t, CodeInvalidRootDiskType, res.Issues[0].Code)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) == 0 {
+			t.Fatalf("expected non-empty issues")
+		}
+		if res.Issues[0].Code != CodeInvalidRootDiskType {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeInvalidRootDiskType)
+		}
 	})
 
 	t.Run("IBM exceeding 250GB max rejected", func(t *testing.T) {
 		res := ValidateTargetInfra(ctx, testNsId, diskTarget("ibm-jp-tok", "ibm+bx2-2x8", "ibm+ubuntu-2204", "general-purpose", 300), false)
-		assert.False(t, res.Valid)
-		require.NotEmpty(t, res.Issues)
-		assert.Equal(t, CodeInvalidRootDiskSize, res.Issues[0].Code)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) == 0 {
+			t.Fatalf("expected non-empty issues")
+		}
+		if res.Issues[0].Code != CodeInvalidRootDiskSize {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeInvalidRootDiskSize)
+		}
 	})
 
 	t.Run("KT Linux 150GB discrete mismatch rejected", func(t *testing.T) {
 		res := ValidateTargetInfra(ctx, testNsId, diskTarget("kt-kr-md2", "kt+d1-std", "kt+ubuntu-2204", "SSD", 150), false)
-		assert.False(t, res.Valid)
-		require.NotEmpty(t, res.Issues)
-		assert.Equal(t, CodeInvalidRootDiskSize, res.Issues[0].Code)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) == 0 {
+			t.Fatalf("expected non-empty issues")
+		}
+		if res.Issues[0].Code != CodeInvalidRootDiskSize {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeInvalidRootDiskSize)
+		}
 	})
 
 	t.Run("NCP non-step-10 size rejected", func(t *testing.T) {
 		res := ValidateTargetInfra(ctx, testNsId, diskTarget("ncp-kr", "ncp+c2-g3", "ncp+ubuntu-2204", "CB1", 55), false)
-		assert.False(t, res.Valid)
-		require.NotEmpty(t, res.Issues)
-		assert.Equal(t, CodeInvalidRootDiskSize, res.Issues[0].Code)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) == 0 {
+			t.Fatalf("expected non-empty issues")
+		}
+		if res.Issues[0].Code != CodeInvalidRootDiskSize {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeInvalidRootDiskSize)
+		}
 	})
 
 	t.Run("missing diskOptions endpoint fails fast", func(t *testing.T) {
 		res := ValidateTargetInfra(ctx, testNsId, diskTarget("aws-ap-northeast-2", "aws+no-disk-opts", "aws+ami-ubuntu", "gp3", 50), false)
-		assert.False(t, res.Valid)
-		require.NotEmpty(t, res.Issues)
-		assert.Equal(t, CodeSpecOrImageLookupFailed, res.Issues[0].Code)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) == 0 {
+			t.Fatalf("expected non-empty issues")
+		}
+		if res.Issues[0].Code != CodeSpecOrImageLookupFailed {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeSpecOrImageLookupFailed)
+		}
 	})
 }
 
@@ -277,8 +310,12 @@ func TestValidateTargetInfra_DataDiskRules(t *testing.T) {
 		}
 
 		res := ValidateTargetInfra(ctx, testNsId, target, false)
-		assert.True(t, res.Valid, res.Issues)
-		assert.Empty(t, res.Issues)
+		if !res.Valid {
+			t.Errorf("expected Valid=true, got false (issues=%+v)", res.Issues)
+		}
+		if len(res.Issues) != 0 {
+			t.Errorf("expected no issues, got %+v", res.Issues)
+		}
 	})
 
 	t.Run("invalid managed dataDisk type and size rejected", func(t *testing.T) {
@@ -289,9 +326,15 @@ func TestValidateTargetInfra_DataDiskRules(t *testing.T) {
 		}
 
 		res := ValidateTargetInfra(ctx, testNsId, target, false)
-		assert.False(t, res.Valid)
-		require.NotEmpty(t, res.Issues)
-		assert.Equal(t, CodeInvalidDataDiskType, res.Issues[0].Code)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) == 0 {
+			t.Fatalf("expected non-empty issues")
+		}
+		if res.Issues[0].Code != CodeInvalidDataDiskType {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeInvalidDataDiskType)
+		}
 
 		targetSize := diskTarget("aws-ap-northeast-2", "aws+t3.medium-dd", "aws+ami-ubuntu", "gp3", 50)
 		targetSize.TargetInfra.NodeGroups[0].DataDiskIds = []string{"ng1-dd-1"}
@@ -299,9 +342,15 @@ func TestValidateTargetInfra_DataDiskRules(t *testing.T) {
 			{Name: "ng1-dd-1", ConnectionName: "aws-ap-northeast-2", DiskType: "gp3", DiskSize: 999999},
 		}
 		resSize := ValidateTargetInfra(ctx, testNsId, targetSize, false)
-		assert.False(t, resSize.Valid)
-		require.NotEmpty(t, resSize.Issues)
-		assert.Equal(t, CodeInvalidDataDiskSize, resSize.Issues[0].Code)
+		if resSize.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(resSize.Issues) == 0 {
+			t.Fatalf("expected non-empty issues")
+		}
+		if resSize.Issues[0].Code != CodeInvalidDataDiskSize {
+			t.Errorf("got Code %q, want %q", resSize.Issues[0].Code, CodeInvalidDataDiskSize)
+		}
 	})
 
 	t.Run("KT explicit dataDisk zone rejected", func(t *testing.T) {
@@ -311,8 +360,12 @@ func TestValidateTargetInfra_DataDiskRules(t *testing.T) {
 			{Name: "ng1-dd-1", ConnectionName: "kt-kr-md2", DiskType: "SSD", DiskSize: 100, Zone: "kr-md2-a"},
 		}
 		res := ValidateTargetInfra(ctx, testNsId, target, false)
-		assert.False(t, res.Valid)
-		assert.Contains(t, issueCodes(res.Issues), CodeDataDiskZoneMismatch)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if !slices.Contains(issueCodes(res.Issues), CodeDataDiskZoneMismatch) {
+			t.Errorf("expected issue code %q in %v", CodeDataDiskZoneMismatch, issueCodes(res.Issues))
+		}
 	})
 
 	t.Run("external dataDisk zone mismatch and multi-node conflict rejected", func(t *testing.T) {
@@ -320,16 +373,24 @@ func TestValidateTargetInfra_DataDiskRules(t *testing.T) {
 		targetZone.TargetVNet.SubnetInfoList[0].Zone = "ap-northeast-2a"
 		targetZone.TargetInfra.NodeGroups[0].DataDiskIds = []string{"ext-disk-zone-b"}
 		resZone := ValidateTargetInfra(ctx, testNsId, targetZone, false)
-		assert.False(t, resZone.Valid)
-		assert.Contains(t, issueCodes(resZone.Issues), CodeDataDiskZoneMismatch)
+		if resZone.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if !slices.Contains(issueCodes(resZone.Issues), CodeDataDiskZoneMismatch) {
+			t.Errorf("expected issue code %q in %v", CodeDataDiskZoneMismatch, issueCodes(resZone.Issues))
+		}
 
 		targetMulti := diskTarget("aws-ap-northeast-2", "aws+t3.medium", "aws+ami-ubuntu", "gp3", 50)
 		targetMulti.TargetVNet.SubnetInfoList[0].Zone = "ap-northeast-2a"
 		targetMulti.TargetInfra.NodeGroups[0].NodeGroupSize = 2
 		targetMulti.TargetInfra.NodeGroups[0].DataDiskIds = []string{"ext-disk-avail-a"}
 		resMulti := ValidateTargetInfra(ctx, testNsId, targetMulti, false)
-		assert.False(t, resMulti.Valid)
-		assert.Contains(t, issueCodes(resMulti.Issues), CodeDataDiskMultiNodeConflict)
+		if resMulti.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if !slices.Contains(issueCodes(resMulti.Issues), CodeDataDiskMultiNodeConflict) {
+			t.Errorf("expected issue code %q in %v", CodeDataDiskMultiNodeConflict, issueCodes(resMulti.Issues))
+		}
 	})
 }
 
@@ -340,4 +401,3 @@ func issueCodes(issues []ValidationIssue) []string {
 	}
 	return codes
 }
-

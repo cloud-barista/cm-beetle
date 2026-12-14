@@ -8940,6 +8940,15 @@ definitions:
         example: 60
         type: number
     type: object
+  summary.SourceDiskUtilizationSummary:
+    properties:
+      iopsP95:
+        example: 3100
+        type: number
+      throughputMBpsP95:
+        example: 180
+        type: number
+    type: object
   summary.SourceFirewallRule:
     properties:
       action:
@@ -9172,6 +9181,35 @@ definitions:
         example: haproxy
         type: string
     type: object
+  summary.SourceNodeUtilizationSummary:
+    properties:
+      cpu:
+        $ref: '#/definitions/summary.SourceUtilizationStats'
+      disk:
+        $ref: '#/definitions/summary.SourceDiskUtilizationSummary'
+      effectiveGpuVramGb:
+        example: 40
+        type: number
+      effectiveMemoryGb:
+        example: 24
+        type: integer
+      effectiveVcpus:
+        example: 8
+        type: integer
+      gpu:
+        $ref: '#/definitions/summary.SourceUtilizationStats'
+      memory:
+        $ref: '#/definitions/summary.SourceUtilizationStats'
+      netEgressGbPerMonth:
+        example: 450
+        type: number
+      source:
+        example: otel
+        type: string
+      windowDays:
+        example: 14
+        type: integer
+    type: object
   summary.SourceOSInfo:
     properties:
       architecture:
@@ -9254,6 +9292,8 @@ definitions:
         items:
           $ref: '#/definitions/summary.SourceRoutingTableRow'
         type: array
+      utilization:
+        $ref: '#/definitions/summary.SourceNodeUtilizationSummary'
     type: object
   summary.SourceStorageByServer:
     properties:
@@ -9362,6 +9402,18 @@ definitions:
       usedGb:
         example: 1200
         type: integer
+    type: object
+  summary.SourceUtilizationStats:
+    properties:
+      avgPercent:
+        example: 22
+        type: number
+      maxPercent:
+        example: 84
+        type: number
+      p95Percent:
+        example: 68
+        type: number
     type: object
   summary.SummaryComputeResources:
     properties:
@@ -12643,10 +12695,12 @@ paths:
         required: true
         type: string
       - default: terminate
-        description: Option for deletion
+        description: Option for deletion (refine removes only Failed VMs while preserving
+          healthy VMs and shared resources)
         enum:
         - terminate
         - force
+        - refine
         in: query
         name: option
         type: string

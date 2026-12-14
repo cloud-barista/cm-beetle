@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -13,8 +14,6 @@ import (
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	"github.com/cloud-barista/cm-beetle/imdl/lineage"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 type mockDiskCatalog struct{}
@@ -206,24 +205,44 @@ func baseOsAndCpuNode(id, ip string, vcpu uint32, memGiB uint64) onpremmodel.Nod
 
 func TestValidateSizingPolicy(t *testing.T) {
 	p, err := ValidateSizingPolicy("")
-	require.NoError(t, err)
-	assert.Equal(t, SizingPolicyRightSizeUp, p)
+	if err != nil {
+		t.Fatalf("ValidateSizingPolicy(\"\") failed: %v", err)
+	}
+	if p != SizingPolicyRightSizeUp {
+		t.Errorf("expected %v, got %v", SizingPolicyRightSizeUp, p)
+	}
 
 	p, err = ValidateSizingPolicy("rightSizeUp")
-	require.NoError(t, err)
-	assert.Equal(t, SizingPolicyRightSizeUp, p)
+	if err != nil {
+		t.Fatalf("ValidateSizingPolicy(\"rightSizeUp\") failed: %v", err)
+	}
+	if p != SizingPolicyRightSizeUp {
+		t.Errorf("expected %v, got %v", SizingPolicyRightSizeUp, p)
+	}
 
 	p, err = ValidateSizingPolicy("dividing")
-	require.NoError(t, err)
-	assert.Equal(t, SizingPolicyDividing, p)
+	if err != nil {
+		t.Fatalf("ValidateSizingPolicy(\"dividing\") failed: %v", err)
+	}
+	if p != SizingPolicyDividing {
+		t.Errorf("expected %v, got %v", SizingPolicyDividing, p)
+	}
 
 	p, err = ValidateSizingPolicy("AUTO")
-	require.NoError(t, err)
-	assert.Equal(t, SizingPolicyAuto, p)
+	if err != nil {
+		t.Fatalf("ValidateSizingPolicy(\"AUTO\") failed: %v", err)
+	}
+	if p != SizingPolicyAuto {
+		t.Errorf("expected %v, got %v", SizingPolicyAuto, p)
+	}
 
 	_, err = ValidateSizingPolicy("hybrid")
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "unsupported sizingPolicy")
+	if err == nil {
+		t.Fatalf("expected error for unsupported sizingPolicy, got nil")
+	}
+	if !strings.Contains(err.Error(), "unsupported sizingPolicy") {
+		t.Errorf("expected error to contain %q, got %v", "unsupported sizingPolicy", err)
+	}
 }
 
 func TestClassifyBackendHardware(t *testing.T) {
@@ -281,7 +300,9 @@ func TestClassifyBackendHardware(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.Equal(t, tc.expected, ClassifyBackendHardware(tc.members))
+			if got := ClassifyBackendHardware(tc.members); got != tc.expected {
+				t.Errorf("expected %v, got %v", tc.expected, got)
+			}
 		})
 	}
 }
@@ -318,29 +339,59 @@ func TestRecommendGpuNlb_AllCasesAndPolicies(t *testing.T) {
 
 	// rightSizeUp: 1 GPU NodeGroup (Size=4) + 1 NLB
 	resRightSize, err := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", mixedSrc, SizingPolicyRightSizeUp, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.NotEmpty(t, resRightSize)
-	require.Len(t, resRightSize[0].TargetInfra.NodeGroups, 1)
-	require.Len(t, resRightSize[0].TargetNlbList, 1)
-	assert.Equal(t, 4, resRightSize[0].TargetInfra.NodeGroups[0].NodeGroupSize)
-	assert.Equal(t, resRightSize[0].TargetInfra.NodeGroups[0].Name, resRightSize[0].TargetNlbList[0].TargetGroup.NodeGroupId)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(resRightSize) == 0 {
+		t.Fatalf("expected non-empty resRightSize")
+	}
+	if len(resRightSize[0].TargetInfra.NodeGroups) != 1 {
+		t.Fatalf("expected 1 NodeGroup, got %d", len(resRightSize[0].TargetInfra.NodeGroups))
+	}
+	if len(resRightSize[0].TargetNlbList) != 1 {
+		t.Fatalf("expected 1 NLB, got %d", len(resRightSize[0].TargetNlbList))
+	}
+	if resRightSize[0].TargetInfra.NodeGroups[0].NodeGroupSize != 4 {
+		t.Errorf("expected NodeGroupSize 4, got %d", resRightSize[0].TargetInfra.NodeGroups[0].NodeGroupSize)
+	}
+	if resRightSize[0].TargetNlbList[0].TargetGroup.NodeGroupId != resRightSize[0].TargetInfra.NodeGroups[0].Name {
+		t.Errorf("expected NLB NodeGroupId %q, got %q", resRightSize[0].TargetInfra.NodeGroups[0].Name, resRightSize[0].TargetNlbList[0].TargetGroup.NodeGroupId)
+	}
 
 	// dividing: 2 NodeGroups (2 CPU + 2 GPU) + 2 NLBs
 	resDividing, err := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", mixedSrc, SizingPolicyDividing, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.NotEmpty(t, resDividing)
-	require.Len(t, resDividing[0].TargetInfra.NodeGroups, 2)
-	require.Len(t, resDividing[0].TargetNlbList, 2)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(resDividing) == 0 {
+		t.Fatalf("expected non-empty resDividing")
+	}
+	if len(resDividing[0].TargetInfra.NodeGroups) != 2 {
+		t.Fatalf("expected 2 NodeGroups, got %d", len(resDividing[0].TargetInfra.NodeGroups))
+	}
+	if len(resDividing[0].TargetNlbList) != 2 {
+		t.Fatalf("expected 2 NLBs, got %d", len(resDividing[0].TargetNlbList))
+	}
 	costRightSize := CalculateCandidateHourlyCost(resRightSize[0])
 	costDividing := CalculateCandidateHourlyCost(resDividing[0])
-	assert.Less(t, costDividing.TotalHourlyCostUSD, costRightSize.TotalHourlyCostUSD)
+	if costDividing.TotalHourlyCostUSD >= costRightSize.TotalHourlyCostUSD {
+		t.Errorf("expected dividing cost (%v) < rightSize cost (%v)", costDividing.TotalHourlyCostUSD, costRightSize.TotalHourlyCostUSD)
+	}
 
 	// auto: must select dividing here due to significant cost/match optimization
 	resAuto, err := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", mixedSrc, SizingPolicyAuto, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.NotEmpty(t, resAuto)
-	require.Len(t, resAuto[0].TargetInfra.NodeGroups, 2)
-	require.Len(t, resAuto[0].TargetNlbList, 2)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(resAuto) == 0 {
+		t.Fatalf("expected non-empty resAuto")
+	}
+	if len(resAuto[0].TargetInfra.NodeGroups) != 2 {
+		t.Fatalf("expected 2 NodeGroups, got %d", len(resAuto[0].TargetInfra.NodeGroups))
+	}
+	if len(resAuto[0].TargetNlbList) != 2 {
+		t.Fatalf("expected 2 NLBs, got %d", len(resAuto[0].TargetNlbList))
+	}
 
 	// Case 2: Cross-vendor GPU (NVIDIA + AMD)
 	amd1 := baseOsAndCpuNode("amd-1", "10.0.0.5", 8, 32)
@@ -363,13 +414,23 @@ func TestRecommendGpuNlb_AllCasesAndPolicies(t *testing.T) {
 	}
 
 	_, err = recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", crossVendorSrc, SizingPolicyRightSizeUp, 3, 85.0, hooks)
-	require.Error(t, err)
-	assert.True(t, errors.Is(err, ErrCrossVendorConsolidation))
+	if err == nil {
+		t.Fatalf("expected error for cross-vendor consolidation, got nil")
+	}
+	if !errors.Is(err, ErrCrossVendorConsolidation) {
+		t.Errorf("expected ErrCrossVendorConsolidation, got %v", err)
+	}
 
 	resCrossAuto, err := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", crossVendorSrc, SizingPolicyAuto, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.Len(t, resCrossAuto[0].TargetInfra.NodeGroups, 2)
-	require.Len(t, resCrossAuto[0].TargetNlbList, 2)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(resCrossAuto[0].TargetInfra.NodeGroups) != 2 {
+		t.Fatalf("expected 2 NodeGroups, got %d", len(resCrossAuto[0].TargetInfra.NodeGroups))
+	}
+	if len(resCrossAuto[0].TargetNlbList) != 2 {
+		t.Fatalf("expected 2 NLBs, got %d", len(resCrossAuto[0].TargetNlbList))
+	}
 }
 
 func TestRecommendGpuNlb_IntraNodeHeterogeneousGpuInNlb(t *testing.T) {
@@ -404,13 +465,21 @@ func TestRecommendGpuNlb_IntraNodeHeterogeneousGpuInNlb(t *testing.T) {
 	}
 
 	res, err := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", src, SizingPolicyDividing, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.NotEmpty(t, res)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(res) == 0 {
+		t.Fatalf("expected non-empty res")
+	}
 
 	// Two homogeneous groups after 1:K LAU + N:1 partition: 1x A100 group (Size=1) and 1x T4 group (Size=2)
 	cand := res[0]
-	require.Len(t, cand.TargetInfra.NodeGroups, 2)
-	require.Len(t, cand.TargetNlbList, 2)
+	if len(cand.TargetInfra.NodeGroups) != 2 {
+		t.Fatalf("expected 2 NodeGroups, got %d", len(cand.TargetInfra.NodeGroups))
+	}
+	if len(cand.TargetNlbList) != 2 {
+		t.Fatalf("expected 2 NLBs, got %d", len(cand.TargetNlbList))
+	}
 
 	sizesByName := map[string]int{}
 	srcLineageByName := map[string]string{}
@@ -418,10 +487,18 @@ func TestRecommendGpuNlb_IntraNodeHeterogeneousGpuInNlb(t *testing.T) {
 		sizesByName[ng.Name] = ng.NodeGroupSize
 		srcLineageByName[ng.Name] = ng.Label[lineage.LabelSourceMachineIds]
 	}
-	assert.Equal(t, 1, sizesByName["ng-ai-gw-nvidia-a100-40gb"])
-	assert.Equal(t, "host-hetero", srcLineageByName["ng-ai-gw-nvidia-a100-40gb"])
-	assert.Equal(t, 2, sizesByName["ng-ai-gw-nvidia-t4-16gb"])
-	assert.Equal(t, "host-hetero,host-t4", srcLineageByName["ng-ai-gw-nvidia-t4-16gb"])
+	if sizesByName["ng-ai-gw-nvidia-a100-40gb"] != 1 {
+		t.Errorf("expected size 1 for ng-ai-gw-nvidia-a100-40gb, got %d", sizesByName["ng-ai-gw-nvidia-a100-40gb"])
+	}
+	if srcLineageByName["ng-ai-gw-nvidia-a100-40gb"] != "host-hetero" {
+		t.Errorf("expected lineage %q, got %q", "host-hetero", srcLineageByName["ng-ai-gw-nvidia-a100-40gb"])
+	}
+	if sizesByName["ng-ai-gw-nvidia-t4-16gb"] != 2 {
+		t.Errorf("expected size 2 for ng-ai-gw-nvidia-t4-16gb, got %d", sizesByName["ng-ai-gw-nvidia-t4-16gb"])
+	}
+	if srcLineageByName["ng-ai-gw-nvidia-t4-16gb"] != "host-hetero,host-t4" {
+		t.Errorf("expected lineage %q, got %q", "host-hetero,host-t4", srcLineageByName["ng-ai-gw-nvidia-t4-16gb"])
+	}
 }
 
 func TestRecommendGpuNlb_MultiNlbOverlap_PortScopedFirewall(t *testing.T) {
@@ -461,13 +538,21 @@ func TestRecommendGpuNlb_MultiNlbOverlap_PortScopedFirewall(t *testing.T) {
 	}
 
 	res, err := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", src, SizingPolicyDividing, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.NotEmpty(t, res)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(res) == 0 {
+		t.Fatalf("expected non-empty res")
+	}
 
 	cand := res[0]
 	// web-pool splits into web-pool-cpu (1) and web-pool-gpu (1); ai-pool stays homogeneous ai-pool (2)
-	require.Len(t, cand.TargetInfra.NodeGroups, 3)
-	require.Len(t, cand.TargetNlbList, 3)
+	if len(cand.TargetInfra.NodeGroups) != 3 {
+		t.Fatalf("expected 3 NodeGroups, got %d", len(cand.TargetInfra.NodeGroups))
+	}
+	if len(cand.TargetNlbList) != 3 {
+		t.Fatalf("expected 3 NLBs, got %d", len(cand.TargetNlbList))
+	}
 
 	sgById := map[string]cloudmodel.SecurityGroupReq{}
 	for _, sg := range cand.TargetSecurityGroupList {
@@ -478,14 +563,22 @@ func TestRecommendGpuNlb_MultiNlbOverlap_PortScopedFirewall(t *testing.T) {
 	for _, ng := range cand.TargetInfra.NodeGroups {
 		if ng.Name == "ng-ai-pool" {
 			sg := sgById[ng.SecurityGroupIds[0]]
-			require.NotNil(t, sg.FirewallRules)
+			if sg.FirewallRules == nil {
+				t.Fatalf("expected non-nil FirewallRules")
+			}
 			ports := map[string]bool{}
 			for _, r := range *sg.FirewallRules {
 				ports[r.Ports] = true
 			}
-			assert.True(t, ports["8000"])
-			assert.True(t, ports["22"])
-			assert.False(t, ports["80"], "foreign NLB port 80 must be filtered from ai-pool SG")
+			if !ports["8000"] {
+				t.Errorf("expected port 8000 in ai-pool SG")
+			}
+			if !ports["22"] {
+				t.Errorf("expected port 22 in ai-pool SG")
+			}
+			if ports["80"] {
+				t.Errorf("foreign NLB port 80 must be filtered from ai-pool SG")
+			}
 		}
 	}
 }
@@ -518,8 +611,12 @@ func TestRecommendGpuNlb_AutoClosedLoop_PhantomSpecPruned(t *testing.T) {
 
 	// rightSizeUp hits phantom spec -> returns nothing-to-recommend
 	resRightSize, err := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", src, SizingPolicyRightSizeUp, 3, 85.0, hooks)
-	require.NoError(t, err)
-	assert.Equal(t, "nothing-to-recommend", resRightSize[0].Status)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if resRightSize[0].Status != "nothing-to-recommend" {
+		t.Errorf("expected Status %q, got %q", "nothing-to-recommend", resRightSize[0].Status)
+	}
 
 	// auto detects infeasible consolidation and still fails closed unless BOTH are infeasible; verify if A100 80GB missing -> let's test CPU+GPU phantom spec case
 	cpuNode := baseOsAndCpuNode("srv-cpu", "10.0.3.3", 16, 64)
@@ -549,12 +646,22 @@ func TestRecommendGpuNlb_AutoClosedLoop_PhantomSpecPruned(t *testing.T) {
 	}
 
 	resAuto, err := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", phantomSrc, SizingPolicyAuto, 3, 85.0, testRecommendationHooks(customMatcher))
-	require.NoError(t, err)
-	require.NotEmpty(t, resAuto)
-	assert.NotEqual(t, "nothing-to-recommend", resAuto[0].Status)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(resAuto) == 0 {
+		t.Fatalf("expected non-empty resAuto")
+	}
+	if resAuto[0].Status == "nothing-to-recommend" {
+		t.Errorf("did not expect Status %q", "nothing-to-recommend")
+	}
 	// Expected NodeGroups: 2 divided (cpu, gpu) + 1 standalone = 3
-	assert.Len(t, resAuto[0].TargetInfra.NodeGroups, 3)
-	assert.Contains(t, resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision], "infeasible-spec-pruned")
+	if len(resAuto[0].TargetInfra.NodeGroups) != 3 {
+		t.Errorf("expected 3 NodeGroups, got %d", len(resAuto[0].TargetInfra.NodeGroups))
+	}
+	if !strings.Contains(resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision], "infeasible-spec-pruned") {
+		t.Errorf("expected label to contain %q, got %q", "infeasible-spec-pruned", resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision])
+	}
 }
 
 func TestRecommendGpuNlb_ZeroSwInvarianceAndReproducibility(t *testing.T) {
@@ -588,27 +695,43 @@ func TestRecommendGpuNlb_ZeroSwInvarianceAndReproducibility(t *testing.T) {
 	swInjected.Nodes[1].ListeningPorts = []onpremmodel.ListeningPortProperty{{Protocol: "tcp", Port: 8000, ProcessName: "vllm"}}
 
 	resAbsent, err := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", swAbsent, SizingPolicyAuto, 3, 85.0, hooks)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
 	bytesAbsent, err := json.Marshal(resAbsent)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("json.Marshal failed: %v", err)
+	}
 
 	resInjected, err := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", swInjected, SizingPolicyAuto, 3, 85.0, hooks)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
 	bytesInjected, err := json.Marshal(resInjected)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("json.Marshal failed: %v", err)
+	}
 
-	assert.Equal(t, string(bytesAbsent), string(bytesInjected), "recommendation output must be invariant to SW/workload hints")
+	if string(bytesAbsent) != string(bytesInjected) {
+		t.Errorf("recommendation output must be invariant to SW/workload hints: got %s vs %s", string(bytesAbsent), string(bytesInjected))
+	}
 
 	// Verify 100-run deterministic hash reproducibility
 	baselineHash := sha256.Sum256(bytesAbsent)
 	expectedHex := hex.EncodeToString(baselineHash[:])
 	for i := 0; i < 100; i++ {
 		resRun, runErr := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", swAbsent, SizingPolicyAuto, 3, 85.0, hooks)
-		require.NoError(t, runErr)
+		if runErr != nil {
+			t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", runErr)
+		}
 		b, mErr := json.Marshal(resRun)
-		require.NoError(t, mErr)
+		if mErr != nil {
+			t.Fatalf("json.Marshal failed: %v", mErr)
+		}
 		h := sha256.Sum256(b)
-		assert.Equal(t, expectedHex, hex.EncodeToString(h[:]))
+		if got := hex.EncodeToString(h[:]); got != expectedHex {
+			t.Errorf("run %d hash mismatch: expected %s, got %s", i, expectedHex, got)
+		}
 	}
 }
 
@@ -677,14 +800,28 @@ func TestRecommendGpuNlb_DisjointZoneMultiSubnetAllocation(t *testing.T) {
 	}
 
 	res, err := recommendGpuNlbInfraWithHooks(context.Background(), "alibaba", "ap-northeast-2", src, SizingPolicyDividing, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.NotEmpty(t, res)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(res) == 0 {
+		t.Fatalf("expected non-empty res")
+	}
 	cand := res[0]
-	require.Len(t, cand.TargetVNet.SubnetInfoList, 2)
-	assert.Equal(t, "ap-northeast-2a", cand.TargetVNet.SubnetInfoList[0].Zone)
-	assert.Equal(t, "ap-northeast-2b", cand.TargetVNet.SubnetInfoList[1].Zone)
-	assert.Equal(t, "mig-subnet-01", cand.TargetInfra.NodeGroups[0].SubnetId)
-	assert.Equal(t, "mig-subnet-02", cand.TargetInfra.NodeGroups[1].SubnetId)
+	if len(cand.TargetVNet.SubnetInfoList) != 2 {
+		t.Fatalf("expected 2 subnets, got %d", len(cand.TargetVNet.SubnetInfoList))
+	}
+	if cand.TargetVNet.SubnetInfoList[0].Zone != "ap-northeast-2a" {
+		t.Errorf("expected zone %q, got %q", "ap-northeast-2a", cand.TargetVNet.SubnetInfoList[0].Zone)
+	}
+	if cand.TargetVNet.SubnetInfoList[1].Zone != "ap-northeast-2b" {
+		t.Errorf("expected zone %q, got %q", "ap-northeast-2b", cand.TargetVNet.SubnetInfoList[1].Zone)
+	}
+	if cand.TargetInfra.NodeGroups[0].SubnetId != "mig-subnet-01" {
+		t.Errorf("expected SubnetId %q, got %q", "mig-subnet-01", cand.TargetInfra.NodeGroups[0].SubnetId)
+	}
+	if cand.TargetInfra.NodeGroups[1].SubnetId != "mig-subnet-02" {
+		t.Errorf("expected SubnetId %q, got %q", "mig-subnet-02", cand.TargetInfra.NodeGroups[1].SubnetId)
+	}
 }
 
 func TestRecommendGpuNlb_MultiPortFirewallRuleProjection(t *testing.T) {
@@ -735,8 +872,12 @@ func TestRecommendGpuNlb_MultiPortFirewallRuleProjection(t *testing.T) {
 	}
 
 	res, err := recommendGpuNlbInfraWithHooks(context.Background(), "aws", "ap-northeast-2", src, SizingPolicyDividing, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.NotEmpty(t, res)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(res) == 0 {
+		t.Fatalf("expected non-empty res")
+	}
 
 	cand := res[0]
 	sgByName := make(map[string]cloudmodel.SecurityGroupReq, len(cand.TargetSecurityGroupList))
@@ -760,16 +901,26 @@ func TestRecommendGpuNlb_MultiPortFirewallRuleProjection(t *testing.T) {
 			}
 		}
 		if strings.Contains(ng.Name, "web") {
-			assert.True(t, portTokens["80"])
-			assert.False(t, portTokens["8000"], "web pool SG must exclude foreign ai-pool port 8000")
-			if strings.Contains(ng.Name, "gpu") {
-				assert.True(t, portTokens["22"], "shared GPU SG in web pool should keep port 22 from multi-port rule")
+			if !portTokens["80"] {
+				t.Errorf("expected port 80 in web pool SG")
+			}
+			if portTokens["8000"] {
+				t.Errorf("web pool SG must exclude foreign ai-pool port 8000")
+			}
+			if strings.Contains(ng.Name, "gpu") && !portTokens["22"] {
+				t.Errorf("shared GPU SG in web pool should keep port 22 from multi-port rule")
 			}
 		}
 		if strings.Contains(ng.Name, "ai") {
-			assert.True(t, portTokens["8000"])
-			assert.True(t, portTokens["22"], "ai pool SG should keep port 22 from multi-port rule")
-			assert.False(t, portTokens["80"], "ai pool SG must exclude foreign web-pool port 80")
+			if !portTokens["8000"] {
+				t.Errorf("expected port 8000 in ai pool SG")
+			}
+			if !portTokens["22"] {
+				t.Errorf("ai pool SG should keep port 22 from multi-port rule")
+			}
+			if portTokens["80"] {
+				t.Errorf("ai pool SG must exclude foreign web-pool port 80")
+			}
 		}
 	}
 }
@@ -891,28 +1042,54 @@ func TestRecommendGpuNlb_AutoPartialPartition_MixedCpuAndHeteroGpu(t *testing.T)
 	}
 
 	resRight, err := recommendGpuNlbInfraWithHooks(context.Background(), "ibm", "au-syd", src, SizingPolicyRightSizeUp, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.Len(t, resRight[0].TargetInfra.NodeGroups, 2)
-	require.Len(t, resRight[0].TargetNlbList, 1)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(resRight[0].TargetInfra.NodeGroups) != 2 {
+		t.Fatalf("expected 2 NodeGroups, got %d", len(resRight[0].TargetInfra.NodeGroups))
+	}
+	if len(resRight[0].TargetNlbList) != 1 {
+		t.Fatalf("expected 1 NLB, got %d", len(resRight[0].TargetNlbList))
+	}
 
 	resDiv, err := recommendGpuNlbInfraWithHooks(context.Background(), "ibm", "au-syd", src, SizingPolicyDividing, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.Len(t, resDiv[0].TargetInfra.NodeGroups, 4)
-	require.Len(t, resDiv[0].TargetNlbList, 3)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(resDiv[0].TargetInfra.NodeGroups) != 4 {
+		t.Fatalf("expected 4 NodeGroups, got %d", len(resDiv[0].TargetInfra.NodeGroups))
+	}
+	if len(resDiv[0].TargetNlbList) != 3 {
+		t.Fatalf("expected 3 NLBs, got %d", len(resDiv[0].TargetNlbList))
+	}
 
 	resAuto, err := recommendGpuNlbInfraWithHooks(context.Background(), "ibm", "au-syd", src, SizingPolicyAuto, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.NotEmpty(t, resAuto)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(resAuto) == 0 {
+		t.Fatalf("expected non-empty resAuto")
+	}
 	// Expected NodeGroups: {CPU} + {T4, L4} + standalone = 3 NodeGroups and 2 NLBs
-	require.Len(t, resAuto[0].TargetInfra.NodeGroups, 3)
-	require.Len(t, resAuto[0].TargetNlbList, 2)
+	if len(resAuto[0].TargetInfra.NodeGroups) != 3 {
+		t.Fatalf("expected 3 NodeGroups, got %d", len(resAuto[0].TargetInfra.NodeGroups))
+	}
+	if len(resAuto[0].TargetNlbList) != 2 {
+		t.Fatalf("expected 2 NLBs, got %d", len(resAuto[0].TargetNlbList))
+	}
 
 	costRight := CalculateCandidateHourlyCost(resRight[0]).TotalHourlyCostUSD
 	costDiv := CalculateCandidateHourlyCost(resDiv[0]).TotalHourlyCostUSD
 	costAuto := CalculateCandidateHourlyCost(resAuto[0]).TotalHourlyCostUSD
-	assert.Less(t, costAuto, costRight)
-	assert.Less(t, costAuto, costDiv)
-	assert.Contains(t, resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision], "auto->partial(2/3-tiers")
+	if costAuto >= costRight {
+		t.Errorf("expected costAuto (%v) < costRight (%v)", costAuto, costRight)
+	}
+	if costAuto >= costDiv {
+		t.Errorf("expected costAuto (%v) < costDiv (%v)", costAuto, costDiv)
+	}
+	if !strings.Contains(resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision], "auto->partial(2/3-tiers") {
+		t.Errorf("expected label to contain %q, got %q", "auto->partial(2/3-tiers", resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision])
+	}
 }
 
 func TestRecommendGpuNlb_AutoPartialPartition_ThreeSameVendorGpuTiers(t *testing.T) {
@@ -945,15 +1122,28 @@ func TestRecommendGpuNlb_AutoPartialPartition_ThreeSameVendorGpuTiers(t *testing
 	}
 
 	resAuto, err := recommendGpuNlbInfraWithHooks(context.Background(), "ibm", "au-syd", src, SizingPolicyAuto, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.NotEmpty(t, resAuto)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(resAuto) == 0 {
+		t.Fatalf("expected non-empty resAuto")
+	}
 	// {T4, L4} merges into 1 GPU group (3 nodes) and {A100} stays isolated (1 node) = 2 NLBs, 2 NGs
-	require.Len(t, resAuto[0].TargetInfra.NodeGroups, 2)
-	require.Len(t, resAuto[0].TargetNlbList, 2)
-	assert.Contains(t, resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision], "auto->partial(2/3-tiers")
+	if len(resAuto[0].TargetInfra.NodeGroups) != 2 {
+		t.Fatalf("expected 2 NodeGroups, got %d", len(resAuto[0].TargetInfra.NodeGroups))
+	}
+	if len(resAuto[0].TargetNlbList) != 2 {
+		t.Fatalf("expected 2 NLBs, got %d", len(resAuto[0].TargetNlbList))
+	}
+	if !strings.Contains(resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision], "auto->partial(2/3-tiers") {
+		t.Errorf("expected label to contain %q, got %q", "auto->partial(2/3-tiers", resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision])
+	}
 
 	sizes := []int{resAuto[0].TargetInfra.NodeGroups[0].NodeGroupSize, resAuto[0].TargetInfra.NodeGroups[1].NodeGroupSize}
-	assert.ElementsMatch(t, []int{3, 1}, sizes)
+	slices.Sort(sizes)
+	if !slices.Equal(sizes, []int{1, 3}) {
+		t.Errorf("expected node group sizes [1, 3], got %v", sizes)
+	}
 }
 
 func TestRecommendGpuNlb_AutoPartialPartition_CrossVendorHardCut(t *testing.T) {
@@ -988,21 +1178,37 @@ func TestRecommendGpuNlb_AutoPartialPartition_CrossVendorHardCut(t *testing.T) {
 	}
 
 	_, err := recommendGpuNlbInfraWithHooks(context.Background(), "ibm", "au-syd", src, SizingPolicyRightSizeUp, 3, 85.0, hooks)
-	require.Error(t, err)
-	assert.True(t, errors.Is(err, ErrCrossVendorConsolidation))
+	if err == nil {
+		t.Fatalf("expected error for cross-vendor consolidation, got nil")
+	}
+	if !errors.Is(err, ErrCrossVendorConsolidation) {
+		t.Errorf("expected ErrCrossVendorConsolidation, got %v", err)
+	}
 
 	resAuto, err := recommendGpuNlbInfraWithHooks(context.Background(), "ibm", "au-syd", src, SizingPolicyAuto, 3, 85.0, hooks)
-	require.NoError(t, err)
-	require.NotEmpty(t, resAuto)
+	if err != nil {
+		t.Fatalf("recommendGpuNlbInfraWithHooks failed: %v", err)
+	}
+	if len(resAuto) == 0 {
+		t.Fatalf("expected non-empty resAuto")
+	}
 	// Hard cut preserves AMD isolation while merging {T4, L4}: {CPU}, {AMD V520}, {NVIDIA T4, NVIDIA L4}
-	require.Len(t, resAuto[0].TargetInfra.NodeGroups, 3)
-	require.Len(t, resAuto[0].TargetNlbList, 3)
-	assert.Contains(t, resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision], "auto->partial(3/4-tiers")
+	if len(resAuto[0].TargetInfra.NodeGroups) != 3 {
+		t.Fatalf("expected 3 NodeGroups, got %d", len(resAuto[0].TargetInfra.NodeGroups))
+	}
+	if len(resAuto[0].TargetNlbList) != 3 {
+		t.Fatalf("expected 3 NLBs, got %d", len(resAuto[0].TargetNlbList))
+	}
+	if !strings.Contains(resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision], "auto->partial(3/4-tiers") {
+		t.Errorf("expected label to contain %q, got %q", "auto->partial(3/4-tiers", resAuto[0].TargetInfra.NodeGroups[0].Label[labelTopologyDecision])
+	}
 
 	for _, ng := range resAuto[0].TargetInfra.NodeGroups {
 		lineageIds := ng.Label[lineage.LabelSourceMachineIds]
 		hasNvidia := strings.Contains(lineageIds, "hyb-t4") || strings.Contains(lineageIds, "hyb-l4")
 		hasAmd := strings.Contains(lineageIds, "hyb-amd")
-		assert.False(t, hasNvidia && hasAmd, "cross-vendor boundary must never merge NVIDIA and AMD in NodeGroup %s", ng.Name)
+		if hasNvidia && hasAmd {
+			t.Errorf("cross-vendor boundary must never merge NVIDIA and AMD in NodeGroup %s", ng.Name)
+		}
 	}
 }

@@ -8,8 +8,6 @@ import (
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestHasGpu(t *testing.T) {
@@ -58,7 +56,9 @@ func TestHasGpu(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.Equal(t, tc.expected, hasGpu(tc.node))
+			if got := hasGpu(tc.node); got != tc.expected {
+				t.Errorf("got %v, want %v", got, tc.expected)
+			}
 		})
 	}
 }
@@ -94,7 +94,9 @@ func TestDetectGpuVendor(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.input, func(t *testing.T) {
-			assert.Equal(t, tc.expected, detectGpuVendor(tc.input))
+			if got := detectGpuVendor(tc.input); got != tc.expected {
+				t.Errorf("got %q, want %q", got, tc.expected)
+			}
 		})
 	}
 }
@@ -121,20 +123,32 @@ func TestRightSizeUpVramTier(t *testing.T) {
 	}
 
 	for _, tc := range tests {
-		assert.Equal(t, tc.expected, rightSizeUpVramTier(tc.input))
+		if got := rightSizeUpVramTier(tc.input); got != tc.expected {
+			t.Errorf("rightSizeUpVramTier(%v) = %v, want %v", tc.input, got, tc.expected)
+		}
 	}
 }
 
 func TestRightSizeUpGpuCount(t *testing.T) {
-	assert.Equal(t, uint32(1), rightSizeUpGpuCount(0))
-	assert.Equal(t, uint32(1), rightSizeUpGpuCount(1))
-	assert.Equal(t, uint32(2), rightSizeUpGpuCount(2))
-	assert.Equal(t, uint32(4), rightSizeUpGpuCount(3)) // 3 -> 4
-	assert.Equal(t, uint32(4), rightSizeUpGpuCount(4))
-	assert.Equal(t, uint32(8), rightSizeUpGpuCount(5)) // 5 -> 8
-	assert.Equal(t, uint32(8), rightSizeUpGpuCount(6)) // 6 -> 8
-	assert.Equal(t, uint32(8), rightSizeUpGpuCount(7)) // 7 -> 8
-	assert.Equal(t, uint32(8), rightSizeUpGpuCount(8))
+	cases := []struct {
+		in   uint32
+		want uint32
+	}{
+		{0, 1},
+		{1, 1},
+		{2, 2},
+		{3, 4}, // 3 -> 4
+		{4, 4},
+		{5, 8}, // 5 -> 8
+		{6, 8}, // 6 -> 8
+		{7, 8}, // 7 -> 8
+		{8, 8},
+	}
+	for _, tc := range cases {
+		if got := rightSizeUpGpuCount(tc.in); got != tc.want {
+			t.Errorf("rightSizeUpGpuCount(%d) = %d, want %d", tc.in, got, tc.want)
+		}
+	}
 }
 
 func TestClusterGpuCards(t *testing.T) {
@@ -147,25 +161,51 @@ func TestClusterGpuCards(t *testing.T) {
 	}
 
 	clusters := clusterGpuCards(cards)
-	require.Len(t, clusters, 3)
+	if len(clusters) != 3 {
+		t.Fatalf("got %d clusters, want 3", len(clusters))
+	}
 
 	// Primary cluster must have highest Count (2x A100)
-	assert.Equal(t, "NVIDIA", clusters[0].Vendor)
-	assert.Equal(t, "A100", clusters[0].Model)
-	assert.Equal(t, uint32(2), clusters[0].Count)
-	assert.Equal(t, float32(40), clusters[0].MemoryTotalGB)
+	if clusters[0].Vendor != "NVIDIA" {
+		t.Errorf("got Vendor %q, want NVIDIA", clusters[0].Vendor)
+	}
+	if clusters[0].Model != "A100" {
+		t.Errorf("got Model %q, want A100", clusters[0].Model)
+	}
+	if clusters[0].Count != uint32(2) {
+		t.Errorf("got Count %d, want 2", clusters[0].Count)
+	}
+	if clusters[0].MemoryTotalGB != float32(40) {
+		t.Errorf("got MemoryTotalGB %v, want 40", clusters[0].MemoryTotalGB)
+	}
 
 	// Second cluster tie-broken by MemoryTotalGB desc (AMD MI350 288GB vs T4 16GB)
-	assert.Equal(t, "AMD", clusters[1].Vendor)
-	assert.Equal(t, "MI350", clusters[1].Model)
-	assert.Equal(t, uint32(1), clusters[1].Count)
-	assert.Equal(t, float32(288), clusters[1].MemoryTotalGB)
+	if clusters[1].Vendor != "AMD" {
+		t.Errorf("got Vendor %q, want AMD", clusters[1].Vendor)
+	}
+	if clusters[1].Model != "MI350" {
+		t.Errorf("got Model %q, want MI350", clusters[1].Model)
+	}
+	if clusters[1].Count != uint32(1) {
+		t.Errorf("got Count %d, want 1", clusters[1].Count)
+	}
+	if clusters[1].MemoryTotalGB != float32(288) {
+		t.Errorf("got MemoryTotalGB %v, want 288", clusters[1].MemoryTotalGB)
+	}
 
 	// Third cluster (T4 16GB)
-	assert.Equal(t, "NVIDIA", clusters[2].Vendor)
-	assert.Equal(t, "T4", clusters[2].Model)
-	assert.Equal(t, uint32(1), clusters[2].Count)
-	assert.Equal(t, float32(16), clusters[2].MemoryTotalGB)
+	if clusters[2].Vendor != "NVIDIA" {
+		t.Errorf("got Vendor %q, want NVIDIA", clusters[2].Vendor)
+	}
+	if clusters[2].Model != "T4" {
+		t.Errorf("got Model %q, want T4", clusters[2].Model)
+	}
+	if clusters[2].Count != uint32(1) {
+		t.Errorf("got Count %d, want 1", clusters[2].Count)
+	}
+	if clusters[2].MemoryTotalGB != float32(16) {
+		t.Errorf("got MemoryTotalGB %v, want 16", clusters[2].MemoryTotalGB)
+	}
 }
 
 func TestBuildGpuDeploymentPlan(t *testing.T) {
@@ -189,19 +229,31 @@ func TestBuildGpuDeploymentPlan(t *testing.T) {
 		node, "aws", "ap-northeast-2", "x86_64", 16, 64, 1, 30,
 	)
 
-	assert.NotEmpty(t, plan)
-	assert.Greater(t, vcpusMax, vcpusMin)
-	assert.Greater(t, memMax, memMin)
+	if plan == "" {
+		t.Errorf("expected non-empty plan")
+	}
+	if !(vcpusMax > vcpusMin) {
+		t.Errorf("expected vcpusMax (%d) > vcpusMin (%d)", vcpusMax, vcpusMin)
+	}
+	if !(memMax > memMin) {
+		t.Errorf("expected memMax (%d) > memMin (%d)", memMax, memMin)
+	}
 
 	// Validate that the output is valid JSON
 	var parsed map[string]interface{}
 	err := json.Unmarshal([]byte(plan), &parsed)
-	require.NoError(t, err, "GPU deployment plan must be valid JSON")
+	if err != nil {
+		t.Fatalf("GPU deployment plan must be valid JSON: %v", err)
+	}
 
 	filter, ok := parsed["filter"].(map[string]interface{})
-	require.True(t, ok)
+	if !ok {
+		t.Fatalf("expected filter map in plan")
+	}
 	policy, ok := filter["policy"].([]interface{})
-	require.True(t, ok)
+	if !ok {
+		t.Fatalf("expected policy slice in filter")
+	}
 
 	// Verify required metrics are present
 	metricsFound := make(map[string]bool)
@@ -215,13 +267,11 @@ func TestBuildGpuDeploymentPlan(t *testing.T) {
 		}
 	}
 
-	assert.True(t, metricsFound["acceleratorCount"], "must have acceleratorCount filter")
-	assert.True(t, metricsFound["acceleratorMemoryGB"], "must have acceleratorMemoryGB filter")
-	assert.True(t, metricsFound["vCPU"], "must have vCPU filter")
-	assert.True(t, metricsFound["memoryGiB"], "must have memoryGiB filter")
-	assert.True(t, metricsFound["providerName"], "must have providerName filter")
-	assert.True(t, metricsFound["regionName"], "must have regionName filter")
-	assert.True(t, metricsFound["architecture"], "must have architecture filter")
+	for _, metric := range []string{"acceleratorCount", "acceleratorMemoryGB", "vCPU", "memoryGiB", "providerName", "regionName", "architecture"} {
+		if !metricsFound[metric] {
+			t.Errorf("must have %s filter", metric)
+		}
+	}
 }
 
 func TestSortGpuByProximityWithCost_CountProximity(t *testing.T) {
@@ -269,7 +319,9 @@ func TestSortGpuByProximityWithCost_CountProximity(t *testing.T) {
 	sortGpuByProximityWithCost(specs, node, "aws")
 
 	// Exact match (2 GPUs) must rank first
-	assert.Equal(t, "spec-2gpu-exact", specs[0].CspSpecName, "Exact GPU count match must rank #1")
+	if specs[0].CspSpecName != "spec-2gpu-exact" {
+		t.Errorf("Exact GPU count match must rank #1: got %q, want %q", specs[0].CspSpecName, "spec-2gpu-exact")
+	}
 }
 
 func TestSortGpuByProximityWithCost_VramProximity(t *testing.T) {
@@ -310,7 +362,9 @@ func TestSortGpuByProximityWithCost_VramProximity(t *testing.T) {
 	sortGpuByProximityWithCost(specs, node, "gcp")
 
 	// Exact 80GB must win over 40GB and 96GB
-	assert.Equal(t, "spec-80gb-exact", specs[0].CspSpecName, "Exact VRAM match must rank #1")
+	if specs[0].CspSpecName != "spec-80gb-exact" {
+		t.Errorf("Exact VRAM match must rank #1: got %q, want %q", specs[0].CspSpecName, "spec-80gb-exact")
+	}
 }
 
 func TestSortGpuByProximityWithCost_VendorMatch(t *testing.T) {
@@ -342,7 +396,9 @@ func TestSortGpuByProximityWithCost_VendorMatch(t *testing.T) {
 
 	sortGpuByProximityWithCost(specs, node, "azure")
 
-	assert.Equal(t, "spec-nvidia-match", specs[0].CspSpecName, "Vendor match (NVIDIA) must rank #1 over mismatched vendor")
+	if specs[0].CspSpecName != "spec-nvidia-match" {
+		t.Errorf("Vendor match (NVIDIA) must rank #1 over mismatched vendor: got %q, want %q", specs[0].CspSpecName, "spec-nvidia-match")
+	}
 }
 
 func TestSortGpuByProximityWithCost_VendorDominatesCountAndCost(t *testing.T) {
@@ -367,7 +423,7 @@ func TestSortGpuByProximityWithCost_VendorDominatesCountAndCost(t *testing.T) {
 		},
 		{
 			CspSpecName:         "spec-nvidia-4gpu-expensive",
-			AcceleratorCount:    4,  // Inexact count
+			AcceleratorCount:    4, // Inexact count
 			AcceleratorMemoryGB: 24,
 			AcceleratorModel:    "NVIDIA A10G",
 			CostPerHour:         6.0, // More expensive
@@ -378,7 +434,9 @@ func TestSortGpuByProximityWithCost_VendorDominatesCountAndCost(t *testing.T) {
 
 	// NVIDIA must rank #1 even though AMD had exact count and was cheaper,
 	// because driver/CUDA binary compatibility is an absolute prerequisite.
-	assert.Equal(t, "spec-nvidia-4gpu-expensive", specs[0].CspSpecName, "Vendor match (NVIDIA) must dominate count proximity and cost")
+	if specs[0].CspSpecName != "spec-nvidia-4gpu-expensive" {
+		t.Errorf("Vendor match (NVIDIA) must dominate count proximity and cost: got %q, want %q", specs[0].CspSpecName, "spec-nvidia-4gpu-expensive")
+	}
 }
 
 func TestSortGpuByProximityWithCost_CostTieBreak(t *testing.T) {
@@ -414,8 +472,12 @@ func TestSortGpuByProximityWithCost_CostTieBreak(t *testing.T) {
 
 	sortGpuByProximityWithCost(specs, node, "aws")
 
-	assert.Equal(t, "spec-cheaper", specs[0].CspSpecName, "Cheaper spec must win tie-break")
-	assert.Equal(t, "spec-expensive", specs[1].CspSpecName)
+	if specs[0].CspSpecName != "spec-cheaper" {
+		t.Errorf("Cheaper spec must win tie-break: got %q, want %q", specs[0].CspSpecName, "spec-cheaper")
+	}
+	if specs[1].CspSpecName != "spec-expensive" {
+		t.Errorf("got specs[1].CspSpecName %q, want %q", specs[1].CspSpecName, "spec-expensive")
+	}
 }
 
 func TestDetectGpuModel(t *testing.T) {
@@ -434,7 +496,9 @@ func TestDetectGpuModel(t *testing.T) {
 	}
 
 	for _, tc := range tests {
-		assert.Equal(t, tc.expected, detectGpuModel(tc.input))
+		if got := detectGpuModel(tc.input); got != tc.expected {
+			t.Errorf("detectGpuModel(%q) = %q, want %q", tc.input, got, tc.expected)
+		}
 	}
 }
 
@@ -472,7 +536,9 @@ func TestSortGpuByProximityWithCost_ModelMatch(t *testing.T) {
 	sortGpuByProximityWithCost(specs, node, "aws")
 
 	// Exact GPU chip model (NVIDIA L4 -> g6.8xlarge) must rank ahead of A10G (g5.8xlarge).
-	assert.Equal(t, "g6.8xlarge", specs[0].CspSpecName)
+	if specs[0].CspSpecName != "g6.8xlarge" {
+		t.Errorf("got specs[0].CspSpecName %q, want %q", specs[0].CspSpecName, "g6.8xlarge")
+	}
 }
 
 func TestSortGpuByProximityWithCost_VramSufficiency(t *testing.T) {
@@ -509,7 +575,9 @@ func TestSortGpuByProximityWithCost_VramSufficiency(t *testing.T) {
 	sortGpuByProximityWithCost(specs, node, "aws")
 
 	// 32GB (sufficient VRAM) must beat 16GB (insufficient VRAM) despite equal 8GB absolute difference.
-	assert.Equal(t, "spec-32gb-sufficient", specs[0].CspSpecName)
+	if specs[0].CspSpecName != "spec-32gb-sufficient" {
+		t.Errorf("got specs[0].CspSpecName %q, want %q", specs[0].CspSpecName, "spec-32gb-sufficient")
+	}
 }
 
 func TestResolveGpuAcceleratorModel(t *testing.T) {
@@ -535,9 +603,15 @@ func TestResolveGpuAcceleratorModel(t *testing.T) {
 	specs := []cloudmodel.SpecInfo{ncpL4Spec, ncpV100Spec, normalSpec}
 	sanitizeGpuSpecsMetadata(specs)
 
-	assert.Equal(t, "NVIDIA L4", specs[0].AcceleratorModel)
-	assert.Equal(t, "Tesla V100", specs[1].AcceleratorModel)
-	assert.Equal(t, "NVIDIA T4", specs[2].AcceleratorModel)
+	if specs[0].AcceleratorModel != "NVIDIA L4" {
+		t.Errorf("got specs[0].AcceleratorModel %q, want %q", specs[0].AcceleratorModel, "NVIDIA L4")
+	}
+	if specs[1].AcceleratorModel != "Tesla V100" {
+		t.Errorf("got specs[1].AcceleratorModel %q, want %q", specs[1].AcceleratorModel, "Tesla V100")
+	}
+	if specs[2].AcceleratorModel != "NVIDIA T4" {
+		t.Errorf("got specs[2].AcceleratorModel %q, want %q", specs[2].AcceleratorModel, "NVIDIA T4")
+	}
 }
 
 func TestNcpKvmAndPricedSpecsRelaxation(t *testing.T) {
@@ -561,19 +635,31 @@ func TestNcpKvmAndPricedSpecsRelaxation(t *testing.T) {
 
 	// Step 1: NCP KVM filter drops XEN T4 specs, leaving KVM L4 specs.
 	kvmSpecs := filterNcpKvmTbSpecs("kr", rawSpecs)
-	require.Len(t, kvmSpecs, 2)
-	assert.Equal(t, "gp1l4-g3", kvmSpecs[0].CspSpecName)
+	if len(kvmSpecs) != 2 {
+		t.Fatalf("got %d kvmSpecs, want 2", len(kvmSpecs))
+	}
+	if kvmSpecs[0].CspSpecName != "gp1l4-g3" {
+		t.Errorf("got kvmSpecs[0].CspSpecName %q, want %q", kvmSpecs[0].CspSpecName, "gp1l4-g3")
+	}
 
 	// Step 2: Because all remaining KVM specs have CostPerHour == -1, filterPricedSpecs retains them.
 	validSpecs := filterPricedSpecs(kvmSpecs)
-	require.Len(t, validSpecs, 2)
-	assert.Equal(t, "gp1l4-g3", validSpecs[0].CspSpecName)
+	if len(validSpecs) != 2 {
+		t.Fatalf("got %d validSpecs, want 2", len(validSpecs))
+	}
+	if validSpecs[0].CspSpecName != "gp1l4-g3" {
+		t.Errorf("got validSpecs[0].CspSpecName %q, want %q", validSpecs[0].CspSpecName, "gp1l4-g3")
+	}
 
 	// Once Tumblebug populates pricing for gp1l4-g3, strict cost filtering applies automatically.
 	kvmSpecs[0].CostPerHour = 1.85
 	strictSpecs := filterPricedSpecs(kvmSpecs)
-	require.Len(t, strictSpecs, 1)
-	assert.Equal(t, "gp1l4-g3", strictSpecs[0].CspSpecName)
+	if len(strictSpecs) != 1 {
+		t.Fatalf("got %d strictSpecs, want 1", len(strictSpecs))
+	}
+	if strictSpecs[0].CspSpecName != "gp1l4-g3" {
+		t.Errorf("got strictSpecs[0].CspSpecName %q, want %q", strictSpecs[0].CspSpecName, "gp1l4-g3")
+	}
 }
 
 func TestRecommendGpuNodeSpec_LiveTumblebug(t *testing.T) {
@@ -608,8 +694,16 @@ func TestRecommendGpuNodeSpec_LiveTumblebug(t *testing.T) {
 		return
 	}
 
-	assert.NotEmpty(t, specs)
-	assert.GreaterOrEqual(t, count, 1)
-	assert.Equal(t, GpuVendorNVIDIA, detectGpuVendor(specs[0].AcceleratorModel))
-	assert.GreaterOrEqual(t, specs[0].AcceleratorCount, uint8(1))
+	if len(specs) == 0 {
+		t.Errorf("expected non-empty specs")
+	}
+	if count < 1 {
+		t.Errorf("expected count >= 1, got %d", count)
+	}
+	if got := detectGpuVendor(specs[0].AcceleratorModel); got != GpuVendorNVIDIA {
+		t.Errorf("got GPU vendor %q, want %q", got, GpuVendorNVIDIA)
+	}
+	if specs[0].AcceleratorCount < uint8(1) {
+		t.Errorf("expected AcceleratorCount >= 1, got %d", specs[0].AcceleratorCount)
+	}
 }

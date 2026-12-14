@@ -407,23 +407,19 @@ func sortGpuByProximityWithCost(vmSpecs []cloudmodel.SpecInfo, node onpremmodel.
 	targetVendor := ""
 	targetModel := ""
 
+	demand := ComputeEffectiveNodeDemand(node)
+
 	clusters := clusterGpuCards(node.GPUCards)
 	if len(clusters) > 0 {
 		primary := clusters[0]
 		targetCount = uint8(primary.Count)
-		targetVramPerGpu = primary.MemoryTotalGB
+		targetVramPerGpu = demand.EffectiveGpuVram
 		targetVendor = primary.Vendor
 		targetModel = primary.Model
 	}
 
-	// Calculate host vCPUs
-	cpus := node.CPU.Cpus
-	threads := node.CPU.Threads
-	if threads == 0 {
-		threads = 1
-	}
-	vcpusCalculated := uint32(cpus * threads)
-	memory := uint32(node.Memory.TotalSize)
+	vcpusCalculated := demand.EffectiveVCPUs
+	memory := demand.EffectiveMemory
 
 	ctx := gpuRankingContext{
 		targetCount:  targetCount,
@@ -533,9 +529,10 @@ func recommendGpuNodeSpec(
 		return emptyResp, 0, fmt.Errorf("no GPU cards found for machine %s", node.MachineId)
 	}
 
+	demand := ComputeEffectiveNodeDemand(node)
 	primary := clusters[0]
 	targetCount := rightSizeUpGpuCount(primary.Count)
-	targetVram := rightSizeUpVramTier(primary.MemoryTotalGB)
+	targetVram := rightSizeUpVramTier(demand.EffectiveGpuVram)
 
 	providerName := strings.ToLower(csp)
 	regionName := strings.ToLower(region)

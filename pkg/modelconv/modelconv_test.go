@@ -5,7 +5,6 @@ import (
 
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
-	"github.com/stretchr/testify/require"
 )
 
 func TestValidateTypeCompatibilityEmbeddedAndTags(t *testing.T) {
@@ -29,17 +28,35 @@ func TestValidateTypeCompatibilityEmbeddedAndTags(t *testing.T) {
 		Ignored string `json:"ignored"`
 	}
 
-	require.NoError(t, ValidateTypeCompatibility[outerSrc, flattenedDst]())
-	require.NoError(t, ValidateTypeCompatibility[outerSrc, outerSrc]())
-	require.Error(t, ValidateTypeCompatibility[outerSrc, missingFieldDst]())
+	if err := ValidateTypeCompatibility[outerSrc, flattenedDst](); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := ValidateTypeCompatibility[outerSrc, outerSrc](); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := ValidateTypeCompatibility[outerSrc, missingFieldDst](); err == nil {
+		t.Fatalf("expected error, got nil")
+	}
 
 	// Verify copied Tumblebug models with embedded structs and json:"-" fields validate cleanly.
-	require.NoError(t, ValidateTypeCompatibility[cloudmodel.InfraReq, tbmodel.InfraReq]())
-	require.NoError(t, ValidateTypeCompatibility[tbmodel.InfraInfo, cloudmodel.VmInfraInfo]())
+	if err := ValidateTypeCompatibility[cloudmodel.InfraReq, tbmodel.InfraReq](); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := ValidateTypeCompatibility[tbmodel.InfraInfo, cloudmodel.VmInfraInfo](); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
 	// Verify DataDisk models stay compatible with CB-Tumblebug structs.
-	require.NoError(t, ValidateTypeCompatibility[cloudmodel.DataDiskReq, tbmodel.DataDiskReq]())
-	require.NoError(t, ValidateTypeCompatibility[cloudmodel.DataDiskNodeReq, tbmodel.DataDiskNodeReq]())
-	require.NoError(t, ValidateTypeCompatibility[tbmodel.DataDiskInfo, cloudmodel.DataDiskInfo]())
-	require.NoError(t, ValidateTypeCompatibility[cloudmodel.DataDiskUpsizeReq, tbmodel.DataDiskUpsizeReq]())
+	if err := ValidateTypeCompatibility[cloudmodel.DataDiskReq, tbmodel.DataDiskReq](); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := ValidateTypeCompatibility[cloudmodel.DataDiskNodeReq, tbmodel.DataDiskNodeReq](); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := ValidateTypeCompatibility[tbmodel.DataDiskInfo, cloudmodel.DataDiskInfo](); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := ValidateTypeCompatibility[cloudmodel.DataDiskUpsizeReq, tbmodel.DataDiskUpsizeReq](); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 }

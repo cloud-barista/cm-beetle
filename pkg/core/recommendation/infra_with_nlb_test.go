@@ -5,7 +5,6 @@ import (
 
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
-	"github.com/stretchr/testify/assert"
 )
 
 func TestSupplementFirewallForRemoteAndNlb_NhnCloud_DifferentPorts(t *testing.T) {
@@ -57,13 +56,25 @@ func TestSupplementFirewallForRemoteAndNlb_NhnCloud_DifferentPorts(t *testing.T)
 	}
 
 	// Backend port 8086 rules (both remote pass-through and NLB-to-VM subnet traffic)
-	assert.True(t, hasRule("8086", "0.0.0.0/0"))
-	assert.True(t, hasRule("8086", "10.0.0.0/16"))
-	assert.True(t, hasRule("8086", "10.0.1.0/24"))
+	if !hasRule("8086", "0.0.0.0/0") {
+		t.Errorf("expected rule for port 8086 from 0.0.0.0/0")
+	}
+	if !hasRule("8086", "10.0.0.0/16") {
+		t.Errorf("expected rule for port 8086 from 10.0.0.0/16")
+	}
+	if !hasRule("8086", "10.0.1.0/24") {
+		t.Errorf("expected rule for port 8086 from 10.0.1.0/24")
+	}
 	// Incoming listener port 9999 rules (remote client access)
-	assert.True(t, hasRule("9999", "0.0.0.0/0"))
-	assert.False(t, hasRule("9999", "10.0.0.0/16"))
-	assert.False(t, hasRule("9999", "10.0.1.0/24"))
+	if !hasRule("9999", "0.0.0.0/0") {
+		t.Errorf("expected rule for port 9999 from 0.0.0.0/0")
+	}
+	if hasRule("9999", "10.0.0.0/16") {
+		t.Errorf("did not expect rule for port 9999 from 10.0.0.0/16")
+	}
+	if hasRule("9999", "10.0.1.0/24") {
+		t.Errorf("did not expect rule for port 9999 from 10.0.1.0/24")
+	}
 }
 
 func TestSupplementFirewallForRemoteAndNlb_NhnCloud_IdenticalPorts(t *testing.T) {
@@ -114,10 +125,18 @@ func TestSupplementFirewallForRemoteAndNlb_NhnCloud_IdenticalPorts(t *testing.T)
 		return false
 	}
 
-	assert.True(t, hasRule("8086", "0.0.0.0/0"))
-	assert.True(t, hasRule("8086", "10.0.0.0/16"))
-	assert.True(t, hasRule("8086", "10.0.1.0/24"))
-	assert.False(t, hasRule("9999", "0.0.0.0/0"))
+	if !hasRule("8086", "0.0.0.0/0") {
+		t.Errorf("expected rule for port 8086 from 0.0.0.0/0")
+	}
+	if !hasRule("8086", "10.0.0.0/16") {
+		t.Errorf("expected rule for port 8086 from 10.0.0.0/16")
+	}
+	if !hasRule("8086", "10.0.1.0/24") {
+		t.Errorf("expected rule for port 8086 from 10.0.1.0/24")
+	}
+	if hasRule("9999", "0.0.0.0/0") {
+		t.Errorf("did not expect rule for port 9999 from 0.0.0.0/0")
+	}
 }
 
 func TestSupplementFirewallForRemoteAndNlb_OtherCsp(t *testing.T) {
@@ -168,7 +187,13 @@ func TestSupplementFirewallForRemoteAndNlb_OtherCsp(t *testing.T) {
 		return false
 	}
 
-	assert.True(t, hasRule("8086", "0.0.0.0/0"))
-	assert.False(t, hasRule("8086", "10.0.0.0/16"))
-	assert.True(t, hasRule("9999", "0.0.0.0/0"))
+	if !hasRule("8086", "0.0.0.0/0") {
+		t.Errorf("expected rule for port 8086 from 0.0.0.0/0")
+	}
+	if hasRule("8086", "10.0.0.0/16") {
+		t.Errorf("did not expect rule for port 8086 from 10.0.0.0/16")
+	}
+	if !hasRule("9999", "0.0.0.0/0") {
+		t.Errorf("expected rule for port 9999 from 0.0.0.0/0")
+	}
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -13,8 +14,6 @@ import (
 	storagemodel "github.com/cloud-barista/cm-beetle/imdl/storage-model"
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
 	"github.com/cloud-barista/cm-beetle/pkg/core/migration"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func withMockTumblebug(t *testing.T, handler http.HandlerFunc) {
@@ -46,7 +45,9 @@ func TestCreateObjectStorage_IndependentBucketsAndSupportLookup(t *testing.T) {
 				_ = json.NewEncoder(w).Encode(tbmodel.ConnConfig{ConfigName: "aws-ap-northeast-2"})
 			case r.Method == http.MethodPut && r.URL.Path == "/ns/mig01/resources/objectStorage":
 				var req tbmodel.ObjectStorageCreateRequest
-				require.NoError(t, json.NewDecoder(r.Body).Decode(&req))
+				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+					t.Fatalf("Decode ObjectStorageCreateRequest failed: %v", err)
+				}
 				_ = json.NewEncoder(w).Encode(tbmodel.ObjectStorageInfo{
 					Id:              req.BucketName,
 					Name:            req.BucketName,
@@ -65,7 +66,9 @@ func TestCreateObjectStorage_IndependentBucketsAndSupportLookup(t *testing.T) {
 				})
 			case r.Method == http.MethodPut && strings.HasSuffix(r.URL.Path, "/versioning"):
 				var raw map[string]any
-				require.NoError(t, json.NewDecoder(r.Body).Decode(&raw))
+				if err := json.NewDecoder(r.Body).Decode(&raw); err != nil {
+					t.Fatalf("Decode versioning body failed: %v", err)
+				}
 				b, _ := json.Marshal(raw)
 				mu.Lock()
 				versioningBodies = append(versioningBodies, string(b))
@@ -73,7 +76,9 @@ func TestCreateObjectStorage_IndependentBucketsAndSupportLookup(t *testing.T) {
 				w.WriteHeader(http.StatusOK)
 			case r.Method == http.MethodPut && strings.HasSuffix(r.URL.Path, "/cors"):
 				var raw map[string]any
-				require.NoError(t, json.NewDecoder(r.Body).Decode(&raw))
+				if err := json.NewDecoder(r.Body).Decode(&raw); err != nil {
+					t.Fatalf("Decode cors body failed: %v", err)
+				}
 				b, _ := json.Marshal(raw)
 				mu.Lock()
 				corsBodies = append(corsBodies, string(b))
@@ -110,15 +115,33 @@ func TestCreateObjectStorage_IndependentBucketsAndSupportLookup(t *testing.T) {
 		}
 
 		res, err := migration.CreateObjectStorage(context.Background(), "mig01", req, "dev")
-		require.NoError(t, err)
-		assert.Equal(t, "created", res.Status)
-		assert.Empty(t, res.Warnings)
-		require.Len(t, res.ObjectStorage, 2)
-		assert.Equal(t, "dev-os-01", res.ObjectStorage[0].Id)
-		assert.Equal(t, "dev-os-02", res.ObjectStorage[1].Id)
-		assert.Equal(t, []string{"aws"}, supportProviders)
-		assert.Len(t, versioningBodies, 2)
-		assert.Len(t, corsBodies, 1)
+		if err != nil {
+			t.Fatalf("CreateObjectStorage failed: %v", err)
+		}
+		if res.Status != "created" {
+			t.Errorf("got Status %q, want %q", res.Status, "created")
+		}
+		if len(res.Warnings) != 0 {
+			t.Errorf("expected no warnings, got %v", res.Warnings)
+		}
+		if len(res.ObjectStorage) != 2 {
+			t.Fatalf("got %d ObjectStorage entries, want 2", len(res.ObjectStorage))
+		}
+		if res.ObjectStorage[0].Id != "dev-os-01" {
+			t.Errorf("got ObjectStorage[0].Id %q, want %q", res.ObjectStorage[0].Id, "dev-os-01")
+		}
+		if res.ObjectStorage[1].Id != "dev-os-02" {
+			t.Errorf("got ObjectStorage[1].Id %q, want %q", res.ObjectStorage[1].Id, "dev-os-02")
+		}
+		if !reflect.DeepEqual(supportProviders, []string{"aws"}) {
+			t.Errorf("got supportProviders=%v, want %v", supportProviders, []string{"aws"})
+		}
+		if len(versioningBodies) != 2 {
+			t.Errorf("got %d versioningBodies, want 2", len(versioningBodies))
+		}
+		if len(corsBodies) != 1 {
+			t.Errorf("got %d corsBodies, want 1", len(corsBodies))
+		}
 	})
 
 	t.Run("Returns partial status when one bucket collides and target CSP lacks CORS support", func(t *testing.T) {
@@ -129,7 +152,9 @@ func TestCreateObjectStorage_IndependentBucketsAndSupportLookup(t *testing.T) {
 				_ = json.NewEncoder(w).Encode(tbmodel.ConnConfig{ConfigName: "ncp-kr"})
 			case r.Method == http.MethodPut && r.URL.Path == "/ns/mig01/resources/objectStorage":
 				var req tbmodel.ObjectStorageCreateRequest
-				require.NoError(t, json.NewDecoder(r.Body).Decode(&req))
+				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+					t.Fatalf("Decode ObjectStorageCreateRequest failed: %v", err)
+				}
 				if req.BucketName == "os-01" {
 					w.WriteHeader(http.StatusConflict)
 					_, _ = w.Write([]byte(`{"message":"already exists"}`))
@@ -168,11 +193,21 @@ func TestCreateObjectStorage_IndependentBucketsAndSupportLookup(t *testing.T) {
 		}
 
 		res, err := migration.CreateObjectStorage(context.Background(), "mig01", req, "")
-		require.NoError(t, err)
-		assert.Equal(t, "partial", res.Status)
-		require.Len(t, res.ObjectStorage, 1)
-		assert.Equal(t, "os-02", res.ObjectStorage[0].Id)
-		assert.Len(t, res.Warnings, 2)
+		if err != nil {
+			t.Fatalf("CreateObjectStorage partial failed: %v", err)
+		}
+		if res.Status != "partial" {
+			t.Errorf("got Status %q, want %q", res.Status, "partial")
+		}
+		if len(res.ObjectStorage) != 1 {
+			t.Fatalf("got %d ObjectStorage entries, want 1", len(res.ObjectStorage))
+		}
+		if res.ObjectStorage[0].Id != "os-02" {
+			t.Errorf("got ObjectStorage[0].Id %q, want %q", res.ObjectStorage[0].Id, "os-02")
+		}
+		if len(res.Warnings) != 2 {
+			t.Errorf("got %d warnings, want 2", len(res.Warnings))
+		}
 	})
 
 	t.Run("Returns error preserving 409 status when all buckets fail", func(t *testing.T) {
@@ -197,9 +232,15 @@ func TestCreateObjectStorage_IndependentBucketsAndSupportLookup(t *testing.T) {
 		}
 
 		res, err := migration.CreateObjectStorage(context.Background(), "mig01", req, "")
-		require.Error(t, err)
-		assert.Equal(t, "failed", res.Status)
-		assert.Contains(t, err.Error(), "409")
+		if err == nil {
+			t.Fatalf("expected error when all buckets fail")
+		}
+		if res.Status != "failed" {
+			t.Errorf("got Status %q, want %q", res.Status, "failed")
+		}
+		if !strings.Contains(err.Error(), "409") {
+			t.Errorf("got error %q, want substring %q", err.Error(), "409")
+		}
 	})
 }
 
@@ -210,8 +251,12 @@ func TestDeleteObjectStorage_NotFoundSemantics(t *testing.T) {
 			_, _ = w.Write([]byte(`{"message":"not found"}`))
 		})
 
-		require.NoError(t, migration.DeleteObjectStorage(context.Background(), "mig01", "os-01", ""))
-		require.NoError(t, migration.DeleteObjectStorage(context.Background(), "mig01", "os-01", "force"))
+		if err := migration.DeleteObjectStorage(context.Background(), "mig01", "os-01", ""); err != nil {
+			t.Fatalf("DeleteObjectStorage standard failed: %v", err)
+		}
+		if err := migration.DeleteObjectStorage(context.Background(), "mig01", "os-01", "force"); err != nil {
+			t.Fatalf("DeleteObjectStorage force failed: %v", err)
+		}
 	})
 
 	t.Run("Empty option propagates 404 error when bucket does not exist", func(t *testing.T) {
@@ -221,8 +266,12 @@ func TestDeleteObjectStorage_NotFoundSemantics(t *testing.T) {
 		})
 
 		err := migration.DeleteObjectStorage(context.Background(), "mig01", "os-01", "empty")
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "404")
+		if err == nil {
+			t.Fatalf("expected 404 error for empty option")
+		}
+		if !strings.Contains(err.Error(), "404") {
+			t.Errorf("got error %q, want substring %q", err.Error(), "404")
+		}
 	})
 
 	t.Run("500 error on bucket containing 404 in its ID is not swallowed", func(t *testing.T) {
@@ -232,7 +281,11 @@ func TestDeleteObjectStorage_NotFoundSemantics(t *testing.T) {
 		})
 
 		err := migration.DeleteObjectStorage(context.Background(), "mig01", "os-404", "")
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "500")
+		if err == nil {
+			t.Fatalf("expected 500 error")
+		}
+		if !strings.Contains(err.Error(), "500") {
+			t.Errorf("got error %q, want substring %q", err.Error(), "500")
+		}
 	})
 }

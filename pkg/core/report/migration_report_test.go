@@ -330,3 +330,52 @@ func TestBuildMigrationMappings_ActualRootAndDataDisks(t *testing.T) {
 	}
 }
 
+func TestBuildUtilizationRecommendations(t *testing.T) {
+	egress := 320.0
+	srcWithUtil := &summary.SourceInfraSummary{
+		ComputeResources: summary.SourceSummaryComputeResources{
+			Servers: []summary.SourceServerInfo{
+				{
+					Hostname: "gpu-01",
+					CPU:      summary.SourceCPUInfo{CPUs: 16, Threads: 1},
+					Memory:   summary.SourceMemoryInfo{TotalGB: 64},
+					Utilization: &summary.SourceNodeUtilizationSummary{
+						CPU:                 &summary.SourceUtilizationStats{P95Percent: 40},
+						Memory:              &summary.SourceUtilizationStats{P95Percent: 50},
+						GPU:                 &summary.SourceUtilizationStats{P95Percent: 18.5},
+						Disk:                &summary.SourceDiskUtilizationSummary{IopsP95: 2500, ThroughputMBpsP95: 150},
+						NetEgressGBPerMonth: &egress,
+						EffectiveVCPUs:      8,
+						EffectiveMemoryGB:   39,
+						EffectiveGpuVramGB:  24,
+					},
+				},
+			},
+		},
+	}
+
+	recs := buildUtilizationRecommendations(srcWithUtil)
+	if len(recs) != 4 {
+		t.Fatalf("expected 4 utilization recommendations, got %d: %+v", len(recs), recs)
+	}
+	categories := make(map[string]bool)
+	for _, r := range recs {
+		categories[r.Category] = true
+	}
+	for _, want := range []string{"Right-Sizing Summary", "GPU Optimization", "Storage Performance", "Network Egress Cost"} {
+		if !categories[want] {
+			t.Errorf("missing expected recommendation category %q", want)
+		}
+	}
+
+	// Nil Utilization produces no utilization recommendations.
+	srcWithoutUtil := &summary.SourceInfraSummary{
+		ComputeResources: summary.SourceSummaryComputeResources{
+			Servers: []summary.SourceServerInfo{{Hostname: "plain-01"}},
+		},
+	}
+	if got := buildUtilizationRecommendations(srcWithoutUtil); len(got) != 0 {
+		t.Fatalf("expected 0 recommendations when Utilization is nil, got %d", len(got))
+	}
+}
+

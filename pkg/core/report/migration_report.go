@@ -613,5 +613,90 @@ func generateRecommendations(sourceSummary *summary.SourceInfraSummary, targetSu
 		},
 	})
 
+	recommendations = append(recommendations, buildUtilizationRecommendations(sourceSummary)...)
+
 	return recommendations
+}
+
+func buildUtilizationRecommendations(sourceSummary *summary.SourceInfraSummary) []Recommendation {
+	if sourceSummary == nil {
+		return nil
+	}
+	var recs []Recommendation
+
+	rightSizedCount := 0
+	var lowGpuServers []string
+	var diskPerfServers []string
+	totalEgressGB := 0.0
+	hasEgress := false
+
+	for _, srv := range sourceSummary.ComputeResources.Servers {
+		if srv.Utilization == nil {
+			continue
+		}
+		u := srv.Utilization
+		provVCPU := srv.CPU.CPUs * max(1, srv.CPU.Threads)
+		if (u.EffectiveVCPUs > 0 && u.EffectiveVCPUs != provVCPU) || (u.EffectiveMemoryGB > 0 && u.EffectiveMemoryGB != srv.Memory.TotalGB) {
+			rightSizedCount++
+		}
+		if u.GPU != nil && u.GPU.P95Percent > 0 && u.GPU.P95Percent < 30.0 {
+			lowGpuServers = append(lowGpuServers, fmt.Sprintf("%s (%.1f%%)", srv.Hostname, u.GPU.P95Percent))
+		}
+		if u.Disk != nil && (u.Disk.IopsP95 > 0 || u.Disk.ThroughputMBpsP95 > 0) {
+			diskPerfServers = append(diskPerfServers, fmt.Sprintf("%s (%.0f IOPS, %.1f MB/s)", srv.Hostname, u.Disk.IopsP95, u.Disk.ThroughputMBpsP95))
+		}
+		if u.NetEgressGBPerMonth != nil && *u.NetEgressGBPerMonth > 0 {
+			totalEgressGB += *u.NetEgressGBPerMonth
+			hasEgress = true
+		}
+	}
+
+	if rightSizedCount > 0 {
+		recs = append(recs, Recommendation{
+			Category:    "Right-Sizing Summary",
+			Priority:    "Medium",
+			Title:       "Utilization-based right-sizing applied to compute recommendations",
+			Description: fmt.Sprintf("%d server(s) used P95 utilization with 20%% headroom for CPU/memory right-sizing.", rightSizedCount),
+			ActionItems: []string{
+				"Validate target VM performance under peak load after migration",
+				"Adjust instance sizes post-cutover if workload patterns shift",
+			},
+		})
+	}
+	if len(lowGpuServers) > 0 {
+		recs = append(recs, Recommendation{
+			Category:    "GPU Optimization",
+			Priority:    "Medium",
+			Title:       "Review underutilized GPU workloads post-migration",
+			Description: fmt.Sprintf("GPU VRAM floor was preserved to prevent OOM despite low P95 GPU compute utilization on: %s.", strings.Join(lowGpuServers, ", ")),
+			ActionItems: []string{
+				"Evaluate model quantization or MIG partitioning on Day-2",
+				"Consider sharing GPU nodes across inference services if VRAM permits",
+			},
+		})
+	}
+	if len(diskPerfServers) > 0 {
+		recs = append(recs, Recommendation{
+			Category:    "Storage Performance",
+			Priority:    "Low",
+			Title:       "Align cloud volume IOPS and throughput tiers with observed P95 demand",
+			Description: fmt.Sprintf("Observed P95 disk demand: %s.", strings.Join(diskPerfServers, ", ")),
+			ActionItems: []string{
+				"Verify provisioned IOPS/throughput limits on target block storage",
+			},
+		})
+	}
+	if hasEgress {
+		recs = append(recs, Recommendation{
+			Category:    "Network Egress Cost",
+			Priority:    "Medium",
+			Title:       "Include monthly network egress in cloud TCO budgeting",
+			Description: fmt.Sprintf("Reported source outbound data transfer totals %.1f GB/month across servers.", totalEgressGB),
+			ActionItems: []string{
+				"Estimate CSP data transfer charges for internet and cross-region egress",
+				"Use private endpoints or CDN caching where applicable",
+			},
+		})
+	}
+	return recs
 }

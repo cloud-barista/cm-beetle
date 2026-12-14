@@ -1,12 +1,11 @@
 package recommendation
 
 import (
+	"math"
 	"testing"
 
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestMatchRateVector_CpuOnlyNode_3Dimensions(t *testing.T) {
@@ -45,16 +44,36 @@ func TestMatchRateVector_CpuOnlyNode_3Dimensions(t *testing.T) {
 
 	vec := calculateMatchRateVector("aws", node, spec, image)
 
-	assert.False(t, vec.HasGPU)
-	require.Len(t, vec.ActiveDimensions(), 3)
-	assert.InDelta(t, 100.0, vec.CPU, 0.01)
-	assert.InDelta(t, 100.0, vec.Memory, 0.01)
-	assert.InDelta(t, 100.0, vec.Image, 0.01)
-	assert.InDelta(t, 100.0, vec.MinMatchRate(), 0.01)
-	assert.InDelta(t, 100.0, vec.MaxMatchRate(), 0.01)
-	assert.InDelta(t, 100.0, vec.AverageMatchRate(), 0.01)
-	assert.True(t, vec.IsMatched(90.0))
-	assert.Equal(t, "Match Rate: CPU=100.0% Memory=100.0% Image=100.0%", vec.FormatMatchRateSummary())
+	if vec.HasGPU {
+		t.Errorf("expected vec.HasGPU to be false")
+	}
+	if len(vec.ActiveDimensions()) != 3 {
+		t.Fatalf("got %d active dimensions, want 3", len(vec.ActiveDimensions()))
+	}
+	if math.Abs(vec.CPU-100.0) > 0.01 {
+		t.Errorf("got vec.CPU %v, want ~100.0", vec.CPU)
+	}
+	if math.Abs(vec.Memory-100.0) > 0.01 {
+		t.Errorf("got vec.Memory %v, want ~100.0", vec.Memory)
+	}
+	if math.Abs(vec.Image-100.0) > 0.01 {
+		t.Errorf("got vec.Image %v, want ~100.0", vec.Image)
+	}
+	if math.Abs(vec.MinMatchRate()-100.0) > 0.01 {
+		t.Errorf("got MinMatchRate %v, want ~100.0", vec.MinMatchRate())
+	}
+	if math.Abs(vec.MaxMatchRate()-100.0) > 0.01 {
+		t.Errorf("got MaxMatchRate %v, want ~100.0", vec.MaxMatchRate())
+	}
+	if math.Abs(vec.AverageMatchRate()-100.0) > 0.01 {
+		t.Errorf("got AverageMatchRate %v, want ~100.0", vec.AverageMatchRate())
+	}
+	if !vec.IsMatched(90.0) {
+		t.Errorf("expected vec.IsMatched(90.0) to be true")
+	}
+	if got, want := vec.FormatMatchRateSummary(), "Match Rate: CPU=100.0% Memory=100.0% Image=100.0%"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
 }
 
 func TestMatchRateVector_GpuNode_6Dimensions_HighlyMatched(t *testing.T) {
@@ -105,20 +124,37 @@ func TestMatchRateVector_GpuNode_6Dimensions_HighlyMatched(t *testing.T) {
 
 	vec := calculateMatchRateVector("gcp", node, spec, image)
 
-	assert.True(t, vec.HasGPU)
-	require.Len(t, vec.ActiveDimensions(), 6)
-	assert.InDelta(t, 100.0, vec.CPU, 0.01)
-	assert.InDelta(t, 100.0, vec.Memory, 0.01)
-	assert.InDelta(t, 100.0, vec.Image, 0.01)
-	assert.InDelta(t, 100.0, vec.GPUCount, 0.01)
-	assert.InDelta(t, 100.0, vec.GPUVRAM, 0.01)
-	assert.InDelta(t, 100.0, vec.GPUModel, 0.01)
-	assert.True(t, vec.IsMatched(90.0))
-	assert.Equal(
-		t,
-		"Match Rate: CPU=100.0% Memory=100.0% Image=100.0% GPUCount=100.0% GPUVRAM=100.0% GPUModel=100.0%",
-		vec.FormatMatchRateSummary(),
-	)
+	if !vec.HasGPU {
+		t.Errorf("expected vec.HasGPU to be true")
+	}
+	if len(vec.ActiveDimensions()) != 6 {
+		t.Fatalf("got %d active dimensions, want 6", len(vec.ActiveDimensions()))
+	}
+	if math.Abs(vec.CPU-100.0) > 0.01 {
+		t.Errorf("got vec.CPU %v, want ~100.0", vec.CPU)
+	}
+	if math.Abs(vec.Memory-100.0) > 0.01 {
+		t.Errorf("got vec.Memory %v, want ~100.0", vec.Memory)
+	}
+	if math.Abs(vec.Image-100.0) > 0.01 {
+		t.Errorf("got vec.Image %v, want ~100.0", vec.Image)
+	}
+	if math.Abs(vec.GPUCount-100.0) > 0.01 {
+		t.Errorf("got vec.GPUCount %v, want ~100.0", vec.GPUCount)
+	}
+	if math.Abs(vec.GPUVRAM-100.0) > 0.01 {
+		t.Errorf("got vec.GPUVRAM %v, want ~100.0", vec.GPUVRAM)
+	}
+	if math.Abs(vec.GPUModel-100.0) > 0.01 {
+		t.Errorf("got vec.GPUModel %v, want ~100.0", vec.GPUModel)
+	}
+	if !vec.IsMatched(90.0) {
+		t.Errorf("expected vec.IsMatched(90.0) to be true")
+	}
+	wantSummary := "Match Rate: CPU=100.0% Memory=100.0% Image=100.0% GPUCount=100.0% GPUVRAM=100.0% GPUModel=100.0%"
+	if got := vec.FormatMatchRateSummary(); got != wantSummary {
+		t.Errorf("got %q, want %q", got, wantSummary)
+	}
 }
 
 func TestCalculateGpuModelMatchRate_4Tiers(t *testing.T) {
@@ -175,7 +211,9 @@ func TestCalculateGpuModelMatchRate_4Tiers(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			score := calculateGpuModelMatchRate(node, tc.spec)
-			assert.InDelta(t, tc.expected, score, 0.01)
+			if math.Abs(score-tc.expected) > 0.01 {
+				t.Errorf("got score %v, want ~%v", score, tc.expected)
+			}
 		})
 	}
 }
@@ -190,18 +228,24 @@ func TestCalculateGpuVramMatchRate_ToleranceAndRelative(t *testing.T) {
 
 	// Within 0.5 GB rounding tolerance (24.2 GB vs 24.0 GB) -> 100%
 	specExactTier := cloudmodel.SpecInfo{AcceleratorCount: 1, AcceleratorMemoryGB: 24.0}
-	assert.InDelta(t, 100.0, calculateGpuVramMatchRate(node, specExactTier), 0.01)
+	if got := calculateGpuVramMatchRate(node, specExactTier); math.Abs(got-100.0) > 0.01 {
+		t.Errorf("got %v, want ~100.0", got)
+	}
 
 	// Target upsizing (24.0 GB source vs 48.0 GB target) -> 100.0% (satisfies VRAM requirement)
 	nodeExact24 := onpremmodel.NodeProperty{
 		GPUCards: []onpremmodel.GpuCardProperty{{Vendor: "NVIDIA", Model: "L4", MemoryTotalGB: 24.0}},
 	}
 	spec48 := cloudmodel.SpecInfo{AcceleratorCount: 1, AcceleratorMemoryGB: 48.0}
-	assert.InDelta(t, 100.0, calculateGpuVramMatchRate(nodeExact24, spec48), 0.01)
+	if got := calculateGpuVramMatchRate(nodeExact24, spec48); math.Abs(got-100.0) > 0.01 {
+		t.Errorf("got %v, want ~100.0", got)
+	}
 
 	// Target downsizing (24.0 GB source vs 12.0 GB target) -> 50.0% relative match
 	spec12 := cloudmodel.SpecInfo{AcceleratorCount: 1, AcceleratorMemoryGB: 12.0}
-	assert.InDelta(t, 50.0, calculateGpuVramMatchRate(nodeExact24, spec12), 0.01)
+	if got := calculateGpuVramMatchRate(nodeExact24, spec12); math.Abs(got-50.0) > 0.01 {
+		t.Errorf("got %v, want ~50.0", got)
+	}
 }
 
 func TestCalculateImageMatchRateScore_CpuVsGpuNodes(t *testing.T) {
@@ -232,11 +276,15 @@ func TestCalculateImageMatchRateScore_CpuVsGpuNodes(t *testing.T) {
 
 	// Standard basic OS image scores 100% based on pure OS match (no artificial penalty)
 	scoreNonGpuImg := calculateImageMatchRateScore("aws", gpuNode, nonGpuBasicImage) * 100.0
-	assert.InDelta(t, 100.0, scoreNonGpuImg, 0.01)
+	if math.Abs(scoreNonGpuImg-100.0) > 0.01 {
+		t.Errorf("got scoreNonGpuImg %v, want ~100.0", scoreNonGpuImg)
+	}
 
 	// GPU-enabled image also scores 100% without penalty
 	scoreGpuImg := calculateImageMatchRateScore("aws", gpuNode, gpuEnabledImage) * 100.0
-	assert.InDelta(t, 100.0, scoreGpuImg, 0.01)
+	if math.Abs(scoreGpuImg-100.0) > 0.01 {
+		t.Errorf("got scoreGpuImg %v, want ~100.0", scoreGpuImg)
+	}
 }
 
 func TestCalculateCandidateMatchRateWithDetails_MixedCpuAndGpuNodes(t *testing.T) {
@@ -311,13 +359,27 @@ func TestCalculateCandidateMatchRateWithDetails_MixedCpuAndGpuNodes(t *testing.T
 	// GPU node has 100% on 5 dims and 75% on GPUModel (sum = 575).
 	// Total across 9 active dimensions = 875 / 9 = 97.222%.
 	// Because GPUModel (75%) < 90%, GPU node is not matched -> overall status must be "partially-matched".
-	assert.Equal(t, "partially-matched", status)
-	assert.Equal(t, "VMs: 2 total, 1 matched, 1 acceptable", desc)
-	assert.Equal(t, 2, summary.TotalVMs)
-	assert.InDelta(t, 75.0, summary.MinMatchRate, 0.01)
-	assert.InDelta(t, 100.0, summary.MaxMatchRate, 0.01)
-	assert.InDelta(t, 875.0/9.0, summary.AvgMatchRate, 0.01)
-	assert.InDelta(t, 50.0, summary.BestEffortRate, 0.01)
+	if status != "partially-matched" {
+		t.Errorf("got status %q, want %q", status, "partially-matched")
+	}
+	if desc != "VMs: 2 total, 1 matched, 1 acceptable" {
+		t.Errorf("got desc %q, want %q", desc, "VMs: 2 total, 1 matched, 1 acceptable")
+	}
+	if summary.TotalVMs != 2 {
+		t.Errorf("got TotalVMs %d, want 2", summary.TotalVMs)
+	}
+	if math.Abs(summary.MinMatchRate-75.0) > 0.01 {
+		t.Errorf("got MinMatchRate %v, want ~75.0", summary.MinMatchRate)
+	}
+	if math.Abs(summary.MaxMatchRate-100.0) > 0.01 {
+		t.Errorf("got MaxMatchRate %v, want ~100.0", summary.MaxMatchRate)
+	}
+	if math.Abs(summary.AvgMatchRate-875.0/9.0) > 0.01 {
+		t.Errorf("got AvgMatchRate %v, want ~%v", summary.AvgMatchRate, 875.0/9.0)
+	}
+	if math.Abs(summary.BestEffortRate-50.0) > 0.01 {
+		t.Errorf("got BestEffortRate %v, want ~50.0", summary.BestEffortRate)
+	}
 }
 
 func TestMatchRateVector_GpuNode_StrictAllDimensionParity(t *testing.T) {
@@ -351,11 +413,21 @@ func TestMatchRateVector_GpuNode_StrictAllDimensionParity(t *testing.T) {
 		AcceleratorModel:    "NVIDIA L4",
 	}
 	vecMem := calculateMatchRateVector("aws", gpuNode, specHostMemMismatch, gpuImage)
-	assert.InDelta(t, 50.0, vecMem.Memory, 0.01)
-	assert.InDelta(t, 100.0, vecMem.GPUCount, 0.01)
-	assert.InDelta(t, 100.0, vecMem.GPUVRAM, 0.01)
-	assert.InDelta(t, 100.0, vecMem.GPUModel, 0.01)
-	assert.False(t, vecMem.IsMatched(90.0))
+	if math.Abs(vecMem.Memory-50.0) > 0.01 {
+		t.Errorf("got vecMem.Memory %v, want ~50.0", vecMem.Memory)
+	}
+	if math.Abs(vecMem.GPUCount-100.0) > 0.01 {
+		t.Errorf("got vecMem.GPUCount %v, want ~100.0", vecMem.GPUCount)
+	}
+	if math.Abs(vecMem.GPUVRAM-100.0) > 0.01 {
+		t.Errorf("got vecMem.GPUVRAM %v, want ~100.0", vecMem.GPUVRAM)
+	}
+	if math.Abs(vecMem.GPUModel-100.0) > 0.01 {
+		t.Errorf("got vecMem.GPUModel %v, want ~100.0", vecMem.GPUModel)
+	}
+	if vecMem.IsMatched(90.0) {
+		t.Errorf("expected vecMem.IsMatched(90.0) to be false")
+	}
 
 	// Cross-vendor GPU (AMD instead of NVIDIA = 50% GPUModel) keeps MinMatchRate >= 50% (never 0%)
 	specCrossVendor := cloudmodel.SpecInfo{
@@ -368,9 +440,15 @@ func TestMatchRateVector_GpuNode_StrictAllDimensionParity(t *testing.T) {
 		AcceleratorModel:    "AMD Radeon Pro V520",
 	}
 	vecCross := calculateMatchRateVector("aws", gpuNode, specCrossVendor, gpuImage)
-	assert.InDelta(t, 50.0, vecCross.GPUModel, 0.01)
-	assert.InDelta(t, 50.0, vecCross.MinMatchRate(), 0.01)
-	assert.False(t, vecCross.IsMatched(90.0))
+	if math.Abs(vecCross.GPUModel-50.0) > 0.01 {
+		t.Errorf("got vecCross.GPUModel %v, want ~50.0", vecCross.GPUModel)
+	}
+	if math.Abs(vecCross.MinMatchRate()-50.0) > 0.01 {
+		t.Errorf("got vecCross.MinMatchRate() %v, want ~50.0", vecCross.MinMatchRate())
+	}
+	if vecCross.IsMatched(90.0) {
+		t.Errorf("expected vecCross.IsMatched(90.0) to be false")
+	}
 }
 
 func TestSynthesizeGroupRepresentativeNode_GpuUpsizing(t *testing.T) {
@@ -393,11 +471,21 @@ func TestSynthesizeGroupRepresentativeNode_GpuUpsizing(t *testing.T) {
 	}
 
 	synth := synthesizeGroupRepresentativeNode([]string{"cpu-heavy", "gpu-member"}, nodeByMachineId)
-	assert.Equal(t, uint32(16), synth.CPU.Cpus)
-	assert.Equal(t, uint64(128), synth.Memory.TotalSize)
-	require.Len(t, synth.GPUCards, 2)
-	assert.Equal(t, "A100", synth.GPUCards[0].Model)
-	assert.Equal(t, float32(80), synth.GPUCards[0].MemoryTotalGB)
+	if synth.CPU.Cpus != uint32(16) {
+		t.Errorf("got synth.CPU.Cpus %d, want 16", synth.CPU.Cpus)
+	}
+	if synth.Memory.TotalSize != uint64(128) {
+		t.Errorf("got synth.Memory.TotalSize %d, want 128", synth.Memory.TotalSize)
+	}
+	if len(synth.GPUCards) != 2 {
+		t.Fatalf("got %d GPUCards, want 2", len(synth.GPUCards))
+	}
+	if synth.GPUCards[0].Model != "A100" {
+		t.Errorf("got GPUCards[0].Model %q, want %q", synth.GPUCards[0].Model, "A100")
+	}
+	if synth.GPUCards[0].MemoryTotalGB != float32(80) {
+		t.Errorf("got GPUCards[0].MemoryTotalGB %v, want 80", synth.GPUCards[0].MemoryTotalGB)
+	}
 }
 
 func TestCalculateGpuVramMatchRate_UpsizingAndDownsizing(t *testing.T) {
@@ -410,11 +498,15 @@ func TestCalculateGpuVramMatchRate_UpsizingAndDownsizing(t *testing.T) {
 
 	// Case 1: Exact match -> 100%
 	spec16GB := cloudmodel.SpecInfo{AcceleratorCount: 1, AcceleratorMemoryGB: 16}
-	assert.InDelta(t, 100.0, calculateGpuVramMatchRate(node16GB, spec16GB), 0.01)
+	if got := calculateGpuVramMatchRate(node16GB, spec16GB); math.Abs(got-100.0) > 0.01 {
+		t.Errorf("got %v, want ~100.0", got)
+	}
 
 	// Case 2: Upsizing (16GB -> 24GB) -> 100% (sufficient VRAM to prevent OOM)
 	spec24GB := cloudmodel.SpecInfo{AcceleratorCount: 1, AcceleratorMemoryGB: 24}
-	assert.InDelta(t, 100.0, calculateGpuVramMatchRate(node16GB, spec24GB), 0.01)
+	if got := calculateGpuVramMatchRate(node16GB, spec24GB); math.Abs(got-100.0) > 0.01 {
+		t.Errorf("got %v, want ~100.0", got)
+	}
 
 	// Case 3: Downsizing (24GB -> 16GB) -> 66.67%
 	node24GB := onpremmodel.NodeProperty{
@@ -423,11 +515,15 @@ func TestCalculateGpuVramMatchRate_UpsizingAndDownsizing(t *testing.T) {
 			{Vendor: "NVIDIA", Model: "L4", MemoryTotalGB: 24},
 		},
 	}
-	assert.InDelta(t, 66.67, calculateGpuVramMatchRate(node24GB, spec16GB), 0.01)
+	if got := calculateGpuVramMatchRate(node24GB, spec16GB); math.Abs(got-66.67) > 0.01 {
+		t.Errorf("got %v, want ~66.67", got)
+	}
 
 	// Case 4: No GPU in target spec -> 0%
 	spec0GB := cloudmodel.SpecInfo{AcceleratorCount: 0, AcceleratorMemoryGB: 0}
-	assert.InDelta(t, 0.0, calculateGpuVramMatchRate(node24GB, spec0GB), 0.01)
+	if got := calculateGpuVramMatchRate(node24GB, spec0GB); math.Abs(got-0.0) > 0.01 {
+		t.Errorf("got %v, want ~0.0", got)
+	}
 }
 
 func TestFindAndSortVmOsImageInfoListBySimilarity_GpuSuitabilityPriority(t *testing.T) {
@@ -466,15 +562,23 @@ func TestFindAndSortVmOsImageInfoListBySimilarity_GpuSuitabilityPriority(t *test
 
 	// Clean canonical base OS image is prioritized over bloated GPU image for GPU nodes.
 	sortedForGpu := FindAndSortVmOsImageInfoListBySimilarity("aws", keywords, kwDelimiters, []cloudmodel.ImageInfo{standardImg, gpuImg}, imgDelimiters, gpuNode)
-	require.Len(t, sortedForGpu, 2)
-	assert.Equal(t, "img-standard", sortedForGpu[0].Id)
+	if len(sortedForGpu) != 2 {
+		t.Fatalf("got %d sortedForGpu, want 2", len(sortedForGpu))
+	}
+	if sortedForGpu[0].Id != "img-standard" {
+		t.Errorf("got sortedForGpu[0].Id %q, want %q", sortedForGpu[0].Id, "img-standard")
+	}
 
 	// For CPU-only node, canonical shorter standard base image is also preferred.
 	cpuNode := gpuNode
 	cpuNode.GPUCards = nil
 	sortedForCpu := FindAndSortVmOsImageInfoListBySimilarity("aws", keywords, kwDelimiters, []cloudmodel.ImageInfo{standardImg, gpuImg}, imgDelimiters, cpuNode)
-	require.Len(t, sortedForCpu, 2)
-	assert.Equal(t, "img-standard", sortedForCpu[0].Id)
+	if len(sortedForCpu) != 2 {
+		t.Fatalf("got %d sortedForCpu, want 2", len(sortedForCpu))
+	}
+	if sortedForCpu[0].Id != "img-standard" {
+		t.Errorf("got sortedForCpu[0].Id %q, want %q", sortedForCpu[0].Id, "img-standard")
+	}
 }
 
 func TestCalculateCandidateMatchRateWithDetails_InstanceWeightedAverage(t *testing.T) {
@@ -507,21 +611,39 @@ func TestCalculateCandidateMatchRateWithDetails_InstanceWeightedAverage(t *testi
 
 	status, _, summary := calculateCandidateMatchRateWithDetails("aws", nodeGroups, srcInfra, specs, images, 90.0)
 	// 3 CPU instances (3 dims each @ 100% -> 9*100 = 900) + 1 GPU instance (5*100 + 75 = 575) => 1475 / 15 = 98.333%
-	assert.Equal(t, "partially-matched", status)
-	assert.Equal(t, 4, summary.TotalVMs)
-	assert.InDelta(t, 75.0, summary.BestEffortRate, 0.01)
-	assert.InDelta(t, 1475.0/15.0, summary.AvgMatchRate, 0.01)
+	if status != "partially-matched" {
+		t.Errorf("got status %q, want %q", status, "partially-matched")
+	}
+	if summary.TotalVMs != 4 {
+		t.Errorf("got TotalVMs %d, want 4", summary.TotalVMs)
+	}
+	if math.Abs(summary.BestEffortRate-75.0) > 0.01 {
+		t.Errorf("got BestEffortRate %v, want ~75.0", summary.BestEffortRate)
+	}
+	if math.Abs(summary.AvgMatchRate-1475.0/15.0) > 0.01 {
+		t.Errorf("got AvgMatchRate %v, want ~%v", summary.AvgMatchRate, 1475.0/15.0)
+	}
 
 	costSummary := CalculateCandidateHourlyCost(cloudmodel.RecommendedInfra{
 		TargetInfra:    cloudmodel.InfraReq{NodeGroups: nodeGroups},
 		TargetSpecList: specs,
 		TargetNlbList:  []cloudmodel.NlbReq{{Description: "nlb-1"}},
 	})
-	assert.Equal(t, 4, costSummary.TotalVmCount)
-	assert.Equal(t, 3, costSummary.CpuVmCount)
-	assert.Equal(t, 1, costSummary.GpuVmCount)
-	assert.Equal(t, 1, costSummary.NlbCount)
-	assert.InDelta(t, 3*0.192+1.212, costSummary.TotalHourlyCostUSD, 0.0001)
+	if costSummary.TotalVmCount != 4 {
+		t.Errorf("got TotalVmCount %d, want 4", costSummary.TotalVmCount)
+	}
+	if costSummary.CpuVmCount != 3 {
+		t.Errorf("got CpuVmCount %d, want 3", costSummary.CpuVmCount)
+	}
+	if costSummary.GpuVmCount != 1 {
+		t.Errorf("got GpuVmCount %d, want 1", costSummary.GpuVmCount)
+	}
+	if costSummary.NlbCount != 1 {
+		t.Errorf("got NlbCount %d, want 1", costSummary.NlbCount)
+	}
+	if wantCost := 3*0.192 + 1.212; math.Abs(costSummary.TotalHourlyCostUSD-wantCost) > 0.0001 {
+		t.Errorf("got TotalHourlyCostUSD %v, want ~%v", costSummary.TotalHourlyCostUSD, wantCost)
+	}
 }
 
 func TestCalculateMemberWeightedMatchRate_PenalizesCpuOnGpuSpec(t *testing.T) {
@@ -561,8 +683,12 @@ func TestCalculateMemberWeightedMatchRate_PenalizesCpuOnGpuSpec(t *testing.T) {
 	}
 	divStatus, _, divSummary := calculateMemberWeightedMatchRateWithDetails("aws", divNgs, divBps, specs, images, 85.0)
 
-	assert.Equal(t, "highly-matched", divStatus)
-	assert.Less(t, consSummary.AvgMatchRate, divSummary.AvgMatchRate)
+	if divStatus != "highly-matched" {
+		t.Errorf("got divStatus %q, want %q", divStatus, "highly-matched")
+	}
+	if !(consSummary.AvgMatchRate < divSummary.AvgMatchRate) {
+		t.Errorf("expected consSummary.AvgMatchRate (%v) < divSummary.AvgMatchRate (%v)", consSummary.AvgMatchRate, divSummary.AvgMatchRate)
+	}
 }
 
 func TestCalculateCandidateHourlyCost_IncludesDiskTotals(t *testing.T) {
@@ -597,11 +723,22 @@ func TestCalculateCandidateHourlyCost_IncludesDiskTotals(t *testing.T) {
 	}
 
 	cost := CalculateCandidateHourlyCost(candidate)
-	assert.Equal(t, 4, cost.TotalVmCount)
-	assert.Equal(t, 3, cost.CpuVmCount)
-	assert.Equal(t, 1, cost.GpuVmCount)
-	assert.Equal(t, 3*50+1*100, cost.TotalRootDiskGB)
-	assert.Equal(t, 3*(200+500)+1*1000, cost.TotalDataDiskGB)
-	assert.Equal(t, 3*2+1*1, cost.DataDiskCount)
+	if cost.TotalVmCount != 4 {
+		t.Errorf("got TotalVmCount %d, want 4", cost.TotalVmCount)
+	}
+	if cost.CpuVmCount != 3 {
+		t.Errorf("got CpuVmCount %d, want 3", cost.CpuVmCount)
+	}
+	if cost.GpuVmCount != 1 {
+		t.Errorf("got GpuVmCount %d, want 1", cost.GpuVmCount)
+	}
+	if cost.TotalRootDiskGB != 3*50+1*100 {
+		t.Errorf("got TotalRootDiskGB %d, want %d", cost.TotalRootDiskGB, 3*50+1*100)
+	}
+	if cost.TotalDataDiskGB != 3*(200+500)+1*1000 {
+		t.Errorf("got TotalDataDiskGB %d, want %d", cost.TotalDataDiskGB, 3*(200+500)+1*1000)
+	}
+	if cost.DataDiskCount != 3*2+1*1 {
+		t.Errorf("got DataDiskCount %d, want %d", cost.DataDiskCount, 3*2+1*1)
+	}
 }
-

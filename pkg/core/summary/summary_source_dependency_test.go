@@ -17,8 +17,6 @@ import (
 	"testing"
 
 	onpremisemodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestAnalyzeNodeDependencies(t *testing.T) {
@@ -68,27 +66,61 @@ func TestAnalyzeNodeDependencies(t *testing.T) {
 
 	res := AnalyzeNodeDependencies(infra)
 
-	require.Len(t, res.InternalEdges, 2)
+	if len(res.InternalEdges) != 2 {
+		t.Fatalf("got %d InternalEdges, want 2", len(res.InternalEdges))
+	}
 	// Sorted deterministically by TargetMachineId ("m-cache-01" < "m-db-01")
-	assert.Equal(t, "m-cache-01", res.InternalEdges[0].TargetMachineId)
-	assert.Equal(t, "redis-server", res.InternalEdges[0].TargetProcessName)
-	assert.Equal(t, "tcp", res.InternalEdges[0].Protocol)
+	if res.InternalEdges[0].TargetMachineId != "m-cache-01" {
+		t.Errorf("got TargetMachineId %q, want %q", res.InternalEdges[0].TargetMachineId, "m-cache-01")
+	}
+	if res.InternalEdges[0].TargetProcessName != "redis-server" {
+		t.Errorf("got TargetProcessName %q, want %q", res.InternalEdges[0].TargetProcessName, "redis-server")
+	}
+	if res.InternalEdges[0].Protocol != "tcp" {
+		t.Errorf("got Protocol %q, want %q", res.InternalEdges[0].Protocol, "tcp")
+	}
 
-	assert.Equal(t, "m-db-01", res.InternalEdges[1].TargetMachineId)
-	assert.Equal(t, "mysqld", res.InternalEdges[1].TargetProcessName)
-	assert.Equal(t, 18, res.InternalEdges[1].ConnectionCount)
+	if res.InternalEdges[1].TargetMachineId != "m-db-01" {
+		t.Errorf("got TargetMachineId %q, want %q", res.InternalEdges[1].TargetMachineId, "m-db-01")
+	}
+	if res.InternalEdges[1].TargetProcessName != "mysqld" {
+		t.Errorf("got TargetProcessName %q, want %q", res.InternalEdges[1].TargetProcessName, "mysqld")
+	}
+	if res.InternalEdges[1].ConnectionCount != 18 {
+		t.Errorf("got ConnectionCount %d, want 18", res.InternalEdges[1].ConnectionCount)
+	}
 
-	require.Len(t, res.ExternalDependencies, 1)
-	assert.Equal(t, 1, res.UnresolvedCount)
-	assert.Equal(t, "52.94.236.248", res.ExternalDependencies[0].DstIP)
-	assert.Equal(t, 443, res.ExternalDependencies[0].DstPort)
-	assert.Equal(t, "tcp", res.ExternalDependencies[0].Protocol)
+	if len(res.ExternalDependencies) != 1 {
+		t.Fatalf("got %d ExternalDependencies, want 1", len(res.ExternalDependencies))
+	}
+	if res.UnresolvedCount != 1 {
+		t.Errorf("got UnresolvedCount %d, want 1", res.UnresolvedCount)
+	}
+	if res.ExternalDependencies[0].DstIP != "52.94.236.248" {
+		t.Errorf("got DstIP %q, want %q", res.ExternalDependencies[0].DstIP, "52.94.236.248")
+	}
+	if res.ExternalDependencies[0].DstPort != 443 {
+		t.Errorf("got DstPort %d, want 443", res.ExternalDependencies[0].DstPort)
+	}
+	if res.ExternalDependencies[0].Protocol != "tcp" {
+		t.Errorf("got Protocol %q, want %q", res.ExternalDependencies[0].Protocol, "tcp")
+	}
 
 	// Empty input yields non-nil empty slices.
 	empty := AnalyzeNodeDependencies(onpremisemodel.OnpremInfra{})
-	assert.NotNil(t, empty.InternalEdges)
-	assert.NotNil(t, empty.ExternalDependencies)
-	assert.Empty(t, empty.InternalEdges)
-	assert.Empty(t, empty.ExternalDependencies)
-	assert.Equal(t, 0, empty.UnresolvedCount)
+	if empty.InternalEdges == nil {
+		t.Errorf("expected non-nil empty.InternalEdges")
+	}
+	if empty.ExternalDependencies == nil {
+		t.Errorf("expected non-nil empty.ExternalDependencies")
+	}
+	if len(empty.InternalEdges) != 0 {
+		t.Errorf("got %d InternalEdges, want 0", len(empty.InternalEdges))
+	}
+	if len(empty.ExternalDependencies) != 0 {
+		t.Errorf("got %d ExternalDependencies, want 0", len(empty.ExternalDependencies))
+	}
+	if empty.UnresolvedCount != 0 {
+		t.Errorf("got UnresolvedCount %d, want 0", empty.UnresolvedCount)
+	}
 }

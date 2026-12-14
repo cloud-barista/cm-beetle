@@ -3,12 +3,11 @@ package tbclient
 import (
 	"errors"
 	"net/http"
+	"strings"
 	"testing"
 
 	rdbmsmodel "github.com/cloud-barista/cm-beetle/imdl/rdbms-model"
 	"github.com/cloud-barista/cm-beetle/pkg/ratelimit"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestRDBMSClient_APIErrorStatusPreservation(t *testing.T) {
@@ -97,14 +96,26 @@ func TestRDBMSClient_APIErrorStatusPreservation(t *testing.T) {
 			})
 
 			err := tc.invoke(cli.NewSession())
-			require.Error(t, err)
+			if err == nil {
+				t.Fatalf("expected error, got nil")
+			}
 
 			var apiErr *APIError
-			require.True(t, errors.As(err, &apiErr), "expected *APIError, got %T", err)
-			assert.Equal(t, tc.statusCode, apiErr.StatusCode)
-			assert.Equal(t, tc.body, apiErr.Body)
-			assert.Contains(t, err.Error(), "API Error:")
-			assert.Contains(t, err.Error(), tc.body)
+			if !errors.As(err, &apiErr) {
+				t.Fatalf("expected *APIError, got %T", err)
+			}
+			if apiErr.StatusCode != tc.statusCode {
+				t.Errorf("got StatusCode %d, want %d", apiErr.StatusCode, tc.statusCode)
+			}
+			if apiErr.Body != tc.body {
+				t.Errorf("got Body %q, want %q", apiErr.Body, tc.body)
+			}
+			if !strings.Contains(err.Error(), "API Error:") {
+				t.Errorf("expected error to contain %q, got %q", "API Error:", err.Error())
+			}
+			if !strings.Contains(err.Error(), tc.body) {
+				t.Errorf("expected error to contain %q, got %q", tc.body, err.Error())
+			}
 		})
 	}
 
@@ -114,8 +125,12 @@ func TestRDBMSClient_APIErrorStatusPreservation(t *testing.T) {
 		})
 
 		_, err := cli.NewSession().GetRDBMSSecureTransport("mig01", "db-01", "dbadmin", "secret")
-		require.Error(t, err)
+		if err == nil {
+			t.Fatalf("expected error, got nil")
+		}
 		var limitedErr *ratelimit.ErrLimited
-		assert.True(t, errors.As(err, &limitedErr))
+		if !errors.As(err, &limitedErr) {
+			t.Errorf("expected *ratelimit.ErrLimited, got %v", err)
+		}
 	})
 }

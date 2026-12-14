@@ -19,6 +19,9 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
+	"slices"
+	"strings"
 	"sync"
 	"testing"
 
@@ -26,8 +29,6 @@ import (
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
 	"github.com/cloud-barista/cm-beetle/pkg/disk"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func withMockTumblebug(t *testing.T, handler http.HandlerFunc) {
@@ -65,9 +66,15 @@ func TestStripManagedDataDiskIdsForCreateInfra(t *testing.T) {
 	origSlice := req.NodeGroups[0].DataDiskIds
 	mapping := stripManagedDataDiskIdsForCreateInfra(&req, managed)
 
-	assert.Equal(t, []string{"ng-1-dd-1", "ng-1-dd-2"}, mapping["ng-1"])
-	assert.Equal(t, []string{"ext-existing-01"}, req.NodeGroups[0].DataDiskIds)
-	assert.Len(t, origSlice, 3)
+	if !reflect.DeepEqual(mapping["ng-1"], []string{"ng-1-dd-1", "ng-1-dd-2"}) {
+		t.Errorf("got mapping %v, want %v", mapping["ng-1"], []string{"ng-1-dd-1", "ng-1-dd-2"})
+	}
+	if !reflect.DeepEqual(req.NodeGroups[0].DataDiskIds, []string{"ext-existing-01"}) {
+		t.Errorf("got DataDiskIds %v, want %v", req.NodeGroups[0].DataDiskIds, []string{"ext-existing-01"})
+	}
+	if len(origSlice) != 3 {
+		t.Errorf("got len(origSlice)=%d, want 3", len(origSlice))
+	}
 }
 
 func TestProvisionTargetDataDisks_MultiNodeAndKTZone(t *testing.T) {
@@ -79,9 +86,13 @@ func TestProvisionTargetDataDisks_MultiNodeAndKTZone(t *testing.T) {
 		var paths []string
 
 		withMockTumblebug(t, func(w http.ResponseWriter, r *http.Request) {
-			assert.Equal(t, http.MethodPost, r.Method)
+			if r.Method != http.MethodPost {
+				t.Errorf("got method %q, want %q", r.Method, http.MethodPost)
+			}
 			var body tbmodel.DataDiskNodeReq
-			require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Fatalf("Decode body failed: %v", err)
+			}
 			mu.Lock()
 			created = append(created, body)
 			paths = append(paths, r.URL.Path)
@@ -115,20 +126,38 @@ func TestProvisionTargetDataDisks_MultiNodeAndKTZone(t *testing.T) {
 		ngManaged := map[string][]string{"ng-cluster": {"ng-cluster-dd-1"}}
 
 		err := provisionTargetDataDisks(ctx, "mig01", "infra-01", infraInfo, targetDisks, ngManaged)
-		require.NoError(t, err)
-		require.Len(t, created, 2)
-		assert.Equal(t, "/ns/mig01/infra/infra-01/node/ng-cluster-1/dataDisk", paths[0])
-		assert.Equal(t, "ng-cluster-dd-1-1", created[0].Name)
-		assert.Equal(t, "ap-northeast-2a", created[0].Zone)
-		assert.Equal(t, "/ns/mig01/infra/infra-01/node/ng-cluster-2/dataDisk", paths[1])
-		assert.Equal(t, "ng-cluster-dd-1-2", created[1].Name)
-		assert.Equal(t, "ap-northeast-2c", created[1].Zone)
+		if err != nil {
+			t.Fatalf("provisionTargetDataDisks failed: %v", err)
+		}
+		if len(created) != 2 {
+			t.Fatalf("got %d created disks, want 2", len(created))
+		}
+		if paths[0] != "/ns/mig01/infra/infra-01/node/ng-cluster-1/dataDisk" {
+			t.Errorf("got path[0] %q, want %q", paths[0], "/ns/mig01/infra/infra-01/node/ng-cluster-1/dataDisk")
+		}
+		if created[0].Name != "ng-cluster-dd-1-1" {
+			t.Errorf("got created[0].Name %q, want %q", created[0].Name, "ng-cluster-dd-1-1")
+		}
+		if created[0].Zone != "ap-northeast-2a" {
+			t.Errorf("got created[0].Zone %q, want %q", created[0].Zone, "ap-northeast-2a")
+		}
+		if paths[1] != "/ns/mig01/infra/infra-01/node/ng-cluster-2/dataDisk" {
+			t.Errorf("got path[1] %q, want %q", paths[1], "/ns/mig01/infra/infra-01/node/ng-cluster-2/dataDisk")
+		}
+		if created[1].Name != "ng-cluster-dd-1-2" {
+			t.Errorf("got created[1].Name %q, want %q", created[1].Name, "ng-cluster-dd-1-2")
+		}
+		if created[1].Zone != "ap-northeast-2c" {
+			t.Errorf("got created[1].Zone %q, want %q", created[1].Zone, "ap-northeast-2c")
+		}
 	})
 
 	t.Run("KT Cloud clears explicit zone", func(t *testing.T) {
 		var got tbmodel.DataDiskNodeReq
 		withMockTumblebug(t, func(w http.ResponseWriter, r *http.Request) {
-			require.NoError(t, json.NewDecoder(r.Body).Decode(&got))
+			if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
+				t.Fatalf("Decode body failed: %v", err)
+			}
 			w.Header().Set("Content-Type", "application/json")
 			_ = json.NewEncoder(w).Encode(tbmodel.NodeInfo{Id: "kt-node-1"})
 		})
@@ -149,9 +178,15 @@ func TestProvisionTargetDataDisks_MultiNodeAndKTZone(t *testing.T) {
 			{Name: "ng-kt-dd-1", ConnectionName: "kt-kr-md2", DiskType: "HDD", DiskSize: 100, Zone: "kr-md2-zone-a"},
 		}
 		err := provisionTargetDataDisks(ctx, "mig01", "infra-kt", infraInfo, targetDisks, map[string][]string{"ng-kt": {"ng-kt-dd-1"}})
-		require.NoError(t, err)
-		assert.Empty(t, got.Zone)
-		assert.Equal(t, "ng-kt-dd-1", got.Name)
+		if err != nil {
+			t.Fatalf("provisionTargetDataDisks KT failed: %v", err)
+		}
+		if got.Zone != "" {
+			t.Errorf("expected empty Zone, got %q", got.Zone)
+		}
+		if got.Name != "ng-kt-dd-1" {
+			t.Errorf("got Name %q, want %q", got.Name, "ng-kt-dd-1")
+		}
 	})
 
 	t.Run("partial failure preserves created VM and does not invoke delete", func(t *testing.T) {
@@ -182,10 +217,18 @@ func TestProvisionTargetDataDisks_MultiNodeAndKTZone(t *testing.T) {
 			{Name: "ng-a-dd-1", ConnectionName: "aws-ap-northeast-2", DiskType: "gp3", DiskSize: 100},
 		}
 		err := provisionTargetDataDisks(ctx, "mig01", "infra-partial", infraInfo, targetDisks, map[string][]string{"ng-a": {"ng-a-dd-1"}})
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "ng-a-2")
-		assert.Contains(t, err.Error(), "ng-a-dd-1-2")
-		assert.False(t, deleteCalled)
+		if err == nil {
+			t.Fatalf("expected error on partial failure")
+		}
+		if !strings.Contains(err.Error(), "ng-a-2") {
+			t.Errorf("got error %q, want substring %q", err.Error(), "ng-a-2")
+		}
+		if !strings.Contains(err.Error(), "ng-a-dd-1-2") {
+			t.Errorf("got error %q, want substring %q", err.Error(), "ng-a-dd-1-2")
+		}
+		if deleteCalled {
+			t.Errorf("expected deleteCalled to be false")
+		}
 	})
 }
 
@@ -219,21 +262,29 @@ func TestDeleteInfra_DataDiskPolicy(t *testing.T) {
 		})
 
 		_, err := DeleteInfra(ctx, "mig01", "infra-del", "terminate", deleteDisks)
-		require.NoError(t, err)
+		if err != nil {
+			t.Fatalf("DeleteInfra failed: %v", err)
+		}
 		return deletedDiskPaths
 	}
 
 	t.Run("deleteDataDisks=false preserves disks", func(t *testing.T) {
 		deleted := runCase(t, false)
-		assert.Empty(t, deleted)
+		if len(deleted) != 0 {
+			t.Errorf("expected no deleted disks, got %v", deleted)
+		}
 	})
 
 	t.Run("deleteDataDisks=true deletes unique attached disks", func(t *testing.T) {
-		deleted := runCase(t, true)
-		assert.ElementsMatch(t, []string{
+		deleted := slices.Clone(runCase(t, true))
+		slices.Sort(deleted)
+		want := []string{
 			"/ns/mig01/resources/dataDisk/dd-1",
 			"/ns/mig01/resources/dataDisk/dd-2",
-		}, deleted)
+		}
+		if !slices.Equal(deleted, want) {
+			t.Errorf("got deleted=%v, want %v", deleted, want)
+		}
 	})
 }
 
@@ -284,12 +335,20 @@ func TestUpsizeAndDeleteDataDiskLifecycle(t *testing.T) {
 		})
 
 		_, err := UpsizeDataDisk(ctx, "mig01", "dd-aws", cloudmodel.DataDiskUpsizeReq{DiskSize: 200})
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "strictly greater")
+		if err == nil {
+			t.Fatalf("expected error for equal disk size")
+		}
+		if !strings.Contains(err.Error(), "strictly greater") {
+			t.Errorf("got error %q, want substring %q", err.Error(), "strictly greater")
+		}
 
 		_, err = UpsizeDataDisk(ctx, "mig01", "dd-kt", cloudmodel.DataDiskUpsizeReq{DiskSize: 200})
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "does not support data disk resize/upsize")
+		if err == nil {
+			t.Fatalf("expected error for unsupported CSP")
+		}
+		if !strings.Contains(err.Error(), "does not support data disk resize/upsize") {
+			t.Errorf("got error %q, want substring %q", err.Error(), "does not support data disk resize/upsize")
+		}
 	})
 
 	t.Run("DeleteDataDisk blocks attached unless force=true", func(t *testing.T) {
@@ -306,8 +365,12 @@ func TestUpsizeAndDeleteDataDiskLifecycle(t *testing.T) {
 					AssociatedObjectList: []string{"/ns/mig01/infra/infra01/node/node-1"},
 				})
 			case r.Method == http.MethodPut && r.URL.Path == "/ns/mig01/infra/infra01/node/node-1/dataDisk":
-				assert.Equal(t, "detach", r.URL.Query().Get("option"))
-				assert.Equal(t, "true", r.URL.Query().Get("force"))
+				if gotOpt := r.URL.Query().Get("option"); gotOpt != "detach" {
+					t.Errorf("got option %q, want %q", gotOpt, "detach")
+				}
+				if gotForce := r.URL.Query().Get("force"); gotForce != "true" {
+					t.Errorf("got force %q, want %q", gotForce, "true")
+				}
 				detached = true
 				_ = json.NewEncoder(w).Encode(tbmodel.NodeInfo{Id: "node-1"})
 			case r.Method == http.MethodDelete && r.URL.Path == "/ns/mig01/resources/dataDisk/dd-att":
@@ -317,16 +380,32 @@ func TestUpsizeAndDeleteDataDiskLifecycle(t *testing.T) {
 		})
 
 		_, err := DeleteDataDisk(ctx, "mig01", "dd-att", false)
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "force=true")
-		assert.False(t, detached)
-		assert.False(t, deleted)
+		if err == nil {
+			t.Fatalf("expected error deleting attached disk without force")
+		}
+		if !strings.Contains(err.Error(), "force=true") {
+			t.Errorf("got error %q, want substring %q", err.Error(), "force=true")
+		}
+		if detached {
+			t.Errorf("expected detached to be false")
+		}
+		if deleted {
+			t.Errorf("expected deleted to be false")
+		}
 
 		msg, err := DeleteDataDisk(ctx, "mig01", "dd-att", true)
-		require.NoError(t, err)
-		assert.Equal(t, "deleted", msg.Message)
-		assert.True(t, detached)
-		assert.True(t, deleted)
+		if err != nil {
+			t.Fatalf("DeleteDataDisk force=true failed: %v", err)
+		}
+		if msg.Message != "deleted" {
+			t.Errorf("got Message %q, want %q", msg.Message, "deleted")
+		}
+		if !detached {
+			t.Errorf("expected detached to be true")
+		}
+		if !deleted {
+			t.Errorf("expected deleted to be true")
+		}
 	})
 }
 
@@ -392,12 +471,24 @@ func TestListAvailableNodeDataDisks(t *testing.T) {
 	})
 
 	avail, err := ListAvailableNodeDataDisks(ctx, "mig01", "infra01", "node-1")
-	require.NoError(t, err)
-	require.Len(t, avail, 2)
-	assert.Equal(t, "dd-match-zone", avail[0].Id)
-	assert.Equal(t, "dd-empty-zone", avail[1].Id)
+	if err != nil {
+		t.Fatalf("ListAvailableNodeDataDisks failed: %v", err)
+	}
+	if len(avail) != 2 {
+		t.Fatalf("got %d available disks, want 2", len(avail))
+	}
+	if avail[0].Id != "dd-match-zone" {
+		t.Errorf("got avail[0].Id %q, want %q", avail[0].Id, "dd-match-zone")
+	}
+	if avail[1].Id != "dd-empty-zone" {
+		t.Errorf("got avail[1].Id %q, want %q", avail[1].Id, "dd-empty-zone")
+	}
 
 	_, err = ListAvailableNodeDataDisks(ctx, "mig01", "infra01", "node-missing")
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "not found")
+	if err == nil {
+		t.Fatalf("expected error for missing node")
+	}
+	if !strings.Contains(err.Error(), "not found") {
+		t.Errorf("got error %q, want substring %q", err.Error(), "not found")
+	}
 }

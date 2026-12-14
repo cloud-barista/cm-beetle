@@ -602,6 +602,19 @@ func DeleteInfra(ctx context.Context, nsId, infraId, option string, deleteDataDi
 		return common.SimpleMsg{}, err
 	}
 
+	// Refine removes only Failed VMs via Tumblebug while preserving healthy VMs and shared resources.
+	if strings.EqualFold(strings.TrimSpace(option), "refine") {
+		idList, err := tbclient.NewSession().SetContext(ctx).DeleteInfra(nsId, infraId, option)
+		if err != nil {
+			log.Error().Err(err).Msgf("failed to refine the infrastructure (nsId: %s, infraId: %s)", nsId, infraId)
+			return common.SimpleMsg{}, err
+		}
+		log.Info().Msgf("Infrastructure refined successfully (nsId: %s, infraId: %s, refinedNodes: %v)", nsId, infraId, idList.IdList)
+		return common.SimpleMsg{
+			Message: fmt.Sprintf("Infrastructure refined successfully (nsId: %s, infraId: %s, refinedNodes: %v)", nsId, infraId, idList.IdList),
+		}, nil
+	}
+
 	// 2. Delete Infra (collect attached dataDisks first so policy applies after VM deletion)
 	collectedDataDiskIds := collectInfraDataDiskIds(infraInfo)
 	if err := detachRequiredDataDisksBeforeDeleteInfra(ctx, nsId, infraId, infraInfo); err != nil {
@@ -889,7 +902,20 @@ func createSecurityGroup(ctx context.Context, nsId, provider string, tbSgReq tbm
 	}
 	if len(outbound) > 0 {
 		if _, err := tbclient.NewSession().SetContext(ctx).AddFirewallRules(nsId, info.Id, outbound); err != nil {
-			return info, fmt.Errorf("created SecurityGroup %s but failed to add outbound rules: %w", info.Id, err)
+			// Delete the half-created SG immediately so idempotent retries do not reuse an incomplete resource.
+			cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+			defer cancel()
+			cleanedUp := true
+			if _, delErr := tbclient.NewSession().SetContext(cleanupCtx).DeleteSecurityGroup(nsId, info.Id); delErr != nil {
+				cleanedUp = false
+				log.Warn().Err(delErr).Msgf("failed to clean up incomplete SecurityGroup %s (nsId: %s)", info.Id, nsId)
+			} else {
+				log.Info().Msgf("cleaned up incomplete SecurityGroup %s after outbound rule failure (nsId: %s)", info.Id, nsId)
+			}
+			return tbmodel.SecurityGroupInfo{}, fmt.Errorf(
+				"created SecurityGroup %s with inbound rules but failed to add outbound rules (incomplete SG cleaned up: %t): %w",
+				info.Id, cleanedUp, err,
+			)
 		}
 	}
 	return info, nil

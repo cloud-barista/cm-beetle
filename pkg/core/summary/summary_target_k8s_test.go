@@ -14,12 +14,12 @@ limitations under the License.
 package summary
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
-	"github.com/stretchr/testify/assert"
 )
 
 // TestGenerateMarkdownK8sInfraSummary verifies markdown rendering for K8s infrastructure summary.
@@ -105,14 +105,20 @@ func TestGenerateMarkdownK8sInfraSummary(t *testing.T) {
 
 	md := GenerateMarkdownK8sInfraSummary(summary)
 
-	assert.Contains(t, md, "# Target Cloud Kubernetes Infrastructure Summary")
-	assert.Contains(t, md, "test-cluster")
-	assert.Contains(t, md, "aws-ap-northeast-2")
-	assert.Contains(t, md, "1.34")
-	assert.Contains(t, md, "workers1")
-	assert.Contains(t, md, "c5a.xlarge")
-	assert.Contains(t, md, "i-0123456789abcdef0")
-	assert.Contains(t, md, "$221.76")
+	for _, expected := range []string{
+		"# Target Cloud Kubernetes Infrastructure Summary",
+		"test-cluster",
+		"aws-ap-northeast-2",
+		"1.34",
+		"workers1",
+		"c5a.xlarge",
+		"i-0123456789abcdef0",
+		"$221.76",
+	} {
+		if !strings.Contains(md, expected) {
+			t.Errorf("markdown should contain %q", expected)
+		}
+	}
 }
 
 // TestBuildTargetK8sInfraOverview tests overview aggregation logic.
@@ -152,13 +158,27 @@ func TestBuildTargetK8sInfraOverview(t *testing.T) {
 
 	overview := buildTargetK8sInfraOverview(clusterInfo, nodeGroups)
 
-	assert.Equal(t, "k8s-prod", overview.ClusterName)
-	assert.Equal(t, "GCP", overview.TargetCloud)
-	assert.Equal(t, "asia-northeast3", overview.TargetRegion)
-	assert.Equal(t, "1.34", overview.K8sVersion)
-	assert.Equal(t, 1, overview.TotalNodeGroupCount)
-	assert.Equal(t, 3, overview.TotalWorkerNodeCount)
-	assert.Equal(t, 3, overview.ActiveNodeCount)
+	if overview.ClusterName != "k8s-prod" {
+		t.Errorf("got ClusterName %q, want %q", overview.ClusterName, "k8s-prod")
+	}
+	if overview.TargetCloud != "GCP" {
+		t.Errorf("got TargetCloud %q, want %q", overview.TargetCloud, "GCP")
+	}
+	if overview.TargetRegion != "asia-northeast3" {
+		t.Errorf("got TargetRegion %q, want %q", overview.TargetRegion, "asia-northeast3")
+	}
+	if overview.K8sVersion != "1.34" {
+		t.Errorf("got K8sVersion %q, want %q", overview.K8sVersion, "1.34")
+	}
+	if overview.TotalNodeGroupCount != 1 {
+		t.Errorf("got TotalNodeGroupCount %d, want 1", overview.TotalNodeGroupCount)
+	}
+	if overview.TotalWorkerNodeCount != 3 {
+		t.Errorf("got TotalWorkerNodeCount %d, want 3", overview.TotalWorkerNodeCount)
+	}
+	if overview.ActiveNodeCount != 3 {
+		t.Errorf("got ActiveNodeCount %d, want 3", overview.ActiveNodeCount)
+	}
 }
 
 // TestBuildK8sCostEstimation tests cost aggregation logic for node groups.
@@ -179,11 +199,20 @@ func TestBuildK8sCostEstimation(t *testing.T) {
 
 	cost := buildK8sCostEstimation(clusterInfo, 0.30, nodeGroups)
 
-	assert.Equal(t, "USD", cost.Currency)
-	assert.Equal(t, float32(0.30), cost.TotalCostPerHour)
-	assert.Equal(t, float32(216.0), cost.TotalCostPerMonth)
-	assert.Len(t, cost.ByVm, 1)
-	assert.True(t, strings.Contains(cost.ByVm[0].VmName, "nodegroup:workers"))
+	if cost.Currency != "USD" {
+		t.Errorf("got Currency %q, want %q", cost.Currency, "USD")
+	}
+	if cost.TotalCostPerHour != float32(0.30) {
+		t.Errorf("got TotalCostPerHour %v, want %v", cost.TotalCostPerHour, float32(0.30))
+	}
+	if cost.TotalCostPerMonth != float32(216.0) {
+		t.Errorf("got TotalCostPerMonth %v, want %v", cost.TotalCostPerMonth, float32(216.0))
+	}
+	if len(cost.ByVm) != 1 {
+		t.Errorf("got %d ByVm entries, want 1", len(cost.ByVm))
+	} else if !strings.Contains(cost.ByVm[0].VmName, "nodegroup:workers") {
+		t.Errorf("got VmName %q, want substring %q", cost.ByVm[0].VmName, "nodegroup:workers")
+	}
 }
 
 // TestExtractUniqueK8sSshKeyIds verifies unique and sorted SSH Key extraction.
@@ -195,6 +224,7 @@ func TestExtractUniqueK8sSshKeyIds(t *testing.T) {
 		{Name: "ng4", SshKeyId: ""},
 	}
 	keys := extractUniqueK8sSshKeyIds(nodeGroups)
-	assert.Equal(t, []string{"key-a", "key-b"}, keys)
+	if !reflect.DeepEqual(keys, []string{"key-a", "key-b"}) {
+		t.Errorf("got %v, want %v", keys, []string{"key-a", "key-b"})
+	}
 }
-

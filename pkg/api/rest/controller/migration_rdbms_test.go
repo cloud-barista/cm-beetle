@@ -6,12 +6,11 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
 	"github.com/labstack/echo/v4"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestTumblebugErrorStatusCode(t *testing.T) {
@@ -54,7 +53,9 @@ func TestTumblebugErrorStatusCode(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.Equal(t, tc.want, tumblebugErrorStatusCode(tc.err))
+			if got := tumblebugErrorStatusCode(tc.err); got != tc.want {
+				t.Errorf("tumblebugErrorStatusCode() = %d, want %d", got, tc.want)
+			}
 		})
 	}
 }
@@ -74,8 +75,12 @@ func TestMigrationRDBMSControllers_PreserveTumblebug4xxStatus(t *testing.T) {
 		c.SetParamNames("nsId", "rdbmsId")
 		c.SetParamValues("mig01", "missing-db")
 
-		require.NoError(t, GetRDBMS(c))
-		assert.Equal(t, http.StatusNotFound, rec.Code)
+		if err := GetRDBMS(c); err != nil {
+			t.Fatalf("GetRDBMS() error = %v", err)
+		}
+		if rec.Code != http.StatusNotFound {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusNotFound)
+		}
 	})
 
 	t.Run("CreateRDBMSDatabase propagates 422 from Tumblebug", func(t *testing.T) {
@@ -94,9 +99,15 @@ func TestMigrationRDBMSControllers_PreserveTumblebug4xxStatus(t *testing.T) {
 		c.SetParamNames("nsId", "rdbmsId")
 		c.SetParamValues("mig01", "db-01")
 
-		require.NoError(t, CreateRDBMSDatabase(c))
-		assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
-		assert.Contains(t, rec.Body.String(), "private RDBMS requires direct SQL")
+		if err := CreateRDBMSDatabase(c); err != nil {
+			t.Fatalf("CreateRDBMSDatabase() error = %v", err)
+		}
+		if rec.Code != http.StatusUnprocessableEntity {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusUnprocessableEntity)
+		}
+		if !strings.Contains(rec.Body.String(), "private RDBMS requires direct SQL") {
+			t.Errorf("rec.Body = %q, want substring %q", rec.Body.String(), "private RDBMS requires direct SQL")
+		}
 	})
 
 	t.Run("ListRDBMSDatabases propagates 422 from Tumblebug", func(t *testing.T) {
@@ -113,8 +124,12 @@ func TestMigrationRDBMSControllers_PreserveTumblebug4xxStatus(t *testing.T) {
 		c.SetParamNames("nsId", "rdbmsId")
 		c.SetParamValues("mig01", "db-01")
 
-		require.NoError(t, ListRDBMSDatabases(c))
-		assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
+		if err := ListRDBMSDatabases(c); err != nil {
+			t.Fatalf("ListRDBMSDatabases() error = %v", err)
+		}
+		if rec.Code != http.StatusUnprocessableEntity {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusUnprocessableEntity)
+		}
 	})
 
 	t.Run("DeleteRDBMSDatabase propagates 422 from Tumblebug", func(t *testing.T) {
@@ -131,8 +146,12 @@ func TestMigrationRDBMSControllers_PreserveTumblebug4xxStatus(t *testing.T) {
 		c.SetParamNames("nsId", "rdbmsId", "dbName")
 		c.SetParamValues("mig01", "db-01", "appdb")
 
-		require.NoError(t, DeleteRDBMSDatabase(c))
-		assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
+		if err := DeleteRDBMSDatabase(c); err != nil {
+			t.Fatalf("DeleteRDBMSDatabase() error = %v", err)
+		}
+		if rec.Code != http.StatusUnprocessableEntity {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusUnprocessableEntity)
+		}
 	})
 
 	t.Run("GetRDBMSSecureTransport propagates 422 from Tumblebug", func(t *testing.T) {
@@ -149,9 +168,15 @@ func TestMigrationRDBMSControllers_PreserveTumblebug4xxStatus(t *testing.T) {
 		c.SetParamNames("nsId", "rdbmsId")
 		c.SetParamValues("mig01", "db-01")
 
-		require.NoError(t, GetRDBMSSecureTransport(c))
-		assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
-		assert.Contains(t, rec.Body.String(), "secure-transport probe requires direct TLS/SQL access")
+		if err := GetRDBMSSecureTransport(c); err != nil {
+			t.Fatalf("GetRDBMSSecureTransport() error = %v", err)
+		}
+		if rec.Code != http.StatusUnprocessableEntity {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusUnprocessableEntity)
+		}
+		if !strings.Contains(rec.Body.String(), "secure-transport probe requires direct TLS/SQL access") {
+			t.Errorf("rec.Body = %q, want substring %q", rec.Body.String(), "secure-transport probe requires direct TLS/SQL access")
+		}
 	})
 
 	t.Run("CreateRDBMSDatabase propagates 400 from Tumblebug", func(t *testing.T) {
@@ -170,7 +195,11 @@ func TestMigrationRDBMSControllers_PreserveTumblebug4xxStatus(t *testing.T) {
 		c.SetParamNames("nsId", "rdbmsId")
 		c.SetParamValues("mig01", "db-01")
 
-		require.NoError(t, CreateRDBMSDatabase(c))
-		assert.Equal(t, http.StatusBadRequest, rec.Code)
+		if err := CreateRDBMSDatabase(c); err != nil {
+			t.Fatalf("CreateRDBMSDatabase() error = %v", err)
+		}
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusBadRequest)
+		}
 	})
 }

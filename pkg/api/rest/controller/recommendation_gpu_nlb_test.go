@@ -15,8 +15,6 @@ import (
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
 	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/labstack/echo/v4"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func setupControllerMockTumblebug(t *testing.T) {
@@ -217,26 +215,38 @@ func TestRecommendInfraCandidates_InvalidSizingPolicy_Returns400(t *testing.T) {
 		DesiredCspAndRegionPair: cloudmodel.CloudProperty{Csp: "aws", Region: "ap-northeast-2"},
 		OnpremiseInfraModel:     sampleCrossVendorOnpremInfra(),
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("json.Marshal() error = %v", err)
+	}
 
 	req := httptest.NewRequest(http.MethodPost, "/beetle/recommendation/infra?sizingPolicy=invalidMode", bytes.NewReader(body))
 	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 	rec := httptest.NewRecorder()
-	require.NoError(t, RecommendInfraCandidates(e.NewContext(req, rec)))
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	if err := RecommendInfraCandidates(e.NewContext(req, rec)); err != nil {
+		t.Fatalf("RecommendInfraCandidates() error = %v", err)
+	}
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusBadRequest)
+	}
 
 	nlbBody, err := json.Marshal(RecommendInfraWithNlbRequest{
-		DesiredCsp:  "aws",
+		DesiredCsp:    "aws",
 		DesiredRegion: "ap-northeast-2",
-		SourceInfra: sampleCrossVendorOnpremInfra(),
+		SourceInfra:   sampleCrossVendorOnpremInfra(),
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("json.Marshal() error = %v", err)
+	}
 
 	req2 := httptest.NewRequest(http.MethodPost, "/beetle/recommendation/infraWithNlb?sizingPolicy=bad", bytes.NewReader(nlbBody))
 	req2.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 	rec2 := httptest.NewRecorder()
-	require.NoError(t, RecommendInfraWithNlbCandidates(e.NewContext(req2, rec2)))
-	assert.Equal(t, http.StatusBadRequest, rec2.Code)
+	if err := RecommendInfraWithNlbCandidates(e.NewContext(req2, rec2)); err != nil {
+		t.Fatalf("RecommendInfraWithNlbCandidates() error = %v", err)
+	}
+	if rec2.Code != http.StatusBadRequest {
+		t.Errorf("rec2.Code = %d, want %d", rec2.Code, http.StatusBadRequest)
+	}
 
 	multiBody, err := json.Marshal(RecommendMultiInfraWithNlbRequest{
 		DesiredCspAndRegionPairs: []cloudmodel.CloudProperty{
@@ -245,13 +255,19 @@ func TestRecommendInfraCandidates_InvalidSizingPolicy_Returns400(t *testing.T) {
 		},
 		SourceInfra: sampleCrossVendorOnpremInfra(),
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("json.Marshal() error = %v", err)
+	}
 
 	req3 := httptest.NewRequest(http.MethodPost, "/beetle/recommendation/multiInfraWithNlb?sizingPolicy=bad", bytes.NewReader(multiBody))
 	req3.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 	rec3 := httptest.NewRecorder()
-	require.NoError(t, RecommendMultiInfraWithNlbCandidates(e.NewContext(req3, rec3)))
-	assert.Equal(t, http.StatusBadRequest, rec3.Code)
+	if err := RecommendMultiInfraWithNlbCandidates(e.NewContext(req3, rec3)); err != nil {
+		t.Fatalf("RecommendMultiInfraWithNlbCandidates() error = %v", err)
+	}
+	if rec3.Code != http.StatusBadRequest {
+		t.Errorf("rec3.Code = %d, want %d", rec3.Code, http.StatusBadRequest)
+	}
 }
 
 func TestRecommendInfraCandidates_UnifiedDispatch_CrossVendor422AndAuto200(t *testing.T) {
@@ -262,26 +278,46 @@ func TestRecommendInfraCandidates_UnifiedDispatch_CrossVendor422AndAuto200(t *te
 		DesiredCspAndRegionPair: cloudmodel.CloudProperty{Csp: "aws", Region: "ap-northeast-2"},
 		OnpremiseInfraModel:     sampleCrossVendorOnpremInfra(),
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("json.Marshal() error = %v", err)
+	}
 
 	// Default rightSizeUp on cross-vendor GPU+NLB returns HTTP 422
 	req422 := httptest.NewRequest(http.MethodPost, "/beetle/recommendation/infra", bytes.NewReader(body))
 	req422.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 	rec422 := httptest.NewRecorder()
-	require.NoError(t, RecommendInfraCandidates(e.NewContext(req422, rec422)))
-	assert.Equal(t, http.StatusUnprocessableEntity, rec422.Code)
+	if err := RecommendInfraCandidates(e.NewContext(req422, rec422)); err != nil {
+		t.Fatalf("RecommendInfraCandidates() error = %v", err)
+	}
+	if rec422.Code != http.StatusUnprocessableEntity {
+		t.Errorf("rec422.Code = %d, want %d", rec422.Code, http.StatusUnprocessableEntity)
+	}
 
 	// Unified endpoint with sizingPolicy=auto automatically resolves into 2 vendor-divided NodeGroups and 2 NLBs
 	reqAuto := httptest.NewRequest(http.MethodPost, "/beetle/recommendation/infra?sizingPolicy=auto", bytes.NewReader(body))
 	reqAuto.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 	recAuto := httptest.NewRecorder()
-	require.NoError(t, RecommendInfraCandidates(e.NewContext(reqAuto, recAuto)))
-	require.Equal(t, http.StatusOK, recAuto.Code)
+	if err := RecommendInfraCandidates(e.NewContext(reqAuto, recAuto)); err != nil {
+		t.Fatalf("RecommendInfraCandidates() error = %v", err)
+	}
+	if recAuto.Code != http.StatusOK {
+		t.Fatalf("recAuto.Code = %d, want %d", recAuto.Code, http.StatusOK)
+	}
 
 	var resp model.ApiResponse[[]cloudmodel.RecommendedInfra]
-	require.NoError(t, json.Unmarshal(recAuto.Body.Bytes(), &resp))
-	assert.True(t, resp.Success)
-	require.NotEmpty(t, resp.Data)
-	assert.Len(t, resp.Data[0].TargetInfra.NodeGroups, 2)
-	assert.Len(t, resp.Data[0].TargetNlbList, 2)
+	if err := json.Unmarshal(recAuto.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("json.Unmarshal() error = %v", err)
+	}
+	if !resp.Success {
+		t.Errorf("resp.Success = false, want true")
+	}
+	if len(resp.Data) == 0 {
+		t.Fatalf("len(resp.Data) = 0, want non-empty")
+	}
+	if len(resp.Data[0].TargetInfra.NodeGroups) != 2 {
+		t.Errorf("len(NodeGroups) = %d, want 2", len(resp.Data[0].TargetInfra.NodeGroups))
+	}
+	if len(resp.Data[0].TargetNlbList) != 2 {
+		t.Errorf("len(TargetNlbList) = %d, want 2", len(resp.Data[0].TargetNlbList))
+	}
 }

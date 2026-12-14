@@ -23,11 +23,9 @@ import (
 
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
-	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/cloud-barista/cm-beetle/pkg/core/summary"
+	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/labstack/echo/v4"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func setTestTumblebugServer(t *testing.T, handler http.HandlerFunc) {
@@ -54,9 +52,68 @@ func TestDeleteInfra_QueryParamValidation(t *testing.T) {
 	c.SetParamNames("nsId", "infraId")
 	c.SetParamValues("mig01", "infra01")
 
-	require.NoError(t, DeleteInfra(c))
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
-	assert.Contains(t, rec.Body.String(), "deleteDataDisks")
+	if err := DeleteInfra(c); err != nil {
+		t.Fatalf("DeleteInfra() error = %v", err)
+	}
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusBadRequest)
+	}
+	if !strings.Contains(rec.Body.String(), "deleteDataDisks") {
+		t.Errorf("rec.Body = %q, want substring %q", rec.Body.String(), "deleteDataDisks")
+	}
+}
+
+func TestDeleteInfra_OptionRefineAcceptedAndInvalidRejected(t *testing.T) {
+	e := echo.New()
+
+	// Invalid option returns 400.
+	reqBad := httptest.NewRequest(http.MethodDelete, "/beetle/migration/ns/mig01/infra/infra01?option=invalid", nil)
+	recBad := httptest.NewRecorder()
+	cBad := e.NewContext(reqBad, recBad)
+	cBad.SetParamNames("nsId", "infraId")
+	cBad.SetParamValues("mig01", "infra01")
+
+	if err := DeleteInfra(cBad); err != nil {
+		t.Fatalf("DeleteInfra() error = %v", err)
+	}
+	if recBad.Code != http.StatusBadRequest {
+		t.Errorf("recBad.Code = %d, want %d", recBad.Code, http.StatusBadRequest)
+	}
+	if !strings.Contains(recBad.Body.String(), "option: invalid") {
+		t.Errorf("recBad.Body = %q, want substring %q", recBad.Body.String(), "option: invalid")
+	}
+
+	// option=refine is accepted and forwarded to Tumblebug.
+	setTestTumblebugServer(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/ns/mig01/infra/infra01":
+			_ = json.NewEncoder(w).Encode(tbmodel.InfraInfo{Id: "infra01"})
+		case r.Method == http.MethodDelete && r.URL.Path == "/ns/mig01/infra/infra01":
+			if got := r.URL.Query().Get("option"); got != "refine" {
+				t.Errorf("query option = %q, want %q", got, "refine")
+			}
+			_ = json.NewEncoder(w).Encode(tbmodel.IdList{IdList: []string{"ng-1-2"}})
+		default:
+			t.Fatalf("unexpected Tumblebug request: %s %s", r.Method, r.URL.RequestURI())
+		}
+	})
+
+	reqRefine := httptest.NewRequest(http.MethodDelete, "/beetle/migration/ns/mig01/infra/infra01?option=refine", nil)
+	recRefine := httptest.NewRecorder()
+	cRefine := e.NewContext(reqRefine, recRefine)
+	cRefine.SetParamNames("nsId", "infraId")
+	cRefine.SetParamValues("mig01", "infra01")
+
+	if err := DeleteInfra(cRefine); err != nil {
+		t.Fatalf("DeleteInfra() error = %v", err)
+	}
+	if recRefine.Code != http.StatusOK {
+		t.Errorf("recRefine.Code = %d, want %d", recRefine.Code, http.StatusOK)
+	}
+	if !strings.Contains(recRefine.Body.String(), "refined successfully") {
+		t.Errorf("recRefine.Body = %q, want substring %q", recRefine.Body.String(), "refined successfully")
+	}
 }
 
 func TestDataDiskControllers(t *testing.T) {
@@ -78,8 +135,12 @@ func TestDataDiskControllers(t *testing.T) {
 		cBad := e.NewContext(reqBad, recBad)
 		cBad.SetParamNames("nsId", "dataDiskId")
 		cBad.SetParamValues("mig01", "dd-01")
-		require.NoError(t, DeleteDataDisk(cBad))
-		assert.Equal(t, http.StatusBadRequest, recBad.Code)
+		if err := DeleteDataDisk(cBad); err != nil {
+			t.Fatalf("DeleteDataDisk() error = %v", err)
+		}
+		if recBad.Code != http.StatusBadRequest {
+			t.Errorf("recBad.Code = %d, want %d", recBad.Code, http.StatusBadRequest)
+		}
 
 		// Attached disk with force=false -> 409 Conflict
 		reqConf := httptest.NewRequest(http.MethodDelete, "/beetle/migration/ns/mig01/resources/dataDisk/dd-01", nil)
@@ -87,14 +148,22 @@ func TestDataDiskControllers(t *testing.T) {
 		cConf := e.NewContext(reqConf, recConf)
 		cConf.SetParamNames("nsId", "dataDiskId")
 		cConf.SetParamValues("mig01", "dd-01")
-		require.NoError(t, DeleteDataDisk(cConf))
-		assert.Equal(t, http.StatusConflict, recConf.Code)
+		if err := DeleteDataDisk(cConf); err != nil {
+			t.Fatalf("DeleteDataDisk() error = %v", err)
+		}
+		if recConf.Code != http.StatusConflict {
+			t.Errorf("recConf.Code = %d, want %d", recConf.Code, http.StatusConflict)
+		}
 	})
 
 	t.Run("AttachDetachNodeDataDisk validates option and forwards request", func(t *testing.T) {
 		setTestTumblebugServer(t, func(w http.ResponseWriter, r *http.Request) {
-			assert.Equal(t, http.MethodPut, r.Method)
-			assert.Equal(t, "attach", r.URL.Query().Get("option"))
+			if r.Method != http.MethodPut {
+				t.Errorf("r.Method = %q, want %q", r.Method, http.MethodPut)
+			}
+			if got := r.URL.Query().Get("option"); got != "attach" {
+				t.Errorf("query option = %q, want %q", got, "attach")
+			}
 			w.Header().Set("Content-Type", "application/json")
 			_ = json.NewEncoder(w).Encode(tbmodel.NodeInfo{Id: "node-1", DataDiskIds: []string{"dd-01"}})
 		})
@@ -105,8 +174,12 @@ func TestDataDiskControllers(t *testing.T) {
 		cBad := e.NewContext(reqBad, recBad)
 		cBad.SetParamNames("nsId", "infraId", "nodeId")
 		cBad.SetParamValues("mig01", "infra01", "node-1")
-		require.NoError(t, AttachDetachNodeDataDisk(cBad))
-		assert.Equal(t, http.StatusBadRequest, recBad.Code)
+		if err := AttachDetachNodeDataDisk(cBad); err != nil {
+			t.Fatalf("AttachDetachNodeDataDisk() error = %v", err)
+		}
+		if recBad.Code != http.StatusBadRequest {
+			t.Errorf("recBad.Code = %d, want %d", recBad.Code, http.StatusBadRequest)
+		}
 
 		reqOk := httptest.NewRequest(http.MethodPut, "/beetle/migration/ns/mig01/infra/infra01/node/node-1/dataDisk?option=attach", strings.NewReader(`{"dataDiskId":"dd-01"}`))
 		reqOk.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
@@ -114,9 +187,15 @@ func TestDataDiskControllers(t *testing.T) {
 		cOk := e.NewContext(reqOk, recOk)
 		cOk.SetParamNames("nsId", "infraId", "nodeId")
 		cOk.SetParamValues("mig01", "infra01", "node-1")
-		require.NoError(t, AttachDetachNodeDataDisk(cOk))
-		assert.Equal(t, http.StatusOK, recOk.Code)
-		assert.Contains(t, recOk.Body.String(), "dd-01")
+		if err := AttachDetachNodeDataDisk(cOk); err != nil {
+			t.Fatalf("AttachDetachNodeDataDisk() error = %v", err)
+		}
+		if recOk.Code != http.StatusOK {
+			t.Errorf("recOk.Code = %d, want %d", recOk.Code, http.StatusOK)
+		}
+		if !strings.Contains(recOk.Body.String(), "dd-01") {
+			t.Errorf("recOk.Body = %q, want substring %q", recOk.Body.String(), "dd-01")
+		}
 	})
 
 	t.Run("GetSpecDiskOptions unescapes specId and returns cached response", func(t *testing.T) {
@@ -124,7 +203,9 @@ func TestDataDiskControllers(t *testing.T) {
 		t.Cleanup(disk.ClearDefaultCatalogCache)
 
 		setTestTumblebugServer(t, func(w http.ResponseWriter, r *http.Request) {
-			assert.Equal(t, "/ns/system/resources/spec/aws+t3.medium/diskOptions", r.URL.Path)
+			if r.URL.Path != "/ns/system/resources/spec/aws+t3.medium/diskOptions" {
+				t.Errorf("r.URL.Path = %q, want %q", r.URL.Path, "/ns/system/resources/spec/aws+t3.medium/diskOptions")
+			}
 			w.Header().Set("Content-Type", "application/json")
 			_ = json.NewEncoder(w).Encode(tbmodel.SpecDiskOptionsResponse{
 				SpecId:       "aws+t3.medium",
@@ -141,9 +222,15 @@ func TestDataDiskControllers(t *testing.T) {
 		c := e.NewContext(req, rec)
 		c.SetParamNames("specId")
 		c.SetParamValues("aws%2Bt3.medium")
-		require.NoError(t, GetSpecDiskOptions(c))
-		assert.Equal(t, http.StatusOK, rec.Code)
-		assert.Contains(t, rec.Body.String(), `"defaultRootDiskType":"gp3"`)
+		if err := GetSpecDiskOptions(c); err != nil {
+			t.Fatalf("GetSpecDiskOptions() error = %v", err)
+		}
+		if rec.Code != http.StatusOK {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusOK)
+		}
+		if !strings.Contains(rec.Body.String(), `"defaultRootDiskType":"gp3"`) {
+			t.Errorf("rec.Body = %q, want substring %q", rec.Body.String(), `"defaultRootDiskType":"gp3"`)
+		}
 	})
 
 	t.Run("AnalyzeSourceDependencies accepts wrapped onpremiseInfraModel payload", func(t *testing.T) {
@@ -168,17 +255,29 @@ func TestDataDiskControllers(t *testing.T) {
 		req := httptest.NewRequest(http.MethodPost, "/beetle/summary/source/dependencies", strings.NewReader(body))
 		req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 		rec := httptest.NewRecorder()
-		require.NoError(t, AnalyzeSourceDependencies(e.NewContext(req, rec)))
-		assert.Equal(t, http.StatusOK, rec.Code)
+		if err := AnalyzeSourceDependencies(e.NewContext(req, rec)); err != nil {
+			t.Fatalf("AnalyzeSourceDependencies() error = %v", err)
+		}
+		if rec.Code != http.StatusOK {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusOK)
+		}
 
 		var wrapped struct {
 			Success bool                             `json:"success"`
 			Data    summary.DependencyAnalysisResult `json:"data"`
 		}
-		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &wrapped))
-		assert.True(t, wrapped.Success)
-		require.Len(t, wrapped.Data.InternalEdges, 1)
-		assert.Equal(t, "postgres", wrapped.Data.InternalEdges[0].TargetProcessName)
+		if err := json.Unmarshal(rec.Body.Bytes(), &wrapped); err != nil {
+			t.Fatalf("json.Unmarshal() error = %v", err)
+		}
+		if !wrapped.Success {
+			t.Errorf("wrapped.Success = false, want true")
+		}
+		if len(wrapped.Data.InternalEdges) != 1 {
+			t.Fatalf("len(InternalEdges) = %d, want 1", len(wrapped.Data.InternalEdges))
+		}
+		if wrapped.Data.InternalEdges[0].TargetProcessName != "postgres" {
+			t.Errorf("TargetProcessName = %q, want %q", wrapped.Data.InternalEdges[0].TargetProcessName, "postgres")
+		}
 	})
 
 	t.Run("GetDataDisk and DeleteDataDisk map Tumblebug 'Failed to find' 400 to 404", func(t *testing.T) {
@@ -193,15 +292,23 @@ func TestDataDiskControllers(t *testing.T) {
 		cGet := e.NewContext(reqGet, recGet)
 		cGet.SetParamNames("nsId", "dataDiskId")
 		cGet.SetParamValues("mig01", "dd-missing")
-		require.NoError(t, GetDataDisk(cGet))
-		assert.Equal(t, http.StatusNotFound, recGet.Code)
+		if err := GetDataDisk(cGet); err != nil {
+			t.Fatalf("GetDataDisk() error = %v", err)
+		}
+		if recGet.Code != http.StatusNotFound {
+			t.Errorf("recGet.Code = %d, want %d", recGet.Code, http.StatusNotFound)
+		}
 
 		reqDel := httptest.NewRequest(http.MethodDelete, "/beetle/migration/ns/mig01/resources/dataDisk/dd-missing?force=true", nil)
 		recDel := httptest.NewRecorder()
 		cDel := e.NewContext(reqDel, recDel)
 		cDel.SetParamNames("nsId", "dataDiskId")
 		cDel.SetParamValues("mig01", "dd-missing")
-		require.NoError(t, DeleteDataDisk(cDel))
-		assert.Equal(t, http.StatusNotFound, recDel.Code)
+		if err := DeleteDataDisk(cDel); err != nil {
+			t.Fatalf("DeleteDataDisk() error = %v", err)
+		}
+		if recDel.Code != http.StatusNotFound {
+			t.Errorf("recDel.Code = %d, want %d", recDel.Code, http.StatusNotFound)
+		}
 	})
 }

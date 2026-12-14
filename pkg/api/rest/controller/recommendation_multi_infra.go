@@ -133,6 +133,11 @@ func RecommendMultiInfraCandidates(c echo.Context) error {
 	pairs := reqt.DesiredCspAndRegionPairs
 	sourceInfra := reqt.SourceInfra
 
+	if err := recommendation.ValidateInfraUtilization(sourceInfra); err != nil {
+		log.Warn().Err(err).Msg("invalid utilization input")
+		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
+	}
+
 	if preferRespondAsync(c) {
 		reqID := c.Request().Header.Get(echo.HeaderXRequestID)
 		started := common.RunAsync(c.Request().Context(), reqID, func(ctx context.Context) ([]cloudmodel.RecommendedInfra, error) {
@@ -240,6 +245,11 @@ func RecommendMultiInfraWithNlbCandidates(c echo.Context) error {
 	minMatchRate := parseMinMatchRate(c)
 	pairs := reqt.DesiredCspAndRegionPairs
 	sourceInfra := reqt.SourceInfra
+
+	if err := recommendation.ValidateInfraUtilization(sourceInfra); err != nil {
+		log.Warn().Err(err).Msg("invalid utilization input")
+		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
+	}
 
 	if preferRespondAsync(c) {
 		reqID := c.Request().Header.Get(echo.HeaderXRequestID)
