@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	cfgPath := flag.String("config", "testconf/template-test-config.yaml", "path to Varifier test-config.yaml")
+	cfgPath := flag.String("config", "testconf/template-test-config.yaml", "path to VarifyX test-config.yaml")
 	tierFlag := flag.String("tier", "", "override execution tier (dry-run or live)")
 	modesFlag := flag.String("modes", "", "override scenario modes (comma-separated: fixed,vertical,horizontal,random)")
 	seedFlag := flag.Int64("seed", 0, "override deterministic scenario seed")
@@ -122,7 +122,7 @@ func main() {
 	if beetleVersion == "" {
 		beetleVersion = client.FetchBeetleVersion(ctx)
 	}
-	fmt.Printf("Starting Varifier %s (tier=%s, seed=%d, cases=%d)\n", runID, cfg.Execution.Tier, cfg.Scenarios.Seed, len(cases))
+	fmt.Printf("Starting VarifyX %s (tier=%s, seed=%d, cases=%d)\n", runID, cfg.Execution.Tier, cfg.Scenarios.Seed, len(cases))
 	results := RunSuite(ctx, cfg, client, cases)
 	finishedAt := time.Now().UTC()
 

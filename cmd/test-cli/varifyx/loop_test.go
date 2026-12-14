@@ -40,7 +40,7 @@ func TestBuildAndFinalizeVerifyIssue_AllPassAndPartialFail(t *testing.T) {
 						CSP:           "aws",
 						Region:        "ap-northeast-2",
 						Status:        "fail",
-						ReplayCommand: "go run ./cmd/test-cli/varifier -modes vertical -seed 20261210 -replay run-20261210-010000/case-001",
+						ReplayCommand: "go run ./cmd/test-cli/varifyx -modes vertical -seed 20261210 -replay run-20261210-010000/case-001",
 					},
 				},
 			}))

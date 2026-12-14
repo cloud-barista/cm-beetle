@@ -1,8 +1,8 @@
-# Varifier
+# VarifyX
 
 > **Vary** the inputs. **Verify** the resilience. **Improve** the system.
 
-**Varifier** (Vary + Verify) is a diversity-driven test CLI designed to break out of static test routines. Run `make varify` to test `cm-beetle` under intentionally varied conditions, capture hidden issues, and feed them back into system hardening.
+**VarifyX** (Vary + Verify + X) is a diversity-driven test CLI designed to break out of static test routines. Run `make varifyx` to test `cm-beetle` under intentionally varied conditions, capture hidden issues, and feed them back into system hardening.
 
 ## How It Works
 
@@ -17,25 +17,25 @@
 
 ```bash
 # Run with default configuration from the repository root
-make varify
+make varifyx
 
 # Free dry-run with Beetle PostgreSQL persistence
-make varify EXTRA_ARGS="-tier dry-run -save-db"
+make varifyx EXTRA_ARGS="-tier dry-run -save-db"
 
 # Fixed regression test only (using scenarios.baseRequestFile)
-make varify EXTRA_ARGS="-modes fixed"
+make varifyx EXTRA_ARGS="-modes fixed"
 
 # Combine fixed baseline + variable scenarios in one run
-make varify EXTRA_ARGS="-modes fixed,vertical,horizontal,random"
+make varifyx EXTRA_ARGS="-modes fixed,vertical,horizontal,random"
 
 # Deterministic 1-line replay from a 5W1H issue draft
-make varify EXTRA_ARGS="-seed 20261209 -replay run-20261209-141000/case-004"
+make varifyx EXTRA_ARGS="-seed 20261209 -replay run-20261209-141000/case-004"
 ```
 
 ## Direct CLI Usage
 
 ```bash
-cd cmd/test-cli/varifier
+cd cmd/test-cli/varifyx
 cp testconf/template-test-config.yaml testconf/test-config.yaml
 cp testconf/template-auth-config.json testconf/auth-config.json
 
@@ -44,6 +44,6 @@ go run . -config testconf/test-config.yaml -tier dry-run
 
 ## Naming Convention
 
-- `Varifier` and `Varify` are intentional project proper nouns combining `Vary` and `Verify` (not typos of `Verifier` or `Verify`).
-- Capitalize `Varifier` (and `Varify` when referring to the workflow or concept) in documentation, commit messages, and PR titles/descriptions.
-- Keep CLI commands, directories, and Make targets lowercase in code spans (e.g., `varifier`, `make varify`, `cmd/test-cli/varifier`).
+- `VarifyX` (`Vary` + `Verify` + `X`) is an intentional project proper noun aligned with the `-X` tool family (`TransX`, `AimX`, `VarifyX`) and must never be auto-corrected.
+- Write `VarifyX` in documentation, comments, UI text, commit messages, and PR titles/descriptions.
+- Keep CLI commands, directories, and Make targets lowercase in code spans (e.g., `varifyx`, `make varifyx`, `cmd/test-cli/varifyx`).

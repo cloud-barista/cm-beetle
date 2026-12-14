@@ -65,7 +65,7 @@ type ArchivedArtifactRecord struct {
 	ArchivedAt      time.Time       `json:"archivedAt"`
 }
 
-// TestRun records a single execution of the varifier CLI.
+// TestRun records a single execution of the varifyx CLI.
 type TestRun struct {
 	RunId          string          `json:"runId" validate:"required" example:"run-20261209-1410"`
 	Tier           string          `json:"tier" validate:"required" enums:"dry-run,live" example:"dry-run"`
