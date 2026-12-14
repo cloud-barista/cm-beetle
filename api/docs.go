@@ -2734,11 +2734,12 @@ const docTemplate = `{
                     {
                         "enum": [
                             "terminate",
-                            "force"
+                            "force",
+                            "refine"
                         ],
                         "type": "string",
                         "default": "terminate",
-                        "description": "Option for deletion",
+                        "description": "Option for deletion (refine removes only Failed VMs while preserving healthy VMs and shared resources)",
                         "name": "option",
                         "in": "query"
                     },
@@ -20164,6 +20165,19 @@ const docTemplate = `{
                 }
             }
         },
+        "summary.SourceDiskUtilizationSummary": {
+            "type": "object",
+            "properties": {
+                "iopsP95": {
+                    "type": "number",
+                    "example": 3100
+                },
+                "throughputMBpsP95": {
+                    "type": "number",
+                    "example": 180
+                }
+            }
+        },
         "summary.SourceFirewallRule": {
             "type": "object",
             "properties": {
@@ -20489,6 +20503,47 @@ const docTemplate = `{
                 }
             }
         },
+        "summary.SourceNodeUtilizationSummary": {
+            "type": "object",
+            "properties": {
+                "cpu": {
+                    "$ref": "#/definitions/summary.SourceUtilizationStats"
+                },
+                "disk": {
+                    "$ref": "#/definitions/summary.SourceDiskUtilizationSummary"
+                },
+                "effectiveGpuVramGb": {
+                    "type": "number",
+                    "example": 40
+                },
+                "effectiveMemoryGb": {
+                    "type": "integer",
+                    "example": 24
+                },
+                "effectiveVcpus": {
+                    "type": "integer",
+                    "example": 8
+                },
+                "gpu": {
+                    "$ref": "#/definitions/summary.SourceUtilizationStats"
+                },
+                "memory": {
+                    "$ref": "#/definitions/summary.SourceUtilizationStats"
+                },
+                "netEgressGbPerMonth": {
+                    "type": "number",
+                    "example": 450
+                },
+                "source": {
+                    "type": "string",
+                    "example": "otel"
+                },
+                "windowDays": {
+                    "type": "integer",
+                    "example": 14
+                }
+            }
+        },
         "summary.SourceOSInfo": {
             "type": "object",
             "properties": {
@@ -20605,6 +20660,9 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/summary.SourceRoutingTableRow"
                     }
+                },
+                "utilization": {
+                    "$ref": "#/definitions/summary.SourceNodeUtilizationSummary"
                 }
             }
         },
@@ -20761,6 +20819,23 @@ const docTemplate = `{
                 "usedGb": {
                     "type": "integer",
                     "example": 1200
+                }
+            }
+        },
+        "summary.SourceUtilizationStats": {
+            "type": "object",
+            "properties": {
+                "avgPercent": {
+                    "type": "number",
+                    "example": 22
+                },
+                "maxPercent": {
+                    "type": "number",
+                    "example": 84
+                },
+                "p95Percent": {
+                    "type": "number",
+                    "example": 68
                 }
             }
         },
