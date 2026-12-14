@@ -3,6 +3,7 @@ package controller
 import (
 	"bytes"
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -11,20 +12,22 @@ import (
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
 	"github.com/cloud-barista/cm-beetle/pkg/core/recommendation"
 	"github.com/labstack/echo/v4"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestRecommendK8sInfra_InvalidSourceInput_Returns400(t *testing.T) {
 	// Verify core sentinel error directly.
 	_, err := recommendation.RecommendK8sInfra(context.Background(), "aws", "ap-northeast-2", onpremmodel.OnpremInfra{})
-	require.ErrorIs(t, err, recommendation.ErrInvalidK8sSourceInput)
+	if !errors.Is(err, recommendation.ErrInvalidK8sSourceInput) {
+		t.Fatalf("err = %v, want %v", err, recommendation.ErrInvalidK8sSourceInput)
+	}
 
 	_, err = recommendation.RecommendK8sInfra(context.Background(), "aws", "ap-northeast-2", onpremmodel.OnpremInfra{
 		K8sCluster: &onpremmodel.K8sClusterProperty{Name: "k8s-1", Version: "1.29.3"},
 		Nodes:      []onpremmodel.NodeProperty{{Hostname: "cp-1", Role: "control-plane"}},
 	})
-	require.ErrorIs(t, err, recommendation.ErrInvalidK8sSourceInput)
+	if !errors.Is(err, recommendation.ErrInvalidK8sSourceInput) {
+		t.Fatalf("err = %v, want %v", err, recommendation.ErrInvalidK8sSourceInput)
+	}
 
 	// Stub Tumblebug region lookup on 127.0.0.1 so controller reaches RecommendK8sInfra.
 	tbSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -42,7 +45,11 @@ func TestRecommendK8sInfra_InvalidSourceInput_Returns400(t *testing.T) {
 		req := httptest.NewRequest(http.MethodPost, "/beetle/recommendation/k8sCluster", bytes.NewBufferString(body))
 		req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
 		rec := httptest.NewRecorder()
-		require.NoError(t, RecommendK8sInfra(e.NewContext(req, rec)))
-		assert.Equal(t, http.StatusBadRequest, rec.Code)
+		if err := RecommendK8sInfra(e.NewContext(req, rec)); err != nil {
+			t.Fatalf("RecommendK8sInfra() error = %v", err)
+		}
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusBadRequest)
+		}
 	}
 }

@@ -4,12 +4,11 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"sync/atomic"
 	"testing"
 
 	"github.com/cloud-barista/cm-beetle/cmd/test-cli/internal/diversity"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestDiscoverDryRunTargets_DeterministicSortingAndEmptyEndpoint(t *testing.T) {
@@ -37,18 +36,32 @@ func TestDiscoverDryRunTargets_DeterministicSortingAndEmptyEndpoint(t *testing.T
 	}
 
 	client, err := NewBeetleClient("http://localhost:8056", "", 10)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("NewBeetleClient failed: %v", err)
+	}
 
 	// Empty tumblebugEndpoint returns baseTargets without hitting the network.
 	unchanged := client.DiscoverDryRunTargets(context.Background(), baseTargets)
-	assert.Equal(t, int32(0), hits.Load())
-	assert.Equal(t, []string{"ap-northeast-2"}, unchanged[0].Regions)
+	if got := hits.Load(); got != 0 {
+		t.Errorf("expected 0 hits, got %d", got)
+	}
+	if !reflect.DeepEqual(unchanged[0].Regions, []string{"ap-northeast-2"}) {
+		t.Errorf("expected unchanged regions [ap-northeast-2], got %v", unchanged[0].Regions)
+	}
 
 	// Configured tumblebugEndpoint discovers, deduplicates, and sorts regions and zones.
 	client.SetTumblebugEndpoint(tbSrv.URL + "/tumblebug")
 	discovered := client.DiscoverDryRunTargets(context.Background(), baseTargets)
-	assert.Equal(t, int32(1), hits.Load())
-	assert.Equal(t, []string{"ap-northeast-2", "us-east-1"}, discovered[0].Regions)
-	assert.Equal(t, []string{"ap-northeast-2a", "ap-northeast-2c"}, discovered[0].Zones)
-	assert.Equal(t, []string{"koreasouth"}, discovered[1].Regions)
+	if got := hits.Load(); got != 1 {
+		t.Errorf("expected 1 hit, got %d", got)
+	}
+	if !reflect.DeepEqual(discovered[0].Regions, []string{"ap-northeast-2", "us-east-1"}) {
+		t.Errorf("expected discovered regions [ap-northeast-2 us-east-1], got %v", discovered[0].Regions)
+	}
+	if !reflect.DeepEqual(discovered[0].Zones, []string{"ap-northeast-2a", "ap-northeast-2c"}) {
+		t.Errorf("expected discovered zones [ap-northeast-2a ap-northeast-2c], got %v", discovered[0].Zones)
+	}
+	if !reflect.DeepEqual(discovered[1].Regions, []string{"koreasouth"}) {
+		t.Errorf("expected disabled target regions [koreasouth], got %v", discovered[1].Regions)
+	}
 }

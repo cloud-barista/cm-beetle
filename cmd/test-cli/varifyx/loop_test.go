@@ -7,14 +7,13 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/cloud-barista/cm-beetle/cmd/test-cli/internal/diversity"
 	"github.com/cloud-barista/cm-beetle/pkg/api/rest/model"
 	"github.com/cloud-barista/cm-beetle/pkg/core/artifact"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestBuildAndFinalizeVerifyIssue_AllPassAndPartialFail(t *testing.T) {
@@ -46,7 +45,9 @@ func TestBuildAndFinalizeVerifyIssue_AllPassAndPartialFail(t *testing.T) {
 			}))
 		case r.Method == http.MethodPatch && r.URL.Path == "/beetle/testing/issues/sha256:abc123":
 			patchCalled = true
-			require.NoError(t, json.NewDecoder(r.Body).Decode(&capturedTriage))
+			if err := json.NewDecoder(r.Body).Decode(&capturedTriage); err != nil {
+				t.Fatalf("decode triage failed: %v", err)
+			}
 			_ = json.NewEncoder(w).Encode(model.SuccessResponse(artifact.TestIssue{
 				Fingerprint:  "sha256:abc123",
 				TriageStatus: capturedTriage.TriageStatus,
@@ -58,7 +59,9 @@ func TestBuildAndFinalizeVerifyIssue_AllPassAndPartialFail(t *testing.T) {
 	defer srv.Close()
 
 	client, err := NewBeetleClient(srv.URL, "", 10)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("NewBeetleClient failed: %v", err)
+	}
 
 	baseCfg := diversity.Config{
 		Beetle: diversity.BeetleConfig{Endpoint: srv.URL, NamespaceID: "mig01"},
@@ -83,28 +86,52 @@ func TestBuildAndFinalizeVerifyIssue_AllPassAndPartialFail(t *testing.T) {
 	}
 
 	_, cases, err := BuildVerifyIssueCases(context.Background(), client, "sha256:abc123", baseCfg, nil)
-	require.NoError(t, err)
-	require.Len(t, cases, 1)
-	assert.Equal(t, "case-001", cases[0].CaseID)
+	if err != nil {
+		t.Fatalf("BuildVerifyIssueCases failed: %v", err)
+	}
+	if len(cases) != 1 {
+		t.Fatalf("expected 1 case, got %d", len(cases))
+	}
+	if cases[0].CaseID != "case-001" {
+		t.Errorf("expected CaseID case-001, got %q", cases[0].CaseID)
+	}
 
 	// Partial fail must not call PATCH.
 	resolved, err := FinalizeVerifyIssue(context.Background(), client, "sha256:abc123", "verify-1", "v0.6.8", []CaseExecutionResult{
 		{CaseID: "case-001", Status: "fail", OrphanCount: 0},
 	})
-	require.NoError(t, err)
-	assert.False(t, resolved)
-	assert.False(t, patchCalled)
+	if err != nil {
+		t.Fatalf("FinalizeVerifyIssue partial fail error: %v", err)
+	}
+	if resolved {
+		t.Errorf("expected resolved=false on partial fail")
+	}
+	if patchCalled {
+		t.Errorf("expected patchCalled=false on partial fail")
+	}
 
 	// All pass with zero orphans must mark resolved.
 	resolved, err = FinalizeVerifyIssue(context.Background(), client, "sha256:abc123", "verify-2", "v0.6.8", []CaseExecutionResult{
 		{CaseID: "case-001", Status: "pass", OrphanCount: 0},
 	})
-	require.NoError(t, err)
-	assert.True(t, resolved)
-	assert.True(t, patchCalled)
-	assert.Equal(t, "resolved", capturedTriage.TriageStatus)
-	require.NotNil(t, capturedTriage.ResolvedInVersion)
-	assert.Equal(t, "v0.6.8", *capturedTriage.ResolvedInVersion)
+	if err != nil {
+		t.Fatalf("FinalizeVerifyIssue all pass error: %v", err)
+	}
+	if !resolved {
+		t.Errorf("expected resolved=true on all pass")
+	}
+	if !patchCalled {
+		t.Errorf("expected patchCalled=true on all pass")
+	}
+	if capturedTriage.TriageStatus != "resolved" {
+		t.Errorf("expected TriageStatus resolved, got %q", capturedTriage.TriageStatus)
+	}
+	if capturedTriage.ResolvedInVersion == nil {
+		t.Fatalf("expected non-nil ResolvedInVersion")
+	}
+	if *capturedTriage.ResolvedInVersion != "v0.6.8" {
+		t.Errorf("expected ResolvedInVersion v0.6.8, got %q", *capturedTriage.ResolvedInVersion)
+	}
 }
 
 func TestComputeRunDiffAndWriteReport(t *testing.T) {
@@ -120,26 +147,58 @@ func TestComputeRunDiffAndWriteReport(t *testing.T) {
 	}
 
 	diff := ComputeRunDiff("run-prev", "run-curr", prev, curr)
-	require.Len(t, diff.NewFailures, 1)
-	assert.Equal(t, "aws", diff.NewFailures[0].CSP)
-	require.Len(t, diff.FixedCases, 1)
-	assert.Equal(t, "gcp", diff.FixedCases[0].CSP)
-	require.Len(t, diff.PersistentFailures, 1)
-	assert.Equal(t, "azure", diff.PersistentFailures[0].CSP)
-	assert.Equal(t, 1, diff.PrevOrphans)
-	assert.Equal(t, 2, diff.CurrOrphans)
-	assert.Equal(t, 1, diff.OrphanDelta)
+	if len(diff.NewFailures) != 1 {
+		t.Fatalf("expected 1 NewFailure, got %d", len(diff.NewFailures))
+	}
+	if diff.NewFailures[0].CSP != "aws" {
+		t.Errorf("expected NewFailures[0].CSP aws, got %q", diff.NewFailures[0].CSP)
+	}
+	if len(diff.FixedCases) != 1 {
+		t.Fatalf("expected 1 FixedCase, got %d", len(diff.FixedCases))
+	}
+	if diff.FixedCases[0].CSP != "gcp" {
+		t.Errorf("expected FixedCases[0].CSP gcp, got %q", diff.FixedCases[0].CSP)
+	}
+	if len(diff.PersistentFailures) != 1 {
+		t.Fatalf("expected 1 PersistentFailure, got %d", len(diff.PersistentFailures))
+	}
+	if diff.PersistentFailures[0].CSP != "azure" {
+		t.Errorf("expected PersistentFailures[0].CSP azure, got %q", diff.PersistentFailures[0].CSP)
+	}
+	if diff.PrevOrphans != 1 {
+		t.Errorf("expected PrevOrphans 1, got %d", diff.PrevOrphans)
+	}
+	if diff.CurrOrphans != 2 {
+		t.Errorf("expected CurrOrphans 2, got %d", diff.CurrOrphans)
+	}
+	if diff.OrphanDelta != 1 {
+		t.Errorf("expected OrphanDelta 1, got %d", diff.OrphanDelta)
+	}
 
 	tmpDir := t.TempDir()
 	reportPath, err := WriteRunDiffReport(tmpDir, diff)
-	require.NoError(t, err)
-	assert.Equal(t, filepath.Join(tmpDir, "run-diff.md"), reportPath)
+	if err != nil {
+		t.Fatalf("WriteRunDiffReport failed: %v", err)
+	}
+	if want := filepath.Join(tmpDir, "run-diff.md"); reportPath != want {
+		t.Errorf("expected reportPath %q, got %q", want, reportPath)
+	}
 
 	raw, err := os.ReadFile(reportPath)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("ReadFile failed: %v", err)
+	}
 	content := string(raw)
-	assert.Contains(t, content, "## New Failures (1)")
-	assert.Contains(t, content, "## Fixed Cases (1)")
-	assert.Contains(t, content, "## Persistent Failures (1)")
-	assert.Contains(t, content, "+1")
+	if !strings.Contains(content, "## New Failures (1)") {
+		t.Errorf("expected report to contain New Failures header")
+	}
+	if !strings.Contains(content, "## Fixed Cases (1)") {
+		t.Errorf("expected report to contain Fixed Cases header")
+	}
+	if !strings.Contains(content, "## Persistent Failures (1)") {
+		t.Errorf("expected report to contain Persistent Failures header")
+	}
+	if !strings.Contains(content, "+1") {
+		t.Errorf("expected report to contain +1")
+	}
 }

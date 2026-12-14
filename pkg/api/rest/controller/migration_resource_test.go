@@ -10,8 +10,6 @@ import (
 	"github.com/cloud-barista/cm-beetle/pkg/api/rest/middlewares"
 	"github.com/cloud-barista/cm-beetle/pkg/config"
 	"github.com/labstack/echo/v4"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestTumblebugProxy_RewritesAuthAndCachesHandler(t *testing.T) {
@@ -41,20 +39,38 @@ func TestTumblebugProxy_RewritesAuthAndCachesHandler(t *testing.T) {
 
 	h1 := createTumblebugProxyHandler("/migration/ns/*/resources/vNet", "/ns/$1/resources/vNet")
 	h2 := createTumblebugProxyHandler("/migration/ns/*/resources/vNet", "/ns/$1/resources/vNet")
-	assert.Equal(t, reflect.ValueOf(h1).Pointer(), reflect.ValueOf(h2).Pointer(), "expected proxy handler to be cached")
+	if p1, p2 := reflect.ValueOf(h1).Pointer(), reflect.ValueOf(h2).Pointer(); p1 != p2 {
+		t.Errorf("expected proxy handler to be cached: got %v and %v", p1, p2)
+	}
 
 	e := echo.New()
 	req := httptest.NewRequest(http.MethodGet, "/beetle/migration/ns/mig01/resources/vNet", nil)
 	rec := httptest.NewRecorder()
-	require.NoError(t, ListMigratedVNets(e.NewContext(req, rec)))
-	require.Equal(t, http.StatusOK, rec.Code)
-	assert.Equal(t, "/ns/mig01/resources/vNet", lastPath)
-	assert.Equal(t, middlewares.BasicAuth("tb-admin", "tb-secret"), lastAuth)
+	if err := ListMigratedVNets(e.NewContext(req, rec)); err != nil {
+		t.Fatalf("ListMigratedVNets() error = %v", err)
+	}
+	if rec.Code != http.StatusOK {
+		t.Fatalf("rec.Code = %d, want %d", rec.Code, http.StatusOK)
+	}
+	if lastPath != "/ns/mig01/resources/vNet" {
+		t.Errorf("lastPath = %q, want %q", lastPath, "/ns/mig01/resources/vNet")
+	}
+	if wantAuth := middlewares.BasicAuth("tb-admin", "tb-secret"); lastAuth != wantAuth {
+		t.Errorf("lastAuth = %q, want %q", lastAuth, wantAuth)
+	}
 
 	req2 := httptest.NewRequest(http.MethodGet, "/beetle/migration/ns/mig02/resources/vNet", nil)
 	rec2 := httptest.NewRecorder()
-	require.NoError(t, ListMigratedVNets(e.NewContext(req2, rec2)))
-	require.Equal(t, http.StatusOK, rec2.Code)
-	assert.Equal(t, "/ns/mig02/resources/vNet", lastPath)
-	assert.Equal(t, int32(2), hits.Load())
+	if err := ListMigratedVNets(e.NewContext(req2, rec2)); err != nil {
+		t.Fatalf("ListMigratedVNets() error = %v", err)
+	}
+	if rec2.Code != http.StatusOK {
+		t.Fatalf("rec2.Code = %d, want %d", rec2.Code, http.StatusOK)
+	}
+	if lastPath != "/ns/mig02/resources/vNet" {
+		t.Errorf("lastPath = %q, want %q", lastPath, "/ns/mig02/resources/vNet")
+	}
+	if gotHits := hits.Load(); gotHits != 2 {
+		t.Errorf("hits = %d, want 2", gotHits)
+	}
 }

@@ -15,6 +15,7 @@ package recommendation
 
 import (
 	"context"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -22,8 +23,6 @@ import (
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
 	"github.com/cloud-barista/cm-beetle/pkg/core/common"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 type fakeDataDiskCatalog struct {
@@ -75,22 +74,38 @@ func testAWSDiskOptions() tbmodel.SpecDiskOptionsResponse {
 
 func TestBuildDataDiskName(t *testing.T) {
 	short := buildDataDiskName("ng-web-01", 0)
-	assert.Equal(t, "ng-web-01-dd-1", short)
+	if short != "ng-web-01-dd-1" {
+		t.Errorf("got %q, want %q", short, "ng-web-01-dd-1")
+	}
 	ok, reason := common.IsValidName(short)
-	assert.True(t, ok, reason)
+	if !ok {
+		t.Errorf("expected valid name: %s", reason)
+	}
 
 	longNg := strings.Repeat("abcdefghij", 8) // 80 chars
 	truncated := buildDataDiskName(longNg, 11)
-	assert.LessOrEqual(t, len(truncated), 63)
-	assert.True(t, strings.HasSuffix(truncated, "-dd-12"))
-	assert.LessOrEqual(t, len(strings.TrimSuffix(truncated, "-dd-12")), 58)
+	if len(truncated) > 63 {
+		t.Errorf("expected len <= 63, got %d", len(truncated))
+	}
+	if !strings.HasSuffix(truncated, "-dd-12") {
+		t.Errorf("expected %q to have suffix -dd-12", truncated)
+	}
+	if prefixLen := len(strings.TrimSuffix(truncated, "-dd-12")); prefixLen > 58 {
+		t.Errorf("expected prefix len <= 58, got %d", prefixLen)
+	}
 	ok, reason = common.IsValidName(truncated)
-	assert.True(t, ok, reason)
+	if !ok {
+		t.Errorf("expected valid name: %s", reason)
+	}
 
 	weird := buildDataDiskName("  ---@@@", 0)
-	assert.Equal(t, "disk-dd-1", weird)
+	if weird != "disk-dd-1" {
+		t.Errorf("got %q, want %q", weird, "disk-dd-1")
+	}
 	ok, reason = common.IsValidName(weird)
-	assert.True(t, ok, reason)
+	if !ok {
+		t.Errorf("expected valid name: %s", reason)
+	}
 }
 
 func TestResolveAndAttachNodeGroupDataDisks_SingleAndMultiNode(t *testing.T) {
@@ -110,34 +125,73 @@ func TestResolveAndAttachNodeGroupDataDisks_SingleAndMultiNode(t *testing.T) {
 	}
 
 	reqs, warnings, err := resolveAndAttachNodeGroupDataDisks(context.Background(), cat, &ng, node, "aws+ap-northeast-2+t3.medium", "linux")
-	require.NoError(t, err)
-	require.Len(t, reqs, 3)
-	require.Len(t, ng.DataDiskIds, 3)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(reqs) != 3 {
+		t.Fatalf("got %d reqs, want 3", len(reqs))
+	}
+	if len(ng.DataDiskIds) != 3 {
+		t.Fatalf("got %d DataDiskIds, want 3", len(ng.DataDiskIds))
+	}
 
-	assert.Equal(t, "ng-db-cluster-dd-1", reqs[0].Name)
-	assert.Equal(t, "gp3", reqs[0].DiskType)
-	assert.Equal(t, 500, reqs[0].DiskSize)
-	assert.Equal(t, "aws-ap-northeast-2", reqs[0].ConnectionName)
-	assert.Empty(t, reqs[0].Zone)
+	if reqs[0].Name != "ng-db-cluster-dd-1" {
+		t.Errorf("got reqs[0].Name %q, want %q", reqs[0].Name, "ng-db-cluster-dd-1")
+	}
+	if reqs[0].DiskType != "gp3" {
+		t.Errorf("got reqs[0].DiskType %q, want %q", reqs[0].DiskType, "gp3")
+	}
+	if reqs[0].DiskSize != 500 {
+		t.Errorf("got reqs[0].DiskSize %d, want 500", reqs[0].DiskSize)
+	}
+	if reqs[0].ConnectionName != "aws-ap-northeast-2" {
+		t.Errorf("got reqs[0].ConnectionName %q, want %q", reqs[0].ConnectionName, "aws-ap-northeast-2")
+	}
+	if reqs[0].Zone != "" {
+		t.Errorf("expected empty reqs[0].Zone, got %q", reqs[0].Zone)
+	}
 
 	// Option 1: HDD maps to st1 when requested size >= st1 min (125 GB)
-	assert.Equal(t, "st1", reqs[1].DiskType)
-	assert.Equal(t, 1000, reqs[1].DiskSize)
+	if reqs[1].DiskType != "st1" {
+		t.Errorf("got reqs[1].DiskType %q, want %q", reqs[1].DiskType, "st1")
+	}
+	if reqs[1].DiskSize != 1000 {
+		t.Errorf("got reqs[1].DiskSize %d, want 1000", reqs[1].DiskSize)
+	}
 
 	// Oversized disk clamps to 16384 GB and emits warning
-	assert.Equal(t, "gp3", reqs[2].DiskType)
-	assert.Equal(t, 16384, reqs[2].DiskSize)
-	require.Len(t, warnings, 1)
-	assert.Contains(t, warnings[0], "16384")
-	assert.Equal(t, []string{"ng-db-cluster-dd-1", "ng-db-cluster-dd-2", "ng-db-cluster-dd-3"}, ng.DataDiskIds)
+	if reqs[2].DiskType != "gp3" {
+		t.Errorf("got reqs[2].DiskType %q, want %q", reqs[2].DiskType, "gp3")
+	}
+	if reqs[2].DiskSize != 16384 {
+		t.Errorf("got reqs[2].DiskSize %d, want 16384", reqs[2].DiskSize)
+	}
+	if len(warnings) != 1 {
+		t.Fatalf("got %d warnings, want 1", len(warnings))
+	}
+	if !strings.Contains(warnings[0], "16384") {
+		t.Errorf("expected warning %q to contain %q", warnings[0], "16384")
+	}
+	wantDiskIds := []string{"ng-db-cluster-dd-1", "ng-db-cluster-dd-2", "ng-db-cluster-dd-3"}
+	if !reflect.DeepEqual(ng.DataDiskIds, wantDiskIds) {
+		t.Errorf("got DataDiskIds %v, want %v", ng.DataDiskIds, wantDiskIds)
+	}
 
 	// Empty DataDisks clears DataDiskIds
 	ngEmpty := cloudmodel.CreateNodeGroupReq{Name: "ng-empty", DataDiskIds: []string{"old"}}
 	reqsEmpty, wEmpty, err := resolveAndAttachNodeGroupDataDisks(context.Background(), cat, &ngEmpty, onpremmodel.NodeProperty{}, "spec", "linux")
-	require.NoError(t, err)
-	assert.Empty(t, reqsEmpty)
-	assert.Empty(t, wEmpty)
-	assert.Nil(t, ngEmpty.DataDiskIds)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(reqsEmpty) != 0 {
+		t.Errorf("expected empty reqsEmpty, got %v", reqsEmpty)
+	}
+	if len(wEmpty) != 0 {
+		t.Errorf("expected empty wEmpty, got %v", wEmpty)
+	}
+	if ngEmpty.DataDiskIds != nil {
+		t.Errorf("expected nil DataDiskIds, got %v", ngEmpty.DataDiskIds)
+	}
 }
 
 func TestSynthesizeGroupRepresentativeNode_MergesDataDisks(t *testing.T) {
@@ -162,8 +216,16 @@ func TestSynthesizeGroupRepresentativeNode_MergesDataDisks(t *testing.T) {
 	}
 
 	rep := synthesizeGroupRepresentativeNode([]string{"m1", "m2"}, nodes)
-	require.Len(t, rep.DataDisks, 2)
-	assert.Equal(t, uint64(500), rep.DataDisks[0].TotalSize)
-	assert.Equal(t, uint64(250), rep.DataDisks[1].TotalSize)
-	assert.Len(t, nodes["m1"].DataDisks, 1)
+	if len(rep.DataDisks) != 2 {
+		t.Fatalf("got %d DataDisks, want 2", len(rep.DataDisks))
+	}
+	if rep.DataDisks[0].TotalSize != uint64(500) {
+		t.Errorf("got DataDisks[0].TotalSize %d, want 500", rep.DataDisks[0].TotalSize)
+	}
+	if rep.DataDisks[1].TotalSize != uint64(250) {
+		t.Errorf("got DataDisks[1].TotalSize %d, want 250", rep.DataDisks[1].TotalSize)
+	}
+	if len(nodes["m1"].DataDisks) != 1 {
+		t.Errorf("got %d m1 DataDisks, want 1", len(nodes["m1"].DataDisks))
+	}
 }

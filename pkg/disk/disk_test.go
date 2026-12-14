@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -14,8 +15,6 @@ import (
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 type stubCatalog struct {
@@ -371,14 +370,14 @@ func TestResolveRootDisk_All10CSPs(t *testing.T) {
 	ctx := context.Background()
 
 	cases := []struct {
-		name         string
-		specId       string
-		source       onpremmodel.DiskProperty
-		isGPU        bool
-		wantType     string
-		wantSize     int
-		wantClamped  bool
-		wantSelect   bool
+		name        string
+		specId      string
+		source      onpremmodel.DiskProperty
+		isGPU       bool
+		wantType    string
+		wantSize    int
+		wantClamped bool
+		wantSelect  bool
 	}{
 		{
 			name:       "AWS prefers gp3 over default and avoids standard HDD",
@@ -494,13 +493,23 @@ func TestResolveRootDisk_All10CSPs(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			res, err := ResolveRootDisk(ctx, cat, "system", tc.specId, "", "", tc.source, tc.isGPU)
-			require.NoError(t, err)
-			assert.Equal(t, tc.wantType, res.DiskType)
-			assert.Equal(t, tc.wantSize, res.DiskSizeGB)
-			assert.Equal(t, tc.wantClamped, res.Clamped)
-			assert.Equal(t, tc.wantSelect, res.Selectable)
-			if tc.wantClamped {
-				assert.NotEmpty(t, res.Warning)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if res.DiskType != tc.wantType {
+				t.Errorf("got DiskType %q, want %q", res.DiskType, tc.wantType)
+			}
+			if res.DiskSizeGB != tc.wantSize {
+				t.Errorf("got DiskSizeGB %d, want %d", res.DiskSizeGB, tc.wantSize)
+			}
+			if res.Clamped != tc.wantClamped {
+				t.Errorf("got Clamped %v, want %v", res.Clamped, tc.wantClamped)
+			}
+			if res.Selectable != tc.wantSelect {
+				t.Errorf("got Selectable %v, want %v", res.Selectable, tc.wantSelect)
+			}
+			if tc.wantClamped && res.Warning == "" {
+				t.Errorf("expected non-empty Warning when clamped")
 			}
 		})
 	}
@@ -515,35 +524,61 @@ func TestResolveDataDisks_Option1MediaMapping(t *testing.T) {
 		{Label: "/data-ssd", Type: "SSD", TotalSize: 100},
 		{Label: "/data-large-hdd", Type: "HDD", TotalSize: 500},
 	})
-	require.NoError(t, err)
-	require.Len(t, awsRes, 2)
-	assert.Equal(t, "gp3", awsRes[0].DiskType)
-	assert.Equal(t, 100, awsRes[0].DiskSizeGB)
-	assert.Equal(t, "st1", awsRes[1].DiskType)
-	assert.Equal(t, 500, awsRes[1].DiskSizeGB)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(awsRes) != 2 {
+		t.Fatalf("got len(awsRes) = %d, want 2", len(awsRes))
+	}
+	if awsRes[0].DiskType != "gp3" {
+		t.Errorf("got awsRes[0].DiskType %q, want %q", awsRes[0].DiskType, "gp3")
+	}
+	if awsRes[0].DiskSizeGB != 100 {
+		t.Errorf("got awsRes[0].DiskSizeGB %d, want 100", awsRes[0].DiskSizeGB)
+	}
+	if awsRes[1].DiskType != "st1" {
+		t.Errorf("got awsRes[1].DiskType %q, want %q", awsRes[1].DiskType, "st1")
+	}
+	if awsRes[1].DiskSizeGB != 500 {
+		t.Errorf("got awsRes[1].DiskSizeGB %d, want 500", awsRes[1].DiskSizeGB)
+	}
 
 	// GCP e2 DataDisk: unspecified -> pd-balanced (not pd-standard), HDD -> pd-standard.
 	gcpRes, err := ResolveDataDisks(ctx, cat, "system", "gcp+e2-medium", "", []onpremmodel.DiskProperty{
 		{Label: "/fast", Type: "", TotalSize: 100},
 		{Label: "/archive", Type: "HDD", TotalSize: 200},
 	})
-	require.NoError(t, err)
-	assert.Equal(t, "pd-balanced", gcpRes[0].DiskType)
-	assert.Equal(t, "pd-standard", gcpRes[1].DiskType)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if gcpRes[0].DiskType != "pd-balanced" {
+		t.Errorf("got gcpRes[0].DiskType %q, want %q", gcpRes[0].DiskType, "pd-balanced")
+	}
+	if gcpRes[1].DiskType != "pd-standard" {
+		t.Errorf("got gcpRes[1].DiskType %q, want %q", gcpRes[1].DiskType, "pd-standard")
+	}
 
 	// GCP n4 DataDisk: no HDD type available -> falls back to hyperdisk-balanced (available SSD).
 	n4Res, err := ResolveDataDisks(ctx, cat, "system", "gcp+n4-standard-4", "", []onpremmodel.DiskProperty{
 		{Label: "/archive", Type: "HDD", TotalSize: 200},
 	})
-	require.NoError(t, err)
-	assert.Equal(t, "hyperdisk-balanced", n4Res[0].DiskType)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if n4Res[0].DiskType != "hyperdisk-balanced" {
+		t.Errorf("got n4Res[0].DiskType %q, want %q", n4Res[0].DiskType, "hyperdisk-balanced")
+	}
 
 	// Tencent step 10 rounding
 	tcRes, err := ResolveDataDisks(ctx, cat, "system", "tencent+s5.medium4", "", []onpremmodel.DiskProperty{
 		{Label: "/data", Type: "SSD", TotalSize: 55},
 	})
-	require.NoError(t, err)
-	assert.Equal(t, 60, tcRes[0].DiskSizeGB)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if tcRes[0].DiskSizeGB != 60 {
+		t.Errorf("got tcRes[0].DiskSizeGB %d, want 60", tcRes[0].DiskSizeGB)
+	}
 
 	// Unsupported CSP fails cleanly on unknown spec error, while Supported=false returns non-supported marker
 	cat.options["custom+spec"] = tbmodel.SpecDiskOptionsResponse{
@@ -552,10 +587,18 @@ func TestResolveDataDisks_Option1MediaMapping(t *testing.T) {
 		DiskCSPSupportInfo: tbmodel.DiskCSPSupportInfo{Supported: false},
 	}
 	customRes, err := ResolveRootDisk(ctx, cat, "system", "custom+spec", "", "", onpremmodel.DiskProperty{TotalSize: 50}, false)
-	require.NoError(t, err)
-	assert.False(t, customRes.Supported)
-	assert.Equal(t, "", customRes.DiskType)
-	assert.Equal(t, 0, customRes.DiskSizeGB)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if customRes.Supported {
+		t.Errorf("expected Supported to be false")
+	}
+	if customRes.DiskType != "" {
+		t.Errorf("got DiskType %q, want empty", customRes.DiskType)
+	}
+	if customRes.DiskSizeGB != 0 {
+		t.Errorf("got DiskSizeGB %d, want 0", customRes.DiskSizeGB)
+	}
 }
 
 func TestValidateDiskAndUpsizeRules(t *testing.T) {
@@ -563,50 +606,100 @@ func TestValidateDiskAndUpsizeRules(t *testing.T) {
 
 	// GCP e2 rejects hyperdisk-balanced with unavailable reason
 	errs := ValidateRootDiskSpec(fixtures["gcp+e2-medium"], "hyperdisk-balanced", 50)
-	require.Len(t, errs, 1)
-	assert.Equal(t, ErrCodeInvalidRootDiskType, errs[0].Code)
-	assert.Contains(t, errs[0].Message, "e2-medium")
+	if len(errs) != 1 {
+		t.Fatalf("got len(errs) = %d, want 1", len(errs))
+	}
+	if errs[0].Code != ErrCodeInvalidRootDiskType {
+		t.Errorf("got Code %q, want %q", errs[0].Code, ErrCodeInvalidRootDiskType)
+	}
+	if !strings.Contains(errs[0].Message, "e2-medium") {
+		t.Errorf("expected Message to contain %q, got %q", "e2-medium", errs[0].Message)
+	}
 
 	// IBM rejects root > 250GB
 	errs = ValidateRootDiskSpec(fixtures["ibm+bx2-2x8"], "general-purpose", 300)
-	require.Len(t, errs, 1)
-	assert.Equal(t, ErrCodeInvalidRootDiskSize, errs[0].Code)
+	if len(errs) != 1 {
+		t.Fatalf("got len(errs) = %d, want 1", len(errs))
+	}
+	if errs[0].Code != ErrCodeInvalidRootDiskSize {
+		t.Errorf("got Code %q, want %q", errs[0].Code, ErrCodeInvalidRootDiskSize)
+	}
 
 	// KT rejects Linux 150GB root disk
 	errs = ValidateRootDiskSpec(fixtures["kt+d1"], "SSD", 150)
-	require.Len(t, errs, 1)
-	assert.Equal(t, ErrCodeInvalidRootDiskSize, errs[0].Code)
+	if len(errs) != 1 {
+		t.Fatalf("got len(errs) = %d, want 1", len(errs))
+	}
+	if errs[0].Code != ErrCodeInvalidRootDiskSize {
+		t.Errorf("got Code %q, want %q", errs[0].Code, ErrCodeInvalidRootDiskSize)
+	}
 
 	// NCP rejects non-step-10 size
 	errs = ValidateDataDiskSpec(fixtures["ncp+g3"], "FB1", 105)
-	require.Len(t, errs, 1)
-	assert.Equal(t, ErrCodeInvalidDataDiskSize, errs[0].Code)
+	if len(errs) != 1 {
+		t.Fatalf("got len(errs) = %d, want 1", len(errs))
+	}
+	if errs[0].Code != ErrCodeInvalidDataDiskSize {
+		t.Errorf("got Code %q, want %q", errs[0].Code, ErrCodeInvalidDataDiskSize)
+	}
 
 	// Upsize validation: KT rejects ChangeDiskSize, shrinks rejected, AWS growth accepted
 	errs = ValidateDataDiskUpsize("kt", 100, 200, nil, "SSD")
-	require.Len(t, errs, 1)
-	assert.Contains(t, errs[0].Message, "does not support")
+	if len(errs) != 1 {
+		t.Fatalf("got len(errs) = %d, want 1", len(errs))
+	}
+	if !strings.Contains(errs[0].Message, "does not support") {
+		t.Errorf("expected Message to contain %q, got %q", "does not support", errs[0].Message)
+	}
 
 	errs = ValidateDataDiskUpsize("aws", 200, 100, nil, "gp3")
-	require.Len(t, errs, 1)
-	assert.Contains(t, errs[0].Message, "strictly greater")
+	if len(errs) != 1 {
+		t.Fatalf("got len(errs) = %d, want 1", len(errs))
+	}
+	if !strings.Contains(errs[0].Message, "strictly greater") {
+		t.Errorf("expected Message to contain %q, got %q", "strictly greater", errs[0].Message)
+	}
 
 	awsOpts := fixtures["aws+t3.medium"]
 	errs = ValidateDataDiskUpsize("aws", 100, 200, &awsOpts, "gp3")
-	assert.Empty(t, errs)
+	if len(errs) != 0 {
+		t.Errorf("expected empty errs, got %v", errs)
+	}
 
 	// Capability helpers
-	assert.False(t, SupportsZoneBasedDiskControl("kt"))
-	assert.True(t, SupportsZoneBasedDiskControl("aws"))
-	assert.False(t, SupportsDataDiskUpsize("ktvpc"))
-	assert.False(t, SupportsDataDiskUpsize("ncp"))
-	assert.True(t, SupportsDataDiskUpsize("gcp"))
-	assert.True(t, RequiresDetachBeforeTerminateVM("ncp"))
-	assert.False(t, RequiresDetachBeforeTerminateVM("aws"))
-	assert.False(t, SupportsDataDiskAtStartVM("ncp"))
-	assert.False(t, SupportsDataDiskAtStartVM("kt"))
-	assert.False(t, SupportsDataDiskAtStartVM("oracle"))
-	assert.True(t, SupportsDataDiskAtStartVM("aws"))
+	if SupportsZoneBasedDiskControl("kt") {
+		t.Errorf("expected SupportsZoneBasedDiskControl(kt) to be false")
+	}
+	if !SupportsZoneBasedDiskControl("aws") {
+		t.Errorf("expected SupportsZoneBasedDiskControl(aws) to be true")
+	}
+	if SupportsDataDiskUpsize("ktvpc") {
+		t.Errorf("expected SupportsDataDiskUpsize(ktvpc) to be false")
+	}
+	if SupportsDataDiskUpsize("ncp") {
+		t.Errorf("expected SupportsDataDiskUpsize(ncp) to be false")
+	}
+	if !SupportsDataDiskUpsize("gcp") {
+		t.Errorf("expected SupportsDataDiskUpsize(gcp) to be true")
+	}
+	if !RequiresDetachBeforeTerminateVM("ncp") {
+		t.Errorf("expected RequiresDetachBeforeTerminateVM(ncp) to be true")
+	}
+	if RequiresDetachBeforeTerminateVM("aws") {
+		t.Errorf("expected RequiresDetachBeforeTerminateVM(aws) to be false")
+	}
+	if SupportsDataDiskAtStartVM("ncp") {
+		t.Errorf("expected SupportsDataDiskAtStartVM(ncp) to be false")
+	}
+	if SupportsDataDiskAtStartVM("kt") {
+		t.Errorf("expected SupportsDataDiskAtStartVM(kt) to be false")
+	}
+	if SupportsDataDiskAtStartVM("oracle") {
+		t.Errorf("expected SupportsDataDiskAtStartVM(oracle) to be false")
+	}
+	if !SupportsDataDiskAtStartVM("aws") {
+		t.Errorf("expected SupportsDataDiskAtStartVM(aws) to be true")
+	}
 }
 
 func TestTumblebugDiskCatalog_CacheCoalescingAndNoErrorCache(t *testing.T) {
@@ -641,8 +734,12 @@ func TestTumblebugDiskCatalog_CacheCoalescingAndNoErrorCache(t *testing.T) {
 
 	// 1. Failed response is NOT cached (Fail Fast).
 	_, err := cat.GetSpecDiskOptions(ctx, "system", "aws+t3.medium", "", "")
-	require.Error(t, err)
-	assert.Equal(t, int64(1), calls.Load())
+	if err == nil {
+		t.Fatalf("expected error, got nil")
+	}
+	if calls.Load() != int64(1) {
+		t.Errorf("got calls %d, want 1", calls.Load())
+	}
 
 	// 2. Concurrent identical lookups coalesce into 1 HTTP request and populate TTL cache.
 	var wg sync.WaitGroup
@@ -651,17 +748,27 @@ func TestTumblebugDiskCatalog_CacheCoalescingAndNoErrorCache(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			opts, getErr := cat.GetSpecDiskOptions(ctx, "system", "aws+t3.medium", "", "")
-			assert.NoError(t, getErr)
-			assert.Equal(t, "aws", opts.ProviderName)
+			if getErr != nil {
+				t.Errorf("unexpected error: %v", getErr)
+			}
+			if opts.ProviderName != "aws" {
+				t.Errorf("got ProviderName %q, want %q", opts.ProviderName, "aws")
+			}
 		}()
 	}
 	wg.Wait()
-	assert.Equal(t, int64(2), calls.Load())
+	if calls.Load() != int64(2) {
+		t.Errorf("got calls %d, want 2", calls.Load())
+	}
 
 	// 3. Subsequent cached lookup hits memory without HTTP call.
 	_, err = cat.GetSpecDiskOptions(ctx, "system", "aws+t3.medium", "", "")
-	require.NoError(t, err)
-	assert.Equal(t, int64(2), calls.Load())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if calls.Load() != int64(2) {
+		t.Errorf("got calls %d, want 2", calls.Load())
+	}
 }
 
 func TestSelectDiskTypeSkipsPhasedOutHDD(t *testing.T) {
@@ -711,8 +818,12 @@ func TestSelectDiskTypeSkipsPhasedOutHDD(t *testing.T) {
 	}
 
 	got, ok := SelectDiskType(alibabaSupport, RoleData, MediaClassHDD, 200)
-	require.True(t, ok)
-	assert.Equal(t, "cloud_essd", got.DiskType)
+	if !ok {
+		t.Fatalf("expected SelectDiskType to return true")
+	}
+	if got.DiskType != "cloud_essd" {
+		t.Errorf("got DiskType %q, want %q", got.DiskType, "cloud_essd")
+	}
 
 	activeCases := []struct {
 		name     string
@@ -773,8 +884,12 @@ func TestSelectDiskTypeSkipsPhasedOutHDD(t *testing.T) {
 	for _, tc := range activeCases {
 		t.Run(tc.name, func(t *testing.T) {
 			gotActive, okActive := SelectDiskType(tc.support, RoleData, MediaClassHDD, tc.sizeGB)
-			require.True(t, okActive)
-			assert.Equal(t, tc.wantType, gotActive.DiskType)
+			if !okActive {
+				t.Fatalf("expected SelectDiskType to return true")
+			}
+			if gotActive.DiskType != tc.wantType {
+				t.Errorf("got DiskType %q, want %q", gotActive.DiskType, tc.wantType)
+			}
 		})
 	}
 }
@@ -824,19 +939,35 @@ func TestTencentAllSSDSpecSkipsCloudPremium(t *testing.T) {
 
 	sa5Norm := normalizeSpecDiskSupport("tencent", "SA5.MEDIUM4", tencentSupport)
 	rootSA5, ok := SelectDiskType(sa5Norm, RoleRoot, MediaClassSSD, 50)
-	require.True(t, ok)
-	assert.Equal(t, "CLOUD_BSSD", rootSA5.DiskType)
+	if !ok {
+		t.Fatalf("expected SelectDiskType to return true")
+	}
+	if rootSA5.DiskType != "CLOUD_BSSD" {
+		t.Errorf("got DiskType %q, want %q", rootSA5.DiskType, "CLOUD_BSSD")
+	}
 
 	ssdSA5, ok := SelectDiskType(sa5Norm, RoleData, MediaClassSSD, 100)
-	require.True(t, ok)
-	assert.Equal(t, "CLOUD_BSSD", ssdSA5.DiskType)
+	if !ok {
+		t.Fatalf("expected SelectDiskType to return true")
+	}
+	if ssdSA5.DiskType != "CLOUD_BSSD" {
+		t.Errorf("got DiskType %q, want %q", ssdSA5.DiskType, "CLOUD_BSSD")
+	}
 
 	hddSA5, ok := SelectDiskType(sa5Norm, RoleData, MediaClassHDD, 200)
-	require.True(t, ok)
-	assert.Equal(t, "CLOUD_BSSD", hddSA5.DiskType)
+	if !ok {
+		t.Fatalf("expected SelectDiskType to return true")
+	}
+	if hddSA5.DiskType != "CLOUD_BSSD" {
+		t.Errorf("got DiskType %q, want %q", hddSA5.DiskType, "CLOUD_BSSD")
+	}
 
 	s5Norm := normalizeSpecDiskSupport("tencent", "S5.MEDIUM4", tencentSupport)
 	rootS5, ok := SelectDiskType(s5Norm, RoleRoot, MediaClassSSD, 50)
-	require.True(t, ok)
-	assert.Equal(t, "CLOUD_PREMIUM", rootS5.DiskType)
+	if !ok {
+		t.Fatalf("expected SelectDiskType to return true")
+	}
+	if rootS5.DiskType != "CLOUD_PREMIUM" {
+		t.Errorf("got DiskType %q, want %q", rootS5.DiskType, "CLOUD_PREMIUM")
+	}
 }

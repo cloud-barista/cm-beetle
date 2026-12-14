@@ -29,8 +29,6 @@ import (
 	"github.com/cloud-barista/cm-beetle/pkg/core/summary"
 	"github.com/cloud-barista/cm-beetle/pkg/core/validation"
 	"github.com/go-resty/resty/v2"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 type mockBeetleState struct {
@@ -277,9 +275,15 @@ func TestRunnerReadOnlyFlow(t *testing.T) {
 	runner := &Runner{Client: client, NamespaceID: "mig01", ReadOnly: true}
 	rep := runner.RunCase(TestCase{Csp: "aws", Region: "ap-northeast-2", Name: "AWS-Seoul"}, "dd01", onpremmodel.OnpremInfra{})
 
-	require.True(t, rep.Success, "expected read-only run to pass, steps=%+v", rep.Steps)
-	require.Len(t, rep.Steps, 4)
-	assert.False(t, st.deletedInfra, "read-only mode must not call migration or cleanup")
+	if !rep.Success {
+		t.Fatalf("expected read-only run to pass, steps=%+v", rep.Steps)
+	}
+	if len(rep.Steps) != 4 {
+		t.Fatalf("expected 4 steps, got %d", len(rep.Steps))
+	}
+	if st.deletedInfra {
+		t.Errorf("read-only mode must not call migration or cleanup")
+	}
 }
 
 func TestRunnerFullLifecycleFlow(t *testing.T) {
@@ -291,11 +295,21 @@ func TestRunnerFullLifecycleFlow(t *testing.T) {
 	runner := &Runner{Client: client, NamespaceID: "mig01", ReadOnly: false}
 	rep := runner.RunCase(TestCase{Csp: "aws", Region: "ap-northeast-2", Name: "AWS-Seoul"}, "dd01", onpremmodel.OnpremInfra{})
 
-	require.True(t, rep.Success, "expected full lifecycle run to pass, steps=%+v", rep.Steps)
-	require.Len(t, rep.Steps, 12)
-	assert.True(t, st.deletedInfra)
-	assert.Equal(t, "true", st.deletedDataDisksQS)
-	assert.True(t, st.extraDiskDeleted)
+	if !rep.Success {
+		t.Fatalf("expected full lifecycle run to pass, steps=%+v", rep.Steps)
+	}
+	if len(rep.Steps) != 12 {
+		t.Fatalf("expected 12 steps, got %d", len(rep.Steps))
+	}
+	if !st.deletedInfra {
+		t.Errorf("expected deletedInfra to be true")
+	}
+	if st.deletedDataDisksQS != "true" {
+		t.Errorf("expected deleteDataDisks=\"true\", got %q", st.deletedDataDisksQS)
+	}
+	if !st.extraDiskDeleted {
+		t.Errorf("expected extraDiskDeleted to be true")
+	}
 }
 
 func TestRunnerCleanupOnMidPipelineFailure(t *testing.T) {
@@ -307,7 +321,13 @@ func TestRunnerCleanupOnMidPipelineFailure(t *testing.T) {
 	runner := &Runner{Client: client, NamespaceID: "mig01", ReadOnly: false}
 	rep := runner.RunCase(TestCase{Csp: "aws", Region: "ap-northeast-2", Name: "AWS-Seoul"}, "dd01", onpremmodel.OnpremInfra{})
 
-	assert.False(t, rep.Success)
-	assert.True(t, st.deletedInfra, "defer cleanup must still terminate infra when Step 7 fails")
-	assert.Equal(t, "true", st.deletedDataDisksQS)
+	if rep.Success {
+		t.Errorf("expected rep.Success to be false")
+	}
+	if !st.deletedInfra {
+		t.Errorf("defer cleanup must still terminate infra when Step 7 fails")
+	}
+	if st.deletedDataDisksQS != "true" {
+		t.Errorf("expected deleteDataDisks=\"true\", got %q", st.deletedDataDisksQS)
+	}
 }

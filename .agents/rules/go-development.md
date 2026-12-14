@@ -38,3 +38,9 @@
 - **Minimum 10-Second Interval:**
   - In `cmd/test-cli/` async status polling or defensive retry loops against Beetle/Tumblebug/Spider, always enforce a minimum interval of `10s` (`>= 10 * time.Second`).
   - Shorter intervals can trigger CB-Tumblebug/CB-Spider circuit breaker lockouts (`API call temporarily blocked due to circuit breaker protection`).
+
+## 5. Testing Standards
+
+- **Standard Library Only:**
+  - Write Go unit tests using only the Go standard library `testing` package (plus standard packages such as `reflect`, `strings`, `slices`, `math`, `errors`, `os`).
+  - Do not introduce `github.com/stretchr/testify` or other third-party assertion libraries, and do not create custom assertion wrapper packages.

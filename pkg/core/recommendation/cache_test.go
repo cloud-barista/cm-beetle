@@ -23,8 +23,6 @@ import (
 	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 type mockTumblebugCounters struct {
@@ -396,19 +394,37 @@ func TestRecommendInfraCandidates_RequestScopedCache_1000Nodes(t *testing.T) {
 	candidates, err := RecommendInfraCandidates(ctx, "aws", "ap-northeast-2", srcInfra, 3, 85.0)
 	elapsed := time.Since(start)
 
-	require.NoError(t, err)
-	require.Len(t, candidates, 3)
+	if err != nil {
+		t.Fatalf("RecommendInfraCandidates failed: %v", err)
+	}
+	if len(candidates) != 3 {
+		t.Fatalf("expected 3 candidates, got %d", len(candidates))
+	}
 
 	// Verify topology integrity across 1,000 nodes (5 subnets, 4 deduplicated SGs).
 	for _, cand := range candidates {
-		assert.Len(t, cand.TargetInfra.NodeGroups, 1000)
-		assert.Len(t, cand.TargetVNet.SubnetInfoList, 5)
-		assert.Len(t, cand.TargetSecurityGroupList, 4)
+		if len(cand.TargetInfra.NodeGroups) != 1000 {
+			t.Errorf("expected 1000 NodeGroups, got %d", len(cand.TargetInfra.NodeGroups))
+		}
+		if len(cand.TargetVNet.SubnetInfoList) != 5 {
+			t.Errorf("expected 5 subnets, got %d", len(cand.TargetVNet.SubnetInfoList))
+		}
+		if len(cand.TargetSecurityGroupList) != 4 {
+			t.Errorf("expected 4 security groups, got %d", len(cand.TargetSecurityGroupList))
+		}
 		for _, ng := range cand.TargetInfra.NodeGroups {
-			assert.NotEmpty(t, ng.SpecId)
-			assert.NotEmpty(t, ng.ImageId)
-			assert.Equal(t, "gp3", ng.RootDiskType)
-			assert.NotEmpty(t, ng.CspImageName)
+			if ng.SpecId == "" {
+				t.Errorf("expected non-empty SpecId")
+			}
+			if ng.ImageId == "" {
+				t.Errorf("expected non-empty ImageId")
+			}
+			if ng.RootDiskType != "gp3" {
+				t.Errorf("expected RootDiskType gp3, got %q", ng.RootDiskType)
+			}
+			if ng.CspImageName == "" {
+				t.Errorf("expected non-empty CspImageName")
+			}
 		}
 	}
 
@@ -423,20 +439,44 @@ func TestRecommendInfraCandidates_RequestScopedCache_1000Nodes(t *testing.T) {
 	t.Logf("1,000-node cached run completed in %v: region=%d, spec=%d, image=%d, review=%d, totalPost=%d, stats=%+v",
 		elapsed, regionCalls, specCalls, imageCalls, reviewCalls, totalPostCalls, stats)
 
-	assert.True(t, hasStats)
-	assert.Greater(t, stats.Hits, 5000)
-	assert.Equal(t, int64(1), regionCalls, "region validation should be called once across all 1,000 nodes")
-	assert.LessOrEqual(t, specCalls, int64(12), "unique spec profiles should cap recommendSpec calls")
-	assert.Equal(t, int64(1), imageCalls, "identical OS profile should call searchImage once")
-	assert.LessOrEqual(t, reviewCalls, int64(36), "unique spec-image pairs across 3 candidates should cap preflight calls")
-	assert.LessOrEqual(t, totalPostCalls, int64(60), "total downstream POST calls for 1,000 nodes must stay within 60")
+	if !hasStats {
+		t.Errorf("expected cache stats to be present")
+	}
+	if stats.Hits <= 5000 {
+		t.Errorf("expected stats.Hits > 5000, got %d", stats.Hits)
+	}
+	if regionCalls != 1 {
+		t.Errorf("region validation should be called once across all 1,000 nodes, got %d", regionCalls)
+	}
+	if specCalls > 12 {
+		t.Errorf("unique spec profiles should cap recommendSpec calls at 12, got %d", specCalls)
+	}
+	if imageCalls != 1 {
+		t.Errorf("identical OS profile should call searchImage once, got %d", imageCalls)
+	}
+	if reviewCalls > 36 {
+		t.Errorf("unique spec-image pairs across 3 candidates should cap preflight calls at 36, got %d", reviewCalls)
+	}
+	if totalPostCalls > 60 {
+		t.Errorf("total downstream POST calls for 1,000 nodes must stay within 60, got %d", totalPostCalls)
+	}
 
 	subs, summary := common.FinalizeSubRequests(reqID)
-	require.NotNil(t, summary)
-	assert.Equal(t, int(totalPostCalls), summary.Total)
-	assert.Equal(t, int(totalPostCalls), summary.Success)
-	assert.Equal(t, 0, summary.Error)
-	assert.Len(t, subs, int(totalPostCalls))
+	if summary == nil {
+		t.Fatalf("expected non-nil summary")
+	}
+	if summary.Total != int(totalPostCalls) {
+		t.Errorf("expected summary.Total=%d, got %d", totalPostCalls, summary.Total)
+	}
+	if summary.Success != int(totalPostCalls) {
+		t.Errorf("expected summary.Success=%d, got %d", totalPostCalls, summary.Success)
+	}
+	if summary.Error != 0 {
+		t.Errorf("expected summary.Error=0, got %d", summary.Error)
+	}
+	if len(subs) != int(totalPostCalls) {
+		t.Errorf("expected %d sub-requests, got %d", totalPostCalls, len(subs))
+	}
 }
 
 func TestRecommendInfraCandidates_CacheMatchesUncachedOutput(t *testing.T) {
@@ -446,30 +486,50 @@ func TestRecommendInfraCandidates_CacheMatchesUncachedOutput(t *testing.T) {
 	srcInfra := buildSynthetic1000NodeInfra(24)
 
 	cachedCandidates, err := RecommendInfraCandidates(tbclient.WithRequestCache(context.Background()), "aws", "ap-northeast-2", srcInfra, 3, 85.0)
-	require.NoError(t, err)
-	require.Len(t, cachedCandidates, 3)
+	if err != nil {
+		t.Fatalf("RecommendInfraCandidates failed: %v", err)
+	}
+	if len(cachedCandidates) != 3 {
+		t.Fatalf("expected 3 cached candidates, got %d", len(cachedCandidates))
+	}
 
 	// Compare against independent uncached single-node runs per node.
 	for nodeIdx, node := range srcInfra.Nodes {
 		singleSpecs, _, err := RecommendNodeSpecs(context.Background(), "aws", "ap-northeast-2", node, GetDefaultSpecsLimit())
-		require.NoError(t, err)
+		if err != nil {
+			t.Fatalf("RecommendNodeSpecs failed: %v", err)
+		}
 		singleImages, err := RecommendVmOsImages(context.Background(), "aws", "ap-northeast-2", node, GetDefaultImagesLimit())
-		require.NoError(t, err)
+		if err != nil {
+			t.Fatalf("RecommendVmOsImages failed: %v", err)
+		}
 		pairs, err := FindCompatibleVmSpecAndImagePairs(singleSpecs, singleImages, "aws")
-		require.NoError(t, err)
+		if err != nil {
+			t.Fatalf("FindCompatibleVmSpecAndImagePairs failed: %v", err)
+		}
 
 		for candIdx := range cachedCandidates {
 			expectedPair := pairs[candIdx]
 			precheck, err := PreflightCheckCspProvisioning(
 				context.Background(), expectedPair.Spec.Id, expectedPair.Image.Id, expectedPair.Image.CspImageName, "gp3", "ap-northeast-2a",
 			)
-			require.NoError(t, err)
+			if err != nil {
+				t.Fatalf("PreflightCheckCspProvisioning failed: %v", err)
+			}
 
 			actualNG := cachedCandidates[candIdx].TargetInfra.NodeGroups[nodeIdx]
-			assert.Equal(t, expectedPair.Spec.Id, actualNG.SpecId)
-			assert.Equal(t, expectedPair.Image.Id, actualNG.ImageId)
-			assert.Equal(t, precheck.SuggestedSystemDisk, actualNG.RootDiskType)
-			assert.Equal(t, precheck.ResolvedCspImageName, actualNG.CspImageName)
+			if actualNG.SpecId != expectedPair.Spec.Id {
+				t.Errorf("expected SpecId %q, got %q", expectedPair.Spec.Id, actualNG.SpecId)
+			}
+			if actualNG.ImageId != expectedPair.Image.Id {
+				t.Errorf("expected ImageId %q, got %q", expectedPair.Image.Id, actualNG.ImageId)
+			}
+			if actualNG.RootDiskType != precheck.SuggestedSystemDisk {
+				t.Errorf("expected RootDiskType %q, got %q", precheck.SuggestedSystemDisk, actualNG.RootDiskType)
+			}
+			if actualNG.CspImageName != precheck.ResolvedCspImageName {
+				t.Errorf("expected CspImageName %q, got %q", precheck.ResolvedCspImageName, actualNG.CspImageName)
+			}
 		}
 	}
 }
@@ -491,66 +551,118 @@ func TestRecommendationCache_KeyDifferentiationAndErrorSafety(t *testing.T) {
 	// 1. Transient upstream error must not be cached; retry must invoke Tumblebug again and succeed.
 	counters.failNextSpec.Store(true)
 	_, _, err := RecommendNodeSpecs(ctx, "aws", "ap-northeast-2", baseNode, 10)
-	require.Error(t, err)
-	assert.Equal(t, int64(1), counters.recommendSpecCalls.Load())
+	if err == nil {
+		t.Fatalf("expected error on transient upstream failure, got nil")
+	}
+	if got := counters.recommendSpecCalls.Load(); got != 1 {
+		t.Errorf("expected 1 recommendSpec call, got %d", got)
+	}
 
 	specsIntel, _, err := RecommendNodeSpecs(ctx, "aws", "ap-northeast-2", baseNode, 10)
-	require.NoError(t, err)
-	require.NotEmpty(t, specsIntel)
-	assert.Equal(t, int64(2), counters.recommendSpecCalls.Load())
-	assert.True(t, strings.HasPrefix(specsIntel[0].CspSpecName, "m6i."), "expected Intel spec first, got %s", specsIntel[0].CspSpecName)
+	if err != nil {
+		t.Fatalf("RecommendNodeSpecs failed: %v", err)
+	}
+	if len(specsIntel) == 0 {
+		t.Fatalf("expected non-empty specsIntel")
+	}
+	if got := counters.recommendSpecCalls.Load(); got != 2 {
+		t.Errorf("expected 2 recommendSpec calls, got %d", got)
+	}
+	if !strings.HasPrefix(specsIntel[0].CspSpecName, "m6i.") {
+		t.Errorf("expected Intel spec first, got %s", specsIntel[0].CspSpecName)
+	}
 	expectedIntelSpec := specsIntel[0].CspSpecName
 
 	// 2. Identical profile with different machineId hits cache, and caller mutation does not poison cache.
 	cloneNode := baseNode
 	cloneNode.MachineId = "n2"
 	specsIntelCached, _, err := RecommendNodeSpecs(ctx, "aws", "ap-northeast-2", cloneNode, 10)
-	require.NoError(t, err)
-	assert.Equal(t, int64(2), counters.recommendSpecCalls.Load())
+	if err != nil {
+		t.Fatalf("RecommendNodeSpecs failed: %v", err)
+	}
+	if got := counters.recommendSpecCalls.Load(); got != 2 {
+		t.Errorf("expected 2 recommendSpec calls, got %d", got)
+	}
 	specsIntelCached[0].CspSpecName = "mutated-by-caller"
 
 	specsIntelAgain, _, err := RecommendNodeSpecs(ctx, "aws", "ap-northeast-2", cloneNode, 10)
-	require.NoError(t, err)
-	assert.Equal(t, expectedIntelSpec, specsIntelAgain[0].CspSpecName)
+	if err != nil {
+		t.Fatalf("RecommendNodeSpecs failed: %v", err)
+	}
+	if specsIntelAgain[0].CspSpecName != expectedIntelSpec {
+		t.Errorf("expected %q, got %q", expectedIntelSpec, specsIntelAgain[0].CspSpecName)
+	}
 
 	// 3. AMD CPU vendor differs from Intel locally without duplicate Tumblebug call (m6a ranks before m6i).
 	amdNode := baseNode
 	amdNode.MachineId = "n-amd"
 	amdNode.CPU.Vendor = "AuthenticAMD"
 	specsAmd, _, err := RecommendNodeSpecs(ctx, "aws", "ap-northeast-2", amdNode, 10)
-	require.NoError(t, err)
-	assert.Equal(t, int64(2), counters.recommendSpecCalls.Load())
-	assert.True(t, strings.HasPrefix(specsAmd[0].CspSpecName, "m6a."), "expected AMD spec first, got %s", specsAmd[0].CspSpecName)
+	if err != nil {
+		t.Fatalf("RecommendNodeSpecs failed: %v", err)
+	}
+	if got := counters.recommendSpecCalls.Load(); got != 2 {
+		t.Errorf("expected 2 recommendSpec calls, got %d", got)
+	}
+	if !strings.HasPrefix(specsAmd[0].CspSpecName, "m6a.") {
+		t.Errorf("expected AMD spec first, got %s", specsAmd[0].CspSpecName)
+	}
 
 	// Verify caller mutation on cached response doesn't corrupt subsequent vendor ranking either.
 	specsAmdCached, _, err := RecommendNodeSpecs(ctx, "aws", "ap-northeast-2", amdNode, 10)
-	require.NoError(t, err)
-	assert.Equal(t, int64(2), counters.recommendSpecCalls.Load())
-	assert.True(t, strings.HasPrefix(specsAmdCached[0].CspSpecName, "m6a."))
+	if err != nil {
+		t.Fatalf("RecommendNodeSpecs failed: %v", err)
+	}
+	if got := counters.recommendSpecCalls.Load(); got != 2 {
+		t.Errorf("expected 2 recommendSpec calls, got %d", got)
+	}
+	if !strings.HasPrefix(specsAmdCached[0].CspSpecName, "m6a.") {
+		t.Errorf("expected m6a. prefix, got %s", specsAmdCached[0].CspSpecName)
+	}
 
 	// 4. Different OS version and RootDisk.Type differentiate image cache keys.
 	_, err = RecommendVmOsImages(ctx, "aws", "ap-northeast-2", baseNode, 20)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("RecommendVmOsImages failed: %v", err)
+	}
 	_, err = RecommendVmOsImages(ctx, "aws", "ap-northeast-2", cloneNode, 20)
-	require.NoError(t, err)
-	assert.Equal(t, int64(1), counters.searchImageCalls.Load())
+	if err != nil {
+		t.Fatalf("RecommendVmOsImages failed: %v", err)
+	}
+	if got := counters.searchImageCalls.Load(); got != 1 {
+		t.Errorf("expected 1 searchImage call, got %d", got)
+	}
 
 	debianNode := baseNode
 	debianNode.OS = onpremmodel.OsProperty{ID: "debian", VersionID: "12", VersionCodename: "bookworm"}
 	_, err = RecommendVmOsImages(ctx, "aws", "ap-northeast-2", debianNode, 20)
-	require.NoError(t, err)
-	assert.Equal(t, int64(2), counters.searchImageCalls.Load())
+	if err != nil {
+		t.Fatalf("RecommendVmOsImages failed: %v", err)
+	}
+	if got := counters.searchImageCalls.Load(); got != 2 {
+		t.Errorf("expected 2 searchImage calls, got %d", got)
+	}
 
 	// 5. Different RootDiskType and Zone differentiate preflight cache keys.
 	_, err = PreflightCheckCspProvisioning(ctx, "spec-1", "img-1", "ami-1", "", "")
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("PreflightCheckCspProvisioning failed: %v", err)
+	}
 	_, err = PreflightCheckCspProvisioning(ctx, "spec-1", "img-1", "ami-1", "", "")
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("PreflightCheckCspProvisioning failed: %v", err)
+	}
 	_, err = PreflightCheckCspProvisioning(ctx, "spec-1", "img-1", "ami-1", "gp3", "")
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("PreflightCheckCspProvisioning failed: %v", err)
+	}
 	_, err = PreflightCheckCspProvisioning(ctx, "spec-1", "img-1", "ami-1", "gp3", "ap-northeast-2a")
-	require.NoError(t, err)
-	assert.Equal(t, int64(3), counters.reviewPairCalls.Load())
+	if err != nil {
+		t.Fatalf("PreflightCheckCspProvisioning failed: %v", err)
+	}
+	if got := counters.reviewPairCalls.Load(); got != 3 {
+		t.Errorf("expected 3 reviewPair calls, got %d", got)
+	}
 }
 
 func TestRecommendationCache_OtherOrchestrators(t *testing.T) {
@@ -564,10 +676,18 @@ func TestRecommendationCache_OtherOrchestrators(t *testing.T) {
 		}
 
 		res, err := RecommendInfraWithDefaults(tbclient.WithRequestCache(context.Background()), "aws", "ap-northeast-2", infra)
-		require.NoError(t, err)
-		assert.Greater(t, res.Count, 0)
-		assert.Equal(t, int64(1), counters.recommendSpecCalls.Load())
-		assert.Equal(t, int64(1), counters.searchImageCalls.Load())
+		if err != nil {
+			t.Fatalf("RecommendInfraWithDefaults failed: %v", err)
+		}
+		if res.Count <= 0 {
+			t.Errorf("expected res.Count > 0, got %d", res.Count)
+		}
+		if got := counters.recommendSpecCalls.Load(); got != 1 {
+			t.Errorf("expected 1 recommendSpec call, got %d", got)
+		}
+		if got := counters.searchImageCalls.Load(); got != 1 {
+			t.Errorf("expected 1 searchImage call, got %d", got)
+		}
 	})
 
 	t.Run("RecommendGpuInfraCandidates caches homogeneous GPU nodes", func(t *testing.T) {
@@ -582,11 +702,21 @@ func TestRecommendationCache_OtherOrchestrators(t *testing.T) {
 		}
 
 		cands, err := RecommendGpuInfraCandidates(tbclient.WithRequestCache(context.Background()), "aws", "ap-northeast-2", infra, 3, 85.0)
-		require.NoError(t, err)
-		require.NotEmpty(t, cands)
-		assert.Equal(t, int64(1), counters.recommendSpecCalls.Load())
-		assert.Equal(t, int64(1), counters.searchImageCalls.Load())
-		assert.LessOrEqual(t, counters.reviewPairCalls.Load(), int64(3))
+		if err != nil {
+			t.Fatalf("RecommendGpuInfraCandidates failed: %v", err)
+		}
+		if len(cands) == 0 {
+			t.Fatalf("expected non-empty candidates")
+		}
+		if got := counters.recommendSpecCalls.Load(); got != 1 {
+			t.Errorf("expected 1 recommendSpec call, got %d", got)
+		}
+		if got := counters.searchImageCalls.Load(); got != 1 {
+			t.Errorf("expected 1 searchImage call, got %d", got)
+		}
+		if got := counters.reviewPairCalls.Load(); got > 3 {
+			t.Errorf("expected reviewPair calls <= 3, got %d", got)
+		}
 	})
 
 	t.Run("RecommendMultiInfraCandidates isolates cache per target cloud", func(t *testing.T) {
@@ -606,12 +736,24 @@ func TestRecommendationCache_OtherOrchestrators(t *testing.T) {
 			infra,
 			85.0,
 		)
-		require.NoError(t, err)
-		require.Len(t, res, 2)
-		assert.Equal(t, int64(2), counters.regionCalls.Load())
-		assert.Equal(t, int64(2), counters.recommendSpecCalls.Load())
-		assert.Equal(t, int64(2), counters.searchImageCalls.Load())
-		assert.Equal(t, int64(2), counters.reviewPairCalls.Load())
+		if err != nil {
+			t.Fatalf("RecommendMultiInfraCandidates failed: %v", err)
+		}
+		if len(res) != 2 {
+			t.Fatalf("expected 2 results, got %d", len(res))
+		}
+		if got := counters.regionCalls.Load(); got != 2 {
+			t.Errorf("expected 2 region calls, got %d", got)
+		}
+		if got := counters.recommendSpecCalls.Load(); got != 2 {
+			t.Errorf("expected 2 recommendSpec calls, got %d", got)
+		}
+		if got := counters.searchImageCalls.Load(); got != 2 {
+			t.Errorf("expected 2 searchImage calls, got %d", got)
+		}
+		if got := counters.reviewPairCalls.Load(); got != 2 {
+			t.Errorf("expected 2 reviewPair calls, got %d", got)
+		}
 	})
 
 	t.Run("RecommendInfraWithNlbCandidates caches standalone nodes", func(t *testing.T) {
@@ -638,12 +780,24 @@ func TestRecommendationCache_OtherOrchestrators(t *testing.T) {
 		}
 
 		cands, err := RecommendInfraWithNlbCandidates(tbclient.WithRequestCache(context.Background()), "aws", "ap-northeast-2", infra, 3, 85.0)
-		require.NoError(t, err)
-		require.NotEmpty(t, cands)
-		assert.Equal(t, int64(1), counters.regionCalls.Load())
-		assert.Equal(t, int64(1), counters.recommendSpecCalls.Load())
-		assert.Equal(t, int64(1), counters.searchImageCalls.Load())
-		assert.LessOrEqual(t, counters.reviewPairCalls.Load(), int64(3))
+		if err != nil {
+			t.Fatalf("RecommendInfraWithNlbCandidates failed: %v", err)
+		}
+		if len(cands) == 0 {
+			t.Fatalf("expected non-empty candidates")
+		}
+		if got := counters.regionCalls.Load(); got != 1 {
+			t.Errorf("expected 1 region call, got %d", got)
+		}
+		if got := counters.recommendSpecCalls.Load(); got != 1 {
+			t.Errorf("expected 1 recommendSpec call, got %d", got)
+		}
+		if got := counters.searchImageCalls.Load(); got != 1 {
+			t.Errorf("expected 1 searchImage call, got %d", got)
+		}
+		if got := counters.reviewPairCalls.Load(); got > 3 {
+			t.Errorf("expected reviewPair calls <= 3, got %d", got)
+		}
 	})
 
 	t.Run("Identical PreflightCheckCspProvisioning calls share cache regardless of caller", func(t *testing.T) {
@@ -652,10 +806,16 @@ func TestRecommendationCache_OtherOrchestrators(t *testing.T) {
 
 		for i := 0; i < 10; i++ {
 			precheck, err := PreflightCheckCspProvisioning(ctx, "aws+ap-northeast-2+t3.medium", "aws+ap-northeast-2+ubuntu-22.04", "", "gp3", "ap-northeast-2a")
-			require.NoError(t, err)
-			require.True(t, precheck.IsAvailable)
+			if err != nil {
+				t.Fatalf("PreflightCheckCspProvisioning failed: %v", err)
+			}
+			if !precheck.IsAvailable {
+				t.Fatalf("expected precheck.IsAvailable to be true")
+			}
 		}
-		assert.Equal(t, int64(1), counters.reviewPairCalls.Load())
+		if got := counters.reviewPairCalls.Load(); got != 1 {
+			t.Errorf("expected 1 reviewPair call, got %d", got)
+		}
 	})
 }
 

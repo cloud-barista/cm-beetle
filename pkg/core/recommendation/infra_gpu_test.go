@@ -4,8 +4,6 @@ import (
 	"testing"
 
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestHasAnyGpu(t *testing.T) {
@@ -43,7 +41,9 @@ func TestHasAnyGpu(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.Equal(t, tc.expected, HasAnyGpu(tc.infra))
+			if got := HasAnyGpu(tc.infra); got != tc.expected {
+				t.Errorf("expected %v, got %v", tc.expected, got)
+			}
 		})
 	}
 }
@@ -84,36 +84,69 @@ func TestDecomposeOnpremNodes(t *testing.T) {
 	decomposed := DecomposeOnpremNodes(inputNodes)
 
 	// Expect 1 (web) + 1 (homo) + 3 (hetero: A100, MI350, T4) = 5 nodes
-	require.Len(t, decomposed, 5)
+	if len(decomposed) != 5 {
+		t.Fatalf("expected 5 decomposed nodes, got %d", len(decomposed))
+	}
 
 	// Node 0: web-srv (preserved 1:1)
-	assert.Equal(t, "web-srv", decomposed[0].MachineId)
-	assert.Empty(t, decomposed[0].GPUCards)
+	if decomposed[0].MachineId != "web-srv" {
+		t.Errorf("expected MachineId %q, got %q", "web-srv", decomposed[0].MachineId)
+	}
+	if len(decomposed[0].GPUCards) != 0 {
+		t.Errorf("expected empty GPUCards, got %d", len(decomposed[0].GPUCards))
+	}
 
 	// Node 1: homo-gpu-srv (preserved 1:1)
-	assert.Equal(t, "homo-gpu-srv", decomposed[1].MachineId)
-	assert.Len(t, decomposed[1].GPUCards, 2)
+	if decomposed[1].MachineId != "homo-gpu-srv" {
+		t.Errorf("expected MachineId %q, got %q", "homo-gpu-srv", decomposed[1].MachineId)
+	}
+	if len(decomposed[1].GPUCards) != 2 {
+		t.Errorf("expected 2 GPUCards, got %d", len(decomposed[1].GPUCards))
+	}
 
 	// Node 2: hetero primary cluster (2x A100)
-	assert.Equal(t, "hetero-gpu-srv-primary-a100", decomposed[2].MachineId)
-	require.Len(t, decomposed[2].GPUCards, 2)
-	assert.Equal(t, "NVIDIA", decomposed[2].GPUCards[0].Vendor)
-	assert.Equal(t, "A100", decomposed[2].GPUCards[0].Model)
+	if decomposed[2].MachineId != "hetero-gpu-srv-primary-a100" {
+		t.Errorf("expected MachineId %q, got %q", "hetero-gpu-srv-primary-a100", decomposed[2].MachineId)
+	}
+	if len(decomposed[2].GPUCards) != 2 {
+		t.Fatalf("expected 2 GPUCards, got %d", len(decomposed[2].GPUCards))
+	}
+	if decomposed[2].GPUCards[0].Vendor != "NVIDIA" {
+		t.Errorf("expected Vendor %q, got %q", "NVIDIA", decomposed[2].GPUCards[0].Vendor)
+	}
+	if decomposed[2].GPUCards[0].Model != "A100" {
+		t.Errorf("expected Model %q, got %q", "A100", decomposed[2].GPUCards[0].Model)
+	}
 
 	// Node 3: hetero secondary cluster (1x MI350 - tie-broken by 288GB VRAM)
-	assert.Equal(t, "hetero-gpu-srv-gpu-mi350", decomposed[3].MachineId)
-	require.Len(t, decomposed[3].GPUCards, 1)
-	assert.Equal(t, "AMD", decomposed[3].GPUCards[0].Vendor)
-	assert.Equal(t, "MI350", decomposed[3].GPUCards[0].Model)
+	if decomposed[3].MachineId != "hetero-gpu-srv-gpu-mi350" {
+		t.Errorf("expected MachineId %q, got %q", "hetero-gpu-srv-gpu-mi350", decomposed[3].MachineId)
+	}
+	if len(decomposed[3].GPUCards) != 1 {
+		t.Fatalf("expected 1 GPUCard, got %d", len(decomposed[3].GPUCards))
+	}
+	if decomposed[3].GPUCards[0].Vendor != "AMD" {
+		t.Errorf("expected Vendor %q, got %q", "AMD", decomposed[3].GPUCards[0].Vendor)
+	}
+	if decomposed[3].GPUCards[0].Model != "MI350" {
+		t.Errorf("expected Model %q, got %q", "MI350", decomposed[3].GPUCards[0].Model)
+	}
 
 	// Node 4: hetero tertiary cluster (1x T4)
-	assert.Equal(t, "hetero-gpu-srv-gpu-t4", decomposed[4].MachineId)
-	require.Len(t, decomposed[4].GPUCards, 1)
-	assert.Equal(t, "NVIDIA", decomposed[4].GPUCards[0].Vendor)
-	assert.Equal(t, "T4", decomposed[4].GPUCards[0].Model)
+	if decomposed[4].MachineId != "hetero-gpu-srv-gpu-t4" {
+		t.Errorf("expected MachineId %q, got %q", "hetero-gpu-srv-gpu-t4", decomposed[4].MachineId)
+	}
+	if len(decomposed[4].GPUCards) != 1 {
+		t.Fatalf("expected 1 GPUCard, got %d", len(decomposed[4].GPUCards))
+	}
+	if decomposed[4].GPUCards[0].Vendor != "NVIDIA" {
+		t.Errorf("expected Vendor %q, got %q", "NVIDIA", decomposed[4].GPUCards[0].Vendor)
+	}
+	if decomposed[4].GPUCards[0].Model != "T4" {
+		t.Errorf("expected Model %q, got %q", "T4", decomposed[4].GPUCards[0].Model)
+	}
 }
 
 func TestRecommendGpuInfraCandidates_Live(t *testing.T) {
 	t.Skip("Live integration test requiring live Tumblebug server with >100ms response time; covered by E2E API verification")
 }
-

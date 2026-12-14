@@ -15,31 +15,42 @@ package recommendation
 
 import (
 	"context"
+	"reflect"
 	"testing"
 
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
 	"github.com/cloud-barista/cm-beetle/pkg/core/common"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestIsZonalAndRegionalSubnetCSP(t *testing.T) {
 	zonalCSPs := []string{"aws", "AWS", "alibaba", "tencent", "ibm", "ncp", "ncpvpc", "kt", "ktvpc"}
 	for _, provider := range zonalCSPs {
-		assert.Truef(t, IsZonalSubnetCSP(provider), "expected %s to be classified as zonal-subnet CSP", provider)
-		assert.Falsef(t, IsRegionalSubnetWarningCSP(provider), "expected %s not to trigger regional subnet warning", provider)
+		if !IsZonalSubnetCSP(provider) {
+			t.Errorf("expected %s to be classified as zonal-subnet CSP", provider)
+		}
+		if IsRegionalSubnetWarningCSP(provider) {
+			t.Errorf("expected %s not to trigger regional subnet warning", provider)
+		}
 	}
 
 	regionalCSPs := []string{"azure", "gcp", "nhn", "openstack", "ktclassic"}
 	for _, provider := range regionalCSPs {
-		assert.Falsef(t, IsZonalSubnetCSP(provider), "expected %s to be classified as regional-subnet CSP", provider)
+		if IsZonalSubnetCSP(provider) {
+			t.Errorf("expected %s to be classified as regional-subnet CSP", provider)
+		}
 	}
 
-	assert.True(t, IsRegionalSubnetWarningCSP("azure"))
-	assert.True(t, IsRegionalSubnetWarningCSP("gcp"))
-	assert.False(t, IsRegionalSubnetWarningCSP("nhn"))
+	if !IsRegionalSubnetWarningCSP("azure") {
+		t.Errorf("expected azure to trigger regional subnet warning")
+	}
+	if !IsRegionalSubnetWarningCSP("gcp") {
+		t.Errorf("expected gcp to trigger regional subnet warning")
+	}
+	if IsRegionalSubnetWarningCSP("nhn") {
+		t.Errorf("expected nhn not to trigger regional subnet warning")
+	}
 }
 
 func TestFilterAvailableSpecsAndNoFallback(t *testing.T) {
@@ -53,16 +64,24 @@ func TestFilterAvailableSpecsAndNoFallback(t *testing.T) {
 	}
 
 	filtered := filterAvailableSpecs("aws", mixedSpecs)
-	require.Len(t, filtered, 2)
-	assert.Equal(t, "aws+g6.xlarge", filtered[0].Id)
-	assert.Equal(t, "aws+g6e.xlarge", filtered[1].Id)
+	if len(filtered) != 2 {
+		t.Fatalf("got %d filtered specs, want 2", len(filtered))
+	}
+	if filtered[0].Id != "aws+g6.xlarge" {
+		t.Errorf("got filtered[0].Id %q, want %q", filtered[0].Id, "aws+g6.xlarge")
+	}
+	if filtered[1].Id != "aws+g6e.xlarge" {
+		t.Errorf("got filtered[1].Id %q, want %q", filtered[1].Id, "aws+g6e.xlarge")
+	}
 
 	// Verify No Fallback rule: when every candidate is SoldOut, return an empty slice.
 	allSoldOutTb := []tbmodel.SpecInfo{
 		{Id: "aws+g6.xlarge", AvailabilityStatus: tbmodel.AvailabilitySoldOut},
 		{Id: "aws+g5.xlarge", AvailabilityStatus: tbmodel.AvailabilitySoldOut},
 	}
-	assert.Empty(t, filterAvailableTbSpecs("aws", allSoldOutTb))
+	if got := filterAvailableTbSpecs("aws", allSoldOutTb); len(got) != 0 {
+		t.Errorf("expected empty slice, got %v", got)
+	}
 }
 
 func TestAvailabilityPriorityInCpuAndGpuSorting(t *testing.T) {
@@ -79,7 +98,9 @@ func TestAvailabilityPriorityInCpuAndGpuSorting(t *testing.T) {
 		},
 	}
 	sortByProximityWithCost(cpuSpecs, 2, 8, "aws", "intel")
-	assert.Equal(t, "aws+m6i.large-available", cpuSpecs[0].Id)
+	if cpuSpecs[0].Id != "aws+m6i.large-available" {
+		t.Errorf("got cpuSpecs[0].Id %q, want %q", cpuSpecs[0].Id, "aws+m6i.large-available")
+	}
 
 	gpuNode := onpremmodel.NodeProperty{
 		MachineId: "gpu-01",
@@ -102,7 +123,9 @@ func TestAvailabilityPriorityInCpuAndGpuSorting(t *testing.T) {
 		},
 	}
 	sortGpuByProximityWithCost(gpuSpecs, gpuNode, "aws")
-	assert.Equal(t, "aws+g6.xlarge-available", gpuSpecs[0].Id)
+	if gpuSpecs[0].Id != "aws+g6.xlarge-available" {
+		t.Errorf("got gpuSpecs[0].Id %q, want %q", gpuSpecs[0].Id, "aws+g6.xlarge-available")
+	}
 }
 
 func TestAlignCandidateSubnetsWithSpecZones(t *testing.T) {
@@ -139,16 +162,28 @@ func TestAlignCandidateSubnetsWithSpecZones(t *testing.T) {
 	}
 
 	alignCandidateSubnetsWithSpecZones(&cand1)
-	require.Len(t, cand1.TargetVNet.SubnetInfoList, 1)
-	assert.Equal(t, "ap-northeast-2a", cand1.TargetVNet.SubnetInfoList[0].Zone)
-	assert.Equal(t, "", skeleton.TargetVNet.SubnetInfoList[0].Zone, "shared skeleton slice must remain unmodified")
+	if len(cand1.TargetVNet.SubnetInfoList) != 1 {
+		t.Fatalf("got %d subnets, want 1", len(cand1.TargetVNet.SubnetInfoList))
+	}
+	if cand1.TargetVNet.SubnetInfoList[0].Zone != "ap-northeast-2a" {
+		t.Errorf("got zone %q, want %q", cand1.TargetVNet.SubnetInfoList[0].Zone, "ap-northeast-2a")
+	}
+	if skeleton.TargetVNet.SubnetInfoList[0].Zone != "" {
+		t.Errorf("shared skeleton slice must remain unmodified, got %q", skeleton.TargetVNet.SubnetInfoList[0].Zone)
+	}
 
 	ok, detail := common.ValidateComposedNames(cand1)
-	assert.Truef(t, ok, "expected composed names to remain valid: %s", detail)
+	if !ok {
+		t.Errorf("expected composed names to remain valid: %s", detail)
+	}
 	seeded := common.ApplyNameSeed(cand1, "demo")
 	okSeeded, detailSeeded := common.ValidateComposedNames(seeded)
-	assert.Truef(t, okSeeded, "expected seeded names to remain valid: %s", detailSeeded)
-	assert.Equal(t, "ap-northeast-2a", seeded.TargetVNet.SubnetInfoList[0].Zone)
+	if !okSeeded {
+		t.Errorf("expected seeded names to remain valid: %s", detailSeeded)
+	}
+	if seeded.TargetVNet.SubnetInfoList[0].Zone != "ap-northeast-2a" {
+		t.Errorf("got seeded zone %q, want %q", seeded.TargetVNet.SubnetInfoList[0].Zone, "ap-northeast-2a")
+	}
 
 	// Case 2: Disjoint AvailableZones across NodeGroups leave Zone unset (No Fallback).
 	disjoint := skeleton
@@ -167,7 +202,9 @@ func TestAlignCandidateSubnetsWithSpecZones(t *testing.T) {
 		{Id: "aws+spec-c", AvailableZones: []string{"ap-northeast-2c"}},
 	}
 	alignCandidateSubnetsWithSpecZones(&disjoint)
-	assert.Equal(t, "", disjoint.TargetVNet.SubnetInfoList[0].Zone)
+	if disjoint.TargetVNet.SubnetInfoList[0].Zone != "" {
+		t.Errorf("expected empty zone, got %q", disjoint.TargetVNet.SubnetInfoList[0].Zone)
+	}
 
 	// Case 3: Regional CSPs (azure, gcp, nhn) always preserve empty Subnet.Zone.
 	for _, regionalCSP := range []string{"azure", "gcp", "nhn"} {
@@ -183,7 +220,9 @@ func TestAlignCandidateSubnetsWithSpecZones(t *testing.T) {
 			{Id: regionalCSP + "+spec-1", AvailableZones: []string{"zone-1", "zone-2"}},
 		}
 		alignCandidateSubnetsWithSpecZones(&reg)
-		assert.Equal(t, "", reg.TargetVNet.SubnetInfoList[0].Zone)
+		if reg.TargetVNet.SubnetInfoList[0].Zone != "" {
+			t.Errorf("expected empty zone for %s, got %q", regionalCSP, reg.TargetVNet.SubnetInfoList[0].Zone)
+		}
 	}
 }
 
@@ -207,7 +246,9 @@ func TestEnrichCandidateSpecZones(t *testing.T) {
 
 		enrichCandidateSpecZones(context.Background(), &cand, func(_ context.Context, specId string) (tbmodel.SpecInfo, error) {
 			calls++
-			assert.Equal(t, "aws+ap-northeast-2+t2.small", specId)
+			if specId != "aws+ap-northeast-2+t2.small" {
+				t.Errorf("got specId %q, want %q", specId, "aws+ap-northeast-2+t2.small")
+			}
 			return tbmodel.SpecInfo{
 				Id:                 specId,
 				AvailabilityStatus: tbmodel.AvailabilityAvailable,
@@ -217,10 +258,19 @@ func TestEnrichCandidateSpecZones(t *testing.T) {
 		})
 		alignCandidateSubnetsWithSpecZones(&cand)
 
-		assert.Equal(t, 1, calls)
-		assert.Equal(t, cloudmodel.AvailabilityAvailable, cand.TargetSpecList[0].AvailabilityStatus)
-		assert.Equal(t, []string{"ap-northeast-2a", "ap-northeast-2c"}, cand.TargetSpecList[0].AvailableZones)
-		assert.Equal(t, "ap-northeast-2a", cand.TargetVNet.SubnetInfoList[0].Zone)
+		if calls != 1 {
+			t.Errorf("got calls %d, want 1", calls)
+		}
+		if cand.TargetSpecList[0].AvailabilityStatus != cloudmodel.AvailabilityAvailable {
+			t.Errorf("got AvailabilityStatus %v, want %v", cand.TargetSpecList[0].AvailabilityStatus, cloudmodel.AvailabilityAvailable)
+		}
+		wantZones := []string{"ap-northeast-2a", "ap-northeast-2c"}
+		if !reflect.DeepEqual(cand.TargetSpecList[0].AvailableZones, wantZones) {
+			t.Errorf("got AvailableZones %v, want %v", cand.TargetSpecList[0].AvailableZones, wantZones)
+		}
+		if cand.TargetVNet.SubnetInfoList[0].Zone != "ap-northeast-2a" {
+			t.Errorf("got Zone %q, want %q", cand.TargetVNet.SubnetInfoList[0].Zone, "ap-northeast-2a")
+		}
 	})
 
 	t.Run("skips lookup when zones already populated", func(t *testing.T) {
@@ -235,7 +285,9 @@ func TestEnrichCandidateSpecZones(t *testing.T) {
 			calls++
 			return tbmodel.SpecInfo{}, nil
 		})
-		assert.Equal(t, 0, calls)
+		if calls != 0 {
+			t.Errorf("got calls %d, want 0", calls)
+		}
 	})
 
 	t.Run("skips lookup on regional CSP", func(t *testing.T) {
@@ -250,6 +302,8 @@ func TestEnrichCandidateSpecZones(t *testing.T) {
 			calls++
 			return tbmodel.SpecInfo{}, nil
 		})
-		assert.Equal(t, 0, calls)
+		if calls != 0 {
+			t.Errorf("got calls %d, want 0", calls)
+		}
 	})
 }

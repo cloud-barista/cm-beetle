@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/labstack/echo/v4"
-	"github.com/stretchr/testify/assert"
 )
 
 func TestShouldSkipRequestTracking(t *testing.T) {
@@ -28,7 +27,9 @@ func TestShouldSkipRequestTracking(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, p, nil)
 		rec := httptest.NewRecorder()
 		c := e.NewContext(req, rec)
-		assert.True(t, ShouldSkipRequestTracking(c), "expected %s to skip request tracking", p)
+		if !ShouldSkipRequestTracking(c) {
+			t.Errorf("expected %s to skip request tracking", p)
+		}
 	}
 
 	trackedPaths := []string{
@@ -41,6 +42,8 @@ func TestShouldSkipRequestTracking(t *testing.T) {
 		req := httptest.NewRequest(http.MethodPost, p, nil)
 		rec := httptest.NewRecorder()
 		c := e.NewContext(req, rec)
-		assert.False(t, ShouldSkipRequestTracking(c), "expected %s to be tracked", p)
+		if ShouldSkipRequestTracking(c) {
+			t.Errorf("expected %s to be tracked", p)
+		}
 	}
 }

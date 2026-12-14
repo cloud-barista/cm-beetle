@@ -6,12 +6,12 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/cloud-barista/cm-beetle/pkg/postgres"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
@@ -27,7 +27,9 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 		SourceGroupId: "sg-dag",
 		Payload:       json.RawMessage(`{"nodes":[{"hostname":"n1","machineId":"m1"}]}`),
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("Create source failed: %v", err)
+	}
 
 	_, err = Create(CreateReq{
 		Id:       "art-tgt-aws",
@@ -37,7 +39,9 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 		ParentId: "art-src-dag",
 		Payload:  json.RawMessage(`{"status":"recommended","targetCloud":{"csp":"aws","region":"ap-northeast-2"},"targetInfra":{"name":"aws-inf","nodeGroups":[]}}`),
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("Create aws target failed: %v", err)
+	}
 
 	_, err = Create(CreateReq{
 		Id:       "art-tgt-gcp",
@@ -47,7 +51,9 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 		ParentId: "art-src-dag",
 		Payload:  json.RawMessage(`{"status":"recommended","targetCloud":{"csp":"gcp","region":"asia-northeast3"},"targetInfra":{"name":"gcp-inf","nodeGroups":[]}}`),
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("Create gcp target failed: %v", err)
+	}
 
 	_, err = Create(CreateReq{
 		Id:            "art-sw-web",
@@ -60,25 +66,48 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 		},
 		Payload: json.RawMessage(`{"service":"nginx","port":80}`),
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("Create software failed: %v", err)
+	}
 
 	graph, err := GetLineageGraph("art-src-dag")
-	require.NoError(t, err)
-	assert.Len(t, graph.Nodes, 4)
-	assert.Len(t, graph.Edges, 3)
+	if err != nil {
+		t.Fatalf("GetLineageGraph failed: %v", err)
+	}
+	if len(graph.Nodes) != 4 {
+		t.Errorf("got %d graph nodes, want 4", len(graph.Nodes))
+	}
+	if len(graph.Edges) != 3 {
+		t.Errorf("got %d graph edges, want 3", len(graph.Edges))
+	}
 
 	// 2. Delete with masked archive and recreate same ID without PK conflict.
-	require.NoError(t, Delete("art-sw-web"))
-	_, err = Get("art-sw-web")
-	require.Error(t, err)
+	if err := Delete("art-sw-web"); err != nil {
+		t.Fatalf("Delete failed: %v", err)
+	}
+	if _, err = Get("art-sw-web"); err == nil {
+		t.Fatalf("expected error getting deleted artifact")
+	}
 	archives, err := ListArchivesWithContext(ctx, ArchiveFilter{ArtifactId: "art-sw-web"})
-	require.NoError(t, err)
-	require.Len(t, archives, 1)
-	assert.Equal(t, "art-sw-web", archives[0].ArtifactId)
+	if err != nil {
+		t.Fatalf("ListArchivesWithContext failed: %v", err)
+	}
+	if len(archives) != 1 {
+		t.Fatalf("got %d archives, want 1", len(archives))
+	}
+	if archives[0].ArtifactId != "art-sw-web" {
+		t.Errorf("got ArtifactId %q, want %q", archives[0].ArtifactId, "art-sw-web")
+	}
 	var snap ArchiveLineageSnapshot
-	require.NoError(t, json.Unmarshal(archives[0].LineageSnapshot, &snap))
-	require.Len(t, snap.Edges, 1)
-	assert.Equal(t, "art-tgt-aws", snap.Edges[0].ParentId)
+	if err := json.Unmarshal(archives[0].LineageSnapshot, &snap); err != nil {
+		t.Fatalf("json.Unmarshal LineageSnapshot failed: %v", err)
+	}
+	if len(snap.Edges) != 1 {
+		t.Fatalf("got %d snapshot edges, want 1", len(snap.Edges))
+	}
+	if snap.Edges[0].ParentId != "art-tgt-aws" {
+		t.Errorf("got ParentId %q, want %q", snap.Edges[0].ParentId, "art-tgt-aws")
+	}
 
 	// Dangling parent must be rejected with ErrInvalidInput.
 	_, err = Create(CreateReq{
@@ -89,25 +118,39 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 		ParentId: "art-does-not-exist",
 		Payload:  json.RawMessage(`{"status":"recommended"}`),
 	})
-	require.Error(t, err)
-	assert.True(t, errors.Is(err, ErrInvalidInput))
+	if err == nil {
+		t.Fatalf("expected error for dangling parent")
+	}
+	if !errors.Is(err, ErrInvalidInput) {
+		t.Errorf("got error %v, want ErrInvalidInput", err)
+	}
 
 	// Update with explicit relations must replace existing edges.
 	_, err = Update("art-tgt-gcp", UpdateReq{
 		Relations: []ArtifactRelation{{ParentId: "art-tgt-aws", RelationType: RelationDependsOn}},
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("Update failed: %v", err)
+	}
 	gcpGraph, err := GetLineageGraph("art-tgt-gcp")
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("GetLineageGraph gcp failed: %v", err)
+	}
 	hasReplacedEdge := false
 	for _, e := range gcpGraph.Edges {
 		if e.ChildId == "art-tgt-gcp" {
-			assert.Equal(t, "art-tgt-aws", e.ParentId)
-			assert.Equal(t, RelationDependsOn, e.RelationType)
+			if e.ParentId != "art-tgt-aws" {
+				t.Errorf("got ParentId %q, want %q", e.ParentId, "art-tgt-aws")
+			}
+			if e.RelationType != RelationDependsOn {
+				t.Errorf("got RelationType %q, want %q", e.RelationType, RelationDependsOn)
+			}
 			hasReplacedEdge = true
 		}
 	}
-	assert.True(t, hasReplacedEdge)
+	if !hasReplacedEdge {
+		t.Errorf("expected replaced edge for art-tgt-gcp")
+	}
 
 	_, err = Create(CreateReq{
 		Id:       "art-sw-web",
@@ -116,7 +159,9 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 		Stage:    StageTarget,
 		Payload:  json.RawMessage(`{"service":"nginx","port":443}`),
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("Create software v2 failed: %v", err)
+	}
 
 	// 3. TestRun + TestIssue UPSERT deduplication and masking.
 	_, err = RecordTestRun(ctx, RecordTestRunReq{
@@ -151,7 +196,9 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 			},
 		},
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("RecordTestRun run-001 failed: %v", err)
+	}
 
 	// Reoccurrence on GCP merges affected_csps and increments occurrence_count.
 	_, err = RecordTestRun(ctx, RecordTestRunReq{
@@ -177,19 +224,37 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 			},
 		},
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("RecordTestRun run-002 failed: %v", err)
+	}
 
 	issues, err := ListTestIssues(ctx, TestIssueFilter{CSP: "gcp"})
-	require.NoError(t, err)
-	require.Len(t, issues, 1)
-	assert.Equal(t, 2, issues[0].OccurrenceCount)
-	assert.Equal(t, []string{"aws", "gcp"}, issues[0].AffectedCSPs)
-	assert.Equal(t, "# Consolidated Issue (AWS, GCP)", issues[0].IssueMarkdown)
+	if err != nil {
+		t.Fatalf("ListTestIssues failed: %v", err)
+	}
+	if len(issues) != 1 {
+		t.Fatalf("got %d issues, want 1", len(issues))
+	}
+	if issues[0].OccurrenceCount != 2 {
+		t.Errorf("got OccurrenceCount %d, want 2", issues[0].OccurrenceCount)
+	}
+	if !reflect.DeepEqual(issues[0].AffectedCSPs, []string{"aws", "gcp"}) {
+		t.Errorf("got AffectedCSPs %v, want %v", issues[0].AffectedCSPs, []string{"aws", "gcp"})
+	}
+	if issues[0].IssueMarkdown != "# Consolidated Issue (AWS, GCP)" {
+		t.Errorf("got IssueMarkdown %q, want %q", issues[0].IssueMarkdown, "# Consolidated Issue (AWS, GCP)")
+	}
 
 	runs, err := ListTestRuns(ctx, TestRunFilter{Tier: "dry-run"})
-	require.NoError(t, err)
-	assert.Len(t, runs, 2)
-	assert.NotContains(t, string(runs[0].ConfigSnapshot), "secret-run-pw")
+	if err != nil {
+		t.Fatalf("ListTestRuns failed: %v", err)
+	}
+	if len(runs) != 2 {
+		t.Errorf("got %d runs, want 2", len(runs))
+	}
+	if strings.Contains(string(runs[0].ConfigSnapshot), "secret-run-pw") {
+		t.Errorf("ConfigSnapshot should not contain plaintext secret")
+	}
 
 	// Re-submitting the exact same run must keep occurrence_count idempotent.
 	_, err = RecordTestRun(ctx, RecordTestRunReq{
@@ -209,11 +274,19 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 			},
 		},
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("RecordTestRun resubmit failed: %v", err)
+	}
 	issuesAfterResubmit, err := ListTestIssues(ctx, TestIssueFilter{CSP: "gcp"})
-	require.NoError(t, err)
-	require.Len(t, issuesAfterResubmit, 1)
-	assert.Equal(t, 2, issuesAfterResubmit[0].OccurrenceCount)
+	if err != nil {
+		t.Fatalf("ListTestIssues after resubmit failed: %v", err)
+	}
+	if len(issuesAfterResubmit) != 1 {
+		t.Fatalf("got %d issues, want 1", len(issuesAfterResubmit))
+	}
+	if issuesAfterResubmit[0].OccurrenceCount != 2 {
+		t.Errorf("got OccurrenceCount %d, want 2", issuesAfterResubmit[0].OccurrenceCount)
+	}
 
 	// Triaged (confirmed) issue title and markdown must not be overwritten by new draft runs.
 	repo.mu.Lock()
@@ -241,19 +314,37 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 			},
 		},
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("RecordTestRun run-003 failed: %v", err)
+	}
 	issuesAfterTriage, err := ListTestIssues(ctx, TestIssueFilter{CSP: "azure"})
-	require.NoError(t, err)
-	require.Len(t, issuesAfterTriage, 1)
-	assert.Equal(t, 3, issuesAfterTriage[0].OccurrenceCount)
-	assert.Equal(t, "Confirmed Triaged Title", issuesAfterTriage[0].Title)
-	assert.Equal(t, "# Confirmed Triaged Body", issuesAfterTriage[0].IssueMarkdown)
+	if err != nil {
+		t.Fatalf("ListTestIssues azure failed: %v", err)
+	}
+	if len(issuesAfterTriage) != 1 {
+		t.Fatalf("got %d issues, want 1", len(issuesAfterTriage))
+	}
+	if issuesAfterTriage[0].OccurrenceCount != 3 {
+		t.Errorf("got OccurrenceCount %d, want 3", issuesAfterTriage[0].OccurrenceCount)
+	}
+	if issuesAfterTriage[0].Title != "Confirmed Triaged Title" {
+		t.Errorf("got Title %q, want %q", issuesAfterTriage[0].Title, "Confirmed Triaged Title")
+	}
+	if issuesAfterTriage[0].IssueMarkdown != "# Confirmed Triaged Body" {
+		t.Errorf("got IssueMarkdown %q, want %q", issuesAfterTriage[0].IssueMarkdown, "# Confirmed Triaged Body")
+	}
 
 	// 4. TestRunDetail, TestIssueDetail, UpdateTestIssueTriage, and auto-reopen on recurrence.
 	runDetail, err := GetTestRunDetail(ctx, "run-001")
-	require.NoError(t, err)
-	assert.Equal(t, 1, runDetail.Summary.Total)
-	assert.Equal(t, 1, runDetail.Summary.Fail)
+	if err != nil {
+		t.Fatalf("GetTestRunDetail failed: %v", err)
+	}
+	if runDetail.Summary.Total != 1 {
+		t.Errorf("got Total %d, want 1", runDetail.Summary.Total)
+	}
+	if runDetail.Summary.Fail != 1 {
+		t.Errorf("got Fail %d, want 1", runDetail.Summary.Fail)
+	}
 
 	note := "fixed in PR #615"
 	resolvedVer := "v0.6.8"
@@ -262,9 +353,15 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 		TriageNote:        &note,
 		ResolvedInVersion: &resolvedVer,
 	})
-	require.NoError(t, err)
-	assert.Equal(t, "resolved", updatedIssue.TriageStatus)
-	assert.Equal(t, "v0.6.8", updatedIssue.ResolvedInVersion)
+	if err != nil {
+		t.Fatalf("UpdateTestIssueTriage failed: %v", err)
+	}
+	if updatedIssue.TriageStatus != "resolved" {
+		t.Errorf("got TriageStatus %q, want %q", updatedIssue.TriageStatus, "resolved")
+	}
+	if updatedIssue.ResolvedInVersion != "v0.6.8" {
+		t.Errorf("got ResolvedInVersion %q, want %q", updatedIssue.ResolvedInVersion, "v0.6.8")
+	}
 
 	// Recurrence of a resolved issue must automatically reopen it to confirmed and increment ReopenedCount.
 	_, err = RecordTestRun(ctx, RecordTestRunReq{
@@ -284,14 +381,26 @@ func TestMemoryRepository_DAGArchiveAndTestingLoop(t *testing.T) {
 			},
 		},
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("RecordTestRun run-004 failed: %v", err)
+	}
 
 	issueDetail, err := GetTestIssueDetail(ctx, "fp-tb-404")
-	require.NoError(t, err)
-	assert.Equal(t, "confirmed", issueDetail.Issue.TriageStatus)
-	assert.Equal(t, 1, issueDetail.Issue.ReopenedCount)
-	assert.Equal(t, "v0.6.9", issueDetail.Issue.LastSeenVersion)
-	assert.Len(t, issueDetail.Cases, 4)
+	if err != nil {
+		t.Fatalf("GetTestIssueDetail failed: %v", err)
+	}
+	if issueDetail.Issue.TriageStatus != "confirmed" {
+		t.Errorf("got TriageStatus %q, want %q", issueDetail.Issue.TriageStatus, "confirmed")
+	}
+	if issueDetail.Issue.ReopenedCount != 1 {
+		t.Errorf("got ReopenedCount %d, want 1", issueDetail.Issue.ReopenedCount)
+	}
+	if issueDetail.Issue.LastSeenVersion != "v0.6.9" {
+		t.Errorf("got LastSeenVersion %q, want %q", issueDetail.Issue.LastSeenVersion, "v0.6.9")
+	}
+	if len(issueDetail.Cases) != 4 {
+		t.Errorf("got %d cases, want 4", len(issueDetail.Cases))
+	}
 }
 
 func TestMemoryRepository_ImportLegacyDirIdempotent(t *testing.T) {
@@ -303,18 +412,28 @@ func TestMemoryRepository_ImportLegacyDirIdempotent(t *testing.T) {
 		"stage": "source",
 		"payload": {"nodes":[{"hostname":"h1","machineId":"m1"}]}
 	}`
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "art-legacy-1.json"), []byte(sample), 0600))
+	if err := os.WriteFile(filepath.Join(dir, "art-legacy-1.json"), []byte(sample), 0600); err != nil {
+		t.Fatalf("os.WriteFile failed: %v", err)
+	}
 
 	repo := InitMemoryStore()
 	ctx := context.Background()
 
 	n1, err := repo.ImportLegacyDir(ctx, dir)
-	require.NoError(t, err)
-	assert.Equal(t, 1, n1)
+	if err != nil {
+		t.Fatalf("ImportLegacyDir 1 failed: %v", err)
+	}
+	if n1 != 1 {
+		t.Errorf("got n1=%d, want 1", n1)
+	}
 
 	n2, err := repo.ImportLegacyDir(ctx, dir)
-	require.NoError(t, err)
-	assert.Equal(t, 0, n2)
+	if err != nil {
+		t.Fatalf("ImportLegacyDir 2 failed: %v", err)
+	}
+	if n2 != 0 {
+		t.Errorf("got n2=%d, want 0", n2)
+	}
 }
 
 func TestPostgresRepository_Integration(t *testing.T) {
@@ -327,13 +446,19 @@ func TestPostgresRepository_Integration(t *testing.T) {
 	defer cancel()
 
 	pool, err := postgres.ConnectDSNWithRetry(ctx, dsn, 5, time.Second)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("ConnectDSNWithRetry failed: %v", err)
+	}
 	defer pool.Close()
 
-	require.NoError(t, postgres.ApplyMigrations(ctx, pool))
+	if err := postgres.ApplyMigrations(ctx, pool); err != nil {
+		t.Fatalf("ApplyMigrations failed: %v", err)
+	}
 
 	repo, err := InitPostgresStore(pool)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("InitPostgresStore failed: %v", err)
+	}
 
 	// Clean up test rows before/after test.
 	_, _ = pool.Exec(ctx, `DELETE FROM test_runs WHERE run_id LIKE 'it-run-%'`)
@@ -349,7 +474,9 @@ func TestPostgresRepository_Integration(t *testing.T) {
 		SourceGroupId: "it-sg",
 		Payload:       json.RawMessage(`{"nodes":[{"hostname":"it-1","machineId":"it-m1"}]}`),
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("Create it-art-src failed: %v", err)
+	}
 
 	_, err = Create(CreateReq{
 		Id:       "it-art-tgt",
@@ -359,18 +486,32 @@ func TestPostgresRepository_Integration(t *testing.T) {
 		ParentId: "it-art-src",
 		Payload:  json.RawMessage(`{"status":"recommended","targetCloud":{"csp":"aws","region":"ap-northeast-2"},"targetInfra":{"name":"it-aws","nodeGroups":[]}}`),
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("Create it-art-tgt failed: %v", err)
+	}
 
 	graph, err := GetLineageGraph("it-art-src")
-	require.NoError(t, err)
-	assert.Len(t, graph.Nodes, 2)
-	assert.Len(t, graph.Edges, 1)
+	if err != nil {
+		t.Fatalf("GetLineageGraph failed: %v", err)
+	}
+	if len(graph.Nodes) != 2 {
+		t.Errorf("got %d graph nodes, want 2", len(graph.Nodes))
+	}
+	if len(graph.Edges) != 1 {
+		t.Errorf("got %d graph edges, want 1", len(graph.Edges))
+	}
 
-	require.NoError(t, Delete("it-art-tgt"))
+	if err := Delete("it-art-tgt"); err != nil {
+		t.Fatalf("Delete it-art-tgt failed: %v", err)
+	}
 
 	var arcCount int
-	require.NoError(t, pool.QueryRow(ctx, `SELECT COUNT(*) FROM artifact_archives WHERE artifact_id = 'it-art-tgt'`).Scan(&arcCount))
-	assert.Equal(t, 1, arcCount)
+	if err := pool.QueryRow(ctx, `SELECT COUNT(*) FROM artifact_archives WHERE artifact_id = 'it-art-tgt'`).Scan(&arcCount); err != nil {
+		t.Fatalf("QueryRow artifact_archives failed: %v", err)
+	}
+	if arcCount != 1 {
+		t.Errorf("got arcCount=%d, want 1", arcCount)
+	}
 
 	_, err = repo.RecordTestRun(ctx, RecordTestRunReq{
 		Run: TestRun{RunId: "it-run-1", Tier: "dry-run", Modes: "vertical", Seed: 1, Status: "completed"},
@@ -381,9 +522,15 @@ func TestPostgresRepository_Integration(t *testing.T) {
 			{Fingerprint: "it-fp-1", Subsystem: "cm-beetle", Category: "code-bug", Title: "it bug", IssueMarkdown: "# It Bug", AffectedCSPs: []string{"aws"}, CaseIds: []string{"it-case-1"}},
 		},
 	})
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("RecordTestRun it-run-1 failed: %v", err)
+	}
 
 	issues, err := ListTestIssues(ctx, TestIssueFilter{CSP: "aws"})
-	require.NoError(t, err)
-	assert.NotEmpty(t, issues)
+	if err != nil {
+		t.Fatalf("ListTestIssues failed: %v", err)
+	}
+	if len(issues) == 0 {
+		t.Errorf("expected non-empty issues")
+	}
 }

@@ -13,8 +13,6 @@ import (
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
 	"github.com/cloud-barista/cm-beetle/pkg/core/migration"
 	"github.com/labstack/echo/v4"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func setupMockTumblebugForController(t *testing.T, handler http.HandlerFunc) {
@@ -43,8 +41,12 @@ func TestDeleteObjectStorageController_OptionAllowListAndStatuses(t *testing.T) 
 			c.SetParamNames("nsId", "osId")
 			c.SetParamValues("mig01", "os-01")
 
-			require.NoError(t, DeleteObjectStorage(c))
-			assert.Equal(t, http.StatusBadRequest, rec.Code)
+			if err := DeleteObjectStorage(c); err != nil {
+				t.Fatalf("DeleteObjectStorage() error = %v", err)
+			}
+			if rec.Code != http.StatusBadRequest {
+				t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusBadRequest)
+			}
 		}
 	})
 
@@ -56,13 +58,19 @@ func TestDeleteObjectStorageController_OptionAllowListAndStatuses(t *testing.T) 
 		c.SetParamNames("nsId", "osId")
 		c.SetParamValues("mig01", "os-01")
 
-		require.NoError(t, DeleteObjectStorage(c))
-		assert.Equal(t, http.StatusBadRequest, rec.Code)
+		if err := DeleteObjectStorage(c); err != nil {
+			t.Fatalf("DeleteObjectStorage() error = %v", err)
+		}
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusBadRequest)
+		}
 	})
 
 	t.Run("Returns 404 when option=empty targets a non-existent bucket", func(t *testing.T) {
 		setupMockTumblebugForController(t, func(w http.ResponseWriter, r *http.Request) {
-			assert.Equal(t, "empty", r.URL.Query().Get("option"))
+			if got := r.URL.Query().Get("option"); got != "empty" {
+				t.Errorf("query option = %q, want %q", got, "empty")
+			}
 			w.WriteHeader(http.StatusNotFound)
 			_, _ = w.Write([]byte(`{"message":"object storage os-01 not found"}`))
 		})
@@ -73,8 +81,12 @@ func TestDeleteObjectStorageController_OptionAllowListAndStatuses(t *testing.T) 
 		c.SetParamNames("nsId", "osId")
 		c.SetParamValues("mig01", "os-01")
 
-		require.NoError(t, DeleteObjectStorage(c))
-		assert.Equal(t, http.StatusNotFound, rec.Code)
+		if err := DeleteObjectStorage(c); err != nil {
+			t.Fatalf("DeleteObjectStorage() error = %v", err)
+		}
+		if rec.Code != http.StatusNotFound {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusNotFound)
+		}
 	})
 
 	t.Run("Returns 409 when standard delete fails because bucket is not empty", func(t *testing.T) {
@@ -89,8 +101,12 @@ func TestDeleteObjectStorageController_OptionAllowListAndStatuses(t *testing.T) 
 		c.SetParamNames("nsId", "osId")
 		c.SetParamValues("mig01", "os-01")
 
-		require.NoError(t, DeleteObjectStorage(c))
-		assert.Equal(t, http.StatusConflict, rec.Code)
+		if err := DeleteObjectStorage(c); err != nil {
+			t.Fatalf("DeleteObjectStorage() error = %v", err)
+		}
+		if rec.Code != http.StatusConflict {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusConflict)
+		}
 	})
 }
 
@@ -105,7 +121,11 @@ func TestMigrateObjectStorageController_CreatedBodyAndConflict(t *testing.T) {
 				_ = json.NewEncoder(w).Encode(tbmodel.ConnConfig{ConfigName: "aws-ap-northeast-2"})
 			case r.Method == http.MethodPut && r.URL.Path == "/ns/mig01/resources/objectStorage":
 				var createReq tbmodel.ObjectStorageCreateRequest
-				require.NoError(t, json.NewDecoder(r.Body).Decode(&createReq))
+				if err := json.NewDecoder(r.Body).Decode(&createReq); err != nil {
+					t.Errorf("json.Decode() error = %v", err)
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
 				_ = json.NewEncoder(w).Encode(tbmodel.ObjectStorageInfo{
 					Id:              createReq.BucketName,
 					Name:            createReq.BucketName,
@@ -132,15 +152,29 @@ func TestMigrateObjectStorageController_CreatedBodyAndConflict(t *testing.T) {
 		c.SetParamNames("nsId")
 		c.SetParamValues("mig01")
 
-		require.NoError(t, MigrateObjectStorage(c))
-		assert.Equal(t, http.StatusCreated, rec.Code)
+		if err := MigrateObjectStorage(c); err != nil {
+			t.Fatalf("MigrateObjectStorage() error = %v", err)
+		}
+		if rec.Code != http.StatusCreated {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusCreated)
+		}
 
 		var resp model.ApiResponse[migration.MigratedObjectStorageResult]
-		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &resp))
-		assert.True(t, resp.Success)
-		assert.Equal(t, "created", resp.Data.Status)
-		require.Len(t, resp.Data.ObjectStorage, 1)
-		assert.Equal(t, "test-os-01", resp.Data.ObjectStorage[0].Id)
+		if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+			t.Fatalf("json.Unmarshal() error = %v", err)
+		}
+		if !resp.Success {
+			t.Errorf("resp.Success = false, want true")
+		}
+		if resp.Data.Status != "created" {
+			t.Errorf("Status = %q, want %q", resp.Data.Status, "created")
+		}
+		if len(resp.Data.ObjectStorage) != 1 {
+			t.Fatalf("len(ObjectStorage) = %d, want 1", len(resp.Data.ObjectStorage))
+		}
+		if resp.Data.ObjectStorage[0].Id != "test-os-01" {
+			t.Errorf("ObjectStorage[0].Id = %q, want %q", resp.Data.ObjectStorage[0].Id, "test-os-01")
+		}
 	})
 
 	t.Run("Returns 409 Conflict when all target buckets collide", func(t *testing.T) {
@@ -170,8 +204,12 @@ func TestMigrateObjectStorageController_CreatedBodyAndConflict(t *testing.T) {
 		c.SetParamNames("nsId")
 		c.SetParamValues("mig01")
 
-		require.NoError(t, MigrateObjectStorage(c))
-		assert.Equal(t, http.StatusConflict, rec.Code)
+		if err := MigrateObjectStorage(c); err != nil {
+			t.Fatalf("MigrateObjectStorage() error = %v", err)
+		}
+		if rec.Code != http.StatusConflict {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusConflict)
+		}
 	})
 }
 
@@ -180,8 +218,12 @@ func TestGetStorageObjectController_HeadResponseHeaders(t *testing.T) {
 
 	t.Run("Sets ETag, Last-Modified, Content-Length, and X-Storage-Class headers with empty body", func(t *testing.T) {
 		setupMockTumblebugForController(t, func(w http.ResponseWriter, r *http.Request) {
-			assert.Equal(t, http.MethodHead, r.Method)
-			assert.Equal(t, "/ns/mig01/resources/objectStorage/os-01/object/folder%2Freport.pdf", r.URL.EscapedPath())
+			if r.Method != http.MethodHead {
+				t.Errorf("r.Method = %q, want %q", r.Method, http.MethodHead)
+			}
+			if got := r.URL.EscapedPath(); got != "/ns/mig01/resources/objectStorage/os-01/object/folder%2Freport.pdf" {
+				t.Errorf("EscapedPath = %q, want %q", got, "/ns/mig01/resources/objectStorage/os-01/object/folder%2Freport.pdf")
+			}
 			w.Header().Set("ETag", "\"etag-789\"")
 			w.Header().Set("Last-Modified", "Wed, 11 Nov 2026 03:00:00 GMT")
 			w.Header().Set("Content-Length", "8192")
@@ -195,13 +237,27 @@ func TestGetStorageObjectController_HeadResponseHeaders(t *testing.T) {
 		c.SetParamNames("nsId", "osId", "objectKey")
 		c.SetParamValues("mig01", "os-01", "folder%2Freport.pdf")
 
-		require.NoError(t, GetStorageObject(c))
-		assert.Equal(t, http.StatusOK, rec.Code)
-		assert.Equal(t, 0, rec.Body.Len())
-		assert.Equal(t, "\"etag-789\"", rec.Header().Get("ETag"))
-		assert.Equal(t, "Wed, 11 Nov 2026 03:00:00 GMT", rec.Header().Get("Last-Modified"))
-		assert.Equal(t, "8192", rec.Header().Get("Content-Length"))
-		assert.Equal(t, "STANDARD", rec.Header().Get("X-Storage-Class"))
+		if err := GetStorageObject(c); err != nil {
+			t.Fatalf("GetStorageObject() error = %v", err)
+		}
+		if rec.Code != http.StatusOK {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusOK)
+		}
+		if rec.Body.Len() != 0 {
+			t.Errorf("rec.Body.Len() = %d, want 0", rec.Body.Len())
+		}
+		if got := rec.Header().Get("ETag"); got != "\"etag-789\"" {
+			t.Errorf("ETag = %q, want %q", got, "\"etag-789\"")
+		}
+		if got := rec.Header().Get("Last-Modified"); got != "Wed, 11 Nov 2026 03:00:00 GMT" {
+			t.Errorf("Last-Modified = %q, want %q", got, "Wed, 11 Nov 2026 03:00:00 GMT")
+		}
+		if got := rec.Header().Get("Content-Length"); got != "8192" {
+			t.Errorf("Content-Length = %q, want %q", got, "8192")
+		}
+		if got := rec.Header().Get("X-Storage-Class"); got != "STANDARD" {
+			t.Errorf("X-Storage-Class = %q, want %q", got, "STANDARD")
+		}
 	})
 
 	t.Run("Omits Content-Length header when upstream does not provide it", func(t *testing.T) {
@@ -216,9 +272,15 @@ func TestGetStorageObjectController_HeadResponseHeaders(t *testing.T) {
 		c.SetParamNames("nsId", "osId", "objectKey")
 		c.SetParamValues("mig01", "os-01", "file.txt")
 
-		require.NoError(t, GetStorageObject(c))
-		assert.Equal(t, http.StatusOK, rec.Code)
-		assert.Equal(t, "", rec.Header().Get("Content-Length"))
+		if err := GetStorageObject(c); err != nil {
+			t.Fatalf("GetStorageObject() error = %v", err)
+		}
+		if rec.Code != http.StatusOK {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusOK)
+		}
+		if got := rec.Header().Get("Content-Length"); got != "" {
+			t.Errorf("Content-Length = %q, want empty", got)
+		}
 	})
 }
 
@@ -227,24 +289,38 @@ func TestTestClientHelper_NoFallbackAndRegionValidation(t *testing.T) {
 
 	t.Run("Resolves supported S3 endpoints", func(t *testing.T) {
 		epAws, err := getS3EndpointForCsp("AWS", "ap-northeast-2")
-		require.NoError(t, err)
-		assert.Equal(t, "s3.ap-northeast-2.amazonaws.com", epAws)
+		if err != nil {
+			t.Fatalf("getS3EndpointForCsp(AWS) error = %v", err)
+		}
+		if epAws != "s3.ap-northeast-2.amazonaws.com" {
+			t.Errorf("epAws = %q, want %q", epAws, "s3.ap-northeast-2.amazonaws.com")
+		}
 
 		epNcp, err := getS3EndpointForCsp("ncp", "kr")
-		require.NoError(t, err)
-		assert.Equal(t, "kr.object.ncloudstorage.com", epNcp)
+		if err != nil {
+			t.Fatalf("getS3EndpointForCsp(ncp) error = %v", err)
+		}
+		if epNcp != "kr.object.ncloudstorage.com" {
+			t.Errorf("epNcp = %q, want %q", epNcp, "kr.object.ncloudstorage.com")
+		}
 
 		epIbm, err := getS3EndpointForCsp("ibm", "au-syd")
-		require.NoError(t, err)
-		assert.Equal(t, "s3.au-syd.cloud-object-storage.appdomain.cloud", epIbm)
+		if err != nil {
+			t.Fatalf("getS3EndpointForCsp(ibm) error = %v", err)
+		}
+		if epIbm != "s3.au-syd.cloud-object-storage.appdomain.cloud" {
+			t.Errorf("epIbm = %q, want %q", epIbm, "s3.au-syd.cloud-object-storage.appdomain.cloud")
+		}
 	})
 
 	t.Run("Rejects unsupported CSP and malformed region without fallback", func(t *testing.T) {
-		_, err := getS3EndpointForCsp("azure", "koreacentral")
-		require.Error(t, err)
+		if _, err := getS3EndpointForCsp("azure", "koreacentral"); err == nil {
+			t.Fatalf("getS3EndpointForCsp(azure) expected error, got nil")
+		}
 
-		_, err = getS3EndpointForCsp("aws", "ap-northeast-2/evil")
-		require.Error(t, err)
+		if _, err := getS3EndpointForCsp("aws", "ap-northeast-2/evil"); err == nil {
+			t.Fatalf("getS3EndpointForCsp(malformed) expected error, got nil")
+		}
 
 		scanBody := `{"csp":"azure","region":"koreacentral","accessKeyId":"k","secretAccessKey":"s"}`
 		req := httptest.NewRequest(http.MethodPost, "/beetle/migration/middleware/objectStorage/scan", bytes.NewBufferString(scanBody))
@@ -252,8 +328,12 @@ func TestTestClientHelper_NoFallbackAndRegionValidation(t *testing.T) {
 		rec := httptest.NewRecorder()
 		c := e.NewContext(req, rec)
 
-		require.NoError(t, ScanObjectStorage(c))
-		assert.Equal(t, http.StatusBadRequest, rec.Code)
+		if err := ScanObjectStorage(c); err != nil {
+			t.Fatalf("ScanObjectStorage() error = %v", err)
+		}
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusBadRequest)
+		}
 	})
 }
 
@@ -261,7 +341,9 @@ func TestRecommendObjectStorageController_CaseInsensitiveSupport(t *testing.T) {
 	e := echo.New()
 
 	setupMockTumblebugForController(t, func(w http.ResponseWriter, r *http.Request) {
-		assert.Equal(t, "ncp", r.URL.Query().Get("providerName"))
+		if got := r.URL.Query().Get("providerName"); got != "ncp" {
+			t.Errorf("providerName = %q, want %q", got, "ncp")
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(tbmodel.ObjectStorageSupportResponse{
 			Supports: map[string]tbmodel.ObjectStorageFeatureSupport{
@@ -286,15 +368,33 @@ func TestRecommendObjectStorageController_CaseInsensitiveSupport(t *testing.T) {
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)
 
-	require.NoError(t, RecommendObjectStorage(c))
-	assert.Equal(t, http.StatusOK, rec.Code)
+	if err := RecommendObjectStorage(c); err != nil {
+		t.Fatalf("RecommendObjectStorage() error = %v", err)
+	}
+	if rec.Code != http.StatusOK {
+		t.Errorf("rec.Code = %d, want %d", rec.Code, http.StatusOK)
+	}
 
 	var resp model.ApiResponse[storagemodel.RecommendedObjectStorage]
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &resp))
-	assert.Equal(t, "partial", resp.Data.Status)
-	assert.Equal(t, "ncp", resp.Data.TargetCloud.Csp)
-	assert.Equal(t, "kr", resp.Data.TargetCloud.Region)
-	require.Len(t, resp.Data.TargetObjectStorages, 1)
-	assert.False(t, resp.Data.TargetObjectStorages[0].CORSEnabled)
-	assert.Len(t, resp.Data.Warnings, 1)
+	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("json.Unmarshal() error = %v", err)
+	}
+	if resp.Data.Status != "partial" {
+		t.Errorf("Status = %q, want %q", resp.Data.Status, "partial")
+	}
+	if resp.Data.TargetCloud.Csp != "ncp" {
+		t.Errorf("TargetCloud.Csp = %q, want %q", resp.Data.TargetCloud.Csp, "ncp")
+	}
+	if resp.Data.TargetCloud.Region != "kr" {
+		t.Errorf("TargetCloud.Region = %q, want %q", resp.Data.TargetCloud.Region, "kr")
+	}
+	if len(resp.Data.TargetObjectStorages) != 1 {
+		t.Fatalf("len(TargetObjectStorages) = %d, want 1", len(resp.Data.TargetObjectStorages))
+	}
+	if resp.Data.TargetObjectStorages[0].CORSEnabled {
+		t.Errorf("CORSEnabled = true, want false")
+	}
+	if len(resp.Data.Warnings) != 1 {
+		t.Errorf("len(Warnings) = %d, want 1", len(resp.Data.Warnings))
+	}
 }

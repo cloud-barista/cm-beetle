@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
-	"github.com/stretchr/testify/assert"
 )
 
 func TestIsDuplicateInfraCandidate(t *testing.T) {
@@ -36,7 +35,9 @@ func TestIsDuplicateInfraCandidate(t *testing.T) {
 	existing := []cloudmodel.RecommendedInfra{c1, c2}
 
 	// c1 duplicate should be detected
-	assert.True(t, isDuplicateInfraCandidate(existing, cDuplicateOfC1))
+	if !isDuplicateInfraCandidate(existing, cDuplicateOfC1) {
+		t.Errorf("expected cDuplicateOfC1 to be detected as duplicate")
+	}
 
 	// c3 with different spec should not be detected as duplicate
 	c3 := cloudmodel.RecommendedInfra{
@@ -47,5 +48,7 @@ func TestIsDuplicateInfraCandidate(t *testing.T) {
 			},
 		},
 	}
-	assert.False(t, isDuplicateInfraCandidate(existing, c3))
+	if isDuplicateInfraCandidate(existing, c3) {
+		t.Errorf("expected c3 not to be detected as duplicate")
+	}
 }

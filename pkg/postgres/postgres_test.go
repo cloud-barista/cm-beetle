@@ -3,11 +3,10 @@ package postgres
 import (
 	"context"
 	"os"
+	"reflect"
+	"strings"
 	"testing"
 	"time"
-
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestConfig_DSN(t *testing.T) {
@@ -18,28 +17,44 @@ func TestConfig_DSN(t *testing.T) {
 		Password: "secret@pw",
 		SSLMode:  "disable",
 	}).DSN()
-	require.NoError(t, err)
-	assert.Contains(t, dsn, "postgres://beetle:secret%40pw@127.0.0.1:5434/beetle?sslmode=disable")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	wantSubstr := "postgres://beetle:secret%40pw@127.0.0.1:5434/beetle?sslmode=disable"
+	if !strings.Contains(dsn, wantSubstr) {
+		t.Errorf("expected DSN %q to contain %q", dsn, wantSubstr)
+	}
 
 	_, err = (Config{Database: "beetle", User: "beetle"}).DSN()
-	require.Error(t, err)
+	if err == nil {
+		t.Fatalf("expected error, got nil")
+	}
 
 	_, err = (Config{Host: "localhost", User: "beetle"}).DSN()
-	require.Error(t, err)
+	if err == nil {
+		t.Fatalf("expected error, got nil")
+	}
 
 	_, err = (Config{Host: "localhost", Database: "beetle"}).DSN()
-	require.Error(t, err)
+	if err == nil {
+		t.Fatalf("expected error, got nil")
+	}
 }
 
 func TestMigrationFiles_Order(t *testing.T) {
 	files, err := MigrationFiles()
-	require.NoError(t, err)
-	assert.Equal(t, []string{
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := []string{
 		"001_init_artifacts.sql",
 		"002_testing_feedback_loop.sql",
 		"003_api_requests.sql",
 		"004_testing_triage_lifecycle.sql",
-	}, files)
+	}
+	if !reflect.DeepEqual(files, want) {
+		t.Errorf("got files %v, want %v", files, want)
+	}
 }
 
 func TestPostgresIntegration_ApplyMigrations(t *testing.T) {
@@ -52,10 +67,16 @@ func TestPostgresIntegration_ApplyMigrations(t *testing.T) {
 	defer cancel()
 
 	pool, err := ConnectDSNWithRetry(ctx, dsn, 5, time.Second)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 	defer pool.Close()
 
-	require.NoError(t, ApplyMigrations(ctx, pool))
+	if err := ApplyMigrations(ctx, pool); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 	// Re-running ApplyMigrations must be idempotent.
-	require.NoError(t, ApplyMigrations(ctx, pool))
+	if err := ApplyMigrations(ctx, pool); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 }

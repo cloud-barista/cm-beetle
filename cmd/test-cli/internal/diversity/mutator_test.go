@@ -3,10 +3,9 @@ package diversity
 import (
 	"os"
 	"path/filepath"
+	"reflect"
+	"strings"
 	"testing"
-
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func sampleValidConfig() Config {
@@ -47,54 +46,92 @@ func sampleValidConfig() Config {
 
 func TestConfig_ValidationGuardrails(t *testing.T) {
 	cfg := sampleValidConfig()
-	require.NoError(t, cfg.Validate())
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("unexpected validation error: %v", err)
+	}
 
 	badPoll := cfg
 	badPoll.Execution.PollIntervalSeconds = 5
-	require.Error(t, badPoll.Validate())
+	if err := badPoll.Validate(); err == nil {
+		t.Fatalf("expected error for PollIntervalSeconds=5")
+	}
 
 	badAutoLive := cfg
 	badAutoLive.Execution.Tier = TierLive
 	badAutoLive.Scenarios.AutoDiscoverRegions = true
-	require.Error(t, badAutoLive.Validate())
+	if err := badAutoLive.Validate(); err == nil {
+		t.Fatalf("expected error for AutoDiscoverRegions in live tier")
+	}
 
 	badRanges := cfg
 	badRanges.Scenarios.Ranges.VCPU = RangeBound{Min: 8, Max: 4}
-	require.Error(t, badRanges.Validate())
+	if err := badRanges.Validate(); err == nil {
+		t.Fatalf("expected error for inverted VCPU range")
+	}
 
 	badMode := cfg
 	badMode.Scenarios.Modes = []string{"unknown-mode"}
-	require.Error(t, badMode.Validate())
+	if err := badMode.Validate(); err == nil {
+		t.Fatalf("expected error for unknown mode")
+	}
 
 	emptyModes := cfg
 	emptyModes.Scenarios.Modes = nil
-	require.Error(t, emptyModes.Validate())
+	if err := emptyModes.Validate(); err == nil {
+		t.Fatalf("expected error for empty modes")
+	}
 }
 
 func TestGenerateCases_DeterministicBudgetAndReplay(t *testing.T) {
 	cfg := sampleValidConfig()
 
 	c1, err := GenerateCases("run-test", cfg, nil)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("GenerateCases c1 failed: %v", err)
+	}
 	c2, err := GenerateCases("run-test", cfg, nil)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("GenerateCases c2 failed: %v", err)
+	}
 
-	require.NotEmpty(t, c1)
-	assert.LessOrEqual(t, len(c1), cfg.Execution.Budget.MaxTotalCases)
-	assert.Equal(t, c1, c2)
+	if len(c1) == 0 {
+		t.Fatalf("expected non-empty generated cases")
+	}
+	if len(c1) > cfg.Execution.Budget.MaxTotalCases {
+		t.Errorf("expected len(c1) <= %d, got %d", cfg.Execution.Budget.MaxTotalCases, len(c1))
+	}
+	if !reflect.DeepEqual(c1, c2) {
+		t.Errorf("expected deterministic cases, got mismatch between runs")
+	}
 
 	for _, c := range c1 {
-		assert.LessOrEqual(t, c.TotalVCPU, cfg.Execution.Budget.MaxTotalVcpuPerCase)
-		assert.GreaterOrEqual(t, c.NodeCount, cfg.Scenarios.Ranges.Nodes.Min)
-		assert.LessOrEqual(t, c.NodeCount, cfg.Scenarios.Ranges.Nodes.Max)
-		assert.Contains(t, c.ReplayCommand, "./cmd/test-cli/varifyx")
-		assert.Contains(t, c.Infra.Nodes[0].Hostname, "varifyx-")
-		assert.Contains(t, c.Infra.Nodes[0].MachineId, "varifyx-")
+		if c.TotalVCPU > cfg.Execution.Budget.MaxTotalVcpuPerCase {
+			t.Errorf("expected TotalVCPU <= %d, got %d", cfg.Execution.Budget.MaxTotalVcpuPerCase, c.TotalVCPU)
+		}
+		if c.NodeCount < cfg.Scenarios.Ranges.Nodes.Min {
+			t.Errorf("expected NodeCount >= %d, got %d", cfg.Scenarios.Ranges.Nodes.Min, c.NodeCount)
+		}
+		if c.NodeCount > cfg.Scenarios.Ranges.Nodes.Max {
+			t.Errorf("expected NodeCount <= %d, got %d", cfg.Scenarios.Ranges.Nodes.Max, c.NodeCount)
+		}
+		if !strings.Contains(c.ReplayCommand, "./cmd/test-cli/varifyx") {
+			t.Errorf("expected ReplayCommand to contain ./cmd/test-cli/varifyx, got %q", c.ReplayCommand)
+		}
+		if !strings.Contains(c.Infra.Nodes[0].Hostname, "varifyx-") {
+			t.Errorf("expected Hostname to contain varifyx-, got %q", c.Infra.Nodes[0].Hostname)
+		}
+		if !strings.Contains(c.Infra.Nodes[0].MachineId, "varifyx-") {
+			t.Errorf("expected MachineId to contain varifyx-, got %q", c.Infra.Nodes[0].MachineId)
+		}
 	}
 
 	replayed, err := FindReplayCase("run-test", c1[0].CaseID, cfg, nil)
-	require.NoError(t, err)
-	assert.Equal(t, c1[0], replayed)
+	if err != nil {
+		t.Fatalf("FindReplayCase failed: %v", err)
+	}
+	if !reflect.DeepEqual(c1[0], replayed) {
+		t.Errorf("replayed case mismatch: got %+v, want %+v", replayed, c1[0])
+	}
 }
 
 func TestGenerateCases_LiveBlocksExpensiveWithoutOptIn(t *testing.T) {
@@ -103,40 +140,66 @@ func TestGenerateCases_LiveBlocksExpensiveWithoutOptIn(t *testing.T) {
 	cfg.Execution.AllowExpensiveLive = false
 
 	cases, err := GenerateCases("run-live", cfg, nil)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("GenerateCases failed: %v", err)
+	}
 	for _, c := range cases {
-		assert.NotEqual(t, PipelineGPU, c.Pipeline)
-		assert.NotEqual(t, PipelineK8s, c.Pipeline)
-		assert.Empty(t, c.Infra.Nodes[0].GPUCards)
-		assert.Nil(t, c.Infra.K8sCluster)
+		if c.Pipeline == PipelineGPU {
+			t.Errorf("unexpected GPU pipeline in live tier without opt-in")
+		}
+		if c.Pipeline == PipelineK8s {
+			t.Errorf("unexpected K8s pipeline in live tier without opt-in")
+		}
+		if len(c.Infra.Nodes[0].GPUCards) != 0 {
+			t.Errorf("expected empty GPUCards, got %+v", c.Infra.Nodes[0].GPUCards)
+		}
+		if c.Infra.K8sCluster != nil {
+			t.Errorf("expected nil K8sCluster, got %+v", c.Infra.K8sCluster)
+		}
 	}
 }
 
 func TestGenerateCases_FixedModeLoadsBaseRequestFile(t *testing.T) {
 	fixturePath := filepath.Join(t.TempDir(), "base-req.json")
 	fixture := `{"onpremiseInfraModel":{"nodes":[{"hostname":"fixture-node-01","machineId":"fx-1","cpu":{"cpus":2,"cores":4,"threads":8},"memory":{"totalSize":32}}]}}`
-	require.NoError(t, os.WriteFile(fixturePath, []byte(fixture), 0600))
+	if err := os.WriteFile(fixturePath, []byte(fixture), 0600); err != nil {
+		t.Fatalf("WriteFile failed: %v", err)
+	}
 
 	cfg := sampleValidConfig()
 	cfg.Scenarios.Modes = []string{ModeFixed}
 	cfg.Scenarios.BaseRequestFile = fixturePath
 
 	cases, err := GenerateCases("run-fixed", cfg, nil)
-	require.NoError(t, err)
-	require.Len(t, cases, 3)
-	assert.Equal(t, ModeFixed, cases[0].Axis)
-	assert.Equal(t, "fixture-node-01", cases[0].Infra.Nodes[0].Hostname)
-	assert.Equal(t, 16, cases[0].TotalVCPU)
+	if err != nil {
+		t.Fatalf("GenerateCases failed: %v", err)
+	}
+	if len(cases) != 3 {
+		t.Fatalf("expected 3 cases, got %d", len(cases))
+	}
+	if cases[0].Axis != ModeFixed {
+		t.Errorf("expected Axis %q, got %q", ModeFixed, cases[0].Axis)
+	}
+	if cases[0].Infra.Nodes[0].Hostname != "fixture-node-01" {
+		t.Errorf("expected Hostname %q, got %q", "fixture-node-01", cases[0].Infra.Nodes[0].Hostname)
+	}
+	if cases[0].TotalVCPU != 16 {
+		t.Errorf("expected TotalVCPU 16, got %d", cases[0].TotalVCPU)
+	}
 
 	cfg.Scenarios.BaseRequestFile = filepath.Join(t.TempDir(), "missing.json")
 	_, err = GenerateCases("run-fixed-missing", cfg, nil)
-	require.Error(t, err)
+	if err == nil {
+		t.Fatalf("expected error for missing BaseRequestFile")
+	}
 }
 
 func TestGenerateCases_FixedCombinedWithVariableModes(t *testing.T) {
 	fixturePath := filepath.Join(t.TempDir(), "base-req.json")
 	fixture := `{"onpremiseInfraModel":{"nodes":[{"hostname":"fixture-node-01","machineId":"fx-1","cpu":{"cpus":1,"cores":2,"threads":2},"memory":{"totalSize":4}}]}}`
-	require.NoError(t, os.WriteFile(fixturePath, []byte(fixture), 0600))
+	if err := os.WriteFile(fixturePath, []byte(fixture), 0600); err != nil {
+		t.Fatalf("WriteFile failed: %v", err)
+	}
 
 	cfg := sampleValidConfig()
 	cfg.Scenarios.Modes = []string{ModeFixed, ModeVertical, ModeRandom}
@@ -144,17 +207,29 @@ func TestGenerateCases_FixedCombinedWithVariableModes(t *testing.T) {
 	cfg.Scenarios.RandomCases = 2
 
 	cases, err := GenerateCases("run-mixed", cfg, nil)
-	require.NoError(t, err)
-	require.Greater(t, len(cases), 4)
-	assert.Equal(t, ModeFixed, cases[0].Axis)
+	if err != nil {
+		t.Fatalf("GenerateCases failed: %v", err)
+	}
+	if len(cases) <= 4 {
+		t.Fatalf("expected len(cases) > 4, got %d", len(cases))
+	}
+	if cases[0].Axis != ModeFixed {
+		t.Errorf("expected Axis %q, got %q", ModeFixed, cases[0].Axis)
+	}
 
 	seenAxes := map[string]bool{}
 	for _, c := range cases {
 		seenAxes[c.Axis] = true
 	}
-	assert.True(t, seenAxes[ModeFixed])
-	assert.True(t, seenAxes[ModeVertical])
-	assert.True(t, seenAxes[ModeRandom])
+	if !seenAxes[ModeFixed] {
+		t.Errorf("expected ModeFixed in seenAxes")
+	}
+	if !seenAxes[ModeVertical] {
+		t.Errorf("expected ModeVertical in seenAxes")
+	}
+	if !seenAxes[ModeRandom] {
+		t.Errorf("expected ModeRandom in seenAxes")
+	}
 }
 
 func TestGenerateCases_MiddlewarePipelinesInDryRunAndLive(t *testing.T) {
@@ -168,28 +243,48 @@ func TestGenerateCases_MiddlewarePipelinesInDryRunAndLive(t *testing.T) {
 	}
 
 	dryCases, err := GenerateCases("run-mw-dry", cfg, nil)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("GenerateCases dry failed: %v", err)
+	}
 	var seenRDBMS, seenStorage bool
 	for _, c := range dryCases {
 		if c.Pipeline == PipelineRDBMS {
 			seenRDBMS = true
-			require.NotNil(t, c.RDBMS)
-			require.NotEmpty(t, c.RDBMS.SourceRDBMSInstances)
+			if c.RDBMS == nil {
+				t.Fatalf("expected non-nil RDBMS")
+			}
+			if len(c.RDBMS.SourceRDBMSInstances) == 0 {
+				t.Fatalf("expected non-empty SourceRDBMSInstances")
+			}
 		}
 		if c.Pipeline == PipelineObjectStorage {
 			seenStorage = true
-			require.NotNil(t, c.ObjectStorage)
-			require.NotEmpty(t, c.ObjectStorage.SourceObjectStorages)
+			if c.ObjectStorage == nil {
+				t.Fatalf("expected non-nil ObjectStorage")
+			}
+			if len(c.ObjectStorage.SourceObjectStorages) == 0 {
+				t.Fatalf("expected non-empty SourceObjectStorages")
+			}
 		}
 	}
-	assert.True(t, seenRDBMS)
-	assert.True(t, seenStorage)
+	if !seenRDBMS {
+		t.Errorf("expected PipelineRDBMS in dryCases")
+	}
+	if !seenStorage {
+		t.Errorf("expected PipelineObjectStorage in dryCases")
+	}
 
 	cfg.Execution.Tier = TierLive
 	liveCases, err := GenerateCases("run-mw-live", cfg, nil)
-	require.NoError(t, err)
+	if err != nil {
+		t.Fatalf("GenerateCases live failed: %v", err)
+	}
 	for _, c := range liveCases {
-		assert.NotEqual(t, PipelineRDBMS, c.Pipeline)
-		assert.NotEqual(t, PipelineObjectStorage, c.Pipeline)
+		if c.Pipeline == PipelineRDBMS {
+			t.Errorf("unexpected PipelineRDBMS in liveCases")
+		}
+		if c.Pipeline == PipelineObjectStorage {
+			t.Errorf("unexpected PipelineObjectStorage in liveCases")
+		}
 	}
 }

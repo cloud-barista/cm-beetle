@@ -12,8 +12,6 @@ import (
 	rdbmsmodel "github.com/cloud-barista/cm-beetle/imdl/rdbms-model"
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
 	"github.com/cloud-barista/cm-beetle/pkg/core/migration"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func init() {
@@ -130,9 +128,15 @@ func TestCreateRDBMS_PrivateLogicalDatabaseHandling(t *testing.T) {
 		}
 
 		err := migration.CreateRDBMS(context.Background(), "mig01", req, "")
-		require.NoError(t, err)
-		assert.Equal(t, 1, rdbmsCreateCalls)
-		assert.Equal(t, 0, dbCreateCalls, "private AWS RDBMS must skip /database API call")
+		if err != nil {
+			t.Fatalf("CreateRDBMS AWS failed: %v", err)
+		}
+		if rdbmsCreateCalls != 1 {
+			t.Errorf("got rdbmsCreateCalls=%d, want 1", rdbmsCreateCalls)
+		}
+		if dbCreateCalls != 0 {
+			t.Errorf("got dbCreateCalls=%d, want 0 (private AWS RDBMS must skip /database API call)", dbCreateCalls)
+		}
 	})
 
 	t.Run("Azure private RDBMS invokes logical database creation", func(t *testing.T) {
@@ -177,9 +181,15 @@ func TestCreateRDBMS_PrivateLogicalDatabaseHandling(t *testing.T) {
 		}
 
 		err := migration.CreateRDBMS(context.Background(), "mig01", req, "")
-		require.NoError(t, err)
-		assert.Equal(t, 1, rdbmsCreateCalls)
-		assert.Equal(t, 1, dbCreateCalls, "private Azure RDBMS should invoke /database API")
+		if err != nil {
+			t.Fatalf("CreateRDBMS Azure failed: %v", err)
+		}
+		if rdbmsCreateCalls != 1 {
+			t.Errorf("got rdbmsCreateCalls=%d, want 1", rdbmsCreateCalls)
+		}
+		if dbCreateCalls != 1 {
+			t.Errorf("got dbCreateCalls=%d, want 1 (private Azure RDBMS should invoke /database API)", dbCreateCalls)
+		}
 	})
 
 	t.Run("Tencent private RDBMS continues after 422 on logical database with collation", func(t *testing.T) {
@@ -225,8 +235,14 @@ func TestCreateRDBMS_PrivateLogicalDatabaseHandling(t *testing.T) {
 		}
 
 		err := migration.CreateRDBMS(context.Background(), "mig01", req, "")
-		require.NoError(t, err)
-		assert.Equal(t, 1, rdbmsCreateCalls)
-		assert.Equal(t, 1, dbCreateCalls)
+		if err != nil {
+			t.Fatalf("CreateRDBMS Tencent failed: %v", err)
+		}
+		if rdbmsCreateCalls != 1 {
+			t.Errorf("got rdbmsCreateCalls=%d, want 1", rdbmsCreateCalls)
+		}
+		if dbCreateCalls != 1 {
+			t.Errorf("got dbCreateCalls=%d, want 1", dbCreateCalls)
+		}
 	})
 }

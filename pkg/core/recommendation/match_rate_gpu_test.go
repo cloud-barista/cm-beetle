@@ -1,12 +1,11 @@
 package recommendation
 
 import (
+	"math"
 	"testing"
 
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 // TestMatchRate_TeslaT4_SupportedCSPs validates 6-dimension evaluation for an NVIDIA Tesla T4 node.
@@ -268,14 +267,30 @@ func TestMatchRate_TeslaT4_SupportedCSPs(t *testing.T) {
 			}
 			vec := calculateMatchRateVector(tc.csp, nodeT4, tc.spec, img)
 
-			assert.True(t, vec.HasGPU)
-			require.Len(t, vec.ActiveDimensions(), 6)
-			assert.InDelta(t, tc.expectedCPU, vec.CPU, 0.01)
-			assert.InDelta(t, tc.expectedMemory, vec.Memory, 0.01)
-			assert.InDelta(t, tc.expectedImage, vec.Image, 0.01)
-			assert.InDelta(t, tc.expectedGPUCnt, vec.GPUCount, 0.01)
-			assert.InDelta(t, tc.expectedGPUVram, vec.GPUVRAM, 0.01)
-			assert.InDelta(t, tc.expectedGPUMod, vec.GPUModel, 0.01)
+			if !vec.HasGPU {
+				t.Errorf("expected vec.HasGPU to be true")
+			}
+			if got := len(vec.ActiveDimensions()); got != 6 {
+				t.Fatalf("expected 6 active dimensions, got %d", got)
+			}
+			if math.Abs(vec.CPU-tc.expectedCPU) > 0.01 {
+				t.Errorf("CPU: expected %.4f (+/- 0.01), got %.4f", tc.expectedCPU, vec.CPU)
+			}
+			if math.Abs(vec.Memory-tc.expectedMemory) > 0.01 {
+				t.Errorf("Memory: expected %.4f (+/- 0.01), got %.4f", tc.expectedMemory, vec.Memory)
+			}
+			if math.Abs(vec.Image-tc.expectedImage) > 0.01 {
+				t.Errorf("Image: expected %.4f (+/- 0.01), got %.4f", tc.expectedImage, vec.Image)
+			}
+			if math.Abs(vec.GPUCount-tc.expectedGPUCnt) > 0.01 {
+				t.Errorf("GPUCount: expected %.4f (+/- 0.01), got %.4f", tc.expectedGPUCnt, vec.GPUCount)
+			}
+			if math.Abs(vec.GPUVRAM-tc.expectedGPUVram) > 0.01 {
+				t.Errorf("GPUVRAM: expected %.4f (+/- 0.01), got %.4f", tc.expectedGPUVram, vec.GPUVRAM)
+			}
+			if math.Abs(vec.GPUModel-tc.expectedGPUMod) > 0.01 {
+				t.Errorf("GPUModel: expected %.4f (+/- 0.01), got %.4f", tc.expectedGPUMod, vec.GPUModel)
+			}
 		})
 	}
 }
@@ -308,5 +323,7 @@ func TestMatchRate_TeslaT4_SummaryFormatting(t *testing.T) {
 
 	vec := calculateMatchRateVector("aws", nodeT4, specT4, imageGPU)
 	expectedStr := "Match Rate: CPU=100.0% Memory=100.0% Image=100.0% GPUCount=100.0% GPUVRAM=100.0% GPUModel=100.0%"
-	assert.Equal(t, expectedStr, vec.FormatMatchRateSummary())
+	if got := vec.FormatMatchRateSummary(); got != expectedStr {
+		t.Errorf("expected %q, got %q", expectedStr, got)
+	}
 }

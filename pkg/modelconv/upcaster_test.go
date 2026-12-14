@@ -1,6 +1,8 @@
 package modelconv
 
 import (
+	"slices"
+	"strings"
 	"testing"
 
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
@@ -9,8 +11,6 @@ import (
 	rdbmsmodel "github.com/cloud-barista/cm-beetle/imdl/rdbms-model"
 	storagemodel "github.com/cloud-barista/cm-beetle/imdl/storage-model"
 	"github.com/cloud-barista/cm-beetle/transx"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestUpcastTo_LegacyRecommendedInfra(t *testing.T) {
@@ -63,31 +63,69 @@ func TestUpcastTo_LegacyRecommendedInfra(t *testing.T) {
 	}`)
 
 	upcasted, report, err := UpcastTo[cloudmodel.RecommendedInfra](legacyJSON)
-	require.NoError(t, err)
-	require.NotNil(t, report)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if report == nil {
+		t.Fatalf("expected non-nil report")
+	}
 
-	assert.True(t, report.Upcasted)
-	assert.Equal(t, "RecommendedInfra", report.TargetSchemaType)
-	assert.Equal(t, "mig-infra-01", upcasted.TargetInfra.Name)
-	assert.Equal(t, "machine-01,machine-02", upcasted.TargetInfra.Label[lineage.LabelSourceMachineIds])
-	assert.Equal(t, "sg-prod-01", upcasted.TargetInfra.Label[lineage.LabelSourceGroupId])
+	if !report.Upcasted {
+		t.Errorf("expected report.Upcasted to be true")
+	}
+	if report.TargetSchemaType != "RecommendedInfra" {
+		t.Errorf("got TargetSchemaType %q, want %q", report.TargetSchemaType, "RecommendedInfra")
+	}
+	if upcasted.TargetInfra.Name != "mig-infra-01" {
+		t.Errorf("got TargetInfra.Name %q, want %q", upcasted.TargetInfra.Name, "mig-infra-01")
+	}
+	if got := upcasted.TargetInfra.Label[lineage.LabelSourceMachineIds]; got != "machine-01,machine-02" {
+		t.Errorf("got LabelSourceMachineIds %q, want %q", got, "machine-01,machine-02")
+	}
+	if got := upcasted.TargetInfra.Label[lineage.LabelSourceGroupId]; got != "sg-prod-01" {
+		t.Errorf("got LabelSourceGroupId %q, want %q", got, "sg-prod-01")
+	}
 
-	require.Len(t, upcasted.TargetInfra.NodeGroups, 1)
+	if len(upcasted.TargetInfra.NodeGroups) != 1 {
+		t.Fatalf("got len(NodeGroups) = %d, want 1", len(upcasted.TargetInfra.NodeGroups))
+	}
 	ng := upcasted.TargetInfra.NodeGroups[0]
-	assert.Equal(t, "web-group", ng.Name)
-	assert.Equal(t, 3, ng.NodeGroupSize)
-	assert.Equal(t, "ubuntu", ng.NodeUserName)
-	assert.Equal(t, 50, ng.RootDiskSize)
-	assert.Equal(t, "machine-01", ng.Label[lineage.LabelSourceMachineIds])
+	if ng.Name != "web-group" {
+		t.Errorf("got ng.Name %q, want %q", ng.Name, "web-group")
+	}
+	if ng.NodeGroupSize != 3 {
+		t.Errorf("got ng.NodeGroupSize %d, want 3", ng.NodeGroupSize)
+	}
+	if ng.NodeUserName != "ubuntu" {
+		t.Errorf("got ng.NodeUserName %q, want %q", ng.NodeUserName, "ubuntu")
+	}
+	if ng.RootDiskSize != 50 {
+		t.Errorf("got ng.RootDiskSize %d, want 50", ng.RootDiskSize)
+	}
+	if got := ng.Label[lineage.LabelSourceMachineIds]; got != "machine-01" {
+		t.Errorf("got ng LabelSourceMachineIds %q, want %q", got, "machine-01")
+	}
 
-	require.Len(t, upcasted.TargetSpecList, 1)
-	assert.Equal(t, "t3.medium", upcasted.TargetSpecList[0].CspSpecName)
+	if len(upcasted.TargetSpecList) != 1 {
+		t.Fatalf("got len(TargetSpecList) = %d, want 1", len(upcasted.TargetSpecList))
+	}
+	if upcasted.TargetSpecList[0].CspSpecName != "t3.medium" {
+		t.Errorf("got CspSpecName %q, want %q", upcasted.TargetSpecList[0].CspSpecName, "t3.medium")
+	}
 
-	require.Len(t, upcasted.TargetOsImageList, 1)
-	assert.Equal(t, "ubuntu-22.04", upcasted.TargetOsImageList[0].CspImageName)
+	if len(upcasted.TargetOsImageList) != 1 {
+		t.Fatalf("got len(TargetOsImageList) = %d, want 1", len(upcasted.TargetOsImageList))
+	}
+	if upcasted.TargetOsImageList[0].CspImageName != "ubuntu-22.04" {
+		t.Errorf("got CspImageName %q, want %q", upcasted.TargetOsImageList[0].CspImageName, "ubuntu-22.04")
+	}
 
-	assert.Contains(t, report.DroppedFields, "legacyMetaFlag")
-	assert.Contains(t, report.DroppedFields, "targetInfra.nodeGroups[0].imageType")
+	if !slices.Contains(report.DroppedFields, "legacyMetaFlag") {
+		t.Errorf("expected DroppedFields %v to contain %q", report.DroppedFields, "legacyMetaFlag")
+	}
+	if !slices.Contains(report.DroppedFields, "targetInfra.nodeGroups[0].imageType") {
+		t.Errorf("expected DroppedFields %v to contain %q", report.DroppedFields, "targetInfra.nodeGroups[0].imageType")
+	}
 }
 
 func TestUpcastTo_LegacyWrappedOnpremInfra(t *testing.T) {
@@ -113,14 +151,28 @@ func TestUpcastTo_LegacyWrappedOnpremInfra(t *testing.T) {
 	}`)
 
 	infra, report, err := UpcastTo[onpremisemodel.OnpremInfra](legacyJSON)
-	require.NoError(t, err)
-	require.NotNil(t, report)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if report == nil {
+		t.Fatalf("expected non-nil report")
+	}
 
-	assert.True(t, report.Upcasted)
-	require.Len(t, infra.Nodes, 1)
-	assert.Equal(t, "web-01", infra.Nodes[0].Hostname)
-	assert.Equal(t, uint32(4), infra.Nodes[0].CPU.Cores)
-	assert.Contains(t, report.DroppedFields, "obsoleteField")
+	if !report.Upcasted {
+		t.Errorf("expected report.Upcasted to be true")
+	}
+	if len(infra.Nodes) != 1 {
+		t.Fatalf("got len(infra.Nodes) = %d, want 1", len(infra.Nodes))
+	}
+	if infra.Nodes[0].Hostname != "web-01" {
+		t.Errorf("got Hostname %q, want %q", infra.Nodes[0].Hostname, "web-01")
+	}
+	if infra.Nodes[0].CPU.Cores != uint32(4) {
+		t.Errorf("got CPU.Cores %d, want 4", infra.Nodes[0].CPU.Cores)
+	}
+	if !slices.Contains(report.DroppedFields, "obsoleteField") {
+		t.Errorf("expected DroppedFields %v to contain %q", report.DroppedFields, "obsoleteField")
+	}
 }
 
 func TestUpcastTo_StorageAndRDBMSAndDataModels(t *testing.T) {
@@ -135,10 +187,18 @@ func TestUpcastTo_StorageAndRDBMSAndDataModels(t *testing.T) {
 		}
 	}`)
 	storageModel, report, err := UpcastTo[storagemodel.SourceObjectStorage](storageJSON)
-	require.NoError(t, err)
-	assert.True(t, report.Upcasted)
-	require.Len(t, storageModel.SourceObjectStorages, 1)
-	assert.Equal(t, "media-assets-prod", storageModel.SourceObjectStorages[0].BucketName)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !report.Upcasted {
+		t.Errorf("expected report.Upcasted to be true")
+	}
+	if len(storageModel.SourceObjectStorages) != 1 {
+		t.Fatalf("got len(SourceObjectStorages) = %d, want 1", len(storageModel.SourceObjectStorages))
+	}
+	if storageModel.SourceObjectStorages[0].BucketName != "media-assets-prod" {
+		t.Errorf("got BucketName %q, want %q", storageModel.SourceObjectStorages[0].BucketName, "media-assets-prod")
+	}
 
 	rdbmsJSON := []byte(`{
 		"description": "Legacy RDBMS list",
@@ -156,10 +216,18 @@ func TestUpcastTo_StorageAndRDBMSAndDataModels(t *testing.T) {
 		]
 	}`)
 	rdbmsModel, report, err := UpcastTo[rdbmsmodel.SourceRDBMS](rdbmsJSON)
-	require.NoError(t, err)
-	assert.True(t, report.Upcasted)
-	require.Len(t, rdbmsModel.SourceRDBMSInstances, 1)
-	assert.Equal(t, "orders-db", rdbmsModel.SourceRDBMSInstances[0].DisplayName)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !report.Upcasted {
+		t.Errorf("expected report.Upcasted to be true")
+	}
+	if len(rdbmsModel.SourceRDBMSInstances) != 1 {
+		t.Fatalf("got len(SourceRDBMSInstances) = %d, want 1", len(rdbmsModel.SourceRDBMSInstances))
+	}
+	if rdbmsModel.SourceRDBMSInstances[0].DisplayName != "orders-db" {
+		t.Errorf("got DisplayName %q, want %q", rdbmsModel.SourceRDBMSInstances[0].DisplayName, "orders-db")
+	}
 
 	dataJSON := []byte(`{
 		"strategy": "auto",
@@ -179,9 +247,15 @@ func TestUpcastTo_StorageAndRDBMSAndDataModels(t *testing.T) {
 		}
 	}`)
 	dataModel, report, err := UpcastTo[transx.DataMigrationModel](dataJSON)
-	require.NoError(t, err)
-	assert.False(t, report.Upcasted)
-	assert.Equal(t, "auto", dataModel.Strategy)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if report.Upcasted {
+		t.Errorf("expected report.Upcasted to be false")
+	}
+	if dataModel.Strategy != "auto" {
+		t.Errorf("got Strategy %q, want %q", dataModel.Strategy, "auto")
+	}
 }
 
 func TestUpcastTo_FailFastOnInvalidType(t *testing.T) {
@@ -198,6 +272,10 @@ func TestUpcastTo_FailFastOnInvalidType(t *testing.T) {
 	}`)
 
 	_, _, err := UpcastTo[cloudmodel.RecommendedInfra](invalidJSON)
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "expected integer")
+	if err == nil {
+		t.Fatalf("expected error, got nil")
+	}
+	if !strings.Contains(err.Error(), "expected integer") {
+		t.Errorf("expected error to contain %q, got %q", "expected integer", err.Error())
+	}
 }
