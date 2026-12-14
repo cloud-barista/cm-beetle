@@ -84,7 +84,7 @@ func (c *BeetleClient) SetTumblebugEndpoint(endpoint string) {
 
 // DoJSON sends a JSON HTTP request with an explicit X-Request-Id and returns status, body, and request ID.
 func (c *BeetleClient) DoJSON(ctx context.Context, method, path string, payload any) (int, []byte, string, error) {
-	reqID := "varify-" + xid.New().String()
+	reqID := "varifyx-" + xid.New().String()
 	for attempt := 0; attempt < 3; attempt++ {
 		var bodyReader io.Reader
 		if payload != nil {
@@ -121,7 +121,7 @@ func (c *BeetleClient) DoJSON(ctx context.Context, method, path string, payload 
 				return resp.StatusCode, respBytes, reqID, ctx.Err()
 			case <-time.After(c.pollInterval):
 			}
-			reqID = "varify-" + xid.New().String()
+			reqID = "varifyx-" + xid.New().String()
 			continue
 		}
 		return resp.StatusCode, respBytes, reqID, nil

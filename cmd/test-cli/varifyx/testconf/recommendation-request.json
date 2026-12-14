@@ -11,20 +11,20 @@
           {
             "interfaceName": "ens5",
             "ip": "10.0.1.1",
-            "machineId": "varify-fixed-01"
+            "machineId": "varifyx-fixed-01"
           },
           {
             "interfaceName": "ens5",
             "ip": "10.0.1.1",
-            "machineId": "varify-fixed-02"
+            "machineId": "varifyx-fixed-02"
           }
         ]
       }
     },
     "nodes": [
       {
-        "hostname": "varify-web-01",
-        "machineId": "varify-fixed-01",
+        "hostname": "varifyx-web-01",
+        "machineId": "varifyx-fixed-01",
         "role": "web",
         "cpu": {
           "architecture": "x86_64",
@@ -90,8 +90,8 @@
         }
       },
       {
-        "hostname": "varify-app-02",
-        "machineId": "varify-fixed-02",
+        "hostname": "varifyx-app-02",
+        "machineId": "varifyx-fixed-02",
         "role": "app",
         "cpu": {
           "architecture": "x86_64",

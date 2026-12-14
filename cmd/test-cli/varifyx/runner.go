@@ -290,7 +290,7 @@ func validateDryRunRDBMS(ctx context.Context, cfg diversity.Config, client *Beet
 	}
 	adminPass := strings.TrimSpace(inst.AdminUserPassword)
 	if adminPass == "" {
-		adminPass = "VarifyPass123!"
+		adminPass = "VarifyXPass123!"
 	}
 
 	valReq := rdbmsmodel.RDBMSCreateRequest{
@@ -373,7 +373,7 @@ func persistFailureArtifacts(ctx context.Context, cfg diversity.Config, client *
 	}
 	srcID, err := client.CreateArtifact(ctx, artifact.CreateReq{
 		Name:          fmt.Sprintf("%s-%s-source", c.RunID, c.CaseID),
-		Description:   fmt.Sprintf("Varifier failed input (%s/%s/%s)", c.CSP, c.Region, c.Pipeline),
+		Description:   fmt.Sprintf("VarifyX failed input (%s/%s/%s)", c.CSP, c.Region, c.Pipeline),
 		Category:      category,
 		Stage:         artifact.StageSource,
 		SchemaType:    schemaType,
@@ -395,7 +395,7 @@ func persistFailureArtifacts(ctx context.Context, cfg diversity.Config, client *
 	}
 	outID, err := client.CreateArtifact(ctx, artifact.CreateReq{
 		Name:          fmt.Sprintf("%s-%s-plan", c.RunID, c.CaseID),
-		Description:   fmt.Sprintf("Varifier recommended target (%s/%s/%s)", c.CSP, c.Region, c.Pipeline),
+		Description:   fmt.Sprintf("VarifyX recommended target (%s/%s/%s)", c.CSP, c.Region, c.Pipeline),
 		Category:      artifact.CategoryInfra,
 		Stage:         artifact.StagePlanning,
 		SchemaType:    "RecommendedInfra",

@@ -141,7 +141,7 @@ func FinalizeVerifyIssue(
 		}
 	}
 
-	note := fmt.Sprintf("Verified fixed by Varifier run %s (%d/%d cases passed, 0 orphans)", runID, len(results), len(results))
+	note := fmt.Sprintf("Verified fixed by VarifyX run %s (%d/%d cases passed, 0 orphans)", runID, len(results), len(results))
 	ver := strings.TrimSpace(beetleVersion)
 	req := artifact.UpdateTestIssueTriageReq{
 		TriageStatus:      "resolved",
@@ -271,7 +271,7 @@ func ComputeRunDiff(prevRunID, currRunID string, prev []CaseDiffRecord, curr []C
 // WriteRunDiffReport writes a sanitized run-diff.md file inside runDir.
 func WriteRunDiffReport(runDir string, diff RunDiffSummary) (string, error) {
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Varifier Run Diff (`%s` vs `%s`)\n\n", diff.PrevRunID, diff.CurrRunID)
+	fmt.Fprintf(&b, "# VarifyX Run Diff (`%s` vs `%s`)\n\n", diff.PrevRunID, diff.CurrRunID)
 	fmt.Fprintf(&b, "- **New Failures**: `%d`\n", len(diff.NewFailures))
 	fmt.Fprintf(&b, "- **Fixed Cases**: `%d`\n", len(diff.FixedCases))
 	fmt.Fprintf(&b, "- **Persistent Failures**: `%d`\n", len(diff.PersistentFailures))

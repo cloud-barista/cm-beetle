@@ -27,10 +27,10 @@ For full component and styling guidelines, see `.agents/skills/ui-development/SK
    - Do **not** use em-dashes (`—`) or middle dots (`·`) when writing documentation, comments, UI text, or explanations, as they are not commonly typed by humans on a standard keyboard.
    - Replace `—` with standard colons (`:`), commas (`,`), parentheses (`(...)`), or standard hyphens (`-`).
    - Replace `·` with commas (`,`), slashes (`/`), or natural conjunctions (`및`, `와`, `과`, `and`).
-2. **Project Terminology (`Varifier` and `Varify`)**:
-   - `Varifier` and `Varify` are intentional project proper nouns combining `Vary` and `Verify` (not typos of `Verifier` or `Verify`), and must never be auto-corrected.
-   - Capitalize `Varifier` (and `Varify` when referring to the workflow or concept) in prose, comments, commit messages, and PR titles/descriptions.
-   - Keep CLI commands, directories, and Make targets lowercase in code spans (e.g., `` `varifier` ``, `` `make varify` ``, `` `cmd/test-cli/varifier` ``).
+2. **Project Terminology (`VarifyX` and `varifyx`)**:
+   - `VarifyX` (`Vary` + `Verify` + `X`) is an intentional project proper noun (not a typo of `Verify`), aligned with the `-X` tool family (`TransX`, `AimX`, `VarifyX`), and must never be auto-corrected.
+   - Write `VarifyX` in prose, comments, UI text, commit messages, and PR titles/descriptions.
+   - Keep CLI commands, directories, and Make targets lowercase in code spans (e.g., `` `varifyx` ``, `` `make varifyx` ``, `` `cmd/test-cli/varifyx` ``).
 
 ## Pull Request & Auto-Merge Rules
 

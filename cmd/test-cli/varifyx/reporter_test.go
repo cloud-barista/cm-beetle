@@ -22,7 +22,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestVarifier_EndToEndMockServer(t *testing.T) {
+func TestVarifyX_EndToEndMockServer(t *testing.T) {
 	artifact.InitMemoryStore()
 
 	e := echo.New()
@@ -122,7 +122,7 @@ func TestVarifier_EndToEndMockServer(t *testing.T) {
 
 	summaryData, err := os.ReadFile(filepath.Join(runDir, "run-summary.md"))
 	require.NoError(t, err)
-	assert.Contains(t, string(summaryData), "# Varifier Run Summary")
+	assert.Contains(t, string(summaryData), "# VarifyX Run Summary")
 
 	issueFiles, err := filepath.Glob(filepath.Join(runDir, "issues", "*.md"))
 	require.NoError(t, err)
@@ -150,7 +150,7 @@ func TestVarifier_EndToEndMockServer(t *testing.T) {
 	assert.True(t, strings.HasPrefix(listResp.Data[0].Fingerprint, "sha256:"))
 }
 
-func TestVarifier_LivePipelineDispatchAndCleanup(t *testing.T) {
+func TestVarifyX_LivePipelineDispatchAndCleanup(t *testing.T) {
 	seedA := buildCaseNameSeed("run-20261210-100000", "case-001")
 	seedB := buildCaseNameSeed("run-20261210-100001", "case-001")
 	assert.NotEqual(t, seedA, seedB)
@@ -240,7 +240,7 @@ func TestVarifier_LivePipelineDispatchAndCleanup(t *testing.T) {
 	}, calls)
 }
 
-func TestVarifier_DryRunValidationAndFailureArtifactLinkage(t *testing.T) {
+func TestVarifyX_DryRunValidationAndFailureArtifactLinkage(t *testing.T) {
 	artifact.InitMemoryStore()
 
 	e := echo.New()
@@ -307,7 +307,7 @@ func TestVarifier_DryRunValidationAndFailureArtifactLinkage(t *testing.T) {
 	assert.Equal(t, res.OutputArtifactID, detailResp.Data.Cases[0].OutputArtifactId)
 }
 
-func TestVarifier_DryRunRDBMSAndObjectStoragePipelines(t *testing.T) {
+func TestVarifyX_DryRunRDBMSAndObjectStoragePipelines(t *testing.T) {
 	var calls []string
 	e := echo.New()
 	e.POST("/beetle/recommendation/middleware/rdbms", func(c echo.Context) error {

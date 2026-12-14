@@ -23,7 +23,7 @@ const (
 	ModeRandom     = "random"
 )
 
-// Config holds the Varifier scenario test configuration.
+// Config holds the VarifyX scenario test configuration.
 type Config struct {
 	Beetle    BeetleConfig    `yaml:"beetle" json:"beetle"`
 	Execution ExecutionConfig `yaml:"execution" json:"execution"`

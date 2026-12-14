@@ -8,7 +8,7 @@ import { ObjectStorageMigration } from '@/components/storage/ObjectStorageMigrat
 import { DataTransferCenter } from '@/components/data/DataTransferCenter';
 import { CredentialManagement } from '@/components/credential/CredentialManagement';
 import { MigratedInfraManagement } from '@/components/operations/MigratedInfraManagement';
-import { VarifierTestingDashboard } from '@/components/testing/VarifierTestingDashboard';
+import { VarifyXTestingDashboard } from '@/components/testing/VarifyXTestingDashboard';
 
 export default function Home() {
   const activeTab = useMigrationStore((s) => s.activeTab);
@@ -22,7 +22,7 @@ export default function Home() {
       {activeTab === 'storage' && <ObjectStorageMigration />}
       {activeTab === 'data' && <DataTransferCenter />}
       {activeTab === 'credential' && <CredentialManagement />}
-      {activeTab === 'testing' && <VarifierTestingDashboard />}
+      {activeTab === 'testing' && <VarifyXTestingDashboard />}
       {isOverviewTab && <MigratedInfraManagement />}
     </AppLayout>
   );

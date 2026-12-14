@@ -1,8 +1,9 @@
 # Varifier 리네이밍 및 개선 계획 (`diversity-runner` -> `varifier`)
 
-> **Target Subsystems**: `Makefile`, `cmd/test-cli/diversity-runner` (-> `cmd/test-cli/varifier`), `cmd/test-cli/internal/diversity`, `docs/plan/semi-automated-test-issue-feedback-loop-plan.md`, `pkg/core/artifact/testing_model.go`  
+> **Target Subsystems**: `Makefile`, `cmd/test-cli/diversity-runner` (-> `cmd/test-cli/varifier` -> `cmd/test-cli/varifyx`), `cmd/test-cli/internal/diversity`, `docs/plan/semi-automated-test-issue-feedback-loop-plan.md`, `pkg/core/artifact/testing_model.go`  
 > **Related Plan**: [semi-automated-test-issue-feedback-loop-plan.md](./semi-automated-test-issue-feedback-loop-plan.md)  
-> **Status**: `Completed`
+> **Status**: `Completed`  
+> **Naming History Update (2026-12-14)**: 이후 `-X` 도구 패밀리(`TransX`, `AimX`, `VarifyX`)와의 일관성 및 원어민 가독성(`Vary` + `Verify` + `X`)을 위해 산문/UI 표기는 **`VarifyX`**, CLI/디렉터리/Make 타깃은 **`varifyx`** (`cmd/test-cli/varifyx`, `make varifyx`)로 표준화되었습니다. 본 문서는 1차 리네이밍(`diversity-runner` -> `varifier`) 설계 이력으로 보존합니다.
 
 ---
 

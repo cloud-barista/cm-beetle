@@ -41,7 +41,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const dashboardNavItems = [
     { id: 'overview', label: 'Overview', icon: Server, desc: 'Multi-cloud topology & resource overview' },
     { id: 'credential', label: 'Credential', icon: Key, desc: 'Ephemeral session credentials (not stored)', badge: 'Volatile' },
-    { id: 'testing', label: 'Varifier & Issues', icon: FlaskConical, desc: 'Diversity test runs & 5W1H issue triage' },
+    { id: 'testing', label: 'VarifyX & Issues', icon: FlaskConical, desc: 'Diversity test runs & 5W1H issue triage' },
   ] as const;
 
   const migrationNavItems = [

@@ -51,7 +51,7 @@ interface ComputedRunDiff {
 const SUBSYSTEM_OPTIONS = ['', 'cm-beetle', 'cb-tumblebug', 'cb-spider', 'csp-constraint', 'env-transient'] as const;
 const TRIAGE_STATUS_OPTIONS: TriageStatus[] = ['draft', 'confirmed', 'filed', 'resolved', 'dismissed'];
 
-export const VarifierTestingDashboard: React.FC = () => {
+export const VarifyXTestingDashboard: React.FC = () => {
   const [view, setView] = React.useState<DashboardView>('issues');
   const [loading, setLoading] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
@@ -131,7 +131,7 @@ export const VarifierTestingDashboard: React.FC = () => {
         setDiffBaseRunId((curr) => curr || (fetchedRuns[1]?.runId ?? fetchedRuns[0].runId));
       }
     } catch (err: any) {
-      setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to load Varifier testing data');
+      setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to load VarifyX testing data');
     } finally {
       setLoading(false);
     }
@@ -388,9 +388,9 @@ export const VarifierTestingDashboard: React.FC = () => {
             <FlaskConical className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl font-extrabold text-text-main">Varifier Quality Feedback Loop</h1>
+            <h1 className="text-xl font-extrabold text-text-main">VarifyX Quality Feedback Loop</h1>
             <p className="text-sm text-text-muted">
-              Track diversity-driven Varifier runs, inspect 5W1H issue drafts, and trace failing Artifact DAG lineage.
+              Track diversity-driven VarifyX runs, inspect 5W1H issue drafts, and trace failing Artifact DAG lineage.
             </p>
           </div>
         </div>
@@ -417,7 +417,7 @@ export const VarifierTestingDashboard: React.FC = () => {
                   : 'text-text-main/80 hover:text-text-main'
               }`}
             >
-              Varifier Runs ({runs.length})
+              VarifyX Runs ({runs.length})
             </button>
             <button
               type="button"
@@ -834,7 +834,7 @@ export const VarifierTestingDashboard: React.FC = () => {
             {/* Runs List */}
             <div className="lg:col-span-4 glass-panel p-4 rounded-2xl border border-border-main space-y-2.5 max-h-[720px] overflow-y-auto">
               {runs.length === 0 ? (
-                <div className="p-6 text-center text-sm text-text-muted">No Varifier runs recorded yet.</div>
+                <div className="p-6 text-center text-sm text-text-muted">No VarifyX runs recorded yet.</div>
               ) : (
                 runs.map((run) => {
                   const selected = run.runId === selectedRunId;
@@ -872,7 +872,7 @@ export const VarifierTestingDashboard: React.FC = () => {
               {detailLoading ? (
                 <div className="p-8 text-center text-sm text-text-muted">Loading run details...</div>
               ) : !runDetail ? (
-                <div className="p-8 text-center text-sm text-text-muted">Select a Varifier run to inspect cases.</div>
+                <div className="p-8 text-center text-sm text-text-muted">Select a VarifyX run to inspect cases.</div>
               ) : (
                 <>
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">

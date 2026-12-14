@@ -101,7 +101,7 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 			Seed:          cfg.Scenarios.Seed,
 			NodeCount:     nodes,
 			TotalVCPU:     totalVCPU,
-			ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/varifier -config testconf/test-config.yaml -modes %s -seed %d -replay %s/%s", modesCSV, cfg.Scenarios.Seed, runID, caseID),
+			ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/varifyx -config testconf/test-config.yaml -modes %s -seed %d -replay %s/%s", modesCSV, cfg.Scenarios.Seed, runID, caseID),
 			Infra:         infra,
 			RDBMS:         rdbmsModel,
 			ObjectStorage: storageModel,
@@ -138,7 +138,7 @@ func GenerateCases(runID string, cfg Config, discoveredTargets []TargetConfig) (
 					Seed:          cfg.Scenarios.Seed,
 					NodeCount:     len(baseInfra.Nodes),
 					TotalVCPU:     vcpuSum,
-					ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/varifier -config testconf/test-config.yaml -modes %s -seed %d -replay %s/%s", modesCSV, cfg.Scenarios.Seed, runID, caseID),
+					ReplayCommand: fmt.Sprintf("go run ./cmd/test-cli/varifyx -config testconf/test-config.yaml -modes %s -seed %d -replay %s/%s", modesCSV, cfg.Scenarios.Seed, runID, caseID),
 					Infra:         baseInfra,
 				})
 			}
@@ -374,7 +374,7 @@ func buildOnpremInfra(rng *rand.Rand, nodes, vcpu, memGB, rootGB, dataDiskCnt, d
 		hostOctet := (i % 200) + 10
 		ipAddr := fmt.Sprintf("10.0.%d.%d", subnetOctet, hostOctet)
 		gwIP := fmt.Sprintf("10.0.%d.1", subnetOctet)
-		machineID := fmt.Sprintf("varify-%04x-%04x-%04d", rng.Intn(0xffff), rng.Intn(0xffff), i+1)
+		machineID := fmt.Sprintf("varifyx-%04x-%04x-%04d", rng.Intn(0xffff), rng.Intn(0xffff), i+1)
 		role := "worker"
 		if withK8s && i == 0 {
 			role = "control-plane"
@@ -403,7 +403,7 @@ func buildOnpremInfra(rng *rand.Rand, nodes, vcpu, memGB, rootGB, dataDiskCnt, d
 		}
 
 		nodeList = append(nodeList, onpremmodel.NodeProperty{
-			Hostname:  fmt.Sprintf("varify-%s-%02d", role, i+1),
+			Hostname:  fmt.Sprintf("varifyx-%s-%02d", role, i+1),
 			MachineId: machineID,
 			Role:      role,
 			CPU: onpremmodel.CpuProperty{
@@ -461,14 +461,14 @@ func buildOnpremInfra(rng *rand.Rand, nodes, vcpu, memGB, rootGB, dataDiskCnt, d
 				HostMachineId: nodeList[0].MachineId,
 				Software:      "haproxy",
 				Listener:      onpremmodel.NlbListenerProperty{BindAddress: "*", Port: 80, Protocol: "tcp"},
-				Backend:       onpremmodel.NlbBackendProperty{Name: "varify-http-backend", Balance: "roundrobin", Protocol: "tcp", Servers: nlbServers},
+				Backend:       onpremmodel.NlbBackendProperty{Name: "varifyx-http-backend", Balance: "roundrobin", Protocol: "tcp", Servers: nlbServers},
 				HealthCheck:   onpremmodel.NlbHealthCheckProperty{Enabled: true, Protocol: "tcp", Port: 80, Interval: 10, Timeout: 10, Threshold: 3},
 			},
 		}
 	}
 	if withK8s {
 		infra.K8sCluster = &onpremmodel.K8sClusterProperty{
-			Name:      "varify-k8s",
+			Name:      "varifyx-k8s",
 			Version:   "1.29.3",
 			PodCIDR:   "10.244.0.0/16",
 			CNIPlugin: "cilium",
@@ -486,13 +486,13 @@ func buildSourceRDBMS(rng *rand.Rand, cspName string, vcpu, memGB, diskGB int) *
 		version = "10.11"
 	}
 	return &rdbmsmodel.SourceRDBMS{
-		Description: "Varifier synthetic source RDBMS",
+		Description: "VarifyX synthetic source RDBMS",
 		SourceRDBMSInstances: []rdbmsmodel.SourceRDBMSProperty{
 			{
-				DisplayName: fmt.Sprintf("varify-db-%02d", rng.Intn(90)+10),
+				DisplayName: fmt.Sprintf("varifyx-db-%02d", rng.Intn(90)+10),
 				DBNode: rdbmsmodel.DBNodeProperty{
-					Hostname:  "varify-db-01",
-					MachineId: "varify-db-m01",
+					Hostname:  "varifyx-db-01",
+					MachineId: "varifyx-db-m01",
 					CPU: rdbmsmodel.CpuProperty{
 						Architecture: "x86_64",
 						Cpus:         1,
@@ -529,10 +529,10 @@ func buildSourceRDBMS(rng *rand.Rand, cspName string, vcpu, memGB, diskGB int) *
 
 func buildSourceObjectStorage(rng *rand.Rand) *storagemodel.SourceObjectStorage {
 	return &storagemodel.SourceObjectStorage{
-		Description: "Varifier synthetic source object storage",
+		Description: "VarifyX synthetic source object storage",
 		SourceObjectStorages: []storagemodel.SourceObjectStorageProperty{
 			{
-				BucketName: fmt.Sprintf("varify-bucket-%04d", rng.Intn(9000)+1000),
+				BucketName: fmt.Sprintf("varifyx-bucket-%04d", rng.Intn(9000)+1000),
 				BucketFeatureProperty: storagemodel.BucketFeatureProperty{
 					VersioningEnabled:  rng.Intn(2) == 0,
 					CORSEnabled:        rng.Intn(2) == 0,
