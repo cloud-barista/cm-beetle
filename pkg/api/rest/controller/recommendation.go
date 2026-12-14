@@ -107,6 +107,11 @@ func RecommendInfraWithDefaults(c echo.Context) error {
 	}
 	sourceInfra := reqt.OnpremiseInfraModel
 
+	if err := recommendation.ValidateInfraUtilization(sourceInfra); err != nil {
+		log.Warn().Err(err).Msg("invalid utilization input")
+		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
+	}
+
 	ok, err := recommendation.IsValidCspAndRegion(c.Request().Context(), csp, region)
 	if !ok {
 		log.Error().Err(err).Msg("failed to validate CSP and region")
@@ -251,6 +256,11 @@ func RecommendInfraCandidates(c echo.Context) error {
 		region = desiredRegion
 	}
 	sourceInfra := reqt.OnpremiseInfraModel
+
+	if err := recommendation.ValidateInfraUtilization(sourceInfra); err != nil {
+		log.Warn().Err(err).Msg("invalid utilization input")
+		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
+	}
 
 	rawSizingPolicy := c.QueryParam("sizingPolicy")
 	sizingPolicy, policyErr := recommendation.ValidateSizingPolicy(rawSizingPolicy)
@@ -430,6 +440,11 @@ func RecommendInfraWithNlbCandidates(c echo.Context) error {
 	if len(req.SourceInfra.NLBs) == 0 {
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(
 			"sourceInfra.nlbs is required for infraWithNlb; use /recommendation/infra for NLB-free recommendation"))
+	}
+
+	if err := recommendation.ValidateInfraUtilization(req.SourceInfra); err != nil {
+		log.Warn().Err(err).Msg("invalid utilization input")
+		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
 	}
 
 	rawSizingPolicy := c.QueryParam("sizingPolicy")

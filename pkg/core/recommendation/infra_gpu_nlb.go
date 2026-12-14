@@ -212,21 +212,17 @@ func (m *cachedCatalogMatcher) lookup(ctx context.Context, csp, region string, n
 }
 
 func buildNodeProfileCacheKey(csp, region string, node onpremmodel.NodeProperty) string {
-	threads := node.CPU.Threads
-	if threads == 0 {
-		threads = 1
-	}
-	vcpu := node.CPU.Cpus * threads
+	demand := ComputeEffectiveNodeDemand(node)
 	clusters := clusterGpuCards(node.GPUCards)
 	gpuSig := "none"
 	if len(clusters) > 0 {
 		c := clusters[0]
-		gpuSig = fmt.Sprintf("%s|%s|%.1f|%d", strings.ToLower(c.Vendor), strings.ToLower(c.Model), c.MemoryTotalGB, c.Count)
+		gpuSig = fmt.Sprintf("%s|%s|%.1f|%d", strings.ToLower(c.Vendor), strings.ToLower(c.Model), demand.EffectiveGpuVram, c.Count)
 	}
 	return fmt.Sprintf("%s|%s|%s|%d|%d|%s|%s|%s|%s",
 		csp, region,
 		strings.ToLower(node.CPU.Architecture),
-		vcpu, node.Memory.TotalSize,
+		demand.EffectiveVCPUs, demand.EffectiveMemory,
 		strings.ToLower(node.OS.ID), strings.ToLower(node.OS.VersionID), strings.ToLower(node.OS.VersionCodename),
 		gpuSig,
 	)

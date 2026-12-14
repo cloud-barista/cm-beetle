@@ -63,9 +63,37 @@ type SourceServerInfo struct {
 	GPUCards     []SourceGPUInfo         `json:"gpuCards,omitempty"`
 	RootDiskType string                  `json:"rootDiskType" example:"SSD"`
 	RootDiskSize int                     `json:"rootDiskSize" example:"100"`
-	Network      SourceNetworkBrief      `json:"network"`
-	Interfaces   []SourceInterfaceInfo   `json:"interfaces,omitempty"`
-	RoutingTable []SourceRoutingTableRow `json:"routingTable,omitempty"`
+	Network      SourceNetworkBrief             `json:"network"`
+	Interfaces   []SourceInterfaceInfo          `json:"interfaces,omitempty"`
+	RoutingTable []SourceRoutingTableRow        `json:"routingTable,omitempty"`
+	Utilization  *SourceNodeUtilizationSummary  `json:"utilization,omitempty"`
+}
+
+// SourceNodeUtilizationSummary captures user-supplied utilization metrics and right-sized effective demand.
+type SourceNodeUtilizationSummary struct {
+	Source               string                       `json:"source,omitempty" example:"otel"`
+	WindowDays           int                          `json:"windowDays,omitempty" example:"14"`
+	CPU                  *SourceUtilizationStats      `json:"cpu,omitempty"`
+	Memory               *SourceUtilizationStats      `json:"memory,omitempty"`
+	GPU                  *SourceUtilizationStats      `json:"gpu,omitempty"`
+	Disk                 *SourceDiskUtilizationSummary `json:"disk,omitempty"`
+	NetEgressGBPerMonth  *float64                     `json:"netEgressGbPerMonth,omitempty" example:"450"`
+	EffectiveVCPUs       int                          `json:"effectiveVcpus,omitempty" example:"8"`
+	EffectiveMemoryGB    int                          `json:"effectiveMemoryGb,omitempty" example:"24"`
+	EffectiveGpuVramGB   float32                      `json:"effectiveGpuVramGb,omitempty" example:"40"`
+}
+
+// SourceUtilizationStats stores rolled-up percentage (0-100) utilization statistics.
+type SourceUtilizationStats struct {
+	AvgPercent float64 `json:"avgPercent,omitempty" example:"22.0"`
+	P95Percent float64 `json:"p95Percent,omitempty" example:"68.0"`
+	MaxPercent float64 `json:"maxPercent,omitempty" example:"84.0"`
+}
+
+// SourceDiskUtilizationSummary captures P95 disk IOPS and throughput utilization.
+type SourceDiskUtilizationSummary struct {
+	IopsP95           float64 `json:"iopsP95,omitempty" example:"3100"`
+	ThroughputMBpsP95 float64 `json:"throughputMBpsP95,omitempty" example:"180"`
 }
 
 // SourceGPUInfo represents physical GPU card information on a source server

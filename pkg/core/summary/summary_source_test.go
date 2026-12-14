@@ -346,3 +346,56 @@ func TestSourceAndTargetSummaryGPUJsonOmitempty(t *testing.T) {
 		t.Errorf("GPU target summary markdown missing GPU details:\n%s", targetGpuMD)
 	}
 }
+
+func TestGenerateSourceInfraSummary_WithUtilizationAndMarkdown(t *testing.T) {
+	egress := 450.0
+	infra := onpremmodel.OnpremInfra{
+		Nodes: []onpremmodel.NodeProperty{
+			{
+				Hostname:  "app-01",
+				MachineId: "m-app-01",
+				CPU:       onpremmodel.CpuProperty{Cpus: 16, Threads: 1, Architecture: "x86_64"},
+				Memory:    onpremmodel.MemoryProperty{TotalSize: 64},
+				OS:        onpremmodel.OsProperty{Name: "Ubuntu", Version: "22.04"},
+				GPUCards:  []onpremmodel.GpuCardProperty{{Vendor: "NVIDIA", Model: "L4", MemoryTotalGB: 24}},
+				Utilization: &onpremmodel.UtilizationProperty{
+					Source:     "otel",
+					WindowDays: 14,
+					CPU:        &onpremmodel.UtilizationStats{Avg: 0.2, P95: 0.4, Max: 0.6},
+					Memory:     &onpremmodel.UtilizationStats{Avg: 0.3, P95: 0.5, Max: 0.7},
+					GPU:        &onpremmodel.UtilizationStats{Avg: 0.1, P95: 0.2, Max: 0.3},
+					Disk: &onpremmodel.DiskUtilizationProperty{
+						Iops:           &onpremmodel.UtilizationStats{P95: 3100},
+						ThroughputMBps: &onpremmodel.UtilizationStats{P95: 180},
+					},
+					NetEgressGBPerMonth: &egress,
+				},
+			},
+		},
+	}
+
+	s, err := GenerateSourceInfraSummary("test-util", infra)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(s.ComputeResources.Servers) != 1 {
+		t.Fatalf("expected 1 server, got %d", len(s.ComputeResources.Servers))
+	}
+	srv := s.ComputeResources.Servers[0]
+	if srv.Utilization == nil {
+		t.Fatalf("expected Utilization summary to be populated")
+	}
+	if srv.CPU.Utilization != 40.0 || srv.Memory.Utilization != 50.0 {
+		t.Fatalf("unexpected CPU/Memory utilization: cpu=%.1f mem=%.1f", srv.CPU.Utilization, srv.Memory.Utilization)
+	}
+	if srv.Utilization.EffectiveVCPUs != 8 || srv.Utilization.EffectiveMemoryGB != 39 || srv.Utilization.EffectiveGpuVramGB != 24 {
+		t.Fatalf("unexpected effective demand: %+v", srv.Utilization)
+	}
+
+	md := GenerateSourceMarkdownSummary(s)
+	for _, want := range []string{"CPU Utilization (P95)", "Right-Sized: 8 vCPU", "GPU Utilization (P95)", "3100 IOPS", "450.0 GB/month"} {
+		if !strings.Contains(md, want) {
+			t.Errorf("expected markdown to contain %q, got:\n%s", want, md)
+		}
+	}
+}

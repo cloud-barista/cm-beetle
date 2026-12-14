@@ -658,10 +658,27 @@ func synthesizeGroupRepresentativeNode(memberMachineIds []string, nodeByMachineI
 		synthetic.DataDisks = slices.Clone(synthetic.DataDisks)
 	}
 
+	hasAnyUtilization := false
+	var maxEffVCPU, maxEffMem uint32
+	var maxEffGpuVram float32
+
 	for _, machineId := range memberMachineIds {
 		node, ok := nodeByMachineId[machineId]
 		if !ok {
 			continue
+		}
+		if node.Utilization != nil {
+			hasAnyUtilization = true
+		}
+		demand := ComputeEffectiveNodeDemand(node)
+		if demand.EffectiveVCPUs > maxEffVCPU {
+			maxEffVCPU = demand.EffectiveVCPUs
+		}
+		if demand.EffectiveMemory > maxEffMem {
+			maxEffMem = demand.EffectiveMemory
+		}
+		if demand.EffectiveGpuVram > maxEffGpuVram {
+			maxEffGpuVram = demand.EffectiveGpuVram
 		}
 		if node.Memory.TotalSize > synthetic.Memory.TotalSize {
 			synthetic.Memory.TotalSize = node.Memory.TotalSize
@@ -684,6 +701,27 @@ func synthesizeGroupRepresentativeNode(memberMachineIds []string, nodeByMachineI
 				}
 			}
 		}
+	}
+
+	// Apply aggregated right-sized demand once and clear Utilization to avoid double-scaling in RecommendNodeSpecs.
+	if hasAnyUtilization {
+		if maxEffVCPU > 0 {
+			synthetic.CPU.Cpus = maxEffVCPU
+			synthetic.CPU.Threads = 1
+		}
+		if maxEffMem > 0 {
+			synthetic.Memory.TotalSize = uint64(maxEffMem)
+		}
+		if maxEffGpuVram > 0 && len(synthetic.GPUCards) > 0 {
+			cloned := slices.Clone(synthetic.GPUCards)
+			for i := range cloned {
+				if maxEffGpuVram > cloned[i].MemoryTotalGB {
+					cloned[i].MemoryTotalGB = maxEffGpuVram
+				}
+			}
+			synthetic.GPUCards = cloned
+		}
+		synthetic.Utilization = nil
 	}
 
 	return synthetic

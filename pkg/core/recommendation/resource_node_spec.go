@@ -52,6 +52,9 @@ func filterNcpKvmTbSpecs(region string, specs []tbmodel.SpecInfo) []tbmodel.Spec
 // - recommendCpuNodeSpec for general-purpose CPU nodes
 func RecommendNodeSpecs(ctx context.Context, csp string, region string, node onpremmodel.NodeProperty, limit int) (vmSpecList []cloudmodel.SpecInfo, length int, err error) {
 	node = SanitizeSourceNode(node)
+	if err := ValidateNodeUtilization(node); err != nil {
+		return nil, -1, err
+	}
 
 	if limit <= 0 {
 		log.Warn().Msgf("Invalid limit value: %d, setting to default: %d", limit, defaultSpecsLimit)
@@ -69,15 +72,10 @@ func RecommendNodeSpecs(ctx context.Context, csp string, region string, node onp
 func recommendCpuNodeSpec(ctx context.Context, csp string, region string, node onpremmodel.NodeProperty, limit int) (vmSpecList []cloudmodel.SpecInfo, length int, err error) {
 	var emptyResp = []cloudmodel.SpecInfo{}
 
-	// Extract node specifications from source computing environment
-	cpus := node.CPU.Cpus
-	threads := node.CPU.Threads
-	if threads == 0 {
-		threads = 1
-	}
-
-	vcpusCalculated := uint32(cpus * threads)
-	memory := uint32(node.Memory.TotalSize)
+	// Extract effective resource demand (right-sized if Utilization is provided).
+	demand := ComputeEffectiveNodeDemand(node)
+	vcpusCalculated := demand.EffectiveVCPUs
+	memory := demand.EffectiveMemory
 
 	providerName := strings.ToLower(csp)
 	regionName := strings.ToLower(region)
