@@ -1,113 +1,123 @@
-# CM-Beetle K8s Infra Migration Test Results — NHNCloud-Pangyo
+# CM-Beetle K8s Infra Migration Test Results - NHNCloud-Pangyo
 
 > [!NOTE]
-> Full lifecycle against a real CSP: recommend → validate → migrate → list → get → workload → delete → residual.
+> Full lifecycle against a real CSP: recommend -> validate -> migrate -> list -> get -> workload -> delete -> residual.
 
 ## Environment
 
 - CSP / Region: nhn / kr1
 - CM-Beetle URL: http://localhost:8056
-- CM-Beetle Version: v0.6.1+ (cd1f3a2)
-- Git Commit: cd1f3a2
+- CM-Beetle Version: v0.6.6+ (7f4a5c8)
+- Git Commit: 7f4a5c8
 - Namespace: mig01
-- Test Date: 2026-10-07 16:42:15 KST
+- Test Date: 2026-12-15 20:59:12 KST
 - Cluster ID: mig08-on-prem-k8s-cluster
 
-## Test Results Summary
+## Test result for NHN
 
-| Step | Description | Status | Duration |
-|------|-------------|--------|----------|
-| 1 | POST /recommendation/k8sCluster | ✅ **PASS** | 18ms |
-| 2 | POST /beetle/validation/ns/{nsId}/k8sCluster (Pre-flight validation) | ✅ **PASS** | 29ms |
-| 3 | POST /migration/ns/{nsId}/k8sCluster | ✅ **PASS** | 20m15.361s |
-| 4 | GET /migration/ns/{nsId}/k8sCluster | ✅ **PASS** | 2ms |
-| 5 | GET /migration/ns/{nsId}/k8sCluster/{id} + verify vs recommendation | ✅ **PASS** | 4.242s |
-| 5 | Workload verification (kubeconfig -> K8s API -> nginx) | ✅ **PASS** | 1m29.741s |
-| 7 | DELETE /migration/ns/{nsId}/k8sCluster/{id} | ✅ **PASS** | 3m11.438s |
-| 8 | Residual resource check (Tumblebug) | ✅ **PASS** | 5ms |
+### Test Results Summary
 
-**Overall Result**: 8/8 steps passed ✅
+| Test | Step (Endpoint / Description) | Status | Duration | Details |
+|------|-------------------------------|--------|----------|----------|
+| 1 | `POST /beetle/recommendation/k8sCluster` | ✅ **PASS** | 1.466s | Pass |
+| 2 | `POST /beetle/validation/ns/mig01/k8sCluster` | ✅ **PASS** | 120ms | Pass |
+| 3 | `POST /beetle/migration/ns/mig01/k8sCluster` | ✅ **PASS** | 20m15.968s | Pass |
+| 4 | `GET /beetle/migration/ns/mig01/k8sCluster?option=id` | ✅ **PASS** | 3ms | Pass |
+| 5 | `GET /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}` | ✅ **PASS** | 5.261s | Pass |
+| 6 | Workload Verification (Kubeconfig, K8s API, Nginx) | ✅ **PASS** | 2m10.951s | Pass |
+| 7 | `DELETE /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}` | ✅ **PASS** | 2m20.76s | Pass |
+| 8 | Residual Resource Check | ✅ **PASS** | 21ms | Pass |
 
-**Total Duration**: 25m0s
+**Overall Result**: 8/8 tests passed ✅
+
+**Total Duration**: 24m54.548s
+
+*Test executed on December 15, 2026 at 20:59:12 KST (2026-12-15 20:59:12 KST) using CM-Beetle automated test CLI*
 
 ---
 
 ## Step Details
 
-### Step 1 — POST /recommendation/k8sCluster
+### Step 1: `POST /beetle/recommendation/k8sCluster`
 
-- **Duration**: 18ms
+- **Duration**: 1.465s
 - **Status Code**: 200
 
-- ℹ️  cluster: on-prem-k8s-cluster (version v1.33.4)
+- ℹ️  cluster: on-prem-k8s-cluster (version v1.34.3)
 - ℹ️  node groups: 1
 - ℹ️  node group[0] "workers1" spec=nhn+kr1+m2.c4m8 nodes=2
 
-### Step 2 — POST /beetle/validation/ns/{nsId}/k8sCluster (Pre-flight validation)
+### Step 2: `POST /beetle/validation/ns/mig01/k8sCluster`
 
-- **Duration**: 29ms
+- **Duration**: 119ms
 - **Status Code**: 200
 
 - ✅ Target K8s infra model is valid for migration (0 issues)
 
-### Step 3 — POST /migration/ns/{nsId}/k8sCluster
+### Step 3: `POST /beetle/migration/ns/mig01/k8sCluster`
 
-- **Duration**: 20m15.361s
+- **Duration**: 20m15.967s
 - **Status Code**: 202
 
+- ℹ️  lineage: {SourceGroupId:sg-k8s-test SourceModelId:src-mdl-k8s-test PlanningModelId:plan-mdl-k8s-test TargetModelId:tgt-mdl-k8s-test}
 - ℹ️  nameSeed: mig08
-- ℹ️  async reqId: 1791358935731092515
+- ℹ️  async reqId: 1797335954556041610
 - ℹ️  cluster id: mig08-on-prem-k8s-cluster
 - ℹ️  elapsed: 20m15s
 - ✅ status: Active
 
-### Step 4 — GET /migration/ns/{nsId}/k8sCluster
+### Step 4: `GET /beetle/migration/ns/mig01/k8sCluster?option=id`
 
 - **Duration**: 2ms
 - **Status Code**: 200
 
-- ✅ migrated cluster present in list (4 total)
+- ✅ migrated cluster present in list (2 total)
 
-### Step 5 — GET /migration/ns/{nsId}/k8sCluster/{id} + verify vs recommendation
+### Step 5: `GET /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}`
 
-- **Duration**: 4.242s
+- **Duration**: 5.26s
 - **Status Code**: 200
 
 - ✅ status: Active
 - ✅ node group count matches recommendation: 1
 - ✅ node group "workers1" matches (spec=nhn+kr1+m2.c4m8, nodes=2)
-- ✅ version: v1.33.4 (recommended v1.33.4)
+- ✅ version: v1.34.3 (recommended v1.34.3)
+- ✅ label cm-migrated-at=2026-12-15T11:59:58Z
+- ✅ label cm-source-group-id=sg-k8s-test
+- ✅ label cm-source-model-id=src-mdl-k8s-test
+- ✅ label cm-planning-model-id=plan-mdl-k8s-test
+- ✅ label cm-target-model-id=tgt-mdl-k8s-test
 
-### Step 5 — Workload verification (kubeconfig -> K8s API -> nginx)
+### Step 6: Workload Verification (Kubeconfig, K8s API, Nginx)
 
-- **Duration**: 1m29.741s
+- **Duration**: 2m10.95s
 
-- ✅ kubeconfig obtained (server: https://3e1392d2-nks-kr1.container.nhncloud.com:6443)
+- ✅ kubeconfig obtained (server: https://db116855-nks-kr1.container.nhncloud.com:6443)
 - ℹ️  auth method: client certificate in kubeconfig
-- ✅ API server reachable (v1.33.4)
+- ✅ API server reachable (v1.34.3)
 - ✅ 2 node(s) Ready, matching the recommendation
 - ✅ nginx Deployment created
-- ✅ nginx pod Running (attempt 2)
+- ✅ nginx pod Running (attempt 1)
 - ✅ LoadBalancer Service created
-- ✅ LoadBalancer address assigned: 133.186.218.251
-- ✅ nginx served over the LoadBalancer at http://133.186.218.251/ (attempt 2)
+- ✅ LoadBalancer address assigned: 125.6.40.120
+- ✅ nginx served over the LoadBalancer at 125.6.40.120 (attempt 2)
 - ✅ LoadBalancer Service removed
 - ✅ nginx Deployment removed
 
-### Step 7 — DELETE /migration/ns/{nsId}/k8sCluster/{id}
+### Step 7: `DELETE /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}`
 
-- **Duration**: 3m11.438s
+- **Duration**: 2m20.759s
 - **Status Code**: 200
 
-- ✅ deleted on attempt 1 (3m11s)
+- ✅ deleted on attempt 1 (2m20s)
 
-### Step 8 — Residual resource check (Tumblebug)
+### Step 8: Residual Resource Check
 
-- **Duration**: 5ms
+- **Duration**: 21ms
 
-- ℹ️  VNet mig08-k8s-vpc still exists (known gap)
-- ℹ️  SecurityGroup mig08-k8s-sg still exists (known gap)
-- ℹ️  SshKey mig08-k8s-sshkey still exists (known gap)
+- ℹ️  VNet mig08-k8s-vpc preserved (managed independently from cluster lifecycle)
+- ℹ️  SecurityGroup mig08-k8s-sg preserved (managed independently from cluster lifecycle)
+- ℹ️  SshKey mig08-k8s-sshkey preserved (managed independently from cluster lifecycle)
 
 ## Recommendation (input to migration)
 
@@ -117,14 +127,13 @@
 ```json
 {
   "status": "recommended",
-  "description": "K8s cluster recommendation for nhn kr1 (source: v1.32.3 → target: vv1.33.4)",
+  "description": "K8s cluster recommendation for nhn kr1 (source: v1.34.0 → target: vv1.34.3)",
   "targetCloud": {
     "csp": "nhn",
     "region": "kr1"
   },
   "targetInfra": {
     "name": "",
-    "installMonAgent": "",
     "label": null,
     "systemLabel": "",
     "description": "",
@@ -253,9 +262,9 @@
   ],
   "targetK8sCluster": {
     "connectionName": "nhn-kr1",
-    "description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
+    "description": "Migrated from on-premise K8s cluster (v1.34.0, 2 workers)",
     "name": "on-prem-k8s-cluster",
-    "version": "v1.33.4",
+    "version": "v1.34.3",
     "vNetId": "",
     "subnetIds": null,
     "securityGroupIds": null,
@@ -293,7 +302,7 @@
 {
   "resourceType": "k8s",
   "id": "mig08-on-prem-k8s-cluster",
-  "uid": "tbqarbc38u4jdhjfp8ho",
+  "uid": "tbntqlh6322jg4c61309",
   "name": "mig08-on-prem-k8s-cluster",
   "connectionName": "nhn-kr1",
   "connectionConfig": {
@@ -324,24 +333,29 @@
     "regionRepresentative": true,
     "verified": true
   },
-  "description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
+  "description": "Migrated from on-premise K8s cluster (v1.34.0, 2 workers)",
   "systemMessage": "",
   "label": {
+    "cm-migrated-at": "2026-12-15T11:59:58Z",
+    "cm-planning-model-id": "plan-mdl-k8s-test",
+    "cm-source-group-id": "sg-k8s-test",
+    "cm-source-model-id": "src-mdl-k8s-test",
+    "cm-target-model-id": "tgt-mdl-k8s-test",
     "sys.connectionName": "nhn-kr1",
-    "sys.createdTime": "2026-10-07 07:43:17 +0000 UTC",
-    "sys.cspResourceId": "3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7",
-    "sys.cspResourceName": "tbqarbc38u4jdhjfp8ho",
-    "sys.description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
+    "sys.createdTime": "2026-12-15 12:00:26 +0000 UTC",
+    "sys.cspResourceId": "db116855-8da2-4960-a0dc-ef46ac0bce0f",
+    "sys.cspResourceName": "tbntqlh6322jg4c61309",
+    "sys.description": "Migrated from on-premise K8s cluster (v1.34.0, 2 workers)",
     "sys.id": "mig08-on-prem-k8s-cluster",
     "sys.labelType": "k8s",
     "sys.manager": "cb-tumblebug",
     "sys.name": "mig08-on-prem-k8s-cluster",
     "sys.namespace": "mig01",
-    "sys.uid": "tbqarbc38u4jdhjfp8ho",
-    "sys.version": "v1.33.4"
+    "sys.uid": "tbntqlh6322jg4c61309",
+    "sys.version": "v1.34.3"
   },
   "systemLabel": "",
-  "version": "v1.33.4",
+  "version": "v1.34.3",
   "network": {
     "vNetId": "mig08-k8s-vpc",
     "subnetIds": [
@@ -368,22 +382,22 @@
       "status": "Active",
       "k8sNodes": [
         {
-          "cspResourceName": "tbqarbc38u4jdhjfp8ho-default-worker-node-0",
-          "cspResourceId": "8f4add36-6a8b-4db8-8854-c83515a035d3"
+          "cspResourceName": "tbntqlh6322jg4c61309-default-worker-node-0",
+          "cspResourceId": "21830048-7f34-4c45-881a-55222bdba84f"
         },
         {
-          "cspResourceName": "tbqarbc38u4jdhjfp8ho-default-worker-node-1",
-          "cspResourceId": "07afb0fc-0226-449d-a7d4-bfb7ba6e0bca"
+          "cspResourceName": "tbntqlh6322jg4c61309-default-worker-node-1",
+          "cspResourceId": "f0eb3b74-a9d2-4bb8-abeb-5fed97386ce2"
         }
       ],
       "keyValueList": [
         {
           "key": "ID",
-          "value": "109030"
+          "value": "117654"
         },
         {
           "key": "UUID",
-          "value": "0af3aadb-40b4-47ea-93f0-bd63ab43abd4"
+          "value": "9cf952e9-0054-46dc-ac56-3aec88622849"
         },
         {
           "key": "Name",
@@ -391,19 +405,19 @@
         },
         {
           "key": "ClusterID",
-          "value": "3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7"
+          "value": "db116855-8da2-4960-a0dc-ef46ac0bce0f"
         },
         {
           "key": "ProjectID",
-          "value": "01d5dbda7c204a7c9872a61b5a46dd40"
+          "value": "6fc6c2ef568f45f7a9bdc6be211f52f9"
         },
         {
           "key": "Labels",
-          "value": "{additional_network_id_list:,additional_subnet_id_list:,allow_signal_api:false,availability_zone:kr-pub-a,boot_volume_size:100,boot_volume_type:General HDD,ca_enable:false,ca_max_node_count:0,ca_min_node_count:0,ca_pod_replicas:1,ca_scale_down_delay_after_add:10,ca_scale_down_enable:true,ca_scale_down_unneeded_time:10,ca_scale_down_util_thresh:50,cert_manager_api:True,cgroup:v2,clusterautoscale:nodegroupfeature,cni_driver:calico,cni_tag:v3.31.4,deploy_action:,external_network_id:a858742a-245b-41d3-9a05-617e1b069eb9,external_subnet_id_list:679217b7-1e03-4ce0-8007-7e5cf4f1c47c:05f97c52-a6c3-4422-8b24-31de607fed1c:de20ab10-e4dc-448d-a9a1-cc081fffed9e:5641871e-1d78-4978-a89a-63661e851cba:5cdf279e-1335-4b75-b802-0f5c75337b54:7c5aabaa-63ea-410d-8644-20185b7e31c8:f7038b14-a310-4eb6-92ed-a7d9551b82d7:22011c23-653a-425b-b093-7bf3fb25574d:fc06aecc-b0f9-48ad-9034-62a411c8cc9a:be54270f-4858-413c-b448-135dc37521da:a107a4f8-0e05-44ca-8574-c311f36a9c96:cb12a663-9938-4aa5-85aa-0945d74c4462:995add64-8bda-468e-af0f-533c00888f5a:85558a25-94b7-459d-b8ba-53740c9310db:cf714aed-b3c6-45eb-8867-08dce9f27f92:6d8e37b1-4c4b-4ed6-b34c-b2e12957d00a:d832f723-5fe6-4f55-9493-5fe9467cc259:7f6c2ade-1b11-433b-ad6c-3edefbfc038b:91ab5eda-69a2-4312-8968-ec48bf7eaef0:714c8fe2-d064-47f6-8451-9fbcc388817d:3e4a8dea-4287-4039-9f52-7317a1065723:0af1bb82-f31c-4d74-9108-f93001bc21f2:26e80586-ce00-4b45-9f23-a5f8a27485b1:4b4ed6ce-5f41-4d3c-8363-9e9928cdf51e:697edd38-a62e-4ed2-a225-e27d0a40ce89:e70a4a7f-d58d-497e-9161-ec75415c0724:170c7e54-3710-4889-a726-f8fa868b191d:e4375237-baba-4a41-a928-b4693ba0e7a3:d1e765e5-3f2e-49cf-bf9c-c6cbe5a2e496:d3e22864-b278-4923-9af5-d4f07d2ee0fb:7e486769-a377-46aa-8ec3-f0e4c2dd6c30:11133113-1a2c-4a67-b06f-0b4cf9809e92:8c4e3353-266b-4d0d-b35f-997659a154bc:62733ccb-1ab7-4913-b407-62e0381b5a6b:161335a4-c65b-47a6-bd87-4205b75ce7ca:d73e0bcc-4bce-4e3d-ade8-8b041cbf8232:0c844317-a014-4965-9bc8-c5588d668698:27de04d3-8984-4430-843d-bcfd6f821fdf:24d9fcc8-5725-4da5-9aa4-ad7707b1cfed:6fe5086b-ef56-4454-8aee-fe9d169bfdbf:0bce294a-b772-4c6c-97c9-25e3c2f2ce72:a6f27f47-166a-4a71-b09d-ae2d3ff0aedf:e8951dff-aa5a-4619-bebe-fc919a92866b:42ae5884-70bf-4232-8baa-f514ac280775:a2551567-b464-424c-ab13-8dcaf1871348:0641f8ac-c7e9-43a8-9eb5-ba63d08b83e0:9217260d-35df-4c69-af35-340a721533a8:eeb4ec59-4886-4283-94d9-7192ee41bd65:716da39f-19cb-4adb-a533-8a040232e4fd:fb3d25ea-3f60-4928-b56a-ca152f8eceee,extra_security_groups:[],extra_volumes:[],kube_tag:v1.33.4,kube_version_status:LATEST,master_lb_floating_ip_enabled:True,mba_scale_in:{\\enable\\: false, \\min_node_count\\: 1, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},mba_scale_out:{\\enable\\: false, \\max_node_count\\: 10, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},node_image:107cc02d-02d8-44fd-84d6-6c316045b817,node_list:8f4add36-6a8b-4db8-8854-c83515a035d3:07afb0fc-0226-449d-a7d4-bfb7ba6e0bca,node_resize_complete_time:2026-10-07T17:01:29,platform_version:1.202608.0,pods_network_cidr:10.100.0.0/16,pods_network_subnet:24,project_domain:NORMAL,requested_node_count:2,restore_status_on_failure:,service_cluster_ip_range:10.254.0.0/16,station_id:default,strict_sg_rules:False,upgradable_kube_versions:[],upgradable_platform_version:}"
+          "value": "{additional_network_id_list:,additional_subnet_id_list:,allow_signal_api:false,availability_zone:kr-pub-a,boot_volume_size:100,boot_volume_type:General HDD,ca_enable:false,ca_max_node_count:0,ca_min_node_count:0,ca_pod_replicas:1,ca_scale_down_delay_after_add:10,ca_scale_down_enable:true,ca_scale_down_unneeded_time:10,ca_scale_down_util_thresh:50,cert_manager_api:True,cgroup:v2,clusterautoscale:nodegroupfeature,cni_driver:calico,cni_tag:v3.31.4,deploy_action:,external_network_id:a858742a-245b-41d3-9a05-617e1b069eb9,external_subnet_id_list:cb12a663-9938-4aa5-85aa-0945d74c4462:42ae5884-70bf-4232-8baa-f514ac280775:05f97c52-a6c3-4422-8b24-31de607fed1c:22011c23-653a-425b-b093-7bf3fb25574d:6d8e37b1-4c4b-4ed6-b34c-b2e12957d00a:85558a25-94b7-459d-b8ba-53740c9310db:eeb4ec59-4886-4283-94d9-7192ee41bd65:0af1bb82-f31c-4d74-9108-f93001bc21f2:be54270f-4858-413c-b448-135dc37521da:714c8fe2-d064-47f6-8451-9fbcc388817d:4b4ed6ce-5f41-4d3c-8363-9e9928cdf51e:995add64-8bda-468e-af0f-533c00888f5a:91ab5eda-69a2-4312-8968-ec48bf7eaef0:f7038b14-a310-4eb6-92ed-a7d9551b82d7:679217b7-1e03-4ce0-8007-7e5cf4f1c47c:27de04d3-8984-4430-843d-bcfd6f821fdf:0641f8ac-c7e9-43a8-9eb5-ba63d08b83e0:a6f27f47-166a-4a71-b09d-ae2d3ff0aedf:3e4a8dea-4287-4039-9f52-7317a1065723:62733ccb-1ab7-4913-b407-62e0381b5a6b:cf714aed-b3c6-45eb-8867-08dce9f27f92:170c7e54-3710-4889-a726-f8fa868b191d:a107a4f8-0e05-44ca-8574-c311f36a9c96:716da39f-19cb-4adb-a533-8a040232e4fd:7c5aabaa-63ea-410d-8644-20185b7e31c8:fc06aecc-b0f9-48ad-9034-62a411c8cc9a:8c4e3353-266b-4d0d-b35f-997659a154bc:fb3d25ea-3f60-4928-b56a-ca152f8eceee:11133113-1a2c-4a67-b06f-0b4cf9809e92:d3e22864-b278-4923-9af5-d4f07d2ee0fb:0c844317-a014-4965-9bc8-c5588d668698:d1e765e5-3f2e-49cf-bf9c-c6cbe5a2e496:24d9fcc8-5725-4da5-9aa4-ad7707b1cfed:de20ab10-e4dc-448d-a9a1-cc081fffed9e:161335a4-c65b-47a6-bd87-4205b75ce7ca:6fe5086b-ef56-4454-8aee-fe9d169bfdbf:5cdf279e-1335-4b75-b802-0f5c75337b54:7e486769-a377-46aa-8ec3-f0e4c2dd6c30:7f6c2ade-1b11-433b-ad6c-3edefbfc038b:e70a4a7f-d58d-497e-9161-ec75415c0724:a2551567-b464-424c-ab13-8dcaf1871348:e4375237-baba-4a41-a928-b4693ba0e7a3:9217260d-35df-4c69-af35-340a721533a8:e8951dff-aa5a-4619-bebe-fc919a92866b:0bce294a-b772-4c6c-97c9-25e3c2f2ce72:26e80586-ce00-4b45-9f23-a5f8a27485b1:5641871e-1d78-4978-a89a-63661e851cba:d832f723-5fe6-4f55-9493-5fe9467cc259:d73e0bcc-4bce-4e3d-ade8-8b041cbf8232:697edd38-a62e-4ed2-a225-e27d0a40ce89,extra_security_groups:[],extra_volumes:[],kube_tag:v1.34.3,kube_version_status:LATEST,master_lb_floating_ip_enabled:True,mba_scale_in:{\\enable\\: false, \\min_node_count\\: 1, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},mba_scale_out:{\\enable\\: false, \\max_node_count\\: 10, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},node_image:f5ced077-e557-4891-b3b5-ecd4d2069fdf,node_list:21830048-7f34-4c45-881a-55222bdba84f:f0eb3b74-a9d2-4bb8-abeb-5fed97386ce2,node_resize_complete_time:2026-12-15T21:18:29,platform_version:1.202611.1,pods_network_cidr:10.100.0.0/16,pods_network_subnet:24,project_domain:NORMAL,requested_node_count:2,restore_status_on_failure:,service_cluster_ip_range:10.254.0.0/16,station_id:default,strict_sg_rules:False,upgradable_kube_versions:[],upgradable_platform_version:}"
         },
         {
           "key": "Links",
-          "value": "{href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/v1/clusters/3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7/nodegroups/0af3aadb-40b4-47ea-93f0-bd63ab43abd4,rel:self}; {href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/clusters/3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7/nodegroups/0af3aadb-40b4-47ea-93f0-bd63ab43abd4,rel:bookmark}"
+          "value": "{href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/v1/clusters/db116855-8da2-4960-a0dc-ef46ac0bce0f/nodegroups/9cf952e9-0054-46dc-ac56-3aec88622849,rel:self}; {href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/clusters/db116855-8da2-4960-a0dc-ef46ac0bce0f/nodegroups/9cf952e9-0054-46dc-ac56-3aec88622849,rel:bookmark}"
         },
         {
           "key": "FlavorID",
@@ -411,11 +425,11 @@
         },
         {
           "key": "ImageID",
-          "value": "107cc02d-02d8-44fd-84d6-6c316045b817"
+          "value": "f5ced077-e557-4891-b3b5-ecd4d2069fdf"
         },
         {
           "key": "NodeAddresses",
-          "value": "10.0.1.104; 10.0.1.6"
+          "value": "10.0.1.77; 10.0.1.50"
         },
         {
           "key": "NodeCount",
@@ -435,7 +449,7 @@
         },
         {
           "key": "StackID",
-          "value": "1a993d78-21ec-4fbd-9bae-81f045e5c101"
+          "value": "dea05fa7-dffc-45ff-b52d-16711e3590a2"
         },
         {
           "key": "Status",
@@ -447,30 +461,30 @@
         },
         {
           "key": "CreatedAt",
-          "value": "2026-10-07T07:43:17Z"
+          "value": "2026-12-15T12:00:27Z"
         },
         {
           "key": "UpdatedAt",
-          "value": "2026-10-07T08:01:50Z"
+          "value": "2026-12-15T12:19:10Z"
         }
       ],
       "cspResourceName": "workers1",
-      "cspResourceId": "0af3aadb-40b4-47ea-93f0-bd63ab43abd4",
+      "cspResourceId": "9cf952e9-0054-46dc-ac56-3aec88622849",
       "spiderViewK8sNodeGroupDetail": {
         "IId": {
           "NameId": "workers1",
-          "SystemId": "0af3aadb-40b4-47ea-93f0-bd63ab43abd4"
+          "SystemId": "9cf952e9-0054-46dc-ac56-3aec88622849"
         },
         "ImageIID": {
-          "NameId": "107cc02d-02d8-44fd-84d6-6c316045b817",
-          "SystemId": "107cc02d-02d8-44fd-84d6-6c316045b817"
+          "NameId": "f5ced077-e557-4891-b3b5-ecd4d2069fdf",
+          "SystemId": "f5ced077-e557-4891-b3b5-ecd4d2069fdf"
         },
         "VMSpecName": "m2.c4m8",
         "RootDiskType": "General HDD",
         "RootDiskSize": "100",
         "KeyPairIID": {
-          "NameId": "tbtj1kicavi8btlht22d",
-          "SystemId": "tbtj1kicavi8btlht22d"
+          "NameId": "tbgflj66qsfi290ltir9",
+          "SystemId": "tbgflj66qsfi290ltir9"
         },
         "OnAutoScaling": false,
         "DesiredNodeSize": 2,
@@ -479,22 +493,22 @@
         "Status": "Active",
         "Nodes": [
           {
-            "NameId": "tbqarbc38u4jdhjfp8ho-default-worker-node-0",
-            "SystemId": "8f4add36-6a8b-4db8-8854-c83515a035d3"
+            "NameId": "tbntqlh6322jg4c61309-default-worker-node-0",
+            "SystemId": "21830048-7f34-4c45-881a-55222bdba84f"
           },
           {
-            "NameId": "tbqarbc38u4jdhjfp8ho-default-worker-node-1",
-            "SystemId": "07afb0fc-0226-449d-a7d4-bfb7ba6e0bca"
+            "NameId": "tbntqlh6322jg4c61309-default-worker-node-1",
+            "SystemId": "f0eb3b74-a9d2-4bb8-abeb-5fed97386ce2"
           }
         ],
         "KeyValueList": [
           {
             "key": "ID",
-            "value": "109030"
+            "value": "117654"
           },
           {
             "key": "UUID",
-            "value": "0af3aadb-40b4-47ea-93f0-bd63ab43abd4"
+            "value": "9cf952e9-0054-46dc-ac56-3aec88622849"
           },
           {
             "key": "Name",
@@ -502,19 +516,19 @@
           },
           {
             "key": "ClusterID",
-            "value": "3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7"
+            "value": "db116855-8da2-4960-a0dc-ef46ac0bce0f"
           },
           {
             "key": "ProjectID",
-            "value": "01d5dbda7c204a7c9872a61b5a46dd40"
+            "value": "6fc6c2ef568f45f7a9bdc6be211f52f9"
           },
           {
             "key": "Labels",
-            "value": "{additional_network_id_list:,additional_subnet_id_list:,allow_signal_api:false,availability_zone:kr-pub-a,boot_volume_size:100,boot_volume_type:General HDD,ca_enable:false,ca_max_node_count:0,ca_min_node_count:0,ca_pod_replicas:1,ca_scale_down_delay_after_add:10,ca_scale_down_enable:true,ca_scale_down_unneeded_time:10,ca_scale_down_util_thresh:50,cert_manager_api:True,cgroup:v2,clusterautoscale:nodegroupfeature,cni_driver:calico,cni_tag:v3.31.4,deploy_action:,external_network_id:a858742a-245b-41d3-9a05-617e1b069eb9,external_subnet_id_list:679217b7-1e03-4ce0-8007-7e5cf4f1c47c:05f97c52-a6c3-4422-8b24-31de607fed1c:de20ab10-e4dc-448d-a9a1-cc081fffed9e:5641871e-1d78-4978-a89a-63661e851cba:5cdf279e-1335-4b75-b802-0f5c75337b54:7c5aabaa-63ea-410d-8644-20185b7e31c8:f7038b14-a310-4eb6-92ed-a7d9551b82d7:22011c23-653a-425b-b093-7bf3fb25574d:fc06aecc-b0f9-48ad-9034-62a411c8cc9a:be54270f-4858-413c-b448-135dc37521da:a107a4f8-0e05-44ca-8574-c311f36a9c96:cb12a663-9938-4aa5-85aa-0945d74c4462:995add64-8bda-468e-af0f-533c00888f5a:85558a25-94b7-459d-b8ba-53740c9310db:cf714aed-b3c6-45eb-8867-08dce9f27f92:6d8e37b1-4c4b-4ed6-b34c-b2e12957d00a:d832f723-5fe6-4f55-9493-5fe9467cc259:7f6c2ade-1b11-433b-ad6c-3edefbfc038b:91ab5eda-69a2-4312-8968-ec48bf7eaef0:714c8fe2-d064-47f6-8451-9fbcc388817d:3e4a8dea-4287-4039-9f52-7317a1065723:0af1bb82-f31c-4d74-9108-f93001bc21f2:26e80586-ce00-4b45-9f23-a5f8a27485b1:4b4ed6ce-5f41-4d3c-8363-9e9928cdf51e:697edd38-a62e-4ed2-a225-e27d0a40ce89:e70a4a7f-d58d-497e-9161-ec75415c0724:170c7e54-3710-4889-a726-f8fa868b191d:e4375237-baba-4a41-a928-b4693ba0e7a3:d1e765e5-3f2e-49cf-bf9c-c6cbe5a2e496:d3e22864-b278-4923-9af5-d4f07d2ee0fb:7e486769-a377-46aa-8ec3-f0e4c2dd6c30:11133113-1a2c-4a67-b06f-0b4cf9809e92:8c4e3353-266b-4d0d-b35f-997659a154bc:62733ccb-1ab7-4913-b407-62e0381b5a6b:161335a4-c65b-47a6-bd87-4205b75ce7ca:d73e0bcc-4bce-4e3d-ade8-8b041cbf8232:0c844317-a014-4965-9bc8-c5588d668698:27de04d3-8984-4430-843d-bcfd6f821fdf:24d9fcc8-5725-4da5-9aa4-ad7707b1cfed:6fe5086b-ef56-4454-8aee-fe9d169bfdbf:0bce294a-b772-4c6c-97c9-25e3c2f2ce72:a6f27f47-166a-4a71-b09d-ae2d3ff0aedf:e8951dff-aa5a-4619-bebe-fc919a92866b:42ae5884-70bf-4232-8baa-f514ac280775:a2551567-b464-424c-ab13-8dcaf1871348:0641f8ac-c7e9-43a8-9eb5-ba63d08b83e0:9217260d-35df-4c69-af35-340a721533a8:eeb4ec59-4886-4283-94d9-7192ee41bd65:716da39f-19cb-4adb-a533-8a040232e4fd:fb3d25ea-3f60-4928-b56a-ca152f8eceee,extra_security_groups:[],extra_volumes:[],kube_tag:v1.33.4,kube_version_status:LATEST,master_lb_floating_ip_enabled:True,mba_scale_in:{\\enable\\: false, \\min_node_count\\: 1, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},mba_scale_out:{\\enable\\: false, \\max_node_count\\: 10, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},node_image:107cc02d-02d8-44fd-84d6-6c316045b817,node_list:8f4add36-6a8b-4db8-8854-c83515a035d3:07afb0fc-0226-449d-a7d4-bfb7ba6e0bca,node_resize_complete_time:2026-10-07T17:01:29,platform_version:1.202608.0,pods_network_cidr:10.100.0.0/16,pods_network_subnet:24,project_domain:NORMAL,requested_node_count:2,restore_status_on_failure:,service_cluster_ip_range:10.254.0.0/16,station_id:default,strict_sg_rules:False,upgradable_kube_versions:[],upgradable_platform_version:}"
+            "value": "{additional_network_id_list:,additional_subnet_id_list:,allow_signal_api:false,availability_zone:kr-pub-a,boot_volume_size:100,boot_volume_type:General HDD,ca_enable:false,ca_max_node_count:0,ca_min_node_count:0,ca_pod_replicas:1,ca_scale_down_delay_after_add:10,ca_scale_down_enable:true,ca_scale_down_unneeded_time:10,ca_scale_down_util_thresh:50,cert_manager_api:True,cgroup:v2,clusterautoscale:nodegroupfeature,cni_driver:calico,cni_tag:v3.31.4,deploy_action:,external_network_id:a858742a-245b-41d3-9a05-617e1b069eb9,external_subnet_id_list:cb12a663-9938-4aa5-85aa-0945d74c4462:42ae5884-70bf-4232-8baa-f514ac280775:05f97c52-a6c3-4422-8b24-31de607fed1c:22011c23-653a-425b-b093-7bf3fb25574d:6d8e37b1-4c4b-4ed6-b34c-b2e12957d00a:85558a25-94b7-459d-b8ba-53740c9310db:eeb4ec59-4886-4283-94d9-7192ee41bd65:0af1bb82-f31c-4d74-9108-f93001bc21f2:be54270f-4858-413c-b448-135dc37521da:714c8fe2-d064-47f6-8451-9fbcc388817d:4b4ed6ce-5f41-4d3c-8363-9e9928cdf51e:995add64-8bda-468e-af0f-533c00888f5a:91ab5eda-69a2-4312-8968-ec48bf7eaef0:f7038b14-a310-4eb6-92ed-a7d9551b82d7:679217b7-1e03-4ce0-8007-7e5cf4f1c47c:27de04d3-8984-4430-843d-bcfd6f821fdf:0641f8ac-c7e9-43a8-9eb5-ba63d08b83e0:a6f27f47-166a-4a71-b09d-ae2d3ff0aedf:3e4a8dea-4287-4039-9f52-7317a1065723:62733ccb-1ab7-4913-b407-62e0381b5a6b:cf714aed-b3c6-45eb-8867-08dce9f27f92:170c7e54-3710-4889-a726-f8fa868b191d:a107a4f8-0e05-44ca-8574-c311f36a9c96:716da39f-19cb-4adb-a533-8a040232e4fd:7c5aabaa-63ea-410d-8644-20185b7e31c8:fc06aecc-b0f9-48ad-9034-62a411c8cc9a:8c4e3353-266b-4d0d-b35f-997659a154bc:fb3d25ea-3f60-4928-b56a-ca152f8eceee:11133113-1a2c-4a67-b06f-0b4cf9809e92:d3e22864-b278-4923-9af5-d4f07d2ee0fb:0c844317-a014-4965-9bc8-c5588d668698:d1e765e5-3f2e-49cf-bf9c-c6cbe5a2e496:24d9fcc8-5725-4da5-9aa4-ad7707b1cfed:de20ab10-e4dc-448d-a9a1-cc081fffed9e:161335a4-c65b-47a6-bd87-4205b75ce7ca:6fe5086b-ef56-4454-8aee-fe9d169bfdbf:5cdf279e-1335-4b75-b802-0f5c75337b54:7e486769-a377-46aa-8ec3-f0e4c2dd6c30:7f6c2ade-1b11-433b-ad6c-3edefbfc038b:e70a4a7f-d58d-497e-9161-ec75415c0724:a2551567-b464-424c-ab13-8dcaf1871348:e4375237-baba-4a41-a928-b4693ba0e7a3:9217260d-35df-4c69-af35-340a721533a8:e8951dff-aa5a-4619-bebe-fc919a92866b:0bce294a-b772-4c6c-97c9-25e3c2f2ce72:26e80586-ce00-4b45-9f23-a5f8a27485b1:5641871e-1d78-4978-a89a-63661e851cba:d832f723-5fe6-4f55-9493-5fe9467cc259:d73e0bcc-4bce-4e3d-ade8-8b041cbf8232:697edd38-a62e-4ed2-a225-e27d0a40ce89,extra_security_groups:[],extra_volumes:[],kube_tag:v1.34.3,kube_version_status:LATEST,master_lb_floating_ip_enabled:True,mba_scale_in:{\\enable\\: false, \\min_node_count\\: 1, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},mba_scale_out:{\\enable\\: false, \\max_node_count\\: 10, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},node_image:f5ced077-e557-4891-b3b5-ecd4d2069fdf,node_list:21830048-7f34-4c45-881a-55222bdba84f:f0eb3b74-a9d2-4bb8-abeb-5fed97386ce2,node_resize_complete_time:2026-12-15T21:18:29,platform_version:1.202611.1,pods_network_cidr:10.100.0.0/16,pods_network_subnet:24,project_domain:NORMAL,requested_node_count:2,restore_status_on_failure:,service_cluster_ip_range:10.254.0.0/16,station_id:default,strict_sg_rules:False,upgradable_kube_versions:[],upgradable_platform_version:}"
           },
           {
             "key": "Links",
-            "value": "{href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/v1/clusters/3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7/nodegroups/0af3aadb-40b4-47ea-93f0-bd63ab43abd4,rel:self}; {href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/clusters/3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7/nodegroups/0af3aadb-40b4-47ea-93f0-bd63ab43abd4,rel:bookmark}"
+            "value": "{href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/v1/clusters/db116855-8da2-4960-a0dc-ef46ac0bce0f/nodegroups/9cf952e9-0054-46dc-ac56-3aec88622849,rel:self}; {href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/clusters/db116855-8da2-4960-a0dc-ef46ac0bce0f/nodegroups/9cf952e9-0054-46dc-ac56-3aec88622849,rel:bookmark}"
           },
           {
             "key": "FlavorID",
@@ -522,11 +536,11 @@
           },
           {
             "key": "ImageID",
-            "value": "107cc02d-02d8-44fd-84d6-6c316045b817"
+            "value": "f5ced077-e557-4891-b3b5-ecd4d2069fdf"
           },
           {
             "key": "NodeAddresses",
-            "value": "10.0.1.104; 10.0.1.6"
+            "value": "10.0.1.77; 10.0.1.50"
           },
           {
             "key": "NodeCount",
@@ -546,7 +560,7 @@
           },
           {
             "key": "StackID",
-            "value": "1a993d78-21ec-4fbd-9bae-81f045e5c101"
+            "value": "dea05fa7-dffc-45ff-b52d-16711e3590a2"
           },
           {
             "key": "Status",
@@ -558,33 +572,33 @@
           },
           {
             "key": "CreatedAt",
-            "value": "2026-10-07T07:43:17Z"
+            "value": "2026-12-15T12:00:27Z"
           },
           {
             "key": "UpdatedAt",
-            "value": "2026-10-07T08:01:50Z"
+            "value": "2026-12-15T12:19:10Z"
           }
         ]
       }
     }
   ],
   "accessInfo": {
-    "endpoint": "https://3e1392d2-nks-kr1.container.nhncloud.com:6443",
-    "kubeconfig": "apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURMakNDQWhhZ0F3SUJBZ0lRQmd5Z3JoSTdUREcyMWZveHBDdU1IVEFOQmdrcWhraUc5dzBCQVFzRkFEQWYKTVIwd0d3WURWUVFEREJSMFluRmhjbUpqTXpoMU5HcGthR3BtY0Rob2J6QWVGdzB5TmpFd01EWXdOelF6TVRoYQpGdzB6TVRFd01EWXdOelF6TVRoYU1COHhIVEFiQmdOVkJBTU1GSFJpY1dGeVltTXpPSFUwYW1Sb2FtWndPR2h2Ck1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBbmtmb3drNjF6MlJZaEdiV2x5NDkKSjFES3daZFhKRzBZUVp3NnBmYnZuYWpSZUl0SG5Ba3JJOExRUHBaOFVSSUg0c3FsQmZHUWJFMERkRHB6cHZiOQpqd3E4MFdoajJHQWJLcERJWXNvZFJrZjUyZWtrdTRWOXhnY0FLMVc0c2NxNVhrTzNXZVQrYURCSGs4dTBxY2tzCmVhdEhJV0xCNno1S0RmOEZwYzNCTWdjLzhlUC9VMW1rTk5va3A0dGpZU0E2ODBLaHpEWVBwOWdRdXFXWFBHajcKelAvVEdwVnBFN0swazFNQWw2WU1CWmJaaGREalBSWWd6WEZpM1Q3ZDhhNjRhVnplQ1pLeUUxOExpK2p5S0w5YgppTitIT0orWFczWkd5TnNWM3A4a1pJSHhwRG9SdEhUWi96UStGNmMwYk5IOGtrdWhtdE9SV05vZVV6MVYza1Q4CnJ3SURBUUFCbzJZd1pEQVNCZ05WSFJNQkFmOEVDREFHQVFIL0FnRUFNQTRHQTFVZER3RUIvd1FFQXdJQ0JEQWQKQmdOVkhRNEVGZ1FVd252ZUtTMEFERzVyWHF1dmhtc3ZaeHExRms0d0h3WURWUjBqQkJnd0ZvQVV3bnZlS1MwQQpERzVyWHF1dmhtc3ZaeHExRms0d0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dFQkFBNGxlUys5cmFndzdYNXdXVkVLCmtkNWxvSzlCQTUwaGVhK2ZSVzZESmZZMmN3bEJtem9QWkVsc0pJbXFNSE56SlBqM1QvZ0lxQWViNWFPSjdIZTYKa2I1NENCOG13Q0dvMXRYdndDTkpYL1hldXV3d0xzSjN4SmdaM2RuVVVEeVJzemdNTEEzNzBURFNvUDVzTTd4NApCWWV3YzI3dEE1U0d2bDhaRWM3cUJRTnk5aHg2RUVTSE5sM0Y2R1d6MFNxRFI2MjQzZCtPRkRIdlBUWFViaEd0Cld1QTR1K2VQZkpDTHZ5MDI1SmpZZDY5ZFg0a1FWOTY5L3pIQjFMNWkyQ2RtbStYdzJFbEk2Tmd1M1VVY05vQjIKODBIVlZVY2FBSW85N1NiR2hiZ25SVmJVeTJ3eERaeFE4bHNSa1ZMN0xDajVxWHhEdUl5YTJXNk1SWDhGOUNmRQpPbUE9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0=\n    server: https://3e1392d2-nks-kr1.container.nhncloud.com:6443\n  name: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\ncontexts:\n- context:\n    cluster: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\n    user: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\n  name: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\ncurrent-context: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\nkind: Config\npreferences: {}\nusers:\n- name: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\n  user:\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURGVENDQWYyZ0F3SUJBZ0lSQVA4MkE0WVlaRUt5bVZPekt2cS9uYU13RFFZSktvWklodmNOQVFFTEJRQXcKSHpFZE1Cc0dBMVVFQXd3VWRHSnhZWEppWXpNNGRUUnFaR2hxWm5BNGFHOHdIaGNOTWpZeE1EQTJNRGd3TWpJMApXaGNOTXpFeE1EQTJNRGd3TWpJMFdqQXBNUTR3REFZRFZRUUREQVZoWkcxcGJqRVhNQlVHQTFVRUNnd09jM2x6CmRHVnRPbTFoYzNSbGNuTXdnZ0VpTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCRHdBd2dnRUtBb0lCQVFDbFhYUjUKTE90WExOL0JNS2R0ajFZaEdyeTJ2NTgwMFVjcXZGWVYybFlBcGhXUVNRb2kyTS9XOTdlSXQ4VDhncTNKNW1LcgpNNVkxR0lEQ0xJSnl4R3owRWR2dFVISzlzZE0yMnhzY292b2tKM2ZIYWs0bGlWTGxMcTFIdEJaQ3pIOFpKa2N6Cmh2OU9vakNoaWxPbXpSeXRySjVKRHkxRnNxbTB6aVVzbFJJWm1QdGtCZEU0eVZUQzV5d3pMaTJiKzRzRElINHAKUlNBQysrU2NNQWJTaGVEd2ROOW9VVHYrc1FCRjgzZlgrUHpibklNU0R0VGh1TlA2bWpTdDF0WUhsUWN3bU1ZNgpUV0wwL1FjNzYyWW5HWWlKNGhLb2syaUprWTNyVWxNVWl3dEp5dlZWU0xVSFNxU09mQ1pUUVFPYVZLemJpeEVrCk82aEl3cTVIMU9Fc0JjQS9BZ01CQUFHalFqQkFNQjBHQTFVZERnUVdCQlNnbzJBeGF6VmlETEVnSE5tQjZReDAKWDkwWkNEQWZCZ05WSFNNRUdEQVdnQlRDZTk0cExRQU1ibXRlcTYrR2F5OW5HclVXVGpBTkJna3Foa2lHOXcwQgpBUXNGQUFPQ0FRRUFGL3ZZNGN5cEFGWng1Rkl1N3hCSytkYzQ2R0ZTOXljT1VTZFhyWm1hZlZLMzJ3cSttWUZDClJ0MDIyTGhTZ0NSSHFyNGNlTEFNTWZqQXB6dHpvWEJCdGE4a1EvaDFaVDhwU1kvaHFZQ3k5QjBqV3NkckQ4blIKSHpNL1grOFE5aVpPZXFhMTAvdnYxd3czMjNyeVFlM1RuZnRqaHhlWlVyQ0hrbUllOVZlMWhFdHE5L1M3ODg5TQpqUUF3Z0ZSVGNFR2FsTGJMQmxFcGhlUGhzbUFFVTJPd3ViYVpGTHA1MlJGdXNlU1BOcktGcFFHOXluUDlpY0JWClRyVm9XcUlQRW9BLzBMQ0VyQkI1N01US0poNTNFK2VQVk5SRTZoUFNNdnBSeUhaclBQSmVpWkt3WHFkZHhqVVUKbHV4TStEQUpHU2EwZU5iOXFnWnNmelRpb1dIZytyWVRtQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0=\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBcFYxMGVTenJWeXpmd1RDbmJZOVdJUnE4dHIrZk5ORkhLcnhXRmRwV0FLWVZrRWtLCkl0alAxdmUzaUxmRS9JS3R5ZVppcXpPV05SaUF3aXlDY3NSczlCSGI3VkJ5dmJIVE50c2JIS0w2SkNkM3gycE8KSllsUzVTNnRSN1FXUXN4L0dTWkhNNGIvVHFJd29ZcFRwczBjcmF5ZVNROHRSYktwdE00bExKVVNHWmo3WkFYUgpPTWxVd3Vjc015NHRtL3VMQXlCK0tVVWdBdnZrbkRBRzBvWGc4SFRmYUZFNy9yRUFSZk4zMS9qODI1eURFZzdVCjRialQrcG8wcmRiV0I1VUhNSmpHT2sxaTlQMEhPK3RtSnhtSWllSVNxSk5vaVpHTjYxSlRGSXNMU2NyMVZVaTEKQjBxa2pud21VMEVEbWxTczI0c1JKRHVvU01LdVI5VGhMQVhBUHdJREFRQUJBb0lCQVFDUEhzaGN6QXpQZ1U0VApOVm5qRCtoNmRGcWFURlN0Y09lSVRFS3hYU3VNR2pLVmt6R0xvVnlZOEFMUCtFVXNTcW5CRVgyYU1PYXpBNGNGCkIyTExrOGU4b2V4WGc0WWJPZG5WSTJOZXNJdVFXUHhwQWsrcVd5VDhxQjVlN2JWS2tSVDduazZIZ1RKY1N6R04Kemx2Q0JNbnFZbmtJUUhOdFhFbFc3QWZ1Z3dLTVZhQWxDWmZ6Y2VhbjdFajFXcEozYW1VYnRvaFBLZmVvNHUyOAppVUczZmdoQVhVa2xCNjdzNWRLWkwrbG1hdHBkRGFaeTdpaGRDT3BMWXBneW9RWVdKN3ZrUm5WUTN5QmdQVW5JCmpkMzZUWjhtV2VyaVVSQXlGZU1zL051Rk1WQVBLN2h4U1hBT2lPTVlGS3J3Qm5qQkc2S0x6dTRlak1OelJ0OFEKRFNXMGJrMTVBb0dCQU5EVklNQ1BXT0FtVmtpZjFaOWJjMFZUM3p1VGliTWZpRmtFaEdTVkhvdXMzdTVMOVFPYgpUcmlVT2ZxY2FGY2NVNkR5OGlublUzVDNIbWo0Wml5TDZWQlltWnNwNmsxTW5uZzhVMXhpM3ZzYzl1Ym1IeEJNCkt5VVlPOFhtUHNUbUJ2OWREc1Q1c1B3RzRFNTgwUlFGU3Q3SkZ0N05nQnBLRXpzMmluTC9pamR0QW9HQkFNcTMKQUZiUkZiOFJrS1ZTQ2xGdVBteERrc0NqaGdtLzQyUTlIWC9JSThQcmR4bWJmTmpsdFFlUFZ2emo4NG92VGlPWAorSysyTXM2VHRqTXhrc3d0R1dSblJUK1ZwNE94L2tmRkdTemtsaVh4dHJkUW5Ga3pWSmdleFpTS3RxT2tTTXh3Ckl3RUUwVXV5QllFZGw2ZHhkQnF2QmZmWk9PWUpOODNxbjhxNHBlN2JBb0dBUHhVeWlKaUV1Mms1UlVUckRmRmQKRjhNbk91THRoS3R3ejVzYXR4dUlsNTdIMU9vakFFem84YjdzNkxSWW5IL1ZEMWgwS0k1VldvN1BvOXZ0V1dXRwpQQndYZ3BTZHoyM21yT0ZrT1JNdzBtQkVnU2xnbHRhN2JjQXRSakd3SW1CdUdyT3NvM25kcWJRV0MvK09WT0xvClkvWVFyNHNhT0ZiS0NtZ0dXSWl5NHQwQ2dZRUFpSW1HVXZOMWdFSm1lTk92VzNXejJkd1J4bXJkNTBjMTg5Z3UKUEZranJkeTFWYXdqQlR5REdGcDFydFFpdjFwcGVSUHRUdnliY0FTUjNoMXYwTkkzbmlib3Y1RWZTVmJqL0pkSApBN1BiWmlkT2VGNTFVS2VBUFEzTTZ1WWJhbEZITDF3QVY3bFU5M1VxdS9LZ3FRbUR1RTFXNmIrSDBYazMreHdqCkVMb2FHYTBDZ1lBTWwzVWVNM2dNTHFsTXNWRmVMeEhoeEhOK2dCdXZtTWZ0OHZSekxCOHh0dlZKVDNoeW82dXkKNmlTTkllUDI2SVlqNis5cjN4cWRKcUlIODc2Q3ozaWhNSitSWnI5d2VncEFiV080UE9qRkUrOE1qeVAzQ09tQQptek9udEZEd3VhVzRwTXhGZkg1Q3gxcnAvS0QwaG9rWXdTb21UVy8wZDJMWnVDV0ZRL21pMWc9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo="
+    "endpoint": "https://db116855-nks-kr1.container.nhncloud.com:6443",
+    "kubeconfig": "apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURMakNDQWhhZ0F3SUJBZ0lRUGRrR1Q4NGxUd0tMV053VVZxdjl4ekFOQmdrcWhraUc5dzBCQVFzRkFEQWYKTVIwd0d3WURWUVFEREJSMFltNTBjV3hvTmpNeU1tcG5OR00yTVRNd09UQWVGdzB5TmpFeU1UUXhNakF3TWpoYQpGdzB6TVRFeU1UUXhNakF3TWpoYU1COHhIVEFiQmdOVkJBTU1GSFJpYm5SeGJHZzJNekl5YW1jMFl6WXhNekE1Ck1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBcnZwWTMzMHlsd0xac2lmQWJpMysKMlNNZXJUREZsOXZ1ZE1KMlZwNzByTUhYUmlNUFluN1RtZTZTYjlzQWZ4bkJWbmQyU3czdWhyK2ZxUnV2eXlqaQpIRkhvTkZMWWh6a0l1bmN4Ykx6YVBKUmxuc1crODgxRXJreVJJcHZ2SGQzRDhZT3hLSzR1SGNBNFR0aFZVZlkzCkIxaG1acVFkREVUVjh0QXNndXhkWW9VK0dWZXZVa1JJSmd4SXdNMzhYK2prYUk0eGEyUm85VHl1bE10b3o1cm4KT1k5TW1sVHJFdFdZN2FpN1hOZUUvTGoxMXV3ckp0NGwrVVNtVDViK21EVkwvbmdOSm1wZnBlZ3pmR1R0N04xcgpnRWFSWk1CcFhuYWUwWTMwSm5aNWNWMnlGQWcrWFRDdUFrSmdSN29JQk5pS0FqUTRNMGVza0xBVGcrMUFxZ045CkNRSURBUUFCbzJZd1pEQVNCZ05WSFJNQkFmOEVDREFHQVFIL0FnRUFNQTRHQTFVZER3RUIvd1FFQXdJQ0JEQWQKQmdOVkhRNEVGZ1FVak40a1UrYkdJQTBvQ3c2cEI3QWY0REg1Lzk4d0h3WURWUjBqQkJnd0ZvQVVqTjRrVStiRwpJQTBvQ3c2cEI3QWY0REg1Lzk4d0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dFQkFDakkwbGRtbnh3RUhjbmREWEdICnFrZkRvaVZUbkxTbk5KYzBVUVRPVmNxZGl1QmxCWDRvRnMrbEtWVThraFVQdmxSQVU5dllmSWlSTjl1ZmVJMjMKemgzWFBMRjJlcjRCZkxqWHl1N21uTDd4dWE5VjRWZ0VHU3F3NVB1K0ZqK0lQbHdGUGFJRzBtdU56bEVBVU9ZWApkUVd4VDNvRUJvZGVMVGNKbUdLUW02Z3N4MnN2M1pIU1h0K2ZuRTJicmZmdkQ0MUdhNzl0Sm1LRkh3WmJDTjJ4CmNPSDE4L3BWV1d3V0pBcUtSZ2Y3bmZEaG85MjhFSXBaNWdQVG9GelJ1ODhSeU5laWZySlFuaXdDQ053WDRzaVcKQUhGN0J6eHZpc2xVOFA5Qi9tWXltV2dGQzZVUHR2dmtXLzFZQS9BNVhmUkNBQ1Q0aHM5dW1YTFZNcGxlZFZNaQprbGc9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0=\n    server: https://db116855-nks-kr1.container.nhncloud.com:6443\n  name: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\ncontexts:\n- context:\n    cluster: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\n    user: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\n  name: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\ncurrent-context: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\nkind: Config\npreferences: {}\nusers:\n- name: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\n  user:\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURGVENDQWYyZ0F3SUJBZ0lSQUx2SkFBV2ViRUY4dGtSaWY2N0U0NnN3RFFZSktvWklodmNOQVFFTEJRQXcKSHpFZE1Cc0dBMVVFQXd3VWRHSnVkSEZzYURZek1qSnFaelJqTmpFek1Ea3dIaGNOTWpZeE1qRTBNVEl4T1RNegpXaGNOTXpFeE1qRTBNVEl4T1RNeldqQXBNUTR3REFZRFZRUUREQVZoWkcxcGJqRVhNQlVHQTFVRUNnd09jM2x6CmRHVnRPbTFoYzNSbGNuTXdnZ0VpTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCRHdBd2dnRUtBb0lCQVFEcnpxWGUKVEg5SnpTVlE1SkxtQVB6ZXFlL01BRStOVkxtMkxGeVBtVHVCZXppbDNqVklueEQ4OUdEbUFVN1YwTzNMSEo2UwpjSEI4cUYxclpsWlVlQzFubCtQV0lxbHZGYm5SUEVoR09xV2VMam5odXB6alFqeDJ6MUkxUW5Vczh3allzUGx3CnVKMis4eHU3a3BXcEFkQmliZWFSb2NidSszUGliend6c2oreDNTdE8wd0NtRDBPRTMxbE8zMHFpSmFHeEt5c3MKYzF3ZGRGa2hXTVRYWDhBb1RjK1pGQk1lZ0plMVFuYmhCanJrYWEyRzdNaVJzVXdRZHNrVzRzT1lBMEZ6dDBjWgpqeHBISkZlU3dRaEVPQWN4NiszSWpqWm8xdnhUNWhScXRNU2VFdmtFK0I4elM3cW9lU2pxUW9FdzNtU3RCRlNpCkNHaW05M3hlOGdCOG9pVkxBZ01CQUFHalFqQkFNQjBHQTFVZERnUVdCQlJTOEZzbFplQy9UbEZiMzZaMXVlVm8KclBJNE96QWZCZ05WSFNNRUdEQVdnQlNNM2lSVDVzWWdEU2dMRHFrSHNCL2dNZm4vM3pBTkJna3Foa2lHOXcwQgpBUXNGQUFPQ0FRRUFVRnJDY1hoNzEwQ3FyRDNuQzljTXI5cEpUNkVpRnpJaG5leFlnekEvaDZZcGprS0NFWW1yCmprb0dPczNNcXlmU3YrVzlsRDNkdHVqMjJ0RnNoSlNuUEx3M1RXTjdzWm5MTDUyZEtTZVhLU3htOXk1TVJWVEIKQlhjSTdPNW1zZkJZQkNQZGcwSmdmNXRXZDU1YUxnWVJZT080bk1aNmNnUUx2SFJ5dWZBMThyVzAwYmJUc3lVTApGd01LOEJEQzY4SCs5bVZyaG5HcTR1TEtxbzY0WTBvODJLelFad2xqZkllRGlqb2YvS0M1MytpSnFSd0diM1lUClZ4b0YxWmFKbmRpcnpYNG1Jd3VneENPNkQ0czM1dWg2ZnRpUmZzeWpKTzlRcUdmNkhaMWRLeWwrcGZEV01Uc0oKWnVNdUNIeFErWWpXVUQzTUNSdWFXa0xBUmI1bGVvV0ZsUT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0=\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBNjg2bDNreC9TYzBsVU9TUzVnRDgzcW52ekFCUGpWUzV0aXhjajVrN2dYczRwZDQxClNKOFEvUFJnNWdGTzFkRHR5eHlla25Cd2ZLaGRhMlpXVkhndFo1ZmoxaUtwYnhXNTBUeElSanFsbmk0NTRicWMKNDBJOGRzOVNOVUoxTFBNSTJMRDVjTGlkdnZNYnU1S1ZxUUhRWW0zbWthSEc3dnR6NG04OE03SS9zZDByVHRNQQpwZzlEaE45WlR0OUtvaVdoc1NzckxITmNIWFJaSVZqRTExL0FLRTNQbVJRVEhvQ1h0VUoyNFFZNjVHbXRodXpJCmtiRk1FSGJKRnVMRG1BTkJjN2RIR1k4YVJ5Ulhrc0VJUkRnSE1ldnR5STQyYU5iOFUrWVVhclRFbmhMNUJQZ2YKTTB1NnFIa282a0tCTU41a3JRUlVvZ2hvcHZkOFh2SUFmS0lsU3dJREFRQUJBb0lCQVFEVU1XcTFOYVU5Wml0MApOWnV5K2FTVFFkeVZlSm9kbGVaZjlsOThvT2taUlNiZXE2ekxJc2lJdCtnU1VZNzlmVHJla1d4b1htSDY2dzdWCnZJdG5DNVhnS0tCUGEzV0lqc1pkY0oraEF0bFNGRXJsdzZXMkl6NkJzMkpJcHZzR2JkVENHYzc5RGtSMU5oTDQKb1ptbk1naXc2akNYVURyUmh0anJKQ25LWTFaSjJBQUpBL0dVaWpiNHQ2ZlRHWnVHRjhmcWhubGcyY0dZU1hRRgpieGZ0dG1zdmVPZzgzUy9XSmlaN0ZMWTNaWk1ZTEJ5WU5mQkU2bVRTQjgydDRwOGY2cGo5RDIvdU5qbi9SK0ptClZ2VXNDOVdpM0J1UkdSazJBTjFaN0FwV1hmMlhiSGJkRWRIY1V2UXM2NllSY2Rad1lqZERvaGdOOVQreFdrOGEKdk5BSmRlRVJBb0dCQVBseW1CWHZqMVBLUGEzL25rQ1QvMGV2UzgvL1p4ZGVyWHpYYjRYN0pUNTNYaUtvNEFTSgpWT0g3b0xwMi9RNVNXd2xGQVJldWxpNTIvM0Y1WDVDM1JtV2p5Ujd6QnBidFpEVXR6U21weUVOczg1MDc0NDNvCisxN3hRRUM4bVFyc3IvajRzZlE1cmdZMEgvQmlWbWJUdEpBczFvR2tHR21WTFNSOW9WdFBHSWh2QW9HQkFQSUEKVkVHa1BpcFJnbmtnSS9QYmMzOTZBbW5sQUdHWU9aK3ZtdE5nVFpwSFNYK2xlUlUxdExBOTEzUUsxUXZtN05jUAoyL0NySmgzWmNzSnYrYVlUQWFxbUV0TU5tVFVQY1k2TkYyRlVUek5oS0JKQzFYTU1yMVR1c0EySzRFeDJEaHUrCnNNMWlmUkZnVWdUeW1zT0hGYjN2OS9KRGR0eGYyMmppR3YwSEdvYmxBb0dCQU9rejVkVVVHa1cyWEFXUVpRMXcKandjZ2JkcnRwaDVtQ0FFZms0YUpiWjlCajBNTjZDaTFqeUtaMFFDaC95QmxnL0JkajVEcFNrUDBRZ2wrOUFYaQpJYkVoOXdPMUppTHhtbTVRL0c0SDZVNkh6QlRpQ1hJQkx3ZnF1U3dNWlhPZUpVRzRsdjJBOHgyZm00QnJIdVdRCjVFeXBibnpTd1hQcjM4RXVwaXdyL1A2SEFvR0FaeUpReGpEUzlZSUxVc2VweXRGcHBaZy8weFZ2VmloajFuUW0KVFpNclAyYkdJZ3BKVWdxeldMRGlVMmdTWjZJZ3FYN3V3dUNOdkFiaDY0K0JHNC9hRS9uMjU4OVJ6ZFVwRmhGMwpOMW1RNzFxbWt6RzhlZTJjQTF3OTEyZXFNNnZVVTJxdk9yaVFpSWsrS3pHaFYxY0lvd3ZUNVlGdTlIZzlyN004CndUejN4eWtDZ1lBMmhKcHBQUVFFWUsrT3d2SXJFNjB4WHBtbGxRdGtlSGJLeFZlTk5wcHRnSlhSbCtNUDkxYnkKS2l4YjZ2TFU4TnFWeGplTGVLc21GMFBNWmk0ZGQ2UXdHNitoWEVmS1crbzNSQmtsdTFNbEZaQkRPbGd6SHRGdgpHMy85NWJYRk5qVjMxQ0xUeVNGcDFJaHhtTlFrRnZhTnRTMVNNVnZTZ0FOYXZ6cWwyU3hOc3c9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo="
   },
   "addons": {
     "keyValueList": null
   },
   "status": "Active",
-  "createdTime": "2026-10-07T07:43:17Z",
+  "createdTime": "2026-12-15T12:00:26Z",
   "keyValueList": [
     {
       "key": "APIAddress",
-      "value": "https://3e1392d2-nks-kr1.container.nhncloud.com:6443"
+      "value": "https://db116855-nks-kr1.container.nhncloud.com:6443"
     },
     {
       "key": "COEVersion",
-      "value": "v1.33.4"
+      "value": "v1.34.3"
     },
     {
       "key": "ContainerVersion",
@@ -596,7 +610,7 @@
     },
     {
       "key": "CreatedAt",
-      "value": "2026-10-07T07:43:17Z"
+      "value": "2026-12-15T12:00:26Z"
     },
     {
       "key": "DockerVolumeSize",
@@ -608,15 +622,15 @@
     },
     {
       "key": "KeyPair",
-      "value": "tbtj1kicavi8btlht22d"
+      "value": "tbgflj66qsfi290ltir9"
     },
     {
       "key": "Labels",
-      "value": "{additional_network_id_list:,additional_subnet_id_list:,api_ep_ipacl_enable:false,availability_zone:kr-pub-a,cert_manager_api:True,certificate_expiry:2031-10-06T07:43:17+00:00,cni_driver:calico,cni_tag:v3.31.4,default_security_group:eb2724f0-84af-413f-8a3a-2ff7cfa5e9c3,external_network_id:a858742a-245b-41d3-9a05-617e1b069eb9,external_subnet_id_list:679217b7-1e03-4ce0-8007-7e5cf4f1c47c:05f97c52-a6c3-4422-8b24-31de607fed1c:de20ab10-e4dc-448d-a9a1-cc081fffed9e:5641871e-1d78-4978-a89a-63661e851cba:5cdf279e-1335-4b75-b802-0f5c75337b54:7c5aabaa-63ea-410d-8644-20185b7e31c8:f7038b14-a310-4eb6-92ed-a7d9551b82d7:22011c23-653a-425b-b093-7bf3fb25574d:fc06aecc-b0f9-48ad-9034-62a411c8cc9a:be54270f-4858-413c-b448-135dc37521da:a107a4f8-0e05-44ca-8574-c311f36a9c96:cb12a663-9938-4aa5-85aa-0945d74c4462:995add64-8bda-468e-af0f-533c00888f5a:85558a25-94b7-459d-b8ba-53740c9310db:cf714aed-b3c6-45eb-8867-08dce9f27f92:6d8e37b1-4c4b-4ed6-b34c-b2e12957d00a:d832f723-5fe6-4f55-9493-5fe9467cc259:7f6c2ade-1b11-433b-ad6c-3edefbfc038b:91ab5eda-69a2-4312-8968-ec48bf7eaef0:714c8fe2-d064-47f6-8451-9fbcc388817d:3e4a8dea-4287-4039-9f52-7317a1065723:0af1bb82-f31c-4d74-9108-f93001bc21f2:26e80586-ce00-4b45-9f23-a5f8a27485b1:4b4ed6ce-5f41-4d3c-8363-9e9928cdf51e:697edd38-a62e-4ed2-a225-e27d0a40ce89:e70a4a7f-d58d-497e-9161-ec75415c0724:170c7e54-3710-4889-a726-f8fa868b191d:e4375237-baba-4a41-a928-b4693ba0e7a3:d1e765e5-3f2e-49cf-bf9c-c6cbe5a2e496:d3e22864-b278-4923-9af5-d4f07d2ee0fb:7e486769-a377-46aa-8ec3-f0e4c2dd6c30:11133113-1a2c-4a67-b06f-0b4cf9809e92:8c4e3353-266b-4d0d-b35f-997659a154bc:62733ccb-1ab7-4913-b407-62e0381b5a6b:161335a4-c65b-47a6-bd87-4205b75ce7ca:d73e0bcc-4bce-4e3d-ade8-8b041cbf8232:0c844317-a014-4965-9bc8-c5588d668698:27de04d3-8984-4430-843d-bcfd6f821fdf:24d9fcc8-5725-4da5-9aa4-ad7707b1cfed:6fe5086b-ef56-4454-8aee-fe9d169bfdbf:0bce294a-b772-4c6c-97c9-25e3c2f2ce72:a6f27f47-166a-4a71-b09d-ae2d3ff0aedf:e8951dff-aa5a-4619-bebe-fc919a92866b:42ae5884-70bf-4232-8baa-f514ac280775:a2551567-b464-424c-ab13-8dcaf1871348:0641f8ac-c7e9-43a8-9eb5-ba63d08b83e0:9217260d-35df-4c69-af35-340a721533a8:eeb4ec59-4886-4283-94d9-7192ee41bd65:716da39f-19cb-4adb-a533-8a040232e4fd:fb3d25ea-3f60-4928-b56a-ca152f8eceee,k8s_args:{\\kube-apiserver/default-not-ready-toleration-seconds\\: 300, \\kube-apiserver/default-unreachable-toleration-seconds\\: 300, \\kube-controller-manager/node-monitor-grace-period\\: 40, \\kube-controller-manager/unhealthy-zone-threshold\\: 55},kube_tag:v1.33.4,kube_version_status:NEED_K8S_UPGRADE,master_lb_floating_ip_enabled:True,master_metric_agent:telegraf,nks_registry_url:dfe965c3-kr1-registry.container.nhncloud.com/container_service,node_image:107cc02d-02d8-44fd-84d6-6c316045b817,platform_version:1.202608.0,pods_network_cidr:10.100.0.0/16,pods_network_subnet:24,project_domain:NORMAL,service_cluster_ip_range:10.254.0.0/16,service_user_enabled:True,station_id:default,strict_sg_rules:False,term_of_validity:5,upgradable_kube_versions:[\\v1.34.3\\],upgradable_platform_version:}"
+      "value": "{additional_network_id_list:,additional_subnet_id_list:,api_ep_ipacl_enable:false,availability_zone:kr-pub-a,cert_manager_api:True,certificate_expiry:2031-12-14T12:00:26+00:00,cni_driver:calico,cni_tag:v3.31.4,default_security_group:d18d3fcf-c462-43e8-82b9-45232ec3b382,external_network_id:a858742a-245b-41d3-9a05-617e1b069eb9,external_subnet_id_list:cb12a663-9938-4aa5-85aa-0945d74c4462:42ae5884-70bf-4232-8baa-f514ac280775:05f97c52-a6c3-4422-8b24-31de607fed1c:22011c23-653a-425b-b093-7bf3fb25574d:6d8e37b1-4c4b-4ed6-b34c-b2e12957d00a:85558a25-94b7-459d-b8ba-53740c9310db:eeb4ec59-4886-4283-94d9-7192ee41bd65:0af1bb82-f31c-4d74-9108-f93001bc21f2:be54270f-4858-413c-b448-135dc37521da:714c8fe2-d064-47f6-8451-9fbcc388817d:4b4ed6ce-5f41-4d3c-8363-9e9928cdf51e:995add64-8bda-468e-af0f-533c00888f5a:91ab5eda-69a2-4312-8968-ec48bf7eaef0:f7038b14-a310-4eb6-92ed-a7d9551b82d7:679217b7-1e03-4ce0-8007-7e5cf4f1c47c:27de04d3-8984-4430-843d-bcfd6f821fdf:0641f8ac-c7e9-43a8-9eb5-ba63d08b83e0:a6f27f47-166a-4a71-b09d-ae2d3ff0aedf:3e4a8dea-4287-4039-9f52-7317a1065723:62733ccb-1ab7-4913-b407-62e0381b5a6b:cf714aed-b3c6-45eb-8867-08dce9f27f92:170c7e54-3710-4889-a726-f8fa868b191d:a107a4f8-0e05-44ca-8574-c311f36a9c96:716da39f-19cb-4adb-a533-8a040232e4fd:7c5aabaa-63ea-410d-8644-20185b7e31c8:fc06aecc-b0f9-48ad-9034-62a411c8cc9a:8c4e3353-266b-4d0d-b35f-997659a154bc:fb3d25ea-3f60-4928-b56a-ca152f8eceee:11133113-1a2c-4a67-b06f-0b4cf9809e92:d3e22864-b278-4923-9af5-d4f07d2ee0fb:0c844317-a014-4965-9bc8-c5588d668698:d1e765e5-3f2e-49cf-bf9c-c6cbe5a2e496:24d9fcc8-5725-4da5-9aa4-ad7707b1cfed:de20ab10-e4dc-448d-a9a1-cc081fffed9e:161335a4-c65b-47a6-bd87-4205b75ce7ca:6fe5086b-ef56-4454-8aee-fe9d169bfdbf:5cdf279e-1335-4b75-b802-0f5c75337b54:7e486769-a377-46aa-8ec3-f0e4c2dd6c30:7f6c2ade-1b11-433b-ad6c-3edefbfc038b:e70a4a7f-d58d-497e-9161-ec75415c0724:a2551567-b464-424c-ab13-8dcaf1871348:e4375237-baba-4a41-a928-b4693ba0e7a3:9217260d-35df-4c69-af35-340a721533a8:e8951dff-aa5a-4619-bebe-fc919a92866b:0bce294a-b772-4c6c-97c9-25e3c2f2ce72:26e80586-ce00-4b45-9f23-a5f8a27485b1:5641871e-1d78-4978-a89a-63661e851cba:d832f723-5fe6-4f55-9493-5fe9467cc259:d73e0bcc-4bce-4e3d-ade8-8b041cbf8232:697edd38-a62e-4ed2-a225-e27d0a40ce89,k8s_args:{\\kube-apiserver/default-not-ready-toleration-seconds\\: 300, \\kube-apiserver/default-unreachable-toleration-seconds\\: 300, \\kube-controller-manager/node-monitor-grace-period\\: 40, \\kube-controller-manager/unhealthy-zone-threshold\\: 55},kube_tag:v1.34.3,kube_version_status:NEED_K8S_UPGRADE,master_lb_floating_ip_enabled:True,master_metric_agent:telegraf,nks_registry_url:dfe965c3-kr1-registry.container.nhncloud.com/container_service,node_image:f5ced077-e557-4891-b3b5-ecd4d2069fdf,platform_version:1.202611.1,pods_network_cidr:10.100.0.0/16,pods_network_subnet:24,project_domain:NORMAL,service_cluster_ip_range:10.254.0.0/16,station_id:default,strict_sg_rules:False,term_of_validity:5,upgradable_kube_versions:[\\v1.35.5\\],upgradable_platform_version:}"
     },
     {
       "key": "Links",
-      "value": "{href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/v1/clusters/3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7,rel:self}; {href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/clusters/3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7,rel:bookmark}"
+      "value": "{href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/v1/clusters/db116855-8da2-4960-a0dc-ef46ac0bce0f,rel:self}; {href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/clusters/db116855-8da2-4960-a0dc-ef46ac0bce0f,rel:bookmark}"
     },
     {
       "key": "MasterCount",
@@ -624,11 +638,11 @@
     },
     {
       "key": "Name",
-      "value": "tbqarbc38u4jdhjfp8ho"
+      "value": "tbntqlh6322jg4c61309"
     },
     {
       "key": "NodeAddresses",
-      "value": "10.0.1.104; 10.0.1.6"
+      "value": "10.0.1.77; 10.0.1.50"
     },
     {
       "key": "NodeCount",
@@ -636,11 +650,11 @@
     },
     {
       "key": "ProjectID",
-      "value": "01d5dbda7c204a7c9872a61b5a46dd40"
+      "value": "6fc6c2ef568f45f7a9bdc6be211f52f9"
     },
     {
       "key": "StackID",
-      "value": "3cb524cc-8d6c-4e4e-99f4-893569fbac7e"
+      "value": "91dd4cd3-9a56-4d48-b4e7-a22381f9c45c"
     },
     {
       "key": "Status",
@@ -648,15 +662,15 @@
     },
     {
       "key": "UUID",
-      "value": "3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7"
+      "value": "db116855-8da2-4960-a0dc-ef46ac0bce0f"
     },
     {
       "key": "UpdatedAt",
-      "value": "2026-10-07T08:02:03Z"
+      "value": "2026-12-15T12:19:10Z"
     },
     {
       "key": "UserID",
-      "value": "3d980026a565497fa944b7a1d0466713"
+      "value": "2e01defbe8194ba58080494957b78302"
     },
     {
       "key": "FloatingIPEnabled",
@@ -664,11 +678,11 @@
     },
     {
       "key": "FixedNetwork",
-      "value": "d3c022a0-6f2c-42c3-9b2f-c15766f4ca04"
+      "value": "72347065-8f56-4c5a-a3af-a4b89c38a841"
     },
     {
       "key": "FixedSubnet",
-      "value": "78c23b29-ad0d-4621-8095-87ec9f253010"
+      "value": "161e332c-1209-4e5a-b86f-2747cdcb01b9"
     },
     {
       "key": "HealthStatus",
@@ -676,32 +690,32 @@
     },
     {
       "key": "HealthStatusReason",
-      "value": "{api:OK,cluster.api_status:NORMAL,cluster.node_status:NORMAL,nodegroup-stats.default-worker:2:0,nodegroup.node_status.default-worker:NORMAL,timestamp:2026-10-07T17:02:02.663710}"
+      "value": "{api:OK,cluster.api_status:NOT_AVAILABLE,cluster.node_status:NOT_AVAILABLE,timestamp:2026-12-15T21:18:49.827343}"
     }
   ],
-  "cspResourceName": "tbqarbc38u4jdhjfp8ho",
-  "cspResourceId": "3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7",
+  "cspResourceName": "tbntqlh6322jg4c61309",
+  "cspResourceId": "db116855-8da2-4960-a0dc-ef46ac0bce0f",
   "spiderViewK8sClusterDetail": {
     "IId": {
-      "NameId": "tbqarbc38u4jdhjfp8ho",
-      "SystemId": "3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7"
+      "NameId": "tbntqlh6322jg4c61309",
+      "SystemId": "db116855-8da2-4960-a0dc-ef46ac0bce0f"
     },
-    "Version": "v1.33.4",
+    "Version": "v1.34.3",
     "Network": {
       "VpcIID": {
-        "NameId": "tb49fg3iamnab5vmms1h",
-        "SystemId": "d3c022a0-6f2c-42c3-9b2f-c15766f4ca04"
+        "NameId": "tbgg2gmma4jrkdj0u55q",
+        "SystemId": "72347065-8f56-4c5a-a3af-a4b89c38a841"
       },
       "SubnetIIDs": [
         {
-          "NameId": "tbq2g1outbpm8831q09o",
-          "SystemId": "78c23b29-ad0d-4621-8095-87ec9f253010"
+          "NameId": "tbrchuf6cqraqgnpij1p",
+          "SystemId": "161e332c-1209-4e5a-b86f-2747cdcb01b9"
         }
       ],
       "SecurityGroupIIDs": [
         {
-          "NameId": "#eb2724f0-84af-413f-8a3a-2ff7cfa5e9c3",
-          "SystemId": "eb2724f0-84af-413f-8a3a-2ff7cfa5e9c3"
+          "NameId": "#d18d3fcf-c462-43e8-82b9-45232ec3b382",
+          "SystemId": "d18d3fcf-c462-43e8-82b9-45232ec3b382"
         }
       ],
       "KeyValueList": null
@@ -710,18 +724,18 @@
       {
         "IId": {
           "NameId": "workers1",
-          "SystemId": "0af3aadb-40b4-47ea-93f0-bd63ab43abd4"
+          "SystemId": "9cf952e9-0054-46dc-ac56-3aec88622849"
         },
         "ImageIID": {
-          "NameId": "107cc02d-02d8-44fd-84d6-6c316045b817",
-          "SystemId": "107cc02d-02d8-44fd-84d6-6c316045b817"
+          "NameId": "f5ced077-e557-4891-b3b5-ecd4d2069fdf",
+          "SystemId": "f5ced077-e557-4891-b3b5-ecd4d2069fdf"
         },
         "VMSpecName": "m2.c4m8",
         "RootDiskType": "General HDD",
         "RootDiskSize": "100",
         "KeyPairIID": {
-          "NameId": "tbtj1kicavi8btlht22d",
-          "SystemId": "tbtj1kicavi8btlht22d"
+          "NameId": "tbgflj66qsfi290ltir9",
+          "SystemId": "tbgflj66qsfi290ltir9"
         },
         "OnAutoScaling": false,
         "DesiredNodeSize": 2,
@@ -730,22 +744,22 @@
         "Status": "Active",
         "Nodes": [
           {
-            "NameId": "tbqarbc38u4jdhjfp8ho-default-worker-node-0",
-            "SystemId": "8f4add36-6a8b-4db8-8854-c83515a035d3"
+            "NameId": "tbntqlh6322jg4c61309-default-worker-node-0",
+            "SystemId": "21830048-7f34-4c45-881a-55222bdba84f"
           },
           {
-            "NameId": "tbqarbc38u4jdhjfp8ho-default-worker-node-1",
-            "SystemId": "07afb0fc-0226-449d-a7d4-bfb7ba6e0bca"
+            "NameId": "tbntqlh6322jg4c61309-default-worker-node-1",
+            "SystemId": "f0eb3b74-a9d2-4bb8-abeb-5fed97386ce2"
           }
         ],
         "KeyValueList": [
           {
             "key": "ID",
-            "value": "109030"
+            "value": "117654"
           },
           {
             "key": "UUID",
-            "value": "0af3aadb-40b4-47ea-93f0-bd63ab43abd4"
+            "value": "9cf952e9-0054-46dc-ac56-3aec88622849"
           },
           {
             "key": "Name",
@@ -753,19 +767,19 @@
           },
           {
             "key": "ClusterID",
-            "value": "3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7"
+            "value": "db116855-8da2-4960-a0dc-ef46ac0bce0f"
           },
           {
             "key": "ProjectID",
-            "value": "01d5dbda7c204a7c9872a61b5a46dd40"
+            "value": "6fc6c2ef568f45f7a9bdc6be211f52f9"
           },
           {
             "key": "Labels",
-            "value": "{additional_network_id_list:,additional_subnet_id_list:,allow_signal_api:false,availability_zone:kr-pub-a,boot_volume_size:100,boot_volume_type:General HDD,ca_enable:false,ca_max_node_count:0,ca_min_node_count:0,ca_pod_replicas:1,ca_scale_down_delay_after_add:10,ca_scale_down_enable:true,ca_scale_down_unneeded_time:10,ca_scale_down_util_thresh:50,cert_manager_api:True,cgroup:v2,clusterautoscale:nodegroupfeature,cni_driver:calico,cni_tag:v3.31.4,deploy_action:,external_network_id:a858742a-245b-41d3-9a05-617e1b069eb9,external_subnet_id_list:679217b7-1e03-4ce0-8007-7e5cf4f1c47c:05f97c52-a6c3-4422-8b24-31de607fed1c:de20ab10-e4dc-448d-a9a1-cc081fffed9e:5641871e-1d78-4978-a89a-63661e851cba:5cdf279e-1335-4b75-b802-0f5c75337b54:7c5aabaa-63ea-410d-8644-20185b7e31c8:f7038b14-a310-4eb6-92ed-a7d9551b82d7:22011c23-653a-425b-b093-7bf3fb25574d:fc06aecc-b0f9-48ad-9034-62a411c8cc9a:be54270f-4858-413c-b448-135dc37521da:a107a4f8-0e05-44ca-8574-c311f36a9c96:cb12a663-9938-4aa5-85aa-0945d74c4462:995add64-8bda-468e-af0f-533c00888f5a:85558a25-94b7-459d-b8ba-53740c9310db:cf714aed-b3c6-45eb-8867-08dce9f27f92:6d8e37b1-4c4b-4ed6-b34c-b2e12957d00a:d832f723-5fe6-4f55-9493-5fe9467cc259:7f6c2ade-1b11-433b-ad6c-3edefbfc038b:91ab5eda-69a2-4312-8968-ec48bf7eaef0:714c8fe2-d064-47f6-8451-9fbcc388817d:3e4a8dea-4287-4039-9f52-7317a1065723:0af1bb82-f31c-4d74-9108-f93001bc21f2:26e80586-ce00-4b45-9f23-a5f8a27485b1:4b4ed6ce-5f41-4d3c-8363-9e9928cdf51e:697edd38-a62e-4ed2-a225-e27d0a40ce89:e70a4a7f-d58d-497e-9161-ec75415c0724:170c7e54-3710-4889-a726-f8fa868b191d:e4375237-baba-4a41-a928-b4693ba0e7a3:d1e765e5-3f2e-49cf-bf9c-c6cbe5a2e496:d3e22864-b278-4923-9af5-d4f07d2ee0fb:7e486769-a377-46aa-8ec3-f0e4c2dd6c30:11133113-1a2c-4a67-b06f-0b4cf9809e92:8c4e3353-266b-4d0d-b35f-997659a154bc:62733ccb-1ab7-4913-b407-62e0381b5a6b:161335a4-c65b-47a6-bd87-4205b75ce7ca:d73e0bcc-4bce-4e3d-ade8-8b041cbf8232:0c844317-a014-4965-9bc8-c5588d668698:27de04d3-8984-4430-843d-bcfd6f821fdf:24d9fcc8-5725-4da5-9aa4-ad7707b1cfed:6fe5086b-ef56-4454-8aee-fe9d169bfdbf:0bce294a-b772-4c6c-97c9-25e3c2f2ce72:a6f27f47-166a-4a71-b09d-ae2d3ff0aedf:e8951dff-aa5a-4619-bebe-fc919a92866b:42ae5884-70bf-4232-8baa-f514ac280775:a2551567-b464-424c-ab13-8dcaf1871348:0641f8ac-c7e9-43a8-9eb5-ba63d08b83e0:9217260d-35df-4c69-af35-340a721533a8:eeb4ec59-4886-4283-94d9-7192ee41bd65:716da39f-19cb-4adb-a533-8a040232e4fd:fb3d25ea-3f60-4928-b56a-ca152f8eceee,extra_security_groups:[],extra_volumes:[],kube_tag:v1.33.4,kube_version_status:LATEST,master_lb_floating_ip_enabled:True,mba_scale_in:{\\enable\\: false, \\min_node_count\\: 1, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},mba_scale_out:{\\enable\\: false, \\max_node_count\\: 10, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},node_image:107cc02d-02d8-44fd-84d6-6c316045b817,node_list:8f4add36-6a8b-4db8-8854-c83515a035d3:07afb0fc-0226-449d-a7d4-bfb7ba6e0bca,node_resize_complete_time:2026-10-07T17:01:29,platform_version:1.202608.0,pods_network_cidr:10.100.0.0/16,pods_network_subnet:24,project_domain:NORMAL,requested_node_count:2,restore_status_on_failure:,service_cluster_ip_range:10.254.0.0/16,station_id:default,strict_sg_rules:False,upgradable_kube_versions:[],upgradable_platform_version:}"
+            "value": "{additional_network_id_list:,additional_subnet_id_list:,allow_signal_api:false,availability_zone:kr-pub-a,boot_volume_size:100,boot_volume_type:General HDD,ca_enable:false,ca_max_node_count:0,ca_min_node_count:0,ca_pod_replicas:1,ca_scale_down_delay_after_add:10,ca_scale_down_enable:true,ca_scale_down_unneeded_time:10,ca_scale_down_util_thresh:50,cert_manager_api:True,cgroup:v2,clusterautoscale:nodegroupfeature,cni_driver:calico,cni_tag:v3.31.4,deploy_action:,external_network_id:a858742a-245b-41d3-9a05-617e1b069eb9,external_subnet_id_list:cb12a663-9938-4aa5-85aa-0945d74c4462:42ae5884-70bf-4232-8baa-f514ac280775:05f97c52-a6c3-4422-8b24-31de607fed1c:22011c23-653a-425b-b093-7bf3fb25574d:6d8e37b1-4c4b-4ed6-b34c-b2e12957d00a:85558a25-94b7-459d-b8ba-53740c9310db:eeb4ec59-4886-4283-94d9-7192ee41bd65:0af1bb82-f31c-4d74-9108-f93001bc21f2:be54270f-4858-413c-b448-135dc37521da:714c8fe2-d064-47f6-8451-9fbcc388817d:4b4ed6ce-5f41-4d3c-8363-9e9928cdf51e:995add64-8bda-468e-af0f-533c00888f5a:91ab5eda-69a2-4312-8968-ec48bf7eaef0:f7038b14-a310-4eb6-92ed-a7d9551b82d7:679217b7-1e03-4ce0-8007-7e5cf4f1c47c:27de04d3-8984-4430-843d-bcfd6f821fdf:0641f8ac-c7e9-43a8-9eb5-ba63d08b83e0:a6f27f47-166a-4a71-b09d-ae2d3ff0aedf:3e4a8dea-4287-4039-9f52-7317a1065723:62733ccb-1ab7-4913-b407-62e0381b5a6b:cf714aed-b3c6-45eb-8867-08dce9f27f92:170c7e54-3710-4889-a726-f8fa868b191d:a107a4f8-0e05-44ca-8574-c311f36a9c96:716da39f-19cb-4adb-a533-8a040232e4fd:7c5aabaa-63ea-410d-8644-20185b7e31c8:fc06aecc-b0f9-48ad-9034-62a411c8cc9a:8c4e3353-266b-4d0d-b35f-997659a154bc:fb3d25ea-3f60-4928-b56a-ca152f8eceee:11133113-1a2c-4a67-b06f-0b4cf9809e92:d3e22864-b278-4923-9af5-d4f07d2ee0fb:0c844317-a014-4965-9bc8-c5588d668698:d1e765e5-3f2e-49cf-bf9c-c6cbe5a2e496:24d9fcc8-5725-4da5-9aa4-ad7707b1cfed:de20ab10-e4dc-448d-a9a1-cc081fffed9e:161335a4-c65b-47a6-bd87-4205b75ce7ca:6fe5086b-ef56-4454-8aee-fe9d169bfdbf:5cdf279e-1335-4b75-b802-0f5c75337b54:7e486769-a377-46aa-8ec3-f0e4c2dd6c30:7f6c2ade-1b11-433b-ad6c-3edefbfc038b:e70a4a7f-d58d-497e-9161-ec75415c0724:a2551567-b464-424c-ab13-8dcaf1871348:e4375237-baba-4a41-a928-b4693ba0e7a3:9217260d-35df-4c69-af35-340a721533a8:e8951dff-aa5a-4619-bebe-fc919a92866b:0bce294a-b772-4c6c-97c9-25e3c2f2ce72:26e80586-ce00-4b45-9f23-a5f8a27485b1:5641871e-1d78-4978-a89a-63661e851cba:d832f723-5fe6-4f55-9493-5fe9467cc259:d73e0bcc-4bce-4e3d-ade8-8b041cbf8232:697edd38-a62e-4ed2-a225-e27d0a40ce89,extra_security_groups:[],extra_volumes:[],kube_tag:v1.34.3,kube_version_status:LATEST,master_lb_floating_ip_enabled:True,mba_scale_in:{\\enable\\: false, \\min_node_count\\: 1, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},mba_scale_out:{\\enable\\: false, \\max_node_count\\: 10, \\rules_operator\\: \\OR\\, \\delay\\: 10, \\adjustment_count\\: 1, \\rules\\: []},node_image:f5ced077-e557-4891-b3b5-ecd4d2069fdf,node_list:21830048-7f34-4c45-881a-55222bdba84f:f0eb3b74-a9d2-4bb8-abeb-5fed97386ce2,node_resize_complete_time:2026-12-15T21:18:29,platform_version:1.202611.1,pods_network_cidr:10.100.0.0/16,pods_network_subnet:24,project_domain:NORMAL,requested_node_count:2,restore_status_on_failure:,service_cluster_ip_range:10.254.0.0/16,station_id:default,strict_sg_rules:False,upgradable_kube_versions:[],upgradable_platform_version:}"
           },
           {
             "key": "Links",
-            "value": "{href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/v1/clusters/3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7/nodegroups/0af3aadb-40b4-47ea-93f0-bd63ab43abd4,rel:self}; {href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/clusters/3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7/nodegroups/0af3aadb-40b4-47ea-93f0-bd63ab43abd4,rel:bookmark}"
+            "value": "{href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/v1/clusters/db116855-8da2-4960-a0dc-ef46ac0bce0f/nodegroups/9cf952e9-0054-46dc-ac56-3aec88622849,rel:self}; {href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/clusters/db116855-8da2-4960-a0dc-ef46ac0bce0f/nodegroups/9cf952e9-0054-46dc-ac56-3aec88622849,rel:bookmark}"
           },
           {
             "key": "FlavorID",
@@ -773,11 +787,11 @@
           },
           {
             "key": "ImageID",
-            "value": "107cc02d-02d8-44fd-84d6-6c316045b817"
+            "value": "f5ced077-e557-4891-b3b5-ecd4d2069fdf"
           },
           {
             "key": "NodeAddresses",
-            "value": "10.0.1.104; 10.0.1.6"
+            "value": "10.0.1.77; 10.0.1.50"
           },
           {
             "key": "NodeCount",
@@ -797,7 +811,7 @@
           },
           {
             "key": "StackID",
-            "value": "1a993d78-21ec-4fbd-9bae-81f045e5c101"
+            "value": "dea05fa7-dffc-45ff-b52d-16711e3590a2"
           },
           {
             "key": "Status",
@@ -809,32 +823,32 @@
           },
           {
             "key": "CreatedAt",
-            "value": "2026-10-07T07:43:17Z"
+            "value": "2026-12-15T12:00:27Z"
           },
           {
             "key": "UpdatedAt",
-            "value": "2026-10-07T08:01:50Z"
+            "value": "2026-12-15T12:19:10Z"
           }
         ]
       }
     ],
     "AccessInfo": {
-      "Endpoint": "https://3e1392d2-nks-kr1.container.nhncloud.com:6443",
-      "Kubeconfig": "apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURMakNDQWhhZ0F3SUJBZ0lRQmd5Z3JoSTdUREcyMWZveHBDdU1IVEFOQmdrcWhraUc5dzBCQVFzRkFEQWYKTVIwd0d3WURWUVFEREJSMFluRmhjbUpqTXpoMU5HcGthR3BtY0Rob2J6QWVGdzB5TmpFd01EWXdOelF6TVRoYQpGdzB6TVRFd01EWXdOelF6TVRoYU1COHhIVEFiQmdOVkJBTU1GSFJpY1dGeVltTXpPSFUwYW1Sb2FtWndPR2h2Ck1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBbmtmb3drNjF6MlJZaEdiV2x5NDkKSjFES3daZFhKRzBZUVp3NnBmYnZuYWpSZUl0SG5Ba3JJOExRUHBaOFVSSUg0c3FsQmZHUWJFMERkRHB6cHZiOQpqd3E4MFdoajJHQWJLcERJWXNvZFJrZjUyZWtrdTRWOXhnY0FLMVc0c2NxNVhrTzNXZVQrYURCSGs4dTBxY2tzCmVhdEhJV0xCNno1S0RmOEZwYzNCTWdjLzhlUC9VMW1rTk5va3A0dGpZU0E2ODBLaHpEWVBwOWdRdXFXWFBHajcKelAvVEdwVnBFN0swazFNQWw2WU1CWmJaaGREalBSWWd6WEZpM1Q3ZDhhNjRhVnplQ1pLeUUxOExpK2p5S0w5YgppTitIT0orWFczWkd5TnNWM3A4a1pJSHhwRG9SdEhUWi96UStGNmMwYk5IOGtrdWhtdE9SV05vZVV6MVYza1Q4CnJ3SURBUUFCbzJZd1pEQVNCZ05WSFJNQkFmOEVDREFHQVFIL0FnRUFNQTRHQTFVZER3RUIvd1FFQXdJQ0JEQWQKQmdOVkhRNEVGZ1FVd252ZUtTMEFERzVyWHF1dmhtc3ZaeHExRms0d0h3WURWUjBqQkJnd0ZvQVV3bnZlS1MwQQpERzVyWHF1dmhtc3ZaeHExRms0d0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dFQkFBNGxlUys5cmFndzdYNXdXVkVLCmtkNWxvSzlCQTUwaGVhK2ZSVzZESmZZMmN3bEJtem9QWkVsc0pJbXFNSE56SlBqM1QvZ0lxQWViNWFPSjdIZTYKa2I1NENCOG13Q0dvMXRYdndDTkpYL1hldXV3d0xzSjN4SmdaM2RuVVVEeVJzemdNTEEzNzBURFNvUDVzTTd4NApCWWV3YzI3dEE1U0d2bDhaRWM3cUJRTnk5aHg2RUVTSE5sM0Y2R1d6MFNxRFI2MjQzZCtPRkRIdlBUWFViaEd0Cld1QTR1K2VQZkpDTHZ5MDI1SmpZZDY5ZFg0a1FWOTY5L3pIQjFMNWkyQ2RtbStYdzJFbEk2Tmd1M1VVY05vQjIKODBIVlZVY2FBSW85N1NiR2hiZ25SVmJVeTJ3eERaeFE4bHNSa1ZMN0xDajVxWHhEdUl5YTJXNk1SWDhGOUNmRQpPbUE9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0=\n    server: https://3e1392d2-nks-kr1.container.nhncloud.com:6443\n  name: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\ncontexts:\n- context:\n    cluster: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\n    user: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\n  name: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\ncurrent-context: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\nkind: Config\npreferences: {}\nusers:\n- name: \"nks_tbqarbc38u4jdhjfp8ho_3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7\"\n  user:\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURGVENDQWYyZ0F3SUJBZ0lSQVA4MkE0WVlaRUt5bVZPekt2cS9uYU13RFFZSktvWklodmNOQVFFTEJRQXcKSHpFZE1Cc0dBMVVFQXd3VWRHSnhZWEppWXpNNGRUUnFaR2hxWm5BNGFHOHdIaGNOTWpZeE1EQTJNRGd3TWpJMApXaGNOTXpFeE1EQTJNRGd3TWpJMFdqQXBNUTR3REFZRFZRUUREQVZoWkcxcGJqRVhNQlVHQTFVRUNnd09jM2x6CmRHVnRPbTFoYzNSbGNuTXdnZ0VpTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCRHdBd2dnRUtBb0lCQVFDbFhYUjUKTE90WExOL0JNS2R0ajFZaEdyeTJ2NTgwMFVjcXZGWVYybFlBcGhXUVNRb2kyTS9XOTdlSXQ4VDhncTNKNW1LcgpNNVkxR0lEQ0xJSnl4R3owRWR2dFVISzlzZE0yMnhzY292b2tKM2ZIYWs0bGlWTGxMcTFIdEJaQ3pIOFpKa2N6Cmh2OU9vakNoaWxPbXpSeXRySjVKRHkxRnNxbTB6aVVzbFJJWm1QdGtCZEU0eVZUQzV5d3pMaTJiKzRzRElINHAKUlNBQysrU2NNQWJTaGVEd2ROOW9VVHYrc1FCRjgzZlgrUHpibklNU0R0VGh1TlA2bWpTdDF0WUhsUWN3bU1ZNgpUV0wwL1FjNzYyWW5HWWlKNGhLb2syaUprWTNyVWxNVWl3dEp5dlZWU0xVSFNxU09mQ1pUUVFPYVZLemJpeEVrCk82aEl3cTVIMU9Fc0JjQS9BZ01CQUFHalFqQkFNQjBHQTFVZERnUVdCQlNnbzJBeGF6VmlETEVnSE5tQjZReDAKWDkwWkNEQWZCZ05WSFNNRUdEQVdnQlRDZTk0cExRQU1ibXRlcTYrR2F5OW5HclVXVGpBTkJna3Foa2lHOXcwQgpBUXNGQUFPQ0FRRUFGL3ZZNGN5cEFGWng1Rkl1N3hCSytkYzQ2R0ZTOXljT1VTZFhyWm1hZlZLMzJ3cSttWUZDClJ0MDIyTGhTZ0NSSHFyNGNlTEFNTWZqQXB6dHpvWEJCdGE4a1EvaDFaVDhwU1kvaHFZQ3k5QjBqV3NkckQ4blIKSHpNL1grOFE5aVpPZXFhMTAvdnYxd3czMjNyeVFlM1RuZnRqaHhlWlVyQ0hrbUllOVZlMWhFdHE5L1M3ODg5TQpqUUF3Z0ZSVGNFR2FsTGJMQmxFcGhlUGhzbUFFVTJPd3ViYVpGTHA1MlJGdXNlU1BOcktGcFFHOXluUDlpY0JWClRyVm9XcUlQRW9BLzBMQ0VyQkI1N01US0poNTNFK2VQVk5SRTZoUFNNdnBSeUhaclBQSmVpWkt3WHFkZHhqVVUKbHV4TStEQUpHU2EwZU5iOXFnWnNmelRpb1dIZytyWVRtQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0=\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBcFYxMGVTenJWeXpmd1RDbmJZOVdJUnE4dHIrZk5ORkhLcnhXRmRwV0FLWVZrRWtLCkl0alAxdmUzaUxmRS9JS3R5ZVppcXpPV05SaUF3aXlDY3NSczlCSGI3VkJ5dmJIVE50c2JIS0w2SkNkM3gycE8KSllsUzVTNnRSN1FXUXN4L0dTWkhNNGIvVHFJd29ZcFRwczBjcmF5ZVNROHRSYktwdE00bExKVVNHWmo3WkFYUgpPTWxVd3Vjc015NHRtL3VMQXlCK0tVVWdBdnZrbkRBRzBvWGc4SFRmYUZFNy9yRUFSZk4zMS9qODI1eURFZzdVCjRialQrcG8wcmRiV0I1VUhNSmpHT2sxaTlQMEhPK3RtSnhtSWllSVNxSk5vaVpHTjYxSlRGSXNMU2NyMVZVaTEKQjBxa2pud21VMEVEbWxTczI0c1JKRHVvU01LdVI5VGhMQVhBUHdJREFRQUJBb0lCQVFDUEhzaGN6QXpQZ1U0VApOVm5qRCtoNmRGcWFURlN0Y09lSVRFS3hYU3VNR2pLVmt6R0xvVnlZOEFMUCtFVXNTcW5CRVgyYU1PYXpBNGNGCkIyTExrOGU4b2V4WGc0WWJPZG5WSTJOZXNJdVFXUHhwQWsrcVd5VDhxQjVlN2JWS2tSVDduazZIZ1RKY1N6R04Kemx2Q0JNbnFZbmtJUUhOdFhFbFc3QWZ1Z3dLTVZhQWxDWmZ6Y2VhbjdFajFXcEozYW1VYnRvaFBLZmVvNHUyOAppVUczZmdoQVhVa2xCNjdzNWRLWkwrbG1hdHBkRGFaeTdpaGRDT3BMWXBneW9RWVdKN3ZrUm5WUTN5QmdQVW5JCmpkMzZUWjhtV2VyaVVSQXlGZU1zL051Rk1WQVBLN2h4U1hBT2lPTVlGS3J3Qm5qQkc2S0x6dTRlak1OelJ0OFEKRFNXMGJrMTVBb0dCQU5EVklNQ1BXT0FtVmtpZjFaOWJjMFZUM3p1VGliTWZpRmtFaEdTVkhvdXMzdTVMOVFPYgpUcmlVT2ZxY2FGY2NVNkR5OGlublUzVDNIbWo0Wml5TDZWQlltWnNwNmsxTW5uZzhVMXhpM3ZzYzl1Ym1IeEJNCkt5VVlPOFhtUHNUbUJ2OWREc1Q1c1B3RzRFNTgwUlFGU3Q3SkZ0N05nQnBLRXpzMmluTC9pamR0QW9HQkFNcTMKQUZiUkZiOFJrS1ZTQ2xGdVBteERrc0NqaGdtLzQyUTlIWC9JSThQcmR4bWJmTmpsdFFlUFZ2emo4NG92VGlPWAorSysyTXM2VHRqTXhrc3d0R1dSblJUK1ZwNE94L2tmRkdTemtsaVh4dHJkUW5Ga3pWSmdleFpTS3RxT2tTTXh3Ckl3RUUwVXV5QllFZGw2ZHhkQnF2QmZmWk9PWUpOODNxbjhxNHBlN2JBb0dBUHhVeWlKaUV1Mms1UlVUckRmRmQKRjhNbk91THRoS3R3ejVzYXR4dUlsNTdIMU9vakFFem84YjdzNkxSWW5IL1ZEMWgwS0k1VldvN1BvOXZ0V1dXRwpQQndYZ3BTZHoyM21yT0ZrT1JNdzBtQkVnU2xnbHRhN2JjQXRSakd3SW1CdUdyT3NvM25kcWJRV0MvK09WT0xvClkvWVFyNHNhT0ZiS0NtZ0dXSWl5NHQwQ2dZRUFpSW1HVXZOMWdFSm1lTk92VzNXejJkd1J4bXJkNTBjMTg5Z3UKUEZranJkeTFWYXdqQlR5REdGcDFydFFpdjFwcGVSUHRUdnliY0FTUjNoMXYwTkkzbmlib3Y1RWZTVmJqL0pkSApBN1BiWmlkT2VGNTFVS2VBUFEzTTZ1WWJhbEZITDF3QVY3bFU5M1VxdS9LZ3FRbUR1RTFXNmIrSDBYazMreHdqCkVMb2FHYTBDZ1lBTWwzVWVNM2dNTHFsTXNWRmVMeEhoeEhOK2dCdXZtTWZ0OHZSekxCOHh0dlZKVDNoeW82dXkKNmlTTkllUDI2SVlqNis5cjN4cWRKcUlIODc2Q3ozaWhNSitSWnI5d2VncEFiV080UE9qRkUrOE1qeVAzQ09tQQptek9udEZEd3VhVzRwTXhGZkg1Q3gxcnAvS0QwaG9rWXdTb21UVy8wZDJMWnVDV0ZRL21pMWc9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo="
+      "Endpoint": "https://db116855-nks-kr1.container.nhncloud.com:6443",
+      "Kubeconfig": "apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURMakNDQWhhZ0F3SUJBZ0lRUGRrR1Q4NGxUd0tMV053VVZxdjl4ekFOQmdrcWhraUc5dzBCQVFzRkFEQWYKTVIwd0d3WURWUVFEREJSMFltNTBjV3hvTmpNeU1tcG5OR00yTVRNd09UQWVGdzB5TmpFeU1UUXhNakF3TWpoYQpGdzB6TVRFeU1UUXhNakF3TWpoYU1COHhIVEFiQmdOVkJBTU1GSFJpYm5SeGJHZzJNekl5YW1jMFl6WXhNekE1Ck1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBcnZwWTMzMHlsd0xac2lmQWJpMysKMlNNZXJUREZsOXZ1ZE1KMlZwNzByTUhYUmlNUFluN1RtZTZTYjlzQWZ4bkJWbmQyU3czdWhyK2ZxUnV2eXlqaQpIRkhvTkZMWWh6a0l1bmN4Ykx6YVBKUmxuc1crODgxRXJreVJJcHZ2SGQzRDhZT3hLSzR1SGNBNFR0aFZVZlkzCkIxaG1acVFkREVUVjh0QXNndXhkWW9VK0dWZXZVa1JJSmd4SXdNMzhYK2prYUk0eGEyUm85VHl1bE10b3o1cm4KT1k5TW1sVHJFdFdZN2FpN1hOZUUvTGoxMXV3ckp0NGwrVVNtVDViK21EVkwvbmdOSm1wZnBlZ3pmR1R0N04xcgpnRWFSWk1CcFhuYWUwWTMwSm5aNWNWMnlGQWcrWFRDdUFrSmdSN29JQk5pS0FqUTRNMGVza0xBVGcrMUFxZ045CkNRSURBUUFCbzJZd1pEQVNCZ05WSFJNQkFmOEVDREFHQVFIL0FnRUFNQTRHQTFVZER3RUIvd1FFQXdJQ0JEQWQKQmdOVkhRNEVGZ1FVak40a1UrYkdJQTBvQ3c2cEI3QWY0REg1Lzk4d0h3WURWUjBqQkJnd0ZvQVVqTjRrVStiRwpJQTBvQ3c2cEI3QWY0REg1Lzk4d0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dFQkFDakkwbGRtbnh3RUhjbmREWEdICnFrZkRvaVZUbkxTbk5KYzBVUVRPVmNxZGl1QmxCWDRvRnMrbEtWVThraFVQdmxSQVU5dllmSWlSTjl1ZmVJMjMKemgzWFBMRjJlcjRCZkxqWHl1N21uTDd4dWE5VjRWZ0VHU3F3NVB1K0ZqK0lQbHdGUGFJRzBtdU56bEVBVU9ZWApkUVd4VDNvRUJvZGVMVGNKbUdLUW02Z3N4MnN2M1pIU1h0K2ZuRTJicmZmdkQ0MUdhNzl0Sm1LRkh3WmJDTjJ4CmNPSDE4L3BWV1d3V0pBcUtSZ2Y3bmZEaG85MjhFSXBaNWdQVG9GelJ1ODhSeU5laWZySlFuaXdDQ053WDRzaVcKQUhGN0J6eHZpc2xVOFA5Qi9tWXltV2dGQzZVUHR2dmtXLzFZQS9BNVhmUkNBQ1Q0aHM5dW1YTFZNcGxlZFZNaQprbGc9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0=\n    server: https://db116855-nks-kr1.container.nhncloud.com:6443\n  name: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\ncontexts:\n- context:\n    cluster: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\n    user: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\n  name: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\ncurrent-context: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\nkind: Config\npreferences: {}\nusers:\n- name: \"nks_tbntqlh6322jg4c61309_db116855-8da2-4960-a0dc-ef46ac0bce0f\"\n  user:\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURGVENDQWYyZ0F3SUJBZ0lSQUx2SkFBV2ViRUY4dGtSaWY2N0U0NnN3RFFZSktvWklodmNOQVFFTEJRQXcKSHpFZE1Cc0dBMVVFQXd3VWRHSnVkSEZzYURZek1qSnFaelJqTmpFek1Ea3dIaGNOTWpZeE1qRTBNVEl4T1RNegpXaGNOTXpFeE1qRTBNVEl4T1RNeldqQXBNUTR3REFZRFZRUUREQVZoWkcxcGJqRVhNQlVHQTFVRUNnd09jM2x6CmRHVnRPbTFoYzNSbGNuTXdnZ0VpTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCRHdBd2dnRUtBb0lCQVFEcnpxWGUKVEg5SnpTVlE1SkxtQVB6ZXFlL01BRStOVkxtMkxGeVBtVHVCZXppbDNqVklueEQ4OUdEbUFVN1YwTzNMSEo2UwpjSEI4cUYxclpsWlVlQzFubCtQV0lxbHZGYm5SUEVoR09xV2VMam5odXB6alFqeDJ6MUkxUW5Vczh3allzUGx3CnVKMis4eHU3a3BXcEFkQmliZWFSb2NidSszUGliend6c2oreDNTdE8wd0NtRDBPRTMxbE8zMHFpSmFHeEt5c3MKYzF3ZGRGa2hXTVRYWDhBb1RjK1pGQk1lZ0plMVFuYmhCanJrYWEyRzdNaVJzVXdRZHNrVzRzT1lBMEZ6dDBjWgpqeHBISkZlU3dRaEVPQWN4NiszSWpqWm8xdnhUNWhScXRNU2VFdmtFK0I4elM3cW9lU2pxUW9FdzNtU3RCRlNpCkNHaW05M3hlOGdCOG9pVkxBZ01CQUFHalFqQkFNQjBHQTFVZERnUVdCQlJTOEZzbFplQy9UbEZiMzZaMXVlVm8KclBJNE96QWZCZ05WSFNNRUdEQVdnQlNNM2lSVDVzWWdEU2dMRHFrSHNCL2dNZm4vM3pBTkJna3Foa2lHOXcwQgpBUXNGQUFPQ0FRRUFVRnJDY1hoNzEwQ3FyRDNuQzljTXI5cEpUNkVpRnpJaG5leFlnekEvaDZZcGprS0NFWW1yCmprb0dPczNNcXlmU3YrVzlsRDNkdHVqMjJ0RnNoSlNuUEx3M1RXTjdzWm5MTDUyZEtTZVhLU3htOXk1TVJWVEIKQlhjSTdPNW1zZkJZQkNQZGcwSmdmNXRXZDU1YUxnWVJZT080bk1aNmNnUUx2SFJ5dWZBMThyVzAwYmJUc3lVTApGd01LOEJEQzY4SCs5bVZyaG5HcTR1TEtxbzY0WTBvODJLelFad2xqZkllRGlqb2YvS0M1MytpSnFSd0diM1lUClZ4b0YxWmFKbmRpcnpYNG1Jd3VneENPNkQ0czM1dWg2ZnRpUmZzeWpKTzlRcUdmNkhaMWRLeWwrcGZEV01Uc0oKWnVNdUNIeFErWWpXVUQzTUNSdWFXa0xBUmI1bGVvV0ZsUT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0=\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBNjg2bDNreC9TYzBsVU9TUzVnRDgzcW52ekFCUGpWUzV0aXhjajVrN2dYczRwZDQxClNKOFEvUFJnNWdGTzFkRHR5eHlla25Cd2ZLaGRhMlpXVkhndFo1ZmoxaUtwYnhXNTBUeElSanFsbmk0NTRicWMKNDBJOGRzOVNOVUoxTFBNSTJMRDVjTGlkdnZNYnU1S1ZxUUhRWW0zbWthSEc3dnR6NG04OE03SS9zZDByVHRNQQpwZzlEaE45WlR0OUtvaVdoc1NzckxITmNIWFJaSVZqRTExL0FLRTNQbVJRVEhvQ1h0VUoyNFFZNjVHbXRodXpJCmtiRk1FSGJKRnVMRG1BTkJjN2RIR1k4YVJ5Ulhrc0VJUkRnSE1ldnR5STQyYU5iOFUrWVVhclRFbmhMNUJQZ2YKTTB1NnFIa282a0tCTU41a3JRUlVvZ2hvcHZkOFh2SUFmS0lsU3dJREFRQUJBb0lCQVFEVU1XcTFOYVU5Wml0MApOWnV5K2FTVFFkeVZlSm9kbGVaZjlsOThvT2taUlNiZXE2ekxJc2lJdCtnU1VZNzlmVHJla1d4b1htSDY2dzdWCnZJdG5DNVhnS0tCUGEzV0lqc1pkY0oraEF0bFNGRXJsdzZXMkl6NkJzMkpJcHZzR2JkVENHYzc5RGtSMU5oTDQKb1ptbk1naXc2akNYVURyUmh0anJKQ25LWTFaSjJBQUpBL0dVaWpiNHQ2ZlRHWnVHRjhmcWhubGcyY0dZU1hRRgpieGZ0dG1zdmVPZzgzUy9XSmlaN0ZMWTNaWk1ZTEJ5WU5mQkU2bVRTQjgydDRwOGY2cGo5RDIvdU5qbi9SK0ptClZ2VXNDOVdpM0J1UkdSazJBTjFaN0FwV1hmMlhiSGJkRWRIY1V2UXM2NllSY2Rad1lqZERvaGdOOVQreFdrOGEKdk5BSmRlRVJBb0dCQVBseW1CWHZqMVBLUGEzL25rQ1QvMGV2UzgvL1p4ZGVyWHpYYjRYN0pUNTNYaUtvNEFTSgpWT0g3b0xwMi9RNVNXd2xGQVJldWxpNTIvM0Y1WDVDM1JtV2p5Ujd6QnBidFpEVXR6U21weUVOczg1MDc0NDNvCisxN3hRRUM4bVFyc3IvajRzZlE1cmdZMEgvQmlWbWJUdEpBczFvR2tHR21WTFNSOW9WdFBHSWh2QW9HQkFQSUEKVkVHa1BpcFJnbmtnSS9QYmMzOTZBbW5sQUdHWU9aK3ZtdE5nVFpwSFNYK2xlUlUxdExBOTEzUUsxUXZtN05jUAoyL0NySmgzWmNzSnYrYVlUQWFxbUV0TU5tVFVQY1k2TkYyRlVUek5oS0JKQzFYTU1yMVR1c0EySzRFeDJEaHUrCnNNMWlmUkZnVWdUeW1zT0hGYjN2OS9KRGR0eGYyMmppR3YwSEdvYmxBb0dCQU9rejVkVVVHa1cyWEFXUVpRMXcKandjZ2JkcnRwaDVtQ0FFZms0YUpiWjlCajBNTjZDaTFqeUtaMFFDaC95QmxnL0JkajVEcFNrUDBRZ2wrOUFYaQpJYkVoOXdPMUppTHhtbTVRL0c0SDZVNkh6QlRpQ1hJQkx3ZnF1U3dNWlhPZUpVRzRsdjJBOHgyZm00QnJIdVdRCjVFeXBibnpTd1hQcjM4RXVwaXdyL1A2SEFvR0FaeUpReGpEUzlZSUxVc2VweXRGcHBaZy8weFZ2VmloajFuUW0KVFpNclAyYkdJZ3BKVWdxeldMRGlVMmdTWjZJZ3FYN3V3dUNOdkFiaDY0K0JHNC9hRS9uMjU4OVJ6ZFVwRmhGMwpOMW1RNzFxbWt6RzhlZTJjQTF3OTEyZXFNNnZVVTJxdk9yaVFpSWsrS3pHaFYxY0lvd3ZUNVlGdTlIZzlyN004CndUejN4eWtDZ1lBMmhKcHBQUVFFWUsrT3d2SXJFNjB4WHBtbGxRdGtlSGJLeFZlTk5wcHRnSlhSbCtNUDkxYnkKS2l4YjZ2TFU4TnFWeGplTGVLc21GMFBNWmk0ZGQ2UXdHNitoWEVmS1crbzNSQmtsdTFNbEZaQkRPbGd6SHRGdgpHMy85NWJYRk5qVjMxQ0xUeVNGcDFJaHhtTlFrRnZhTnRTMVNNVnZTZ0FOYXZ6cWwyU3hOc3c9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo="
     },
     "Addons": {
       "KeyValueList": null
     },
     "Status": "Active",
-    "CreatedTime": "2026-10-07T07:43:17Z",
+    "CreatedTime": "2026-12-15T12:00:26Z",
     "KeyValueList": [
       {
         "key": "APIAddress",
-        "value": "https://3e1392d2-nks-kr1.container.nhncloud.com:6443"
+        "value": "https://db116855-nks-kr1.container.nhncloud.com:6443"
       },
       {
         "key": "COEVersion",
-        "value": "v1.33.4"
+        "value": "v1.34.3"
       },
       {
         "key": "ContainerVersion",
@@ -846,7 +860,7 @@
       },
       {
         "key": "CreatedAt",
-        "value": "2026-10-07T07:43:17Z"
+        "value": "2026-12-15T12:00:26Z"
       },
       {
         "key": "DockerVolumeSize",
@@ -858,15 +872,15 @@
       },
       {
         "key": "KeyPair",
-        "value": "tbtj1kicavi8btlht22d"
+        "value": "tbgflj66qsfi290ltir9"
       },
       {
         "key": "Labels",
-        "value": "{additional_network_id_list:,additional_subnet_id_list:,api_ep_ipacl_enable:false,availability_zone:kr-pub-a,cert_manager_api:True,certificate_expiry:2031-10-06T07:43:17+00:00,cni_driver:calico,cni_tag:v3.31.4,default_security_group:eb2724f0-84af-413f-8a3a-2ff7cfa5e9c3,external_network_id:a858742a-245b-41d3-9a05-617e1b069eb9,external_subnet_id_list:679217b7-1e03-4ce0-8007-7e5cf4f1c47c:05f97c52-a6c3-4422-8b24-31de607fed1c:de20ab10-e4dc-448d-a9a1-cc081fffed9e:5641871e-1d78-4978-a89a-63661e851cba:5cdf279e-1335-4b75-b802-0f5c75337b54:7c5aabaa-63ea-410d-8644-20185b7e31c8:f7038b14-a310-4eb6-92ed-a7d9551b82d7:22011c23-653a-425b-b093-7bf3fb25574d:fc06aecc-b0f9-48ad-9034-62a411c8cc9a:be54270f-4858-413c-b448-135dc37521da:a107a4f8-0e05-44ca-8574-c311f36a9c96:cb12a663-9938-4aa5-85aa-0945d74c4462:995add64-8bda-468e-af0f-533c00888f5a:85558a25-94b7-459d-b8ba-53740c9310db:cf714aed-b3c6-45eb-8867-08dce9f27f92:6d8e37b1-4c4b-4ed6-b34c-b2e12957d00a:d832f723-5fe6-4f55-9493-5fe9467cc259:7f6c2ade-1b11-433b-ad6c-3edefbfc038b:91ab5eda-69a2-4312-8968-ec48bf7eaef0:714c8fe2-d064-47f6-8451-9fbcc388817d:3e4a8dea-4287-4039-9f52-7317a1065723:0af1bb82-f31c-4d74-9108-f93001bc21f2:26e80586-ce00-4b45-9f23-a5f8a27485b1:4b4ed6ce-5f41-4d3c-8363-9e9928cdf51e:697edd38-a62e-4ed2-a225-e27d0a40ce89:e70a4a7f-d58d-497e-9161-ec75415c0724:170c7e54-3710-4889-a726-f8fa868b191d:e4375237-baba-4a41-a928-b4693ba0e7a3:d1e765e5-3f2e-49cf-bf9c-c6cbe5a2e496:d3e22864-b278-4923-9af5-d4f07d2ee0fb:7e486769-a377-46aa-8ec3-f0e4c2dd6c30:11133113-1a2c-4a67-b06f-0b4cf9809e92:8c4e3353-266b-4d0d-b35f-997659a154bc:62733ccb-1ab7-4913-b407-62e0381b5a6b:161335a4-c65b-47a6-bd87-4205b75ce7ca:d73e0bcc-4bce-4e3d-ade8-8b041cbf8232:0c844317-a014-4965-9bc8-c5588d668698:27de04d3-8984-4430-843d-bcfd6f821fdf:24d9fcc8-5725-4da5-9aa4-ad7707b1cfed:6fe5086b-ef56-4454-8aee-fe9d169bfdbf:0bce294a-b772-4c6c-97c9-25e3c2f2ce72:a6f27f47-166a-4a71-b09d-ae2d3ff0aedf:e8951dff-aa5a-4619-bebe-fc919a92866b:42ae5884-70bf-4232-8baa-f514ac280775:a2551567-b464-424c-ab13-8dcaf1871348:0641f8ac-c7e9-43a8-9eb5-ba63d08b83e0:9217260d-35df-4c69-af35-340a721533a8:eeb4ec59-4886-4283-94d9-7192ee41bd65:716da39f-19cb-4adb-a533-8a040232e4fd:fb3d25ea-3f60-4928-b56a-ca152f8eceee,k8s_args:{\\kube-apiserver/default-not-ready-toleration-seconds\\: 300, \\kube-apiserver/default-unreachable-toleration-seconds\\: 300, \\kube-controller-manager/node-monitor-grace-period\\: 40, \\kube-controller-manager/unhealthy-zone-threshold\\: 55},kube_tag:v1.33.4,kube_version_status:NEED_K8S_UPGRADE,master_lb_floating_ip_enabled:True,master_metric_agent:telegraf,nks_registry_url:dfe965c3-kr1-registry.container.nhncloud.com/container_service,node_image:107cc02d-02d8-44fd-84d6-6c316045b817,platform_version:1.202608.0,pods_network_cidr:10.100.0.0/16,pods_network_subnet:24,project_domain:NORMAL,service_cluster_ip_range:10.254.0.0/16,service_user_enabled:True,station_id:default,strict_sg_rules:False,term_of_validity:5,upgradable_kube_versions:[\\v1.34.3\\],upgradable_platform_version:}"
+        "value": "{additional_network_id_list:,additional_subnet_id_list:,api_ep_ipacl_enable:false,availability_zone:kr-pub-a,cert_manager_api:True,certificate_expiry:2031-12-14T12:00:26+00:00,cni_driver:calico,cni_tag:v3.31.4,default_security_group:d18d3fcf-c462-43e8-82b9-45232ec3b382,external_network_id:a858742a-245b-41d3-9a05-617e1b069eb9,external_subnet_id_list:cb12a663-9938-4aa5-85aa-0945d74c4462:42ae5884-70bf-4232-8baa-f514ac280775:05f97c52-a6c3-4422-8b24-31de607fed1c:22011c23-653a-425b-b093-7bf3fb25574d:6d8e37b1-4c4b-4ed6-b34c-b2e12957d00a:85558a25-94b7-459d-b8ba-53740c9310db:eeb4ec59-4886-4283-94d9-7192ee41bd65:0af1bb82-f31c-4d74-9108-f93001bc21f2:be54270f-4858-413c-b448-135dc37521da:714c8fe2-d064-47f6-8451-9fbcc388817d:4b4ed6ce-5f41-4d3c-8363-9e9928cdf51e:995add64-8bda-468e-af0f-533c00888f5a:91ab5eda-69a2-4312-8968-ec48bf7eaef0:f7038b14-a310-4eb6-92ed-a7d9551b82d7:679217b7-1e03-4ce0-8007-7e5cf4f1c47c:27de04d3-8984-4430-843d-bcfd6f821fdf:0641f8ac-c7e9-43a8-9eb5-ba63d08b83e0:a6f27f47-166a-4a71-b09d-ae2d3ff0aedf:3e4a8dea-4287-4039-9f52-7317a1065723:62733ccb-1ab7-4913-b407-62e0381b5a6b:cf714aed-b3c6-45eb-8867-08dce9f27f92:170c7e54-3710-4889-a726-f8fa868b191d:a107a4f8-0e05-44ca-8574-c311f36a9c96:716da39f-19cb-4adb-a533-8a040232e4fd:7c5aabaa-63ea-410d-8644-20185b7e31c8:fc06aecc-b0f9-48ad-9034-62a411c8cc9a:8c4e3353-266b-4d0d-b35f-997659a154bc:fb3d25ea-3f60-4928-b56a-ca152f8eceee:11133113-1a2c-4a67-b06f-0b4cf9809e92:d3e22864-b278-4923-9af5-d4f07d2ee0fb:0c844317-a014-4965-9bc8-c5588d668698:d1e765e5-3f2e-49cf-bf9c-c6cbe5a2e496:24d9fcc8-5725-4da5-9aa4-ad7707b1cfed:de20ab10-e4dc-448d-a9a1-cc081fffed9e:161335a4-c65b-47a6-bd87-4205b75ce7ca:6fe5086b-ef56-4454-8aee-fe9d169bfdbf:5cdf279e-1335-4b75-b802-0f5c75337b54:7e486769-a377-46aa-8ec3-f0e4c2dd6c30:7f6c2ade-1b11-433b-ad6c-3edefbfc038b:e70a4a7f-d58d-497e-9161-ec75415c0724:a2551567-b464-424c-ab13-8dcaf1871348:e4375237-baba-4a41-a928-b4693ba0e7a3:9217260d-35df-4c69-af35-340a721533a8:e8951dff-aa5a-4619-bebe-fc919a92866b:0bce294a-b772-4c6c-97c9-25e3c2f2ce72:26e80586-ce00-4b45-9f23-a5f8a27485b1:5641871e-1d78-4978-a89a-63661e851cba:d832f723-5fe6-4f55-9493-5fe9467cc259:d73e0bcc-4bce-4e3d-ade8-8b041cbf8232:697edd38-a62e-4ed2-a225-e27d0a40ce89,k8s_args:{\\kube-apiserver/default-not-ready-toleration-seconds\\: 300, \\kube-apiserver/default-unreachable-toleration-seconds\\: 300, \\kube-controller-manager/node-monitor-grace-period\\: 40, \\kube-controller-manager/unhealthy-zone-threshold\\: 55},kube_tag:v1.34.3,kube_version_status:NEED_K8S_UPGRADE,master_lb_floating_ip_enabled:True,master_metric_agent:telegraf,nks_registry_url:dfe965c3-kr1-registry.container.nhncloud.com/container_service,node_image:f5ced077-e557-4891-b3b5-ecd4d2069fdf,platform_version:1.202611.1,pods_network_cidr:10.100.0.0/16,pods_network_subnet:24,project_domain:NORMAL,service_cluster_ip_range:10.254.0.0/16,station_id:default,strict_sg_rules:False,term_of_validity:5,upgradable_kube_versions:[\\v1.35.5\\],upgradable_platform_version:}"
       },
       {
         "key": "Links",
-        "value": "{href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/v1/clusters/3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7,rel:self}; {href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/clusters/3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7,rel:bookmark}"
+        "value": "{href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/v1/clusters/db116855-8da2-4960-a0dc-ef46ac0bce0f,rel:self}; {href:https://kr1-api-kubernetes-infrastructure.nhncloudservice.com/clusters/db116855-8da2-4960-a0dc-ef46ac0bce0f,rel:bookmark}"
       },
       {
         "key": "MasterCount",
@@ -874,11 +888,11 @@
       },
       {
         "key": "Name",
-        "value": "tbqarbc38u4jdhjfp8ho"
+        "value": "tbntqlh6322jg4c61309"
       },
       {
         "key": "NodeAddresses",
-        "value": "10.0.1.104; 10.0.1.6"
+        "value": "10.0.1.77; 10.0.1.50"
       },
       {
         "key": "NodeCount",
@@ -886,11 +900,11 @@
       },
       {
         "key": "ProjectID",
-        "value": "01d5dbda7c204a7c9872a61b5a46dd40"
+        "value": "6fc6c2ef568f45f7a9bdc6be211f52f9"
       },
       {
         "key": "StackID",
-        "value": "3cb524cc-8d6c-4e4e-99f4-893569fbac7e"
+        "value": "91dd4cd3-9a56-4d48-b4e7-a22381f9c45c"
       },
       {
         "key": "Status",
@@ -898,15 +912,15 @@
       },
       {
         "key": "UUID",
-        "value": "3e1392d2-b4b2-43eb-ba42-5cc6c868c1d7"
+        "value": "db116855-8da2-4960-a0dc-ef46ac0bce0f"
       },
       {
         "key": "UpdatedAt",
-        "value": "2026-10-07T08:02:03Z"
+        "value": "2026-12-15T12:19:10Z"
       },
       {
         "key": "UserID",
-        "value": "3d980026a565497fa944b7a1d0466713"
+        "value": "2e01defbe8194ba58080494957b78302"
       },
       {
         "key": "FloatingIPEnabled",
@@ -914,11 +928,11 @@
       },
       {
         "key": "FixedNetwork",
-        "value": "d3c022a0-6f2c-42c3-9b2f-c15766f4ca04"
+        "value": "72347065-8f56-4c5a-a3af-a4b89c38a841"
       },
       {
         "key": "FixedSubnet",
-        "value": "78c23b29-ad0d-4621-8095-87ec9f253010"
+        "value": "161e332c-1209-4e5a-b86f-2747cdcb01b9"
       },
       {
         "key": "HealthStatus",
@@ -926,7 +940,7 @@
       },
       {
         "key": "HealthStatusReason",
-        "value": "{api:OK,cluster.api_status:NORMAL,cluster.node_status:NORMAL,nodegroup-stats.default-worker:2:0,nodegroup.node_status.default-worker:NORMAL,timestamp:2026-10-07T17:02:02.663710}"
+        "value": "{api:OK,cluster.api_status:NOT_AVAILABLE,cluster.node_status:NOT_AVAILABLE,timestamp:2026-12-15T21:18:49.827343}"
       }
     ]
   }

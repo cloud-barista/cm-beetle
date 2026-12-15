@@ -1,103 +1,123 @@
-# CM-Beetle K8s Infra Migration Test Results — Tencent-Seoul
+# CM-Beetle K8s Infra Migration Test Results - Tencent-Seoul
 
 > [!NOTE]
-> Full lifecycle against a real CSP: recommend → validate → migrate → list → get → workload → delete → residual.
+> Full lifecycle against a real CSP: recommend -> validate -> migrate -> list -> get -> workload -> delete -> residual.
 
 ## Environment
 
 - CSP / Region: tencent / ap-seoul
 - CM-Beetle URL: http://localhost:8056
-- CM-Beetle Version: v0.6.1+ (cd1f3a2)
-- Git Commit: cd1f3a2
+- CM-Beetle Version: v0.6.6
+- Git Commit: e0b85ce
 - Namespace: mig01
-- Test Date: 2026-10-07 16:41:45 KST
+- Test Date: 2026-12-15 17:10:17 KST
 - Cluster ID: mig05-on-prem-k8s-cluster
 
-## Test Results Summary
+## Test result for TENCENT
 
-| Step | Description | Status | Duration |
-|------|-------------|--------|----------|
-| 1 | POST /recommendation/k8sCluster | ✅ **PASS** | 21ms |
-| 2 | POST /beetle/validation/ns/{nsId}/k8sCluster (Pre-flight validation) | ✅ **PASS** | 30ms |
-| 3 | POST /migration/ns/{nsId}/k8sCluster | ✅ **PASS** | 4m45.083s |
-| 4 | GET /migration/ns/{nsId}/k8sCluster | ✅ **PASS** | 2ms |
-| 5 | GET /migration/ns/{nsId}/k8sCluster/{id} + verify vs recommendation | ✅ **PASS** | 3.003s |
-| 5 | Workload verification (kubeconfig -> K8s API -> nginx) | ❌ **FAIL** | 2m6.621s |
-| 7 | DELETE /migration/ns/{nsId}/k8sCluster/{id} | ✅ **PASS** | 36.335s |
-| 8 | Residual resource check (Tumblebug) | ✅ **PASS** | 4ms |
+### Test Results Summary
 
-**Overall Result**: 7/8 steps passed ❌
+| Test | Step (Endpoint / Description) | Status | Duration | Details |
+|------|-------------------------------|--------|----------|----------|
+| 1 | `POST /beetle/recommendation/k8sCluster` | ✅ **PASS** | 907ms | Pass |
+| 2 | `POST /beetle/validation/ns/mig01/k8sCluster` | ✅ **PASS** | 116ms | Pass |
+| 3 | `POST /beetle/migration/ns/mig01/k8sCluster` | ✅ **PASS** | 4m30.126s | Pass |
+| 4 | `GET /beetle/migration/ns/mig01/k8sCluster?option=id` | ✅ **PASS** | 14ms | Pass |
+| 5 | `GET /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}` | ✅ **PASS** | 20ms | Pass |
+| 6 | Workload Verification (Kubeconfig, K8s API, Nginx) | ✅ **PASS** | 6m23.241s | Pass |
+| 7 | `DELETE /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}` | ✅ **PASS** | 24.541s | Pass |
+| 8 | Residual Resource Check | ✅ **PASS** | 23ms | Pass |
 
-**Total Duration**: 7m31s
+**Overall Result**: 8/8 tests passed ✅
+
+**Total Duration**: 11m18.988s
+
+*Test executed on December 15, 2026 at 17:10:17 KST (2026-12-15 17:10:17 KST) using CM-Beetle automated test CLI*
 
 ---
 
 ## Step Details
 
-### Step 1 — POST /recommendation/k8sCluster
+### Step 1: `POST /beetle/recommendation/k8sCluster`
 
-- **Duration**: 21ms
+- **Duration**: 906ms
 - **Status Code**: 200
 
 - ℹ️  cluster: on-prem-k8s-cluster (version 1.32.2)
 - ℹ️  node groups: 1
 - ℹ️  node group[0] "workers1" spec=tencent+ap-seoul+bf1.large8 nodes=2
 
-### Step 2 — POST /beetle/validation/ns/{nsId}/k8sCluster (Pre-flight validation)
+### Step 2: `POST /beetle/validation/ns/mig01/k8sCluster`
 
-- **Duration**: 30ms
+- **Duration**: 116ms
 - **Status Code**: 200
 
 - ✅ Target K8s infra model is valid for migration (0 issues)
 
-### Step 3 — POST /migration/ns/{nsId}/k8sCluster
+### Step 3: `POST /beetle/migration/ns/mig01/k8sCluster`
 
-- **Duration**: 4m45.083s
+- **Duration**: 4m30.125s
 - **Status Code**: 202
 
+- ℹ️  lineage: {SourceGroupId:sg-k8s-test SourceModelId:src-mdl-k8s-test PlanningModelId:plan-mdl-k8s-test TargetModelId:tgt-mdl-k8s-test}
 - ℹ️  nameSeed: mig05
-- ℹ️  async reqId: 1791358905694941639
+- ℹ️  async reqId: 1797322218372667389
 - ℹ️  cluster id: mig05-on-prem-k8s-cluster
-- ℹ️  elapsed: 4m45s
+- ℹ️  elapsed: 4m30s
 - ✅ status: Active
 
-### Step 4 — GET /migration/ns/{nsId}/k8sCluster
+### Step 4: `GET /beetle/migration/ns/mig01/k8sCluster?option=id`
 
-- **Duration**: 2ms
+- **Duration**: 13ms
 - **Status Code**: 200
 
-- ✅ migrated cluster present in list (8 total)
+- ✅ migrated cluster present in list (4 total)
 
-### Step 5 — GET /migration/ns/{nsId}/k8sCluster/{id} + verify vs recommendation
+### Step 5: `GET /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}`
 
-- **Duration**: 3.003s
+- **Duration**: 19ms
 - **Status Code**: 200
 
 - ✅ status: Active
 - ✅ node group count matches recommendation: 1
 - ✅ node group "workers1" matches (spec=tencent+ap-seoul+bf1.large8, nodes=2)
 - ✅ version: 1.32.2 (recommended 1.32.2)
+- ✅ label cm-migrated-at=2026-12-15T08:10:18Z
+- ✅ label cm-source-group-id=sg-k8s-test
+- ✅ label cm-source-model-id=src-mdl-k8s-test
+- ✅ label cm-planning-model-id=plan-mdl-k8s-test
+- ✅ label cm-target-model-id=tgt-mdl-k8s-test
 
-### Step 5 — Workload verification (kubeconfig -> K8s API -> nginx)
+### Step 6: Workload Verification (Kubeconfig, K8s API, Nginx)
 
-- **Duration**: 2m6.621s
-- **Error**: kubeconfig not ready within 120s
+- **Duration**: 6m23.24s
 
+- ✅ kubeconfig obtained (server: https://lb-da9i0uu7-tpkb3w18qre7gl42.clb.kr-tencentclb.com)
+- ℹ️  auth method: client certificate in kubeconfig
+- ✅ API server reachable (v1.32.2-tke.15)
+- ✅ 2 node(s) Ready, matching the recommendation
+- ✅ nginx Deployment created
+- ✅ nginx pod Running (attempt 1)
+- ✅ LoadBalancer Service created
+- ✅ LoadBalancer address assigned: lb-2z39fr9t-1nrv5p64q8bgsild.clb.kr-tencentclb.com
+- ✅ nginx served over the LoadBalancer at lb-2z39fr9t-1nrv5p64q8bgsild.clb.kr-tencentclb.com (attempt 1)
+- ✅ LoadBalancer Service removed
+- ✅ nginx Deployment removed
 
-### Step 7 — DELETE /migration/ns/{nsId}/k8sCluster/{id}
+### Step 7: `DELETE /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}`
 
-- **Duration**: 36.335s
+- **Duration**: 24.541s
 - **Status Code**: 200
 
-- ✅ deleted on attempt 1 (36s)
+- ✅ deleted on attempt 1 (24s)
 
-### Step 8 — Residual resource check (Tumblebug)
+### Step 8: Residual Resource Check
 
-- **Duration**: 4ms
+- **Duration**: 23ms
 
-- ℹ️  VNet mig05-k8s-vpc still exists (known gap)
-- ℹ️  SecurityGroup mig05-k8s-sg still exists (known gap)
-- ℹ️  SshKey mig05-k8s-sshkey still exists (known gap)
+- ℹ️  VNet mig05-k8s-vpc preserved (managed independently from cluster lifecycle)
+- ℹ️  SecurityGroup mig05-k8s-sg preserved (managed independently from cluster lifecycle)
+- ℹ️  SshKey mig05-k8s-sshkey preserved (managed independently from cluster lifecycle)
 
 ## Recommendation (input to migration)
 
@@ -114,7 +134,6 @@
   },
   "targetInfra": {
     "name": "",
-    "installMonAgent": "",
     "label": null,
     "systemLabel": "",
     "description": "",
@@ -283,7 +302,7 @@
 {
   "resourceType": "k8s",
   "id": "mig05-on-prem-k8s-cluster",
-  "uid": "tbqnipqvm7kp78l34k04",
+  "uid": "tb908iqhnto1ar7vlu04",
   "name": "mig05-on-prem-k8s-cluster",
   "connectionName": "tencent-ap-seoul",
   "connectionConfig": {
@@ -317,17 +336,22 @@
   "description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
   "systemMessage": "",
   "label": {
+    "cm-migrated-at": "2026-12-15T08:10:18Z",
+    "cm-planning-model-id": "plan-mdl-k8s-test",
+    "cm-source-group-id": "sg-k8s-test",
+    "cm-source-model-id": "src-mdl-k8s-test",
+    "cm-target-model-id": "tgt-mdl-k8s-test",
     "sys.connectionName": "tencent-ap-seoul",
-    "sys.createdTime": "2026-10-07 07:41:57 +0000 UTC",
-    "sys.cspResourceId": "cls-lj87sx9d",
-    "sys.cspResourceName": "tbqnipqvm7kp78l34k04",
+    "sys.createdTime": "2026-12-15 08:10:22 +0000 UTC",
+    "sys.cspResourceId": "cls-dxrgq3up",
+    "sys.cspResourceName": "tb908iqhnto1ar7vlu04",
     "sys.description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
     "sys.id": "mig05-on-prem-k8s-cluster",
     "sys.labelType": "k8s",
     "sys.manager": "cb-tumblebug",
     "sys.name": "mig05-on-prem-k8s-cluster",
     "sys.namespace": "mig01",
-    "sys.uid": "tbqnipqvm7kp78l34k04",
+    "sys.uid": "tb908iqhnto1ar7vlu04",
     "sys.version": "1.32.2"
   },
   "systemLabel": "",
@@ -358,18 +382,18 @@
       "status": "Active",
       "k8sNodes": [
         {
-          "cspResourceName": "ins-9nawhbof",
-          "cspResourceId": "ins-9nawhbof"
+          "cspResourceName": "ins-7hg3hol3",
+          "cspResourceId": "ins-7hg3hol3"
         },
         {
-          "cspResourceName": "ins-rcfembsh",
-          "cspResourceId": "ins-rcfembsh"
+          "cspResourceName": "ins-c3kdw3mn",
+          "cspResourceId": "ins-c3kdw3mn"
         }
       ],
       "keyValueList": [
         {
           "key": "NodePoolId",
-          "value": "np-3n8n34un"
+          "value": "np-2jv6gmo1"
         },
         {
           "key": "Name",
@@ -377,7 +401,7 @@
         },
         {
           "key": "ClusterInstanceId",
-          "value": "cls-lj87sx9d"
+          "value": "cls-dxrgq3up"
         },
         {
           "key": "LifeState",
@@ -385,11 +409,11 @@
         },
         {
           "key": "LaunchConfigurationId",
-          "value": "asc-9dlteodp"
+          "value": "asc-ddd47gzt"
         },
         {
           "key": "AutoscalingGroupId",
-          "value": "asg-b2gc3rcl"
+          "value": "asg-82i18pbz"
         },
         {
           "key": "NodeCountSummary",
@@ -417,7 +441,7 @@
         },
         {
           "key": "NodePoolOs",
-          "value": "ubuntu16.04.1 LTSx86_64"
+          "value": "tlinux4_x86_64_public"
         },
         {
           "key": "OsCustomizeType",
@@ -429,7 +453,7 @@
         },
         {
           "key": "Tags",
-          "value": "{Key:CB-SPIDER-PMKS-SUBNET-ID,Value:subnet-1u5rqx0f}; {Key:CB-SPIDER-PMKS-SECURITYGROUP-ID,Value:sg-rsc1c5rn}"
+          "value": "{Key:CB-SPIDER-PMKS-SUBNET-ID,Value:subnet-1lrvn0ol}; {Key:CB-SPIDER-PMKS-SECURITYGROUP-ID,Value:sg-9za692aj}"
         },
         {
           "key": "DeletionProtection",
@@ -449,22 +473,22 @@
         }
       ],
       "cspResourceName": "workers1",
-      "cspResourceId": "np-3n8n34un",
+      "cspResourceId": "np-2jv6gmo1",
       "spiderViewK8sNodeGroupDetail": {
         "IId": {
           "NameId": "workers1",
-          "SystemId": "np-3n8n34un"
+          "SystemId": "np-2jv6gmo1"
         },
         "ImageIID": {
-          "NameId": "img-4wpaazux",
-          "SystemId": "img-4wpaazux"
+          "NameId": "img-6n21msk1",
+          "SystemId": "img-6n21msk1"
         },
         "VMSpecName": "BF1.LARGE8",
         "RootDiskType": "CLOUD_PREMIUM",
         "RootDiskSize": "100",
         "KeyPairIID": {
-          "NameId": "tb8n9jfjjiascnfn0qpb",
-          "SystemId": "skey-3dm9bi4f"
+          "NameId": "tb74n59srho59g6c2vos",
+          "SystemId": "skey-he9k5inv"
         },
         "OnAutoScaling": false,
         "DesiredNodeSize": 2,
@@ -473,18 +497,18 @@
         "Status": "Active",
         "Nodes": [
           {
-            "NameId": "ins-9nawhbof",
-            "SystemId": "ins-9nawhbof"
+            "NameId": "ins-7hg3hol3",
+            "SystemId": "ins-7hg3hol3"
           },
           {
-            "NameId": "ins-rcfembsh",
-            "SystemId": "ins-rcfembsh"
+            "NameId": "ins-c3kdw3mn",
+            "SystemId": "ins-c3kdw3mn"
           }
         ],
         "KeyValueList": [
           {
             "key": "NodePoolId",
-            "value": "np-3n8n34un"
+            "value": "np-2jv6gmo1"
           },
           {
             "key": "Name",
@@ -492,7 +516,7 @@
           },
           {
             "key": "ClusterInstanceId",
-            "value": "cls-lj87sx9d"
+            "value": "cls-dxrgq3up"
           },
           {
             "key": "LifeState",
@@ -500,11 +524,11 @@
           },
           {
             "key": "LaunchConfigurationId",
-            "value": "asc-9dlteodp"
+            "value": "asc-ddd47gzt"
           },
           {
             "key": "AutoscalingGroupId",
-            "value": "asg-b2gc3rcl"
+            "value": "asg-82i18pbz"
           },
           {
             "key": "NodeCountSummary",
@@ -532,7 +556,7 @@
           },
           {
             "key": "NodePoolOs",
-            "value": "ubuntu16.04.1 LTSx86_64"
+            "value": "tlinux4_x86_64_public"
           },
           {
             "key": "OsCustomizeType",
@@ -544,7 +568,7 @@
           },
           {
             "key": "Tags",
-            "value": "{Key:CB-SPIDER-PMKS-SUBNET-ID,Value:subnet-1u5rqx0f}; {Key:CB-SPIDER-PMKS-SECURITYGROUP-ID,Value:sg-rsc1c5rn}"
+            "value": "{Key:CB-SPIDER-PMKS-SUBNET-ID,Value:subnet-1lrvn0ol}; {Key:CB-SPIDER-PMKS-SECURITYGROUP-ID,Value:sg-9za692aj}"
           },
           {
             "key": "DeletionProtection",
@@ -574,15 +598,15 @@
     "keyValueList": null
   },
   "status": "Active",
-  "createdTime": "2026-10-07T07:41:57Z",
+  "createdTime": "2026-12-15T08:10:22Z",
   "keyValueList": [
     {
       "key": "ClusterId",
-      "value": "cls-lj87sx9d"
+      "value": "cls-dxrgq3up"
     },
     {
       "key": "ClusterName",
-      "value": "tbqnipqvm7kp78l34k04"
+      "value": "tb908iqhnto1ar7vlu04"
     },
     {
       "key": "ClusterVersion",
@@ -598,7 +622,7 @@
     },
     {
       "key": "ClusterNetworkSettings",
-      "value": "{ClusterCIDR:172.17.0.0/16,IgnoreClusterCIDRConflict:false,MaxNodePodNum:256,MaxClusterServiceNum:4096,Ipvs:false,VpcId:vpc-j2l404me,Cni:true,KubeProxyMode:,ServiceCIDR:10.200.16.0/20,IgnoreServiceCIDRConflict:false,IsDualStack:false,Ipv6ServiceCIDR:,CiliumMode:,SubnetId:,DataPlaneV2:false}"
+      "value": "{ClusterCIDR:172.17.0.0/16,IgnoreClusterCIDRConflict:false,MaxNodePodNum:256,MaxClusterServiceNum:4096,Ipvs:false,VpcId:vpc-r8t1ralo,Cni:true,KubeProxyMode:,ServiceCIDR:10.200.16.0/20,IgnoreServiceCIDRConflict:false,IsDualStack:false,Ipv6ServiceCIDR:,CiliumMode:,SubnetId:,DataPlaneV2:false}"
     },
     {
       "key": "ClusterNodeNum",
@@ -610,7 +634,7 @@
     },
     {
       "key": "TagSpecification",
-      "value": "{ResourceType:cluster,Tags:[{Key:CB-SPIDER-PMKS-SUBNET-ID,Value:subnet-1u5rqx0f},{Key:CB-SPIDER-PMKS-SECURITYGROUP-ID,Value:sg-rsc1c5rn}]}"
+      "value": "{ResourceType:cluster,Tags:[{Key:CB-SPIDER-PMKS-SUBNET-ID,Value:subnet-1lrvn0ol},{Key:CB-SPIDER-PMKS-SECURITYGROUP-ID,Value:sg-9za692aj}]}"
     },
     {
       "key": "ClusterStatus",
@@ -630,7 +654,7 @@
     },
     {
       "key": "CreatedTime",
-      "value": "2026-10-07T07:41:57Z"
+      "value": "2026-12-15T08:10:22Z"
     },
     {
       "key": "DeletionProtection",
@@ -669,29 +693,29 @@
       "value": "{Enabled:false}"
     }
   ],
-  "cspResourceName": "tbqnipqvm7kp78l34k04",
-  "cspResourceId": "cls-lj87sx9d",
+  "cspResourceName": "tb908iqhnto1ar7vlu04",
+  "cspResourceId": "cls-dxrgq3up",
   "spiderViewK8sClusterDetail": {
     "IId": {
-      "NameId": "tbqnipqvm7kp78l34k04",
-      "SystemId": "cls-lj87sx9d"
+      "NameId": "tb908iqhnto1ar7vlu04",
+      "SystemId": "cls-dxrgq3up"
     },
     "Version": "1.32.2",
     "Network": {
       "VpcIID": {
-        "NameId": "tbcphgtktgjeolhbollq",
-        "SystemId": "vpc-j2l404me"
+        "NameId": "tb3vfhcuq2fkh02qi4fe",
+        "SystemId": "vpc-r8t1ralo"
       },
       "SubnetIIDs": [
         {
-          "NameId": "tb4lvsba1mqmeuur32l4",
-          "SystemId": "subnet-1u5rqx0f"
+          "NameId": "tb89as6237oo50kodb5j",
+          "SystemId": "subnet-1lrvn0ol"
         }
       ],
       "SecurityGroupIIDs": [
         {
-          "NameId": "tbjfd5e3olk92e8s0aou",
-          "SystemId": "sg-rsc1c5rn"
+          "NameId": "tbb62lh9n7t51n5mk6nv",
+          "SystemId": "sg-9za692aj"
         }
       ],
       "KeyValueList": null
@@ -700,18 +724,18 @@
       {
         "IId": {
           "NameId": "workers1",
-          "SystemId": "np-3n8n34un"
+          "SystemId": "np-2jv6gmo1"
         },
         "ImageIID": {
-          "NameId": "img-4wpaazux",
-          "SystemId": "img-4wpaazux"
+          "NameId": "img-6n21msk1",
+          "SystemId": "img-6n21msk1"
         },
         "VMSpecName": "BF1.LARGE8",
         "RootDiskType": "CLOUD_PREMIUM",
         "RootDiskSize": "100",
         "KeyPairIID": {
-          "NameId": "tb8n9jfjjiascnfn0qpb",
-          "SystemId": "skey-3dm9bi4f"
+          "NameId": "tb74n59srho59g6c2vos",
+          "SystemId": "skey-he9k5inv"
         },
         "OnAutoScaling": false,
         "DesiredNodeSize": 2,
@@ -720,18 +744,18 @@
         "Status": "Active",
         "Nodes": [
           {
-            "NameId": "ins-9nawhbof",
-            "SystemId": "ins-9nawhbof"
+            "NameId": "ins-7hg3hol3",
+            "SystemId": "ins-7hg3hol3"
           },
           {
-            "NameId": "ins-rcfembsh",
-            "SystemId": "ins-rcfembsh"
+            "NameId": "ins-c3kdw3mn",
+            "SystemId": "ins-c3kdw3mn"
           }
         ],
         "KeyValueList": [
           {
             "key": "NodePoolId",
-            "value": "np-3n8n34un"
+            "value": "np-2jv6gmo1"
           },
           {
             "key": "Name",
@@ -739,7 +763,7 @@
           },
           {
             "key": "ClusterInstanceId",
-            "value": "cls-lj87sx9d"
+            "value": "cls-dxrgq3up"
           },
           {
             "key": "LifeState",
@@ -747,11 +771,11 @@
           },
           {
             "key": "LaunchConfigurationId",
-            "value": "asc-9dlteodp"
+            "value": "asc-ddd47gzt"
           },
           {
             "key": "AutoscalingGroupId",
-            "value": "asg-b2gc3rcl"
+            "value": "asg-82i18pbz"
           },
           {
             "key": "NodeCountSummary",
@@ -779,7 +803,7 @@
           },
           {
             "key": "NodePoolOs",
-            "value": "ubuntu16.04.1 LTSx86_64"
+            "value": "tlinux4_x86_64_public"
           },
           {
             "key": "OsCustomizeType",
@@ -791,7 +815,7 @@
           },
           {
             "key": "Tags",
-            "value": "{Key:CB-SPIDER-PMKS-SUBNET-ID,Value:subnet-1u5rqx0f}; {Key:CB-SPIDER-PMKS-SECURITYGROUP-ID,Value:sg-rsc1c5rn}"
+            "value": "{Key:CB-SPIDER-PMKS-SUBNET-ID,Value:subnet-1lrvn0ol}; {Key:CB-SPIDER-PMKS-SECURITYGROUP-ID,Value:sg-9za692aj}"
           },
           {
             "key": "DeletionProtection",
@@ -820,15 +844,15 @@
       "KeyValueList": null
     },
     "Status": "Active",
-    "CreatedTime": "2026-10-07T07:41:57Z",
+    "CreatedTime": "2026-12-15T08:10:22Z",
     "KeyValueList": [
       {
         "key": "ClusterId",
-        "value": "cls-lj87sx9d"
+        "value": "cls-dxrgq3up"
       },
       {
         "key": "ClusterName",
-        "value": "tbqnipqvm7kp78l34k04"
+        "value": "tb908iqhnto1ar7vlu04"
       },
       {
         "key": "ClusterVersion",
@@ -844,7 +868,7 @@
       },
       {
         "key": "ClusterNetworkSettings",
-        "value": "{ClusterCIDR:172.17.0.0/16,IgnoreClusterCIDRConflict:false,MaxNodePodNum:256,MaxClusterServiceNum:4096,Ipvs:false,VpcId:vpc-j2l404me,Cni:true,KubeProxyMode:,ServiceCIDR:10.200.16.0/20,IgnoreServiceCIDRConflict:false,IsDualStack:false,Ipv6ServiceCIDR:,CiliumMode:,SubnetId:,DataPlaneV2:false}"
+        "value": "{ClusterCIDR:172.17.0.0/16,IgnoreClusterCIDRConflict:false,MaxNodePodNum:256,MaxClusterServiceNum:4096,Ipvs:false,VpcId:vpc-r8t1ralo,Cni:true,KubeProxyMode:,ServiceCIDR:10.200.16.0/20,IgnoreServiceCIDRConflict:false,IsDualStack:false,Ipv6ServiceCIDR:,CiliumMode:,SubnetId:,DataPlaneV2:false}"
       },
       {
         "key": "ClusterNodeNum",
@@ -856,7 +880,7 @@
       },
       {
         "key": "TagSpecification",
-        "value": "{ResourceType:cluster,Tags:[{Key:CB-SPIDER-PMKS-SUBNET-ID,Value:subnet-1u5rqx0f},{Key:CB-SPIDER-PMKS-SECURITYGROUP-ID,Value:sg-rsc1c5rn}]}"
+        "value": "{ResourceType:cluster,Tags:[{Key:CB-SPIDER-PMKS-SUBNET-ID,Value:subnet-1lrvn0ol},{Key:CB-SPIDER-PMKS-SECURITYGROUP-ID,Value:sg-9za692aj}]}"
       },
       {
         "key": "ClusterStatus",
@@ -876,7 +900,7 @@
       },
       {
         "key": "CreatedTime",
-        "value": "2026-10-07T07:41:57Z"
+        "value": "2026-12-15T08:10:22Z"
       },
       {
         "key": "DeletionProtection",

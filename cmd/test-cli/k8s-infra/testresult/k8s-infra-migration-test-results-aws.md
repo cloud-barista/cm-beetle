@@ -1,114 +1,124 @@
-# CM-Beetle K8s Infra Migration Test Results — AWS-Seoul
+# CM-Beetle K8s Infra Migration Test Results - AWS-Seoul
 
 > [!NOTE]
-> Full lifecycle against a real CSP: recommend → validate → migrate → list → get → workload → delete → residual.
+> Full lifecycle against a real CSP: recommend -> validate -> migrate -> list -> get -> workload -> delete -> residual.
 
 ## Environment
 
 - CSP / Region: aws / ap-northeast-2
 - CM-Beetle URL: http://localhost:8056
-- CM-Beetle Version: v0.6.1+ (cd1f3a2)
-- Git Commit: cd1f3a2
+- CM-Beetle Version: v0.6.6
+- Git Commit: e0b85ce
 - Namespace: mig01
-- Test Date: 2026-10-07 16:41:05 KST
+- Test Date: 2026-12-15 17:09:17 KST
 - Cluster ID: mig01-on-prem-k8s-cluster
 
-## Test Results Summary
+## Test result for AWS
 
-| Step | Description | Status | Duration |
-|------|-------------|--------|----------|
-| 1 | POST /recommendation/k8sCluster | ✅ **PASS** | 52ms |
-| 2 | POST /beetle/validation/ns/{nsId}/k8sCluster (Pre-flight validation) | ✅ **PASS** | 335ms |
-| 3 | POST /migration/ns/{nsId}/k8sCluster | ✅ **PASS** | 12m15.102s |
-| 4 | GET /migration/ns/{nsId}/k8sCluster | ✅ **PASS** | 3ms |
-| 5 | GET /migration/ns/{nsId}/k8sCluster/{id} + verify vs recommendation | ✅ **PASS** | 1.012s |
-| 5 | Workload verification (kubeconfig -> K8s API -> nginx) | ✅ **PASS** | 1m23.054s |
-| 7 | DELETE /migration/ns/{nsId}/k8sCluster/{id} | ✅ **PASS** | 8m58.608s |
-| 8 | Residual resource check (Tumblebug) | ✅ **PASS** | 5ms |
+### Test Results Summary
 
-**Overall Result**: 8/8 steps passed ✅
+| Test | Step (Endpoint / Description) | Status | Duration | Details |
+|------|-------------------------------|--------|----------|----------|
+| 1 | `POST /beetle/recommendation/k8sCluster` | ✅ **PASS** | 956ms | Pass |
+| 2 | `POST /beetle/validation/ns/mig01/k8sCluster` | ✅ **PASS** | 147ms | Pass |
+| 3 | `POST /beetle/migration/ns/mig01/k8sCluster` | ✅ **PASS** | 8m45.135s | Pass |
+| 4 | `GET /beetle/migration/ns/mig01/k8sCluster?option=id` | ✅ **PASS** | 5ms | Pass |
+| 5 | `GET /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}` | ✅ **PASS** | 1.745s | Pass |
+| 6 | Workload Verification (Kubeconfig, K8s API, Nginx) | ✅ **PASS** | 3m23.059s | Pass |
+| 7 | `DELETE /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}` | ✅ **PASS** | 9m7.385s | Pass |
+| 8 | Residual Resource Check | ✅ **PASS** | 24ms | Pass |
 
-**Total Duration**: 22m38s
+**Overall Result**: 8/8 tests passed ✅
+
+**Total Duration**: 21m18.456s
+
+*Test executed on December 15, 2026 at 17:09:17 KST (2026-12-15 17:09:17 KST) using CM-Beetle automated test CLI*
 
 ---
 
 ## Step Details
 
-### Step 1 — POST /recommendation/k8sCluster
+### Step 1: `POST /beetle/recommendation/k8sCluster`
 
-- **Duration**: 52ms
+- **Duration**: 955ms
 - **Status Code**: 200
 
 - ℹ️  cluster: on-prem-k8s-cluster (version 1.34)
 - ℹ️  node groups: 1
 - ℹ️  node group[0] "workers1" spec=aws+ap-northeast-2+c5a.xlarge nodes=2
 
-### Step 2 — POST /beetle/validation/ns/{nsId}/k8sCluster (Pre-flight validation)
+### Step 2: `POST /beetle/validation/ns/mig01/k8sCluster`
 
-- **Duration**: 335ms
+- **Duration**: 146ms
 - **Status Code**: 200
 
 - ✅ Target K8s infra model is valid for migration (0 issues)
 
-### Step 3 — POST /migration/ns/{nsId}/k8sCluster
+### Step 3: `POST /beetle/migration/ns/mig01/k8sCluster`
 
-- **Duration**: 12m15.102s
+- **Duration**: 8m45.135s
 - **Status Code**: 202
 
+- ℹ️  lineage: {SourceGroupId:sg-k8s-test SourceModelId:src-mdl-k8s-test PlanningModelId:plan-mdl-k8s-test TargetModelId:tgt-mdl-k8s-test}
 - ℹ️  nameSeed: mig01
-- ℹ️  async reqId: 1791358865988222999
+- ℹ️  async reqId: 1797322158444344115
 - ℹ️  cluster id: mig01-on-prem-k8s-cluster
-- ℹ️  elapsed: 12m15s
+- ℹ️  elapsed: 8m45s
 - ✅ status: Active
 
-### Step 4 — GET /migration/ns/{nsId}/k8sCluster
+### Step 4: `GET /beetle/migration/ns/mig01/k8sCluster?option=id`
 
-- **Duration**: 3ms
+- **Duration**: 4ms
 - **Status Code**: 200
 
-- ✅ migrated cluster present in list (6 total)
+- ✅ migrated cluster present in list (4 total)
 
-### Step 5 — GET /migration/ns/{nsId}/k8sCluster/{id} + verify vs recommendation
+### Step 5: `GET /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}`
 
-- **Duration**: 1.012s
+- **Duration**: 1.745s
 - **Status Code**: 200
 
 - ✅ status: Active
 - ✅ node group count matches recommendation: 1
 - ✅ node group "workers1" matches (spec=aws+ap-northeast-2+c5a.xlarge, nodes=2)
 - ✅ version: 1.34 (recommended 1.34)
+- ✅ label cm-migrated-at=2026-12-15T08:09:24Z
+- ✅ label cm-source-group-id=sg-k8s-test
+- ✅ label cm-source-model-id=src-mdl-k8s-test
+- ✅ label cm-planning-model-id=plan-mdl-k8s-test
+- ✅ label cm-target-model-id=tgt-mdl-k8s-test
 
-### Step 5 — Workload verification (kubeconfig -> K8s API -> nginx)
+### Step 6: Workload Verification (Kubeconfig, K8s API, Nginx)
 
-- **Duration**: 1m23.054s
+- **Duration**: 3m23.058s
 
-- ✅ kubeconfig obtained (server: https://2E128CC0E45344BF3744FDA996EEB348.gr7.ap-northeast-2.eks.amazonaws.com)
+- ✅ kubeconfig obtained (server: https://12A95B4A6F7C41EC3DFF990F6703BA7A.yl4.ap-northeast-2.eks.amazonaws.com)
 - ℹ️  auth method: exec credential plugin
 - ✅ cluster token obtained from Tumblebug
-- ✅ API server reachable (v1.34.11-eks-cfb47f5)
+- ✅ API server reachable (v1.34.13-eks-609cc31)
 - ✅ 2 node(s) Ready, matching the recommendation
 - ✅ nginx Deployment created
-- ✅ nginx pod Running (attempt 2)
+- ✅ nginx pod Running (attempt 1)
 - ✅ LoadBalancer Service created
-- ✅ LoadBalancer address assigned: ab3c8e23e840644338351da7c306ba7c-2028199555.ap-northeast-2.elb.amazonaws.com
-- ✅ nginx served over the LoadBalancer at http://ab3c8e23e840644338351da7c306ba7c-2028199555.ap-northeast-2.elb.amazonaws.com/ (attempt 7)
+- ✅ LoadBalancer address assigned: ad4b7c070260a488aab3f2b7b9f30211-1654519474.ap-northeast-2.elb.amazonaws.com
+- ✅ nginx served over the LoadBalancer at ad4b7c070260a488aab3f2b7b9f30211-1654519474.ap-northeast-2.elb.amazonaws.com (attempt 1)
 - ✅ LoadBalancer Service removed
 - ✅ nginx Deployment removed
 
-### Step 7 — DELETE /migration/ns/{nsId}/k8sCluster/{id}
+### Step 7: `DELETE /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}`
 
-- **Duration**: 8m58.608s
+- **Duration**: 9m7.384s
 - **Status Code**: 200
 
-- ✅ deleted on attempt 1 (8m58s)
+- ✅ deleted on attempt 1 (9m7s)
 
-### Step 8 — Residual resource check (Tumblebug)
+### Step 8: Residual Resource Check
 
-- **Duration**: 5ms
+- **Duration**: 23ms
 
-- ℹ️  VNet mig01-k8s-vpc still exists (known gap)
-- ℹ️  SecurityGroup mig01-k8s-sg still exists (known gap)
-- ℹ️  SshKey mig01-k8s-sshkey still exists (known gap)
+- ℹ️  VNet mig01-k8s-vpc preserved (managed independently from cluster lifecycle)
+- ℹ️  SecurityGroup mig01-k8s-sg preserved (managed independently from cluster lifecycle)
+- ℹ️  SshKey mig01-k8s-sshkey preserved (managed independently from cluster lifecycle)
 
 ## Recommendation (input to migration)
 
@@ -125,7 +135,6 @@
   },
   "targetInfra": {
     "name": "",
-    "installMonAgent": "",
     "label": null,
     "systemLabel": "",
     "description": "",
@@ -300,7 +309,7 @@
 {
   "resourceType": "k8s",
   "id": "mig01-on-prem-k8s-cluster",
-  "uid": "tb56lfotn8retqg9nve4",
+  "uid": "tbpiiba6enn5t6udromp",
   "name": "mig01-on-prem-k8s-cluster",
   "connectionName": "aws-ap-northeast-2",
   "connectionConfig": {
@@ -336,17 +345,22 @@
   "description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
   "systemMessage": "",
   "label": {
+    "cm-migrated-at": "2026-12-15T08:09:24Z",
+    "cm-planning-model-id": "plan-mdl-k8s-test",
+    "cm-source-group-id": "sg-k8s-test",
+    "cm-source-model-id": "src-mdl-k8s-test",
+    "cm-target-model-id": "tgt-mdl-k8s-test",
     "sys.connectionName": "aws-ap-northeast-2",
-    "sys.createdTime": "2026-10-07 07:41:09.979 +0000 UTC",
-    "sys.cspResourceId": "tb56lfotn8retqg9nve4",
-    "sys.cspResourceName": "tb56lfotn8retqg9nve4",
+    "sys.createdTime": "2026-12-15 08:09:27.933 +0000 UTC",
+    "sys.cspResourceId": "tbpiiba6enn5t6udromp",
+    "sys.cspResourceName": "tbpiiba6enn5t6udromp",
     "sys.description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
     "sys.id": "mig01-on-prem-k8s-cluster",
     "sys.labelType": "k8s",
     "sys.manager": "cb-tumblebug",
     "sys.name": "mig01-on-prem-k8s-cluster",
     "sys.namespace": "mig01",
-    "sys.uid": "tb56lfotn8retqg9nve4",
+    "sys.uid": "tbpiiba6enn5t6udromp",
     "sys.version": "1.34"
   },
   "systemLabel": "",
@@ -363,7 +377,7 @@
     "keyValueList": [
       {
         "key": "ClusterSecurityGroupId",
-        "value": "sg-0150e18b69f6edc2f"
+        "value": "sg-00b37fff6f4e89f8e"
       },
       {
         "key": "EndpointPrivateAccess",
@@ -379,15 +393,15 @@
       },
       {
         "key": "SecurityGroupIds",
-        "value": "sg-00b0fa9c3c57c2cc5"
+        "value": "sg-05a098d4f9be76961"
       },
       {
         "key": "SubnetIds",
-        "value": "subnet-05247863bd834f2df; subnet-0b020a2249bb6475b"
+        "value": "subnet-0f867c2c2986f74cd; subnet-085426c86eed62347"
       },
       {
         "key": "VpcId",
-        "value": "vpc-01af9f247d39edce6"
+        "value": "vpc-010fe0d96bca8c53a"
       }
     ]
   },
@@ -407,12 +421,12 @@
       "status": "Active",
       "k8sNodes": [
         {
-          "cspResourceName": "i-00b909ff903e1e18a",
-          "cspResourceId": "i-00b909ff903e1e18a"
+          "cspResourceName": "i-01970e02b9bcd02db",
+          "cspResourceId": "i-01970e02b9bcd02db"
         },
         {
-          "cspResourceName": "i-0d2b1715eb6cb2b15",
-          "cspResourceId": "i-0d2b1715eb6cb2b15"
+          "cspResourceName": "i-0a6e87409140b556a",
+          "cspResourceId": "i-0a6e87409140b556a"
         }
       ],
       "keyValueList": [
@@ -422,7 +436,7 @@
         },
         {
           "key": "ImageIID",
-          "value": "{NameId:AL2023_x86_64_STANDARD,SystemId:}"
+          "value": "{NameId:AL2023_x86_64_STANDARD,SystemId:AL2023_x86_64_STANDARD}"
         },
         {
           "key": "VMSpecName",
@@ -434,7 +448,7 @@
         },
         {
           "key": "KeyPairIID",
-          "value": "{NameId:,SystemId:tbdn1fr85uqtviuhtgle}"
+          "value": "{NameId:,SystemId:tbck3gnnjrec2r0ric47}"
         },
         {
           "key": "OnAutoScaling",
@@ -458,11 +472,11 @@
         },
         {
           "key": "Nodes",
-          "value": "{NameId:,SystemId:i-00b909ff903e1e18a}; {NameId:,SystemId:i-0d2b1715eb6cb2b15}"
+          "value": "{NameId:,SystemId:i-01970e02b9bcd02db}; {NameId:,SystemId:i-0a6e87409140b556a}"
         },
         {
           "key": "KeyValueList",
-          "value": "{Key:AmiType,Value:AL2023_x86_64_STANDARD}; {Key:CapacityType,Value:ON_DEMAND}; {Key:ClusterName,Value:tb56lfotn8retqg9nve4}; {Key:CreatedAt,Value:2026-10-07T07:51:07.089Z}; {Key:DiskSize,Value:100}; {Key:Health,Value:{Issues:[]}}; {Key:InstanceTypes,Value:c5a.xlarge}; {Key:ModifiedAt,Value:2026-10-07T07:53:06.971Z}; {Key:NodeRole,Value:arn:aws:iam::635484366616:role/cloud-barista-eks-nodegroup-role}; {Key:NodegroupArn,Value:arn:aws:eks:ap-northeast-2:635484366616:nodegroup/tb56lfotn8retqg9nve4/workers1/bed08aac-1a4c-835b-6b12-589af7129a52}; {Key:NodegroupName,Value:workers1}; {Key:ReleaseVersion,Value:1.34.11-20260930}; {Key:RemoteAccess,Value:{Ec2SshKey:tbdn1fr85uqtviuhtgle,SourceSecurityGroups:[sg-00b0fa9c3c57c2cc5]}}; {Key:Resources,Value:{AutoScalingGroups:[{Name:eks-workers1-bed08aac-1a4c-835b-6b12-589af7129a52}],RemoteAccessSecurityGroup:sg-0e427ac95f147e0cf}}; {Key:ScalingConfig,Value:{DesiredSize:2,MaxSize:2,MinSize:2}}; {Key:Status,Value:ACTIVE}; {Key:Subnets,Value:subnet-05247863bd834f2df; subnet-0b020a2249bb6475b}; {Key:Tags,Value:{key:nodegroup,value:workers1}}; {Key:UpdateConfig,Value:{MaxUnavailable:1,MaxUnavailablePercentage:null}}; {Key:Version,Value:1.34}"
+          "value": "{Key:AmiType,Value:AL2023_x86_64_STANDARD}; {Key:CapacityType,Value:ON_DEMAND}; {Key:ClusterName,Value:tbpiiba6enn5t6udromp}; {Key:CreatedAt,Value:2026-12-15T08:15:30.58Z}; {Key:DiskSize,Value:100}; {Key:Health,Value:{Issues:[]}}; {Key:InstanceTypes,Value:c5a.xlarge}; {Key:ModifiedAt,Value:2026-12-15T08:17:08.676Z}; {Key:NodeRole,Value:arn:aws:iam::635484366616:role/cloud-barista-eks-nodegroup-role}; {Key:NodegroupArn,Value:arn:aws:eks:ap-northeast-2:635484366616:nodegroup/tbpiiba6enn5t6udromp/workers1/46d13c62-aa0c-846a-c366-3fdda5692321}; {Key:NodegroupName,Value:workers1}; {Key:ReleaseVersion,Value:1.34.13-20261210}; {Key:RemoteAccess,Value:{Ec2SshKey:tbck3gnnjrec2r0ric47,SourceSecurityGroups:[sg-05a098d4f9be76961]}}; {Key:Resources,Value:{AutoScalingGroups:[{Name:eks-workers1-46d13c62-aa0c-846a-c366-3fdda5692321}],RemoteAccessSecurityGroup:sg-0e53ea4d462a9c3dd}}; {Key:ScalingConfig,Value:{DesiredSize:2,MaxSize:2,MinSize:2}}; {Key:Status,Value:ACTIVE}; {Key:Subnets,Value:subnet-0f867c2c2986f74cd; subnet-085426c86eed62347}; {Key:Tags,Value:{key:nodegroup,value:workers1}}; {Key:UpdateConfig,Value:{MaxUnavailable:1,MaxUnavailablePercentage:null}}; {Key:Version,Value:1.34}"
         }
       ],
       "cspResourceName": "workers1",
@@ -473,14 +487,14 @@
           "SystemId": "workers1"
         },
         "ImageIID": {
-          "NameId": "",
-          "SystemId": ""
+          "NameId": "AL2023_x86_64_STANDARD",
+          "SystemId": "AL2023_x86_64_STANDARD"
         },
         "VMSpecName": "c5a.xlarge",
         "RootDiskSize": "100",
         "KeyPairIID": {
-          "NameId": "tbdn1fr85uqtviuhtgle",
-          "SystemId": "tbdn1fr85uqtviuhtgle"
+          "NameId": "tbck3gnnjrec2r0ric47",
+          "SystemId": "tbck3gnnjrec2r0ric47"
         },
         "OnAutoScaling": true,
         "DesiredNodeSize": 2,
@@ -489,12 +503,12 @@
         "Status": "Active",
         "Nodes": [
           {
-            "NameId": "i-00b909ff903e1e18a",
-            "SystemId": "i-00b909ff903e1e18a"
+            "NameId": "i-01970e02b9bcd02db",
+            "SystemId": "i-01970e02b9bcd02db"
           },
           {
-            "NameId": "i-0d2b1715eb6cb2b15",
-            "SystemId": "i-0d2b1715eb6cb2b15"
+            "NameId": "i-0a6e87409140b556a",
+            "SystemId": "i-0a6e87409140b556a"
           }
         ],
         "KeyValueList": [
@@ -504,7 +518,7 @@
           },
           {
             "key": "ImageIID",
-            "value": "{NameId:AL2023_x86_64_STANDARD,SystemId:}"
+            "value": "{NameId:AL2023_x86_64_STANDARD,SystemId:AL2023_x86_64_STANDARD}"
           },
           {
             "key": "VMSpecName",
@@ -516,7 +530,7 @@
           },
           {
             "key": "KeyPairIID",
-            "value": "{NameId:,SystemId:tbdn1fr85uqtviuhtgle}"
+            "value": "{NameId:,SystemId:tbck3gnnjrec2r0ric47}"
           },
           {
             "key": "OnAutoScaling",
@@ -540,25 +554,25 @@
           },
           {
             "key": "Nodes",
-            "value": "{NameId:,SystemId:i-00b909ff903e1e18a}; {NameId:,SystemId:i-0d2b1715eb6cb2b15}"
+            "value": "{NameId:,SystemId:i-01970e02b9bcd02db}; {NameId:,SystemId:i-0a6e87409140b556a}"
           },
           {
             "key": "KeyValueList",
-            "value": "{Key:AmiType,Value:AL2023_x86_64_STANDARD}; {Key:CapacityType,Value:ON_DEMAND}; {Key:ClusterName,Value:tb56lfotn8retqg9nve4}; {Key:CreatedAt,Value:2026-10-07T07:51:07.089Z}; {Key:DiskSize,Value:100}; {Key:Health,Value:{Issues:[]}}; {Key:InstanceTypes,Value:c5a.xlarge}; {Key:ModifiedAt,Value:2026-10-07T07:53:06.971Z}; {Key:NodeRole,Value:arn:aws:iam::635484366616:role/cloud-barista-eks-nodegroup-role}; {Key:NodegroupArn,Value:arn:aws:eks:ap-northeast-2:635484366616:nodegroup/tb56lfotn8retqg9nve4/workers1/bed08aac-1a4c-835b-6b12-589af7129a52}; {Key:NodegroupName,Value:workers1}; {Key:ReleaseVersion,Value:1.34.11-20260930}; {Key:RemoteAccess,Value:{Ec2SshKey:tbdn1fr85uqtviuhtgle,SourceSecurityGroups:[sg-00b0fa9c3c57c2cc5]}}; {Key:Resources,Value:{AutoScalingGroups:[{Name:eks-workers1-bed08aac-1a4c-835b-6b12-589af7129a52}],RemoteAccessSecurityGroup:sg-0e427ac95f147e0cf}}; {Key:ScalingConfig,Value:{DesiredSize:2,MaxSize:2,MinSize:2}}; {Key:Status,Value:ACTIVE}; {Key:Subnets,Value:subnet-05247863bd834f2df; subnet-0b020a2249bb6475b}; {Key:Tags,Value:{key:nodegroup,value:workers1}}; {Key:UpdateConfig,Value:{MaxUnavailable:1,MaxUnavailablePercentage:null}}; {Key:Version,Value:1.34}"
+            "value": "{Key:AmiType,Value:AL2023_x86_64_STANDARD}; {Key:CapacityType,Value:ON_DEMAND}; {Key:ClusterName,Value:tbpiiba6enn5t6udromp}; {Key:CreatedAt,Value:2026-12-15T08:15:30.58Z}; {Key:DiskSize,Value:100}; {Key:Health,Value:{Issues:[]}}; {Key:InstanceTypes,Value:c5a.xlarge}; {Key:ModifiedAt,Value:2026-12-15T08:17:08.676Z}; {Key:NodeRole,Value:arn:aws:iam::635484366616:role/cloud-barista-eks-nodegroup-role}; {Key:NodegroupArn,Value:arn:aws:eks:ap-northeast-2:635484366616:nodegroup/tbpiiba6enn5t6udromp/workers1/46d13c62-aa0c-846a-c366-3fdda5692321}; {Key:NodegroupName,Value:workers1}; {Key:ReleaseVersion,Value:1.34.13-20261210}; {Key:RemoteAccess,Value:{Ec2SshKey:tbck3gnnjrec2r0ric47,SourceSecurityGroups:[sg-05a098d4f9be76961]}}; {Key:Resources,Value:{AutoScalingGroups:[{Name:eks-workers1-46d13c62-aa0c-846a-c366-3fdda5692321}],RemoteAccessSecurityGroup:sg-0e53ea4d462a9c3dd}}; {Key:ScalingConfig,Value:{DesiredSize:2,MaxSize:2,MinSize:2}}; {Key:Status,Value:ACTIVE}; {Key:Subnets,Value:subnet-0f867c2c2986f74cd; subnet-085426c86eed62347}; {Key:Tags,Value:{key:nodegroup,value:workers1}}; {Key:UpdateConfig,Value:{MaxUnavailable:1,MaxUnavailablePercentage:null}}; {Key:Version,Value:1.34}"
           }
         ]
       }
     }
   ],
   "accessInfo": {
-    "endpoint": "https://2E128CC0E45344BF3744FDA996EEB348.gr7.ap-northeast-2.eks.amazonaws.com",
-    "kubeconfig": "apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    server: https://2E128CC0E45344BF3744FDA996EEB348.gr7.ap-northeast-2.eks.amazonaws.com\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNakNDQWhxZ0F3SUJBZ0lSQUoxMU5GOUhhYURCdndqVmdHNGlGb3d3RFFZSktvWklodmNOQVFFTEJRQXcKSnpFUU1BNEdBMVVFQ2hNSFFWZFRJRVZMVXpFVE1CRUdBMVVFQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TmpFdwpNRGN3TnpReE1UWmFGdzB6TVRFd01EWXdOelF4TVRaYU1DY3hFREFPQmdOVkJBb1RCMEZYVXlCRlMxTXhFekFSCkJnTlZCQU1UQ210MVltVnlibVYwWlhNd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUIKQVFEVGJDc2QwRFBDdC90QVUrM1V5d3NxRHlHbDlHc0JNU2JyeXZLUi9HcGZ3Nmh5UVdjckZzQS9hTkZobWxVawo4dTVQcEpHeHNub3lSOFEyYUt6VnE3V0YyNUI4NUhmUXpsTmFtNCtXNGFrYXozdUdpSHUzZTI2aUdBRVE0eWVlCkhVZ09UUmpFRTc2V0crcUIzcjJrK3V1Uk8ydzhTMDMyMStpMkZvRUROcm4vanNRdVVOSW9XZUVtRDdHUkhXVFIKVzBuNkc1TU1hVzQyUWJEQ3l3Z2VLcUlmQStUTVZRUldlV28vL2JaNW0zZVZ6R3NuQkRLbFB5Q0Uydm5ETTZ5NQp2dVB2SW9iK3JWQWYvMGROZWsxRUh3ZUtYYzdTUm84N1M5TkRXcTZmUU9JcmxtNzJuU3l1K2doZVhKTWhWcFJQCmJEYi8yWHBXTS9ZQzVYZUlPd25uYTZnZkFnTUJBQUdqV1RCWE1BNEdBMVVkRHdFQi93UUVBd0lDcERBUEJnTlYKSFJNQkFmOEVCVEFEQVFIL01CMEdBMVVkRGdRV0JCUm54YUdXU2ZFdDZvTFdnUE9ENVh2OW5YZjJpREFWQmdOVgpIUkVFRGpBTWdncHJkV0psY201bGRHVnpNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUIydytvaE9KajlNSmlqCkdiSWhXYjZLZ2MrODZZdmR2MFk1b2dlekNrdHFicmJITTRzQjdxWmhhd2MxUURTdmZFVG9HS21jblNXeVlxaDQKV0VEZFRhODNxU1dTV3E1TnFQYndWSDJSd1hWWUF0cFBpVi9HSnF6VWhaSlMzTit0aFhMSGYxOXYwaVo4VHhJeQpIOG5uWUo3UEFLakh6c1VSVVNQY2l0YlZYOWxadFozUk9mMUdTQ25yQXVWTFVNTHU3MGNrUG1QYXhvclRkeFVICi90Q0lrR1pwckl5QWpqYXAzQ2gvMlBOZ2dRVzFnemIyTTNWcjVTbHZwdy9iVkNsc0pPS2t0aHJkbHcycEc4UDYKdk5DODJmRmI2dEVoY2FBZ1VTemlTWVRVN1IrUHZ3aTdHdElhYm81NCtxTURGSGhRTGJjMW90a2o4OElmdFRsRQpnYmVqd0lTOQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\n  name: tb56lfotn8retqg9nve4\ncontexts:\n- context:\n    cluster: tb56lfotn8retqg9nve4\n    user: aws-dynamic-token\n  name: tb56lfotn8retqg9nve4\ncurrent-context: tb56lfotn8retqg9nve4\nusers:\n- name: aws-dynamic-token\n  user:\n    exec:\n      apiVersion: client.authentication.k8s.io/v1\n      interactiveMode: Never\n      command: sh\n      args:\n      - -c\n      - \". ~/.cb-spider/.spider-credential \u0026\u0026 curl -s -u \\\"$SPIDER_USERNAME:$SPIDER_PASSWORD\\\" \\\"http://0.0.0.0:1024/spider/cluster/tb56lfotn8retqg9nve4/token?ConnectionName=aws-ap-northeast-2\\\"\"\n"
+    "endpoint": "https://12A95B4A6F7C41EC3DFF990F6703BA7A.yl4.ap-northeast-2.eks.amazonaws.com",
+    "kubeconfig": "apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    server: https://12A95B4A6F7C41EC3DFF990F6703BA7A.yl4.ap-northeast-2.eks.amazonaws.com\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNakNDQWhxZ0F3SUJBZ0lSQVBlVDRGUDZyM1ZCcm9kbVlWTGVuaXd3RFFZSktvWklodmNOQVFFTEJRQXcKSnpFUU1BNEdBMVVFQ2hNSFFWZFRJRVZMVXpFVE1CRUdBMVVFQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TmpFeQpNVFV3T0RBNU16WmFGdzB6TVRFeU1UUXdPREE1TXpaYU1DY3hFREFPQmdOVkJBb1RCMEZYVXlCRlMxTXhFekFSCkJnTlZCQU1UQ210MVltVnlibVYwWlhNd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUIKQVFDYzYxbEVha2hlY2NYTDdHbjFtUVdpUWRkRkZZeFB0OWNyWEFiYlR4MWl4NXVNVlM2ZDNCVmw0U2U3NkJLNwpwSGVhR2tRL0FxMVNSVzBTQlBINzhONzh3RE50MzZKZDF5azRQeGg5Q2ZZM2lqdkVyUWIxbUtsSFhrV1BQWFhKCnFRaUsxdURNN0NCb3VueGcyYjN2bjErb1hHYlExc1hManYxenpRNjBScjZGR014UEhyZ3g0UnNDbXlQMTlPZlYKUnpZM3RUVWM1bGJQNFUyV1BYL2pTNTluTjFKbVhWMDVxcHU0bEFlbzJCaEF4MzhxTmRMSjNqN2ZHK3ZZYUZ1Ywp4dXBkSFRCRHp6OFJ1cnhiTk9FRzJuY3RZQTRaaGVwMEp4WWptQm9NaHBzblMvZVFpMnRMNHJTT1lRU3h3QWcrCk9FYjNMU0JGSVVwZUFWc3FUQmZ1em10WkFnTUJBQUdqV1RCWE1BNEdBMVVkRHdFQi93UUVBd0lDcERBUEJnTlYKSFJNQkFmOEVCVEFEQVFIL01CMEdBMVVkRGdRV0JCUnl0ZkUwMWdCc0c4RzYzUVAvSVRacmQ0ZWcvVEFWQmdOVgpIUkVFRGpBTWdncHJkV0psY201bGRHVnpNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUFGK0wxcTVTdHk2UnR2CjVsb0RxQWxteksxVEZhSURWNUpqQjlkMCtDNDdJaENGQnR3V1J5S1dnNkdDdXU5alF2bkVsZ2tPTWFpbUszSkQKb1dHeXB0WTg3dUFPZk8vaWliTTBIV3A1QkV6cUJNaDJEZFZDWDNmc0FEU0NiWUlQWTdVcnR4cWlOQnIvTFhpbAovbGpyRFdqbEt0d3hBQTF2aFZTZFRSVkcrd20zMmxVeVBPbkNZZW1nUTY3ZU40VDYwUlZmSTBHdkczWGNwT2ZqCjYrREF0VEhYczRIbGJUVFRCWW05M0FnMEd0Wm5YYmJaVlZFbGtVRlZRZFp5OFZBa2JMVXgzam9GUEthMlNPNzYKWWFqNzFLeTQwak84ZHJJOFo4MjM3bHNDR3lGTGhCR1N3OTFFYi9MZWFPaUJBaXFHQWRZYXIvNTlqM3BXWVZXQwpQNVdqOHNreAotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\n  name: tbpiiba6enn5t6udromp\ncontexts:\n- context:\n    cluster: tbpiiba6enn5t6udromp\n    user: aws-dynamic-token\n  name: tbpiiba6enn5t6udromp\ncurrent-context: tbpiiba6enn5t6udromp\nusers:\n- name: aws-dynamic-token\n  user:\n    exec:\n      apiVersion: client.authentication.k8s.io/v1\n      interactiveMode: Never\n      command: sh\n      args:\n      - -c\n      - \". ~/.cb-spider/.spider-credential \u0026\u0026 curl -s -u \\\"$SPIDER_USERNAME:$SPIDER_PASSWORD\\\" \\\"http://0.0.0.0:1024/spider/cluster/tbpiiba6enn5t6udromp/token?ConnectionName=aws-ap-northeast-2\\\"\"\n"
   },
   "addons": {
     "keyValueList": [
       {
         "key": "AddonArn",
-        "value": "arn:aws:eks:ap-northeast-2:635484366616:addon/tb56lfotn8retqg9nve4/aws-ebs-csi-driver/32d08aa7-9317-e79d-865a-c768c8525784"
+        "value": "arn:aws:eks:ap-northeast-2:635484366616:addon/tbpiiba6enn5t6udromp/aws-ebs-csi-driver/c8d13c5f-f067-cd0a-bd8f-a50bf87589db"
       },
       {
         "key": "AddonName",
@@ -566,31 +580,31 @@
       },
       {
         "key": "AddonVersion",
-        "value": "v1.66.0-eksbuild.1"
+        "value": "v1.69.0-eksbuild.1"
       },
       {
         "key": "ClusterName",
-        "value": "tb56lfotn8retqg9nve4"
+        "value": "tbpiiba6enn5t6udromp"
       },
       {
         "key": "CreatedAt",
-        "value": "2026-10-07T07:41:11.253Z"
+        "value": "2026-12-15T08:09:31.679Z"
       },
       {
         "key": "Health",
-        "value": "{Issues:[]}"
+        "value": "{Issues:[{Code:InsufficientNumberOfReplicas,Message:The add-on is unhealthy because all deployments have all pods unscheduled no nodes available to schedule pods,ResourceIds:null}]}"
       },
       {
         "key": "ModifiedAt",
-        "value": "2026-10-07T07:41:11.264Z"
+        "value": "2026-12-15T08:16:10.16Z"
       },
       {
         "key": "Status",
-        "value": "CREATING"
+        "value": "DEGRADED"
       },
       {
         "key": "AddonArn",
-        "value": "arn:aws:eks:ap-northeast-2:635484366616:addon/tb56lfotn8retqg9nve4/eks-pod-identity-agent/6ad08aa7-93b1-d073-af49-b4207e0bef9f"
+        "value": "arn:aws:eks:ap-northeast-2:635484366616:addon/tbpiiba6enn5t6udromp/eks-pod-identity-agent/2ed13c5f-ee17-17d4-15e9-04cc838845ae"
       },
       {
         "key": "AddonName",
@@ -598,15 +612,15 @@
       },
       {
         "key": "AddonVersion",
-        "value": "v1.3.10-eksbuild.3"
+        "value": "v1.4.1-eksbuild.3"
       },
       {
         "key": "ClusterName",
-        "value": "tb56lfotn8retqg9nve4"
+        "value": "tbpiiba6enn5t6udromp"
       },
       {
         "key": "CreatedAt",
-        "value": "2026-10-07T07:41:11.581Z"
+        "value": "2026-12-15T08:09:29.503Z"
       },
       {
         "key": "Health",
@@ -614,36 +628,36 @@
       },
       {
         "key": "ModifiedAt",
-        "value": "2026-10-07T07:41:11.594Z"
+        "value": "2026-12-15T08:15:58.165Z"
       },
       {
         "key": "Status",
-        "value": "CREATING"
+        "value": "ACTIVE"
       }
     ]
   },
   "status": "Active",
-  "createdTime": "2026-10-07T07:41:09.979Z",
+  "createdTime": "2026-12-15T08:09:27.933Z",
   "keyValueList": [
     {
       "key": "Arn",
-      "value": "arn:aws:eks:ap-northeast-2:635484366616:cluster/tb56lfotn8retqg9nve4"
+      "value": "arn:aws:eks:ap-northeast-2:635484366616:cluster/tbpiiba6enn5t6udromp"
     },
     {
       "key": "CertificateAuthority",
-      "value": "{Data:LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNakNDQWhxZ0F3SUJBZ0lSQUoxMU5GOUhhYURCdndqVmdHNGlGb3d3RFFZSktvWklodmNOQVFFTEJRQXcKSnpFUU1BNEdBMVVFQ2hNSFFWZFRJRVZMVXpFVE1CRUdBMVVFQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TmpFdwpNRGN3TnpReE1UWmFGdzB6TVRFd01EWXdOelF4TVRaYU1DY3hFREFPQmdOVkJBb1RCMEZYVXlCRlMxTXhFekFSCkJnTlZCQU1UQ210MVltVnlibVYwWlhNd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUIKQVFEVGJDc2QwRFBDdC90QVUrM1V5d3NxRHlHbDlHc0JNU2JyeXZLUi9HcGZ3Nmh5UVdjckZzQS9hTkZobWxVawo4dTVQcEpHeHNub3lSOFEyYUt6VnE3V0YyNUI4NUhmUXpsTmFtNCtXNGFrYXozdUdpSHUzZTI2aUdBRVE0eWVlCkhVZ09UUmpFRTc2V0crcUIzcjJrK3V1Uk8ydzhTMDMyMStpMkZvRUROcm4vanNRdVVOSW9XZUVtRDdHUkhXVFIKVzBuNkc1TU1hVzQyUWJEQ3l3Z2VLcUlmQStUTVZRUldlV28vL2JaNW0zZVZ6R3NuQkRLbFB5Q0Uydm5ETTZ5NQp2dVB2SW9iK3JWQWYvMGROZWsxRUh3ZUtYYzdTUm84N1M5TkRXcTZmUU9JcmxtNzJuU3l1K2doZVhKTWhWcFJQCmJEYi8yWHBXTS9ZQzVYZUlPd25uYTZnZkFnTUJBQUdqV1RCWE1BNEdBMVVkRHdFQi93UUVBd0lDcERBUEJnTlYKSFJNQkFmOEVCVEFEQVFIL01CMEdBMVVkRGdRV0JCUm54YUdXU2ZFdDZvTFdnUE9ENVh2OW5YZjJpREFWQmdOVgpIUkVFRGpBTWdncHJkV0psY201bGRHVnpNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUIydytvaE9KajlNSmlqCkdiSWhXYjZLZ2MrODZZdmR2MFk1b2dlekNrdHFicmJITTRzQjdxWmhhd2MxUURTdmZFVG9HS21jblNXeVlxaDQKV0VEZFRhODNxU1dTV3E1TnFQYndWSDJSd1hWWUF0cFBpVi9HSnF6VWhaSlMzTit0aFhMSGYxOXYwaVo4VHhJeQpIOG5uWUo3UEFLakh6c1VSVVNQY2l0YlZYOWxadFozUk9mMUdTQ25yQXVWTFVNTHU3MGNrUG1QYXhvclRkeFVICi90Q0lrR1pwckl5QWpqYXAzQ2gvMlBOZ2dRVzFnemIyTTNWcjVTbHZwdy9iVkNsc0pPS2t0aHJkbHcycEc4UDYKdk5DODJmRmI2dEVoY2FBZ1VTemlTWVRVN1IrUHZ3aTdHdElhYm81NCtxTURGSGhRTGJjMW90a2o4OElmdFRsRQpnYmVqd0lTOQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==}"
+      "value": "{Data:LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNakNDQWhxZ0F3SUJBZ0lSQVBlVDRGUDZyM1ZCcm9kbVlWTGVuaXd3RFFZSktvWklodmNOQVFFTEJRQXcKSnpFUU1BNEdBMVVFQ2hNSFFWZFRJRVZMVXpFVE1CRUdBMVVFQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TmpFeQpNVFV3T0RBNU16WmFGdzB6TVRFeU1UUXdPREE1TXpaYU1DY3hFREFPQmdOVkJBb1RCMEZYVXlCRlMxTXhFekFSCkJnTlZCQU1UQ210MVltVnlibVYwWlhNd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUIKQVFDYzYxbEVha2hlY2NYTDdHbjFtUVdpUWRkRkZZeFB0OWNyWEFiYlR4MWl4NXVNVlM2ZDNCVmw0U2U3NkJLNwpwSGVhR2tRL0FxMVNSVzBTQlBINzhONzh3RE50MzZKZDF5azRQeGg5Q2ZZM2lqdkVyUWIxbUtsSFhrV1BQWFhKCnFRaUsxdURNN0NCb3VueGcyYjN2bjErb1hHYlExc1hManYxenpRNjBScjZGR014UEhyZ3g0UnNDbXlQMTlPZlYKUnpZM3RUVWM1bGJQNFUyV1BYL2pTNTluTjFKbVhWMDVxcHU0bEFlbzJCaEF4MzhxTmRMSjNqN2ZHK3ZZYUZ1Ywp4dXBkSFRCRHp6OFJ1cnhiTk9FRzJuY3RZQTRaaGVwMEp4WWptQm9NaHBzblMvZVFpMnRMNHJTT1lRU3h3QWcrCk9FYjNMU0JGSVVwZUFWc3FUQmZ1em10WkFnTUJBQUdqV1RCWE1BNEdBMVVkRHdFQi93UUVBd0lDcERBUEJnTlYKSFJNQkFmOEVCVEFEQVFIL01CMEdBMVVkRGdRV0JCUnl0ZkUwMWdCc0c4RzYzUVAvSVRacmQ0ZWcvVEFWQmdOVgpIUkVFRGpBTWdncHJkV0psY201bGRHVnpNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUFGK0wxcTVTdHk2UnR2CjVsb0RxQWxteksxVEZhSURWNUpqQjlkMCtDNDdJaENGQnR3V1J5S1dnNkdDdXU5alF2bkVsZ2tPTWFpbUszSkQKb1dHeXB0WTg3dUFPZk8vaWliTTBIV3A1QkV6cUJNaDJEZFZDWDNmc0FEU0NiWUlQWTdVcnR4cWlOQnIvTFhpbAovbGpyRFdqbEt0d3hBQTF2aFZTZFRSVkcrd20zMmxVeVBPbkNZZW1nUTY3ZU40VDYwUlZmSTBHdkczWGNwT2ZqCjYrREF0VEhYczRIbGJUVFRCWW05M0FnMEd0Wm5YYmJaVlZFbGtVRlZRZFp5OFZBa2JMVXgzam9GUEthMlNPNzYKWWFqNzFLeTQwak84ZHJJOFo4MjM3bHNDR3lGTGhCR1N3OTFFYi9MZWFPaUJBaXFHQWRZYXIvNTlqM3BXWVZXQwpQNVdqOHNreAotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==}"
     },
     {
       "key": "CreatedAt",
-      "value": "2026-10-07T07:41:09.979Z"
+      "value": "2026-12-15T08:09:27.933Z"
     },
     {
       "key": "Endpoint",
-      "value": "https://2E128CC0E45344BF3744FDA996EEB348.gr7.ap-northeast-2.eks.amazonaws.com"
+      "value": "https://12A95B4A6F7C41EC3DFF990F6703BA7A.yl4.ap-northeast-2.eks.amazonaws.com"
     },
     {
       "key": "Identity",
-      "value": "{Oidc:{Issuer:https://oidc.eks.ap-northeast-2.amazonaws.com/id/2E128CC0E45344BF3744FDA996EEB348}}"
+      "value": "{Oidc:{Issuer:https://oidc.eks.ap-northeast-2.amazonaws.com/id/12A95B4A6F7C41EC3DFF990F6703BA7A}}"
     },
     {
       "key": "KubernetesNetworkConfig",
@@ -655,15 +669,15 @@
     },
     {
       "key": "Name",
-      "value": "tb56lfotn8retqg9nve4"
+      "value": "tbpiiba6enn5t6udromp"
     },
     {
       "key": "PlatformVersion",
-      "value": "eks.34"
+      "value": "eks.40"
     },
     {
       "key": "ResourcesVpcConfig",
-      "value": "{ClusterSecurityGroupId:sg-0150e18b69f6edc2f,EndpointPrivateAccess:false,EndpointPublicAccess:true,PublicAccessCidrs:[0.0.0.0/0],SecurityGroupIds:[sg-00b0fa9c3c57c2cc5],SubnetIds:[subnet-05247863bd834f2df,subnet-0b020a2249bb6475b],VpcId:vpc-01af9f247d39edce6}"
+      "value": "{ClusterSecurityGroupId:sg-00b37fff6f4e89f8e,EndpointPrivateAccess:false,EndpointPublicAccess:true,PublicAccessCidrs:[0.0.0.0/0],SecurityGroupIds:[sg-05a098d4f9be76961],SubnetIds:[subnet-0f867c2c2986f74cd,subnet-085426c86eed62347],VpcId:vpc-010fe0d96bca8c53a}"
     },
     {
       "key": "RoleArn",
@@ -675,46 +689,46 @@
     },
     {
       "key": "Tags",
-      "value": "{Name:tb56lfotn8retqg9nve4}"
+      "value": "{Name:tbpiiba6enn5t6udromp}"
     },
     {
       "key": "Version",
       "value": "1.34"
     }
   ],
-  "cspResourceName": "tb56lfotn8retqg9nve4",
-  "cspResourceId": "tb56lfotn8retqg9nve4",
+  "cspResourceName": "tbpiiba6enn5t6udromp",
+  "cspResourceId": "tbpiiba6enn5t6udromp",
   "spiderViewK8sClusterDetail": {
     "IId": {
-      "NameId": "tb56lfotn8retqg9nve4",
-      "SystemId": "tb56lfotn8retqg9nve4"
+      "NameId": "tbpiiba6enn5t6udromp",
+      "SystemId": "tbpiiba6enn5t6udromp"
     },
     "Version": "1.34",
     "Network": {
       "VpcIID": {
-        "NameId": "tbdmgt1mbasrbltfs1e6",
-        "SystemId": "vpc-01af9f247d39edce6"
+        "NameId": "tbgemh4eruee3refe0hj",
+        "SystemId": "vpc-010fe0d96bca8c53a"
       },
       "SubnetIIDs": [
         {
-          "NameId": "tbdoke7m88osrtd6dju7",
-          "SystemId": "subnet-05247863bd834f2df"
+          "NameId": "tbik985osb43b6q8nlo0",
+          "SystemId": "subnet-0f867c2c2986f74cd"
         },
         {
-          "NameId": "tbv8r1cvca834kh0g8lj",
-          "SystemId": "subnet-0b020a2249bb6475b"
+          "NameId": "tbd6154m0bcjl0m8m1j7",
+          "SystemId": "subnet-085426c86eed62347"
         }
       ],
       "SecurityGroupIIDs": [
         {
-          "NameId": "tb73eajo8k7k082am4s1",
-          "SystemId": "sg-00b0fa9c3c57c2cc5"
+          "NameId": "tb6p133ds9mqlqr9j19r",
+          "SystemId": "sg-05a098d4f9be76961"
         }
       ],
       "KeyValueList": [
         {
           "key": "ClusterSecurityGroupId",
-          "value": "sg-0150e18b69f6edc2f"
+          "value": "sg-00b37fff6f4e89f8e"
         },
         {
           "key": "EndpointPrivateAccess",
@@ -730,15 +744,15 @@
         },
         {
           "key": "SecurityGroupIds",
-          "value": "sg-00b0fa9c3c57c2cc5"
+          "value": "sg-05a098d4f9be76961"
         },
         {
           "key": "SubnetIds",
-          "value": "subnet-05247863bd834f2df; subnet-0b020a2249bb6475b"
+          "value": "subnet-0f867c2c2986f74cd; subnet-085426c86eed62347"
         },
         {
           "key": "VpcId",
-          "value": "vpc-01af9f247d39edce6"
+          "value": "vpc-010fe0d96bca8c53a"
         }
       ]
     },
@@ -749,14 +763,14 @@
           "SystemId": "workers1"
         },
         "ImageIID": {
-          "NameId": "",
-          "SystemId": ""
+          "NameId": "AL2023_x86_64_STANDARD",
+          "SystemId": "AL2023_x86_64_STANDARD"
         },
         "VMSpecName": "c5a.xlarge",
         "RootDiskSize": "100",
         "KeyPairIID": {
-          "NameId": "tbdn1fr85uqtviuhtgle",
-          "SystemId": "tbdn1fr85uqtviuhtgle"
+          "NameId": "tbck3gnnjrec2r0ric47",
+          "SystemId": "tbck3gnnjrec2r0ric47"
         },
         "OnAutoScaling": true,
         "DesiredNodeSize": 2,
@@ -765,12 +779,12 @@
         "Status": "Active",
         "Nodes": [
           {
-            "NameId": "i-00b909ff903e1e18a",
-            "SystemId": "i-00b909ff903e1e18a"
+            "NameId": "i-01970e02b9bcd02db",
+            "SystemId": "i-01970e02b9bcd02db"
           },
           {
-            "NameId": "i-0d2b1715eb6cb2b15",
-            "SystemId": "i-0d2b1715eb6cb2b15"
+            "NameId": "i-0a6e87409140b556a",
+            "SystemId": "i-0a6e87409140b556a"
           }
         ],
         "KeyValueList": [
@@ -780,7 +794,7 @@
           },
           {
             "key": "ImageIID",
-            "value": "{NameId:AL2023_x86_64_STANDARD,SystemId:}"
+            "value": "{NameId:AL2023_x86_64_STANDARD,SystemId:AL2023_x86_64_STANDARD}"
           },
           {
             "key": "VMSpecName",
@@ -792,7 +806,7 @@
           },
           {
             "key": "KeyPairIID",
-            "value": "{NameId:,SystemId:tbdn1fr85uqtviuhtgle}"
+            "value": "{NameId:,SystemId:tbck3gnnjrec2r0ric47}"
           },
           {
             "key": "OnAutoScaling",
@@ -816,24 +830,24 @@
           },
           {
             "key": "Nodes",
-            "value": "{NameId:,SystemId:i-00b909ff903e1e18a}; {NameId:,SystemId:i-0d2b1715eb6cb2b15}"
+            "value": "{NameId:,SystemId:i-01970e02b9bcd02db}; {NameId:,SystemId:i-0a6e87409140b556a}"
           },
           {
             "key": "KeyValueList",
-            "value": "{Key:AmiType,Value:AL2023_x86_64_STANDARD}; {Key:CapacityType,Value:ON_DEMAND}; {Key:ClusterName,Value:tb56lfotn8retqg9nve4}; {Key:CreatedAt,Value:2026-10-07T07:51:07.089Z}; {Key:DiskSize,Value:100}; {Key:Health,Value:{Issues:[]}}; {Key:InstanceTypes,Value:c5a.xlarge}; {Key:ModifiedAt,Value:2026-10-07T07:53:06.971Z}; {Key:NodeRole,Value:arn:aws:iam::635484366616:role/cloud-barista-eks-nodegroup-role}; {Key:NodegroupArn,Value:arn:aws:eks:ap-northeast-2:635484366616:nodegroup/tb56lfotn8retqg9nve4/workers1/bed08aac-1a4c-835b-6b12-589af7129a52}; {Key:NodegroupName,Value:workers1}; {Key:ReleaseVersion,Value:1.34.11-20260930}; {Key:RemoteAccess,Value:{Ec2SshKey:tbdn1fr85uqtviuhtgle,SourceSecurityGroups:[sg-00b0fa9c3c57c2cc5]}}; {Key:Resources,Value:{AutoScalingGroups:[{Name:eks-workers1-bed08aac-1a4c-835b-6b12-589af7129a52}],RemoteAccessSecurityGroup:sg-0e427ac95f147e0cf}}; {Key:ScalingConfig,Value:{DesiredSize:2,MaxSize:2,MinSize:2}}; {Key:Status,Value:ACTIVE}; {Key:Subnets,Value:subnet-05247863bd834f2df; subnet-0b020a2249bb6475b}; {Key:Tags,Value:{key:nodegroup,value:workers1}}; {Key:UpdateConfig,Value:{MaxUnavailable:1,MaxUnavailablePercentage:null}}; {Key:Version,Value:1.34}"
+            "value": "{Key:AmiType,Value:AL2023_x86_64_STANDARD}; {Key:CapacityType,Value:ON_DEMAND}; {Key:ClusterName,Value:tbpiiba6enn5t6udromp}; {Key:CreatedAt,Value:2026-12-15T08:15:30.58Z}; {Key:DiskSize,Value:100}; {Key:Health,Value:{Issues:[]}}; {Key:InstanceTypes,Value:c5a.xlarge}; {Key:ModifiedAt,Value:2026-12-15T08:17:08.676Z}; {Key:NodeRole,Value:arn:aws:iam::635484366616:role/cloud-barista-eks-nodegroup-role}; {Key:NodegroupArn,Value:arn:aws:eks:ap-northeast-2:635484366616:nodegroup/tbpiiba6enn5t6udromp/workers1/46d13c62-aa0c-846a-c366-3fdda5692321}; {Key:NodegroupName,Value:workers1}; {Key:ReleaseVersion,Value:1.34.13-20261210}; {Key:RemoteAccess,Value:{Ec2SshKey:tbck3gnnjrec2r0ric47,SourceSecurityGroups:[sg-05a098d4f9be76961]}}; {Key:Resources,Value:{AutoScalingGroups:[{Name:eks-workers1-46d13c62-aa0c-846a-c366-3fdda5692321}],RemoteAccessSecurityGroup:sg-0e53ea4d462a9c3dd}}; {Key:ScalingConfig,Value:{DesiredSize:2,MaxSize:2,MinSize:2}}; {Key:Status,Value:ACTIVE}; {Key:Subnets,Value:subnet-0f867c2c2986f74cd; subnet-085426c86eed62347}; {Key:Tags,Value:{key:nodegroup,value:workers1}}; {Key:UpdateConfig,Value:{MaxUnavailable:1,MaxUnavailablePercentage:null}}; {Key:Version,Value:1.34}"
           }
         ]
       }
     ],
     "AccessInfo": {
-      "Endpoint": "https://2E128CC0E45344BF3744FDA996EEB348.gr7.ap-northeast-2.eks.amazonaws.com",
-      "Kubeconfig": "apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    server: https://2E128CC0E45344BF3744FDA996EEB348.gr7.ap-northeast-2.eks.amazonaws.com\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNakNDQWhxZ0F3SUJBZ0lSQUoxMU5GOUhhYURCdndqVmdHNGlGb3d3RFFZSktvWklodmNOQVFFTEJRQXcKSnpFUU1BNEdBMVVFQ2hNSFFWZFRJRVZMVXpFVE1CRUdBMVVFQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TmpFdwpNRGN3TnpReE1UWmFGdzB6TVRFd01EWXdOelF4TVRaYU1DY3hFREFPQmdOVkJBb1RCMEZYVXlCRlMxTXhFekFSCkJnTlZCQU1UQ210MVltVnlibVYwWlhNd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUIKQVFEVGJDc2QwRFBDdC90QVUrM1V5d3NxRHlHbDlHc0JNU2JyeXZLUi9HcGZ3Nmh5UVdjckZzQS9hTkZobWxVawo4dTVQcEpHeHNub3lSOFEyYUt6VnE3V0YyNUI4NUhmUXpsTmFtNCtXNGFrYXozdUdpSHUzZTI2aUdBRVE0eWVlCkhVZ09UUmpFRTc2V0crcUIzcjJrK3V1Uk8ydzhTMDMyMStpMkZvRUROcm4vanNRdVVOSW9XZUVtRDdHUkhXVFIKVzBuNkc1TU1hVzQyUWJEQ3l3Z2VLcUlmQStUTVZRUldlV28vL2JaNW0zZVZ6R3NuQkRLbFB5Q0Uydm5ETTZ5NQp2dVB2SW9iK3JWQWYvMGROZWsxRUh3ZUtYYzdTUm84N1M5TkRXcTZmUU9JcmxtNzJuU3l1K2doZVhKTWhWcFJQCmJEYi8yWHBXTS9ZQzVYZUlPd25uYTZnZkFnTUJBQUdqV1RCWE1BNEdBMVVkRHdFQi93UUVBd0lDcERBUEJnTlYKSFJNQkFmOEVCVEFEQVFIL01CMEdBMVVkRGdRV0JCUm54YUdXU2ZFdDZvTFdnUE9ENVh2OW5YZjJpREFWQmdOVgpIUkVFRGpBTWdncHJkV0psY201bGRHVnpNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUIydytvaE9KajlNSmlqCkdiSWhXYjZLZ2MrODZZdmR2MFk1b2dlekNrdHFicmJITTRzQjdxWmhhd2MxUURTdmZFVG9HS21jblNXeVlxaDQKV0VEZFRhODNxU1dTV3E1TnFQYndWSDJSd1hWWUF0cFBpVi9HSnF6VWhaSlMzTit0aFhMSGYxOXYwaVo4VHhJeQpIOG5uWUo3UEFLakh6c1VSVVNQY2l0YlZYOWxadFozUk9mMUdTQ25yQXVWTFVNTHU3MGNrUG1QYXhvclRkeFVICi90Q0lrR1pwckl5QWpqYXAzQ2gvMlBOZ2dRVzFnemIyTTNWcjVTbHZwdy9iVkNsc0pPS2t0aHJkbHcycEc4UDYKdk5DODJmRmI2dEVoY2FBZ1VTemlTWVRVN1IrUHZ3aTdHdElhYm81NCtxTURGSGhRTGJjMW90a2o4OElmdFRsRQpnYmVqd0lTOQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\n  name: tb56lfotn8retqg9nve4\ncontexts:\n- context:\n    cluster: tb56lfotn8retqg9nve4\n    user: aws-dynamic-token\n  name: tb56lfotn8retqg9nve4\ncurrent-context: tb56lfotn8retqg9nve4\nusers:\n- name: aws-dynamic-token\n  user:\n    exec:\n      apiVersion: client.authentication.k8s.io/v1\n      interactiveMode: Never\n      command: sh\n      args:\n      - -c\n      - \". ~/.cb-spider/.spider-credential \u0026\u0026 curl -s -u \\\"$SPIDER_USERNAME:$SPIDER_PASSWORD\\\" \\\"http://0.0.0.0:1024/spider/cluster/tb56lfotn8retqg9nve4/token?ConnectionName=aws-ap-northeast-2\\\"\"\n"
+      "Endpoint": "https://12A95B4A6F7C41EC3DFF990F6703BA7A.yl4.ap-northeast-2.eks.amazonaws.com",
+      "Kubeconfig": "apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    server: https://12A95B4A6F7C41EC3DFF990F6703BA7A.yl4.ap-northeast-2.eks.amazonaws.com\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNakNDQWhxZ0F3SUJBZ0lSQVBlVDRGUDZyM1ZCcm9kbVlWTGVuaXd3RFFZSktvWklodmNOQVFFTEJRQXcKSnpFUU1BNEdBMVVFQ2hNSFFWZFRJRVZMVXpFVE1CRUdBMVVFQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TmpFeQpNVFV3T0RBNU16WmFGdzB6TVRFeU1UUXdPREE1TXpaYU1DY3hFREFPQmdOVkJBb1RCMEZYVXlCRlMxTXhFekFSCkJnTlZCQU1UQ210MVltVnlibVYwWlhNd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUIKQVFDYzYxbEVha2hlY2NYTDdHbjFtUVdpUWRkRkZZeFB0OWNyWEFiYlR4MWl4NXVNVlM2ZDNCVmw0U2U3NkJLNwpwSGVhR2tRL0FxMVNSVzBTQlBINzhONzh3RE50MzZKZDF5azRQeGg5Q2ZZM2lqdkVyUWIxbUtsSFhrV1BQWFhKCnFRaUsxdURNN0NCb3VueGcyYjN2bjErb1hHYlExc1hManYxenpRNjBScjZGR014UEhyZ3g0UnNDbXlQMTlPZlYKUnpZM3RUVWM1bGJQNFUyV1BYL2pTNTluTjFKbVhWMDVxcHU0bEFlbzJCaEF4MzhxTmRMSjNqN2ZHK3ZZYUZ1Ywp4dXBkSFRCRHp6OFJ1cnhiTk9FRzJuY3RZQTRaaGVwMEp4WWptQm9NaHBzblMvZVFpMnRMNHJTT1lRU3h3QWcrCk9FYjNMU0JGSVVwZUFWc3FUQmZ1em10WkFnTUJBQUdqV1RCWE1BNEdBMVVkRHdFQi93UUVBd0lDcERBUEJnTlYKSFJNQkFmOEVCVEFEQVFIL01CMEdBMVVkRGdRV0JCUnl0ZkUwMWdCc0c4RzYzUVAvSVRacmQ0ZWcvVEFWQmdOVgpIUkVFRGpBTWdncHJkV0psY201bGRHVnpNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUFGK0wxcTVTdHk2UnR2CjVsb0RxQWxteksxVEZhSURWNUpqQjlkMCtDNDdJaENGQnR3V1J5S1dnNkdDdXU5alF2bkVsZ2tPTWFpbUszSkQKb1dHeXB0WTg3dUFPZk8vaWliTTBIV3A1QkV6cUJNaDJEZFZDWDNmc0FEU0NiWUlQWTdVcnR4cWlOQnIvTFhpbAovbGpyRFdqbEt0d3hBQTF2aFZTZFRSVkcrd20zMmxVeVBPbkNZZW1nUTY3ZU40VDYwUlZmSTBHdkczWGNwT2ZqCjYrREF0VEhYczRIbGJUVFRCWW05M0FnMEd0Wm5YYmJaVlZFbGtVRlZRZFp5OFZBa2JMVXgzam9GUEthMlNPNzYKWWFqNzFLeTQwak84ZHJJOFo4MjM3bHNDR3lGTGhCR1N3OTFFYi9MZWFPaUJBaXFHQWRZYXIvNTlqM3BXWVZXQwpQNVdqOHNreAotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\n  name: tbpiiba6enn5t6udromp\ncontexts:\n- context:\n    cluster: tbpiiba6enn5t6udromp\n    user: aws-dynamic-token\n  name: tbpiiba6enn5t6udromp\ncurrent-context: tbpiiba6enn5t6udromp\nusers:\n- name: aws-dynamic-token\n  user:\n    exec:\n      apiVersion: client.authentication.k8s.io/v1\n      interactiveMode: Never\n      command: sh\n      args:\n      - -c\n      - \". ~/.cb-spider/.spider-credential \u0026\u0026 curl -s -u \\\"$SPIDER_USERNAME:$SPIDER_PASSWORD\\\" \\\"http://0.0.0.0:1024/spider/cluster/tbpiiba6enn5t6udromp/token?ConnectionName=aws-ap-northeast-2\\\"\"\n"
     },
     "Addons": {
       "KeyValueList": [
         {
           "key": "AddonArn",
-          "value": "arn:aws:eks:ap-northeast-2:635484366616:addon/tb56lfotn8retqg9nve4/aws-ebs-csi-driver/32d08aa7-9317-e79d-865a-c768c8525784"
+          "value": "arn:aws:eks:ap-northeast-2:635484366616:addon/tbpiiba6enn5t6udromp/aws-ebs-csi-driver/c8d13c5f-f067-cd0a-bd8f-a50bf87589db"
         },
         {
           "key": "AddonName",
@@ -841,31 +855,31 @@
         },
         {
           "key": "AddonVersion",
-          "value": "v1.66.0-eksbuild.1"
+          "value": "v1.69.0-eksbuild.1"
         },
         {
           "key": "ClusterName",
-          "value": "tb56lfotn8retqg9nve4"
+          "value": "tbpiiba6enn5t6udromp"
         },
         {
           "key": "CreatedAt",
-          "value": "2026-10-07T07:41:11.253Z"
+          "value": "2026-12-15T08:09:31.679Z"
         },
         {
           "key": "Health",
-          "value": "{Issues:[]}"
+          "value": "{Issues:[{Code:InsufficientNumberOfReplicas,Message:The add-on is unhealthy because all deployments have all pods unscheduled no nodes available to schedule pods,ResourceIds:null}]}"
         },
         {
           "key": "ModifiedAt",
-          "value": "2026-10-07T07:41:11.264Z"
+          "value": "2026-12-15T08:16:10.16Z"
         },
         {
           "key": "Status",
-          "value": "CREATING"
+          "value": "DEGRADED"
         },
         {
           "key": "AddonArn",
-          "value": "arn:aws:eks:ap-northeast-2:635484366616:addon/tb56lfotn8retqg9nve4/eks-pod-identity-agent/6ad08aa7-93b1-d073-af49-b4207e0bef9f"
+          "value": "arn:aws:eks:ap-northeast-2:635484366616:addon/tbpiiba6enn5t6udromp/eks-pod-identity-agent/2ed13c5f-ee17-17d4-15e9-04cc838845ae"
         },
         {
           "key": "AddonName",
@@ -873,15 +887,15 @@
         },
         {
           "key": "AddonVersion",
-          "value": "v1.3.10-eksbuild.3"
+          "value": "v1.4.1-eksbuild.3"
         },
         {
           "key": "ClusterName",
-          "value": "tb56lfotn8retqg9nve4"
+          "value": "tbpiiba6enn5t6udromp"
         },
         {
           "key": "CreatedAt",
-          "value": "2026-10-07T07:41:11.581Z"
+          "value": "2026-12-15T08:09:29.503Z"
         },
         {
           "key": "Health",
@@ -889,36 +903,36 @@
         },
         {
           "key": "ModifiedAt",
-          "value": "2026-10-07T07:41:11.594Z"
+          "value": "2026-12-15T08:15:58.165Z"
         },
         {
           "key": "Status",
-          "value": "CREATING"
+          "value": "ACTIVE"
         }
       ]
     },
     "Status": "Active",
-    "CreatedTime": "2026-10-07T07:41:09.979Z",
+    "CreatedTime": "2026-12-15T08:09:27.933Z",
     "KeyValueList": [
       {
         "key": "Arn",
-        "value": "arn:aws:eks:ap-northeast-2:635484366616:cluster/tb56lfotn8retqg9nve4"
+        "value": "arn:aws:eks:ap-northeast-2:635484366616:cluster/tbpiiba6enn5t6udromp"
       },
       {
         "key": "CertificateAuthority",
-        "value": "{Data:LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNakNDQWhxZ0F3SUJBZ0lSQUoxMU5GOUhhYURCdndqVmdHNGlGb3d3RFFZSktvWklodmNOQVFFTEJRQXcKSnpFUU1BNEdBMVVFQ2hNSFFWZFRJRVZMVXpFVE1CRUdBMVVFQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TmpFdwpNRGN3TnpReE1UWmFGdzB6TVRFd01EWXdOelF4TVRaYU1DY3hFREFPQmdOVkJBb1RCMEZYVXlCRlMxTXhFekFSCkJnTlZCQU1UQ210MVltVnlibVYwWlhNd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUIKQVFEVGJDc2QwRFBDdC90QVUrM1V5d3NxRHlHbDlHc0JNU2JyeXZLUi9HcGZ3Nmh5UVdjckZzQS9hTkZobWxVawo4dTVQcEpHeHNub3lSOFEyYUt6VnE3V0YyNUI4NUhmUXpsTmFtNCtXNGFrYXozdUdpSHUzZTI2aUdBRVE0eWVlCkhVZ09UUmpFRTc2V0crcUIzcjJrK3V1Uk8ydzhTMDMyMStpMkZvRUROcm4vanNRdVVOSW9XZUVtRDdHUkhXVFIKVzBuNkc1TU1hVzQyUWJEQ3l3Z2VLcUlmQStUTVZRUldlV28vL2JaNW0zZVZ6R3NuQkRLbFB5Q0Uydm5ETTZ5NQp2dVB2SW9iK3JWQWYvMGROZWsxRUh3ZUtYYzdTUm84N1M5TkRXcTZmUU9JcmxtNzJuU3l1K2doZVhKTWhWcFJQCmJEYi8yWHBXTS9ZQzVYZUlPd25uYTZnZkFnTUJBQUdqV1RCWE1BNEdBMVVkRHdFQi93UUVBd0lDcERBUEJnTlYKSFJNQkFmOEVCVEFEQVFIL01CMEdBMVVkRGdRV0JCUm54YUdXU2ZFdDZvTFdnUE9ENVh2OW5YZjJpREFWQmdOVgpIUkVFRGpBTWdncHJkV0psY201bGRHVnpNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUIydytvaE9KajlNSmlqCkdiSWhXYjZLZ2MrODZZdmR2MFk1b2dlekNrdHFicmJITTRzQjdxWmhhd2MxUURTdmZFVG9HS21jblNXeVlxaDQKV0VEZFRhODNxU1dTV3E1TnFQYndWSDJSd1hWWUF0cFBpVi9HSnF6VWhaSlMzTit0aFhMSGYxOXYwaVo4VHhJeQpIOG5uWUo3UEFLakh6c1VSVVNQY2l0YlZYOWxadFozUk9mMUdTQ25yQXVWTFVNTHU3MGNrUG1QYXhvclRkeFVICi90Q0lrR1pwckl5QWpqYXAzQ2gvMlBOZ2dRVzFnemIyTTNWcjVTbHZwdy9iVkNsc0pPS2t0aHJkbHcycEc4UDYKdk5DODJmRmI2dEVoY2FBZ1VTemlTWVRVN1IrUHZ3aTdHdElhYm81NCtxTURGSGhRTGJjMW90a2o4OElmdFRsRQpnYmVqd0lTOQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==}"
+        "value": "{Data:LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNakNDQWhxZ0F3SUJBZ0lSQVBlVDRGUDZyM1ZCcm9kbVlWTGVuaXd3RFFZSktvWklodmNOQVFFTEJRQXcKSnpFUU1BNEdBMVVFQ2hNSFFWZFRJRVZMVXpFVE1CRUdBMVVFQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TmpFeQpNVFV3T0RBNU16WmFGdzB6TVRFeU1UUXdPREE1TXpaYU1DY3hFREFPQmdOVkJBb1RCMEZYVXlCRlMxTXhFekFSCkJnTlZCQU1UQ210MVltVnlibVYwWlhNd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUIKQVFDYzYxbEVha2hlY2NYTDdHbjFtUVdpUWRkRkZZeFB0OWNyWEFiYlR4MWl4NXVNVlM2ZDNCVmw0U2U3NkJLNwpwSGVhR2tRL0FxMVNSVzBTQlBINzhONzh3RE50MzZKZDF5azRQeGg5Q2ZZM2lqdkVyUWIxbUtsSFhrV1BQWFhKCnFRaUsxdURNN0NCb3VueGcyYjN2bjErb1hHYlExc1hManYxenpRNjBScjZGR014UEhyZ3g0UnNDbXlQMTlPZlYKUnpZM3RUVWM1bGJQNFUyV1BYL2pTNTluTjFKbVhWMDVxcHU0bEFlbzJCaEF4MzhxTmRMSjNqN2ZHK3ZZYUZ1Ywp4dXBkSFRCRHp6OFJ1cnhiTk9FRzJuY3RZQTRaaGVwMEp4WWptQm9NaHBzblMvZVFpMnRMNHJTT1lRU3h3QWcrCk9FYjNMU0JGSVVwZUFWc3FUQmZ1em10WkFnTUJBQUdqV1RCWE1BNEdBMVVkRHdFQi93UUVBd0lDcERBUEJnTlYKSFJNQkFmOEVCVEFEQVFIL01CMEdBMVVkRGdRV0JCUnl0ZkUwMWdCc0c4RzYzUVAvSVRacmQ0ZWcvVEFWQmdOVgpIUkVFRGpBTWdncHJkV0psY201bGRHVnpNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUFGK0wxcTVTdHk2UnR2CjVsb0RxQWxteksxVEZhSURWNUpqQjlkMCtDNDdJaENGQnR3V1J5S1dnNkdDdXU5alF2bkVsZ2tPTWFpbUszSkQKb1dHeXB0WTg3dUFPZk8vaWliTTBIV3A1QkV6cUJNaDJEZFZDWDNmc0FEU0NiWUlQWTdVcnR4cWlOQnIvTFhpbAovbGpyRFdqbEt0d3hBQTF2aFZTZFRSVkcrd20zMmxVeVBPbkNZZW1nUTY3ZU40VDYwUlZmSTBHdkczWGNwT2ZqCjYrREF0VEhYczRIbGJUVFRCWW05M0FnMEd0Wm5YYmJaVlZFbGtVRlZRZFp5OFZBa2JMVXgzam9GUEthMlNPNzYKWWFqNzFLeTQwak84ZHJJOFo4MjM3bHNDR3lGTGhCR1N3OTFFYi9MZWFPaUJBaXFHQWRZYXIvNTlqM3BXWVZXQwpQNVdqOHNreAotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==}"
       },
       {
         "key": "CreatedAt",
-        "value": "2026-10-07T07:41:09.979Z"
+        "value": "2026-12-15T08:09:27.933Z"
       },
       {
         "key": "Endpoint",
-        "value": "https://2E128CC0E45344BF3744FDA996EEB348.gr7.ap-northeast-2.eks.amazonaws.com"
+        "value": "https://12A95B4A6F7C41EC3DFF990F6703BA7A.yl4.ap-northeast-2.eks.amazonaws.com"
       },
       {
         "key": "Identity",
-        "value": "{Oidc:{Issuer:https://oidc.eks.ap-northeast-2.amazonaws.com/id/2E128CC0E45344BF3744FDA996EEB348}}"
+        "value": "{Oidc:{Issuer:https://oidc.eks.ap-northeast-2.amazonaws.com/id/12A95B4A6F7C41EC3DFF990F6703BA7A}}"
       },
       {
         "key": "KubernetesNetworkConfig",
@@ -930,15 +944,15 @@
       },
       {
         "key": "Name",
-        "value": "tb56lfotn8retqg9nve4"
+        "value": "tbpiiba6enn5t6udromp"
       },
       {
         "key": "PlatformVersion",
-        "value": "eks.34"
+        "value": "eks.40"
       },
       {
         "key": "ResourcesVpcConfig",
-        "value": "{ClusterSecurityGroupId:sg-0150e18b69f6edc2f,EndpointPrivateAccess:false,EndpointPublicAccess:true,PublicAccessCidrs:[0.0.0.0/0],SecurityGroupIds:[sg-00b0fa9c3c57c2cc5],SubnetIds:[subnet-05247863bd834f2df,subnet-0b020a2249bb6475b],VpcId:vpc-01af9f247d39edce6}"
+        "value": "{ClusterSecurityGroupId:sg-00b37fff6f4e89f8e,EndpointPrivateAccess:false,EndpointPublicAccess:true,PublicAccessCidrs:[0.0.0.0/0],SecurityGroupIds:[sg-05a098d4f9be76961],SubnetIds:[subnet-0f867c2c2986f74cd,subnet-085426c86eed62347],VpcId:vpc-010fe0d96bca8c53a}"
       },
       {
         "key": "RoleArn",
@@ -950,7 +964,7 @@
       },
       {
         "key": "Tags",
-        "value": "{Name:tb56lfotn8retqg9nve4}"
+        "value": "{Name:tbpiiba6enn5t6udromp}"
       },
       {
         "key": "Version",

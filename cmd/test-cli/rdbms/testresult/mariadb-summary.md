@@ -1,62 +1,61 @@
 # CM-Beetle Managed RDBMS (MariaDB) Test Run Summary
 
 - **Access Mode:** Public / Default (per test-config.yaml)
-- **Run Timestamp:** 2026-11-25 19:51:52
-- **Run Duration:** 25m23s
-- **Active Test Cases in this Run:** 4
+- **Run Timestamp:** 2026-12-15 20:02:37
+- **Run Duration:** 21m11s
+- **Active Test Cases in this Run:** 3
 
 ## 1. Current Run Results (Tested in this Run)
 
-| Test Items / Phase                       |     **AWS**      |   **ALIBABA**    |    **NHN**    | **OPENSTACK** |
-| :--------------------------------------- | :--------------: | :--------------: | :-----------: | :-----------: |
-| **Region**                               | `ap-northeast-2` | `ap-northeast-2` |     `kr1`     |  `RegionOne`  |
-| **Duration**                             |      17m54s      |      15m35s      |    25m13s     |    10m49s     |
-| **Pre-flight Spec & Image Review**       |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Create Pre-requisite Infra (VNet/SG)** |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Get RDBMS Support**                    |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Get RDBMS Capability**                 |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Recommend RDBMS**                      |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Validate Recommendation**              |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Migrate RDBMS (Provisioning)**         |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Get RDBMS Info & List**                |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Create Database**                      |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Get Secure Transport**                 |        🟢        |        🟢        |      🟢       |      🟢       |
-| **External Data I/O**                    |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Internal Data I/O**                    |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Delete Database**                      |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Delete RDBMS**                         |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Delete SecurityGroup**                 |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Delete VNet**                          |        🟢        |        🟢        |      🟢       |      🟢       |
-| **Overall Result**                       |  **✅ PASSED**   |  **✅ PASSED**   | **✅ PASSED** | **✅ PASSED** |
+| Test Items / Phase | **AWS** | **ALIBABA** | **NHN** |
+| :--- | :---: | :---: | :---: |
+| **Region** | `ap-northeast-2` | `ap-northeast-2` | `kr1` |
+| **Duration** | 21m1s | 16m57s | 20m58s |
+| **Pre-flight Spec & Image Review** | 🟢 | 🟢 | 🟢 |
+| **Create Pre-requisite Infra (VNet/SG)** | 🟢 | 🟢 | 🟢 |
+| **Get RDBMS Support** | 🟢 | 🟢 | 🟢 |
+| **Get RDBMS Capability** | 🟢 | 🟢 | 🟢 |
+| **Recommend RDBMS** | 🟢 | 🟢 | 🟢 |
+| **Validate Recommendation** | 🟢 | 🟢 | 🟢 |
+| **Migrate RDBMS (Provisioning)** | 🟢 | 🟢 | 🟢 |
+| **Get RDBMS Info & List** | 🟢 | 🟢 | 🟢 |
+| **Create Database** | 🟢 | 🟢 | 🟢 |
+| **Get Secure Transport** | 🟢 | 🟢 | 🟢 |
+| **External Data I/O** | 🟢 | 🟢 | 🟢 |
+| **Internal Data I/O** | 🟢 | 🟢 | 🟢 |
+| **Delete Database** | 🟢 | 🟢 | 🟢 |
+| **Delete RDBMS** | 🟢 | 🟢 | 🟢 |
+| **Delete SecurityGroup** | 🟢 | 🟢 | 🟢 |
+| **Delete VNet** | 🟢 | 🟢 | 🟢 |
+| **Overall Result** | **✅ PASSED** | **✅ PASSED** | **✅ PASSED** |
 
 ## 2. Cumulative Multi-Cloud Matrix (Overall Compatibility Status)
 
 - **Matrix Scope:** All Supported MariaDB Providers (4 Providers)
-- **Last Matrix Update:** 2026-11-25 19:51:52
+- **Last Matrix Update:** 2026-12-15 20:02:37
 
-| Test Items / Phase                       |        **AWS**        |      **ALIBABA**      |        **NHN**        |     **OPENSTACK**     |
-| :--------------------------------------- | :-------------------: | :-------------------: | :-------------------: | :-------------------: |
-| **Region**                               |   `ap-northeast-2`    |   `ap-northeast-2`    |         `kr1`         |      `RegionOne`      |
-| **Last Verified**                        | `2026-11-25 19:27:54` | `2026-11-25 19:27:54` | `2026-11-25 19:27:54` | `2026-11-25 19:27:54` |
-| **Current Status**                       |      🟢 Verified      |      🟢 Verified      |      🟢 Verified      |      🟢 Verified      |
-| **Pre-flight Spec & Image Review**       |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Create Pre-requisite Infra (VNet/SG)** |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Get RDBMS Support**                    |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Get RDBMS Capability**                 |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Recommend RDBMS**                      |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Validate Recommendation**              |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Migrate RDBMS (Provisioning)**         |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Get RDBMS Info & List**                |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Create Database**                      |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Get Secure Transport**                 |          🟢           |          🟢           |          🟢           |          🟢           |
-| **External Data I/O**                    |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Internal Data I/O**                    |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Delete Database**                      |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Delete RDBMS**                         |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Delete SecurityGroup**                 |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Delete VNet**                          |          🟢           |          🟢           |          🟢           |          🟢           |
-| **Overall Result**                       |        **✅**         |        **✅**         |        **✅**         |        **✅**         |
+| Test Items / Phase | **AWS** | **ALIBABA** | **NHN** | **OPENSTACK** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Region** | `ap-northeast-2` | `ap-northeast-2` | `kr1` | `RegionOne` |
+| **Last Verified** | `2026-12-15 19:41:26` | `2026-12-15 19:41:26` | `2026-12-15 19:41:26` | `2026-11-25 19:27:54` |
+| **Current Status** | 🟢 Verified | 🟢 Verified | 🟢 Verified | 🕒 Historical |
+| **Pre-flight Spec & Image Review** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Create Pre-requisite Infra (VNet/SG)** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Get RDBMS Support** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Get RDBMS Capability** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Recommend RDBMS** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Validate Recommendation** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Migrate RDBMS (Provisioning)** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Get RDBMS Info & List** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Create Database** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Get Secure Transport** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **External Data I/O** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Internal Data I/O** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Delete Database** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Delete RDBMS** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Delete SecurityGroup** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Delete VNet** | 🟢 | 🟢 | 🟢 | 🟢 |
+| **Overall Result** | **✅** | **✅** | **✅** | **✅** |
 
 ---
-
-_Generated by CM-Beetle Managed RDBMS Test CLI_
+*Generated by CM-Beetle Managed RDBMS Test CLI*

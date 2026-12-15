@@ -2,9 +2,9 @@
 
 - **Test Case:** NCP Korea MySQL Test
 - **Access Mode:** Private (publicAccess=false)
-- **Date & Time:** 2026-11-25 18:54:32
+- **Date & Time:** 2026-12-15 18:51:23
 - **Namespace:** `default`
-- **Total Duration:** 23m52.465s
+- **Total Duration:** 22m55.058s
 - **Overall Status:** ✅ PASSED
 
 ## Environment and Scenario
@@ -13,7 +13,7 @@
 - **Target CSP:** NCP
 - **Target Region:** `kr`
 - **Namespace:** `default`
-- **Test Date:** 2026-11-25 18:54:32
+- **Test Date:** 2026-12-15 18:51:23
 
 ### Scenario & Tested APIs
 1. **Pre-flight Spec & Image Review**: `POST /tumblebug/specImagePairReview`
@@ -32,10 +32,44 @@
 14. **Delete RDBMS**: `DELETE /beetle/migration/middleware/ns/{nsId}/rdbms/{rdbmsId}`
 15. **Delete Pre-requisite SG & VNet**: `DELETE /tumblebug/ns/{nsId}/resources/securityGroup/{sgId}`, `DELETE /tumblebug/ns/{nsId}/resources/vNet/{vNetId}`
 
+## Test result for NCP
+
+### Test Results Summary
+
+| Test | Step (Endpoint / Description) | Status | Duration | Details |
+|------|-------------------------------|--------|----------|----------|
+| 1 | `POST /tumblebug/specImagePairReview` | ✅ **PASS** | 4.876s | Pass |
+| 2 | `POST /tumblebug/ns/default/resources/vNet` | ✅ **PASS** | 21.725s | Pass |
+| 3 | `POST /tumblebug/ns/default/resources/securityGroup` | ✅ **PASS** | 16.614s | Pass |
+| 4 | `GET /beetle/recommendation/middleware/rdbms/support` | ✅ **PASS** | 22ms | Pass |
+| 5 | `GET /beetle/recommendation/middleware/rdbms/capability` | ✅ **PASS** | 793ms | Pass |
+| 6 | `POST /beetle/recommendation/middleware/rdbms` | ✅ **PASS** | 4ms | Pass |
+| 7 | `POST /beetle/recommendation/middleware/rdbms/validate` | ✅ **PASS** | 28ms | Pass |
+| 8 | `POST /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 11m16.375s | Pass |
+| 9 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 295ms | Pass |
+| 10 | `GET /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 17ms | Pass |
+| 11 | `POST /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 6.66s | Pass |
+| 12 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 1.864s | Pass |
+| 13 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/secure-transport` | ⏭️ **SKIP** | 11ms | Skip (Private VPC only) |
+| 14 | Data I/O Verification (External) | ⏭️ **SKIP** | 0s | Skip (Private VPC only) |
+| 15 | Data I/O Verification (Internal VPC) | ✅ **PASS** | 6m4.565s | Pass |
+| 16 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database/{{db}}` | ✅ **PASS** | 19.119s | Pass |
+| 17 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 3m54.137s | Pass |
+| 18 | `DELETE /tumblebug/ns/default/resources/securityGroup/{{sgId}}` | ✅ **PASS** | 6.25s | Pass |
+| 19 | `DELETE /tumblebug/ns/default/resources/vNet/{{vNetId}}` | ✅ **PASS** | 21.703s | Pass |
+
+**Overall Result**: 19/19 tests passed ✅
+
+**Total Duration**: 22m55.058s
+
+*Test executed on December 15, 2026 at 18:51:23 KST (2026-12-15 18:51:23 KST) using CM-Beetle automated test CLI*
+
+---
+
 ## Execution Steps & API Traces
 
 ### 1. Tumblebug POST /specImagePairReview (Pre-flight Spec & Image Review) [✅ SUCCESS]
-- **Duration:** 2.274s
+- **Duration:** 4.876s
 - **Request URL:** `http://localhost:1323/tumblebug/specImagePairReview`
 ```json
 // Request Body
@@ -51,8 +85,8 @@
     "available": true,
     "instanceType": "s2-g3",
     "provider": "ncp",
-    "queriedAt": "2026-11-25T09:54:34.582147085Z",
-    "refreshAfter": "2026-11-25T10:54:34.582147085Z",
+    "queriedAt": "2026-12-15T09:51:25.349786886Z",
+    "refreshAfter": "2026-12-15T10:51:25.349786886Z",
     "region": "jpn",
     "source": "ncp:GetServerSpecList",
     "status": "Available",
@@ -182,7 +216,7 @@
 ```
 
 ### 2. Tumblebug POST /resources/vNet (Create VNet & Subnets) [✅ SUCCESS]
-- **Duration:** 24.795s
+- **Duration:** 21.725s
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/vNet`
 ```json
 // Request Body
@@ -207,19 +241,19 @@
   "cidrBlock": "10.7.0.0/16",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T09:54:57Z",
+      "lastTransitionTime": "2026-12-15T09:51:50Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T09:54:57Z",
+      "lastTransitionTime": "2026-12-15T09:51:50Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
     },
     {
-      "lastTransitionTime": "2026-11-25T09:54:57Z",
+      "lastTransitionTime": "2026-12-15T09:51:50Z",
       "reason": "AllReady",
       "status": "True",
       "type": "ChildrenReady"
@@ -254,19 +288,19 @@
     "verified": true
   },
   "connectionName": "ncp-kr",
-  "cspResourceId": "153793",
-  "cspResourceName": "tbduitifgo74onfebkgm",
+  "cspResourceId": "155667",
+  "cspResourceName": "tb2r5ffh0sustr2u2iq6",
   "description": "Pre-requisite VNet for CM-Beetle RDBMS test",
   "id": "test-rdbms-vnet-ncp",
   "isAutoGenerated": false,
   "keyValueList": [
     {
       "key": "VpcNo",
-      "value": "153793"
+      "value": "155667"
     },
     {
       "key": "VpcName",
-      "value": "tbduitifgo74onfebkgm"
+      "value": "tb2r5ffh0sustr2u2iq6"
     },
     {
       "key": "Ipv4CidrBlock",
@@ -282,7 +316,7 @@
     },
     {
       "key": "CreateDate",
-      "value": "2026-11-25T18:54:33+0900"
+      "value": "2026-12-15T18:51:28+0900"
     }
   ],
   "name": "test-rdbms-vnet-ncp",
@@ -292,13 +326,13 @@
     {
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:54:57Z",
+          "lastTransitionTime": "2026-12-15T09:51:50Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:54:57Z",
+          "lastTransitionTime": "2026-12-15T09:51:50Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -333,21 +367,21 @@
         "verified": true
       },
       "connectionName": "ncp-kr",
-      "cspResourceId": "336715",
-      "cspResourceName": "tbvjpsapkq6l5itoovl8",
-      "cspVNetId": "153793",
-      "cspVNetName": "tbduitifgo74onfebkgm",
+      "cspResourceId": "340491",
+      "cspResourceName": "tbc84haha8dqvsp9o51l",
+      "cspVNetId": "155667",
+      "cspVNetName": "tb2r5ffh0sustr2u2iq6",
       "description": "",
       "id": "subnet-1",
       "ipv4_CIDR": "10.7.1.0/24",
       "keyValueList": [
         {
           "key": "SubnetNo",
-          "value": "336715"
+          "value": "340491"
         },
         {
           "key": "VpcNo",
-          "value": "153793"
+          "value": "155667"
         },
         {
           "key": "ZoneCode",
@@ -355,7 +389,7 @@
         },
         {
           "key": "SubnetName",
-          "value": "tbvjpsapkq6l5itoovl8"
+          "value": "tbc84haha8dqvsp9o51l"
         },
         {
           "key": "Subnet",
@@ -367,7 +401,7 @@
         },
         {
           "key": "CreateDate",
-          "value": "2026-11-25T18:54:44+0900"
+          "value": "2026-12-15T18:51:40+0900"
         },
         {
           "key": "SubnetType",
@@ -379,23 +413,23 @@
         },
         {
           "key": "NetworkAclNo",
-          "value": "207172"
+          "value": "209375"
         }
       ],
       "name": "subnet-1",
       "resourceType": "subnet",
       "status": "Available",
-      "uid": "tbvjpsapkq6l5itoovl8",
+      "uid": "tbc84haha8dqvsp9o51l",
       "zone": "KR-1"
     }
   ],
   "systemLabel": "",
-  "uid": "tbduitifgo74onfebkgm"
+  "uid": "tb2r5ffh0sustr2u2iq6"
 }
 ```
 
 ### 3. Tumblebug POST /resources/securityGroup (Create SecurityGroup) [✅ SUCCESS]
-- **Duration:** 16.586s
+- **Duration:** 16.614s
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/securityGroup`
 ```json
 // Request Body
@@ -453,8 +487,8 @@
     "verified": true
   },
   "connectionName": "ncp-kr",
-  "cspResourceId": "423545",
-  "cspResourceName": "tbm14odffhkjcjt61ror",
+  "cspResourceId": "432925",
+  "cspResourceName": "tbja1mlf7uees7m4tplr",
   "description": "Pre-requisite SecurityGroup for CM-Beetle RDBMS test",
   "firewallRules": [
     {
@@ -493,11 +527,11 @@
   "keyValueList": [
     {
       "key": "AccessControlGroupNo",
-      "value": "423545"
+      "value": "432925"
     },
     {
       "key": "AccessControlGroupName",
-      "value": "tbm14odffhkjcjt61ror"
+      "value": "tbja1mlf7uees7m4tplr"
     },
     {
       "key": "IsDefault",
@@ -505,7 +539,7 @@
     },
     {
       "key": "VpcNo",
-      "value": "153793"
+      "value": "155667"
     },
     {
       "key": "AccessControlGroupStatus",
@@ -515,13 +549,13 @@
   "name": "test-rdbms-sg-ncp",
   "resourceType": "securityGroup",
   "systemLabel": "",
-  "uid": "tbm14odffhkjcjt61ror",
+  "uid": "tbja1mlf7uees7m4tplr",
   "vNetId": "test-rdbms-vnet-ncp"
 }
 ```
 
 ### 4. Beetle GET RDBMS Support [✅ SUCCESS]
-- **Duration:** 4ms
+- **Duration:** 22ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/support?providerName=ncp`
 ```json
 // Response Body
@@ -542,7 +576,7 @@
 ```
 
 ### 5. Beetle GET RDBMS Capability [✅ SUCCESS]
-- **Duration:** 898ms
+- **Duration:** 793ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/capability?connectionName=ncp-kr&dbEngine=mysql`
 ```json
 // Response Body
@@ -826,7 +860,7 @@
 ```
 
 ### 6. Beetle POST Recommend RDBMS [✅ SUCCESS]
-- **Duration:** 6ms
+- **Duration:** 4ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms`
 ```json
 // Request Body
@@ -935,7 +969,7 @@
 ```
 
 ### 7. Beetle POST Validate RDBMS Recommendation [✅ SUCCESS]
-- **Duration:** 44ms
+- **Duration:** 28ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/validate?nsId=default`
 ```json
 // Request Body
@@ -985,7 +1019,7 @@
 ```
 
 ### 8. Beetle POST Migrate RDBMS (Provisioning) [✅ SUCCESS]
-- **Duration:** 11m48.855s
+- **Duration:** 11m16.375s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms?nameSeed=test`
 ```json
 // Request Body
@@ -1040,22 +1074,22 @@
 ```
 
 ### 9. Beetle GET RDBMS Info [✅ SUCCESS]
-- **Duration:** 331ms
+- **Duration:** 295ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ncp`
 ```json
 // Response Body
 {
   "backupRetentionDays": 7,
-  "backupTime": "07:45",
+  "backupTime": "07:30",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T10:06:12Z",
+      "lastTransitionTime": "2026-12-15T10:03:14Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T10:06:12Z",
+      "lastTransitionTime": "2026-12-15T10:03:14Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
@@ -1090,15 +1124,15 @@
     "verified": true
   },
   "connectionName": "ncp-kr",
-  "cspResourceId": "147164850",
-  "cspResourceName": "tbpth30tovigfplksoib",
+  "cspResourceId": "147622812",
+  "cspResourceName": "tbod6dqb027lelrbrp3l",
   "dbEngine": "mysql",
   "dbEngineVersion": "MYSQL8.0.45",
   "dbInstanceSpec": "SVR.VDBAS.AMD.HICPU.C002.M004.NET.SSD.B050.G003",
   "dbInstanceType": "Stand Alone",
   "deletionProtection": false,
   "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-  "endpoint": "db-4cb3lv.vpc-cdb.ntruss.com:3306",
+  "endpoint": "db-4cp2tg.vpc-cdb.ntruss.com:3306",
   "highAvailability": false,
   "id": "test-rdbms-ncp",
   "keyValueList": [
@@ -1120,15 +1154,15 @@
     },
     {
       "key": "AccessControlGroupNos",
-      "value": "423546"
+      "value": "432926"
     },
     {
       "key": "ServerName",
-      "value": "tbpth30tovigfpl-001-a40j"
+      "value": "tbod6dqb027lelr-001-a8xq"
     },
     {
       "key": "ServerInstanceNo",
-      "value": "147164863"
+      "value": "147622832"
     },
     {
       "key": "ZoneCode",
@@ -1152,7 +1186,7 @@
     },
     {
       "key": "Uptime",
-      "value": "2026-11-25T18:57:56+0900"
+      "value": "2026-12-15T18:54:50+0900"
     }
   ],
   "name": "test-rdbms-ncp",
@@ -1168,13 +1202,13 @@
   "subnetIds": [
     "subnet-1"
   ],
-  "uid": "tbpth30tovigfplksoib",
+  "uid": "tbod6dqb027lelrbrp3l",
   "vNetId": "test-rdbms-vnet-ncp"
 }
 ```
 
 ### 10. Beetle GET RDBMS List [✅ SUCCESS]
-- **Duration:** 20ms
+- **Duration:** 17ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms`
 ```json
 // Response Body
@@ -1182,17 +1216,17 @@
   "rdbms": [
     {
       "backupRetentionDays": 7,
-      "backupTime": "07:00Z-08:00Z",
+      "backupTime": "04:00Z-05:00Z",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:04:29Z",
+          "lastTransitionTime": "2026-12-15T10:02:41Z",
           "message": "RDBMS deletion in progress",
           "reason": "Deleting",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:01:41Z",
+          "lastTransitionTime": "2026-12-15T09:59:41Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -1227,15 +1261,15 @@
         "verified": true
       },
       "connectionName": "alibaba-ap-northeast-2",
-      "cspResourceId": "rm-mj7uar0nh1r8n558k",
-      "cspResourceName": "tbc066ftkd9ijporkvrq",
+      "cspResourceId": "rm-mj7h3xv93uwzdd262",
+      "cspResourceName": "tb30dlp7a0netjcb39eo",
       "dbEngine": "mysql",
       "dbEngineVersion": "8.0",
       "dbInstanceSpec": "mysql.n2.medium.1",
       "dbInstanceType": "Basic",
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "43.108.66.129:3306",
+      "endpoint": "43.108.66.126:3306",
       "highAvailability": false,
       "id": "test-rdbms-alibaba",
       "keyValueList": [
@@ -1253,7 +1287,7 @@
         },
         {
           "key": "VpcCloudInstanceId",
-          "value": "rm-mj7uar0nh1r8n558k-20261125175911"
+          "value": "rm-mj7h3xv93uwzdd262-20261215175617"
         },
         {
           "key": "DBInstanceNetType",
@@ -1293,11 +1327,11 @@
         },
         {
           "key": "DBInstanceId",
-          "value": "rm-mj7uar0nh1r8n558k"
+          "value": "rm-mj7h3xv93uwzdd262"
         },
         {
           "key": "VpcId",
-          "value": "vpc-mj7t8uchc521yb50jec8v"
+          "value": "vpc-mj7ox14t30gi8nlxcmp8k"
         },
         {
           "key": "DBInstanceMemory",
@@ -1309,7 +1343,7 @@
         },
         {
           "key": "LatestKernelVersion",
-          "value": "rds_20260620"
+          "value": "rds_20261130"
         },
         {
           "key": "SecurityIPList",
@@ -1369,7 +1403,7 @@
         },
         {
           "key": "CurrentKernelVersion",
-          "value": "rds_20260620"
+          "value": "rds_20261130"
         },
         {
           "key": "ZoneId",
@@ -1401,7 +1435,7 @@
         },
         {
           "key": "DBInstanceDescription",
-          "value": "tbc066ftkd9ijporkvrq"
+          "value": "tb30dlp7a0netjcb39eo"
         },
         {
           "key": "AccountType",
@@ -1441,11 +1475,11 @@
         },
         {
           "key": "VSwitchId",
-          "value": "vsw-mj7yfvd5kk99kumix6i1u"
+          "value": "vsw-mj72jyhlowz0kluj9aiqz"
         },
         {
           "key": "CreationTime",
-          "value": "2026-11-25T09:59:16Z"
+          "value": "2026-12-15T09:56:21Z"
         },
         {
           "key": "SecurityIPMode",
@@ -1461,7 +1495,7 @@
         },
         {
           "key": "ConnectionString",
-          "value": "rm-mj7uar0nh1r8n558k.mysql.ap-northeast-2.rds.aliyuncs.com"
+          "value": "rm-mj7h3xv93uwzdd262.mysql.ap-northeast-2.rds.aliyuncs.com"
         },
         {
           "key": "TempUpgradeRecoveryCpu",
@@ -1516,21 +1550,21 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbc066ftkd9ijporkvrq",
+      "uid": "tb30dlp7a0netjcb39eo",
       "vNetId": "test-rdbms-vnet-alibaba"
     },
     {
       "backupRetentionDays": 7,
-      "backupTime": "16:23-16:53",
+      "backupTime": "16:48-17:18",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:04:51Z",
+          "lastTransitionTime": "2026-12-15T10:01:37Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:04:51Z",
+          "lastTransitionTime": "2026-12-15T10:01:37Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -1567,15 +1601,15 @@
         "verified": true
       },
       "connectionName": "aws-ap-northeast-2",
-      "cspResourceId": "tbvtoteol9rtlis035nc",
-      "cspResourceName": "tbvtoteol9rtlis035nc",
+      "cspResourceId": "tbsumb3hpilljgbf3lbp",
+      "cspResourceName": "tbsumb3hpilljgbf3lbp",
       "dbEngine": "mysql",
       "dbEngineVersion": "8.0.46-rds.20260908",
       "dbInstanceSpec": "db.t3.medium",
       "dbInstanceType": "Primary",
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "tbvtoteol9rtlis035nc.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com:3306",
+      "endpoint": "tbsumb3hpilljgbf3lbp.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com:3306",
       "highAvailability": false,
       "id": "test-rdbms-aws",
       "iops": "3000",
@@ -1594,7 +1628,7 @@
         },
         {
           "key": "AvailabilityZone",
-          "value": "ap-northeast-2c"
+          "value": "ap-northeast-2a"
         },
         {
           "key": "BackupRetentionPeriod",
@@ -1614,7 +1648,7 @@
         },
         {
           "key": "DBInstanceArn",
-          "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tbvtoteol9rtlis035nc"
+          "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tbsumb3hpilljgbf3lbp"
         },
         {
           "key": "DBInstanceClass",
@@ -1622,7 +1656,7 @@
         },
         {
           "key": "DBInstanceIdentifier",
-          "value": "tbvtoteol9rtlis035nc"
+          "value": "tbsumb3hpilljgbf3lbp"
         },
         {
           "key": "DBInstanceStatus",
@@ -1634,7 +1668,7 @@
         },
         {
           "key": "DBSubnetGroup",
-          "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tbvtoteol9rtlis035nc,DBSubnetGroupName:cb-spider-tbvtoteol9rtlis035nc,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0cc10b17b6ec493e1,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-0d95aacbfb1b0dbeb,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-014472542cc87bfa5}"
+          "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tbsumb3hpilljgbf3lbp,DBSubnetGroupName:cb-spider-tbsumb3hpilljgbf3lbp,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0bae6a8bbf13f1bb1,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-04323f566f5271b57,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-0bc096870e9f2ec7d}"
         },
         {
           "key": "DbInstancePort",
@@ -1642,7 +1676,7 @@
         },
         {
           "key": "DbiResourceId",
-          "value": "db-YIQ2PUCPDSN5UZ6AP34UZKPPJI"
+          "value": "db-M4AUDKDL7EKVLAXAEOXZFPLZC4"
         },
         {
           "key": "DeletionProtection",
@@ -1650,7 +1684,7 @@
         },
         {
           "key": "Endpoint",
-          "value": "{Address:tbvtoteol9rtlis035nc.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com,HostedZoneId:ZLA2NUCOLGUUR,Port:3306}"
+          "value": "{Address:tbsumb3hpilljgbf3lbp.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com,HostedZoneId:ZLA2NUCOLGUUR,Port:3306}"
         },
         {
           "key": "Engine",
@@ -1666,7 +1700,7 @@
         },
         {
           "key": "InstanceCreateTime",
-          "value": "2026-11-25T09:58:58.611Z"
+          "value": "2026-12-15T09:55:54.961Z"
         },
         {
           "key": "Iops",
@@ -1674,7 +1708,7 @@
         },
         {
           "key": "LatestRestorableTime",
-          "value": "2026-11-25T10:00:09.563Z"
+          "value": "2026-12-15T09:57:02.688Z"
         },
         {
           "key": "LicenseModel",
@@ -1706,11 +1740,11 @@
         },
         {
           "key": "PreferredBackupWindow",
-          "value": "16:23-16:53"
+          "value": "16:48-17:18"
         },
         {
           "key": "PreferredMaintenanceWindow",
-          "value": "mon:14:06-mon:14:36"
+          "value": "tue:18:41-tue:19:11"
         },
         {
           "key": "PubliclyAccessible",
@@ -1726,11 +1760,11 @@
         },
         {
           "key": "TagList",
-          "value": "{Key:Name,Value:tbvtoteol9rtlis035nc}"
+          "value": "{Key:Name,Value:tbsumb3hpilljgbf3lbp}"
         },
         {
           "key": "VpcSecurityGroups",
-          "value": "{Status:active,VpcSecurityGroupId:sg-00fbbe9cd2de98ea2}"
+          "value": "{Status:active,VpcSecurityGroupId:sg-0ea4b58865e3062d4}"
         }
       ],
       "name": "test-rdbms-aws",
@@ -1749,26 +1783,25 @@
       "tagList": [
         {
           "key": "Name",
-          "value": "tbvtoteol9rtlis035nc"
+          "value": "tbsumb3hpilljgbf3lbp"
         }
       ],
-      "uid": "tbvtoteol9rtlis035nc",
+      "uid": "tbsumb3hpilljgbf3lbp",
       "vNetId": "test-rdbms-vnet-aws"
     },
     {
-      "backupRetentionDays": 30,
-      "backupTime": "AUTO",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:05:39Z",
-          "reason": "Available",
-          "status": "True",
+          "lastTransitionTime": "2026-12-15T09:52:15Z",
+          "message": "RDBMS creation in progress",
+          "reason": "Creating",
+          "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:05:39Z",
-          "reason": "Available",
-          "status": "True",
+          "lastTransitionTime": "2026-12-15T09:52:15Z",
+          "reason": "Creating",
+          "status": "False",
           "type": "Synced"
         }
       ],
@@ -1802,155 +1835,39 @@
         "verified": true
       },
       "connectionName": "ibm-us-south",
-      "cspResourceId": "2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe",
-      "cspResourceName": "tbun4h3ej4rgndeesotl",
       "dbEngine": "mysql",
       "dbEngineVersion": "8.4",
       "dbInstanceSpec": "multitenant",
-      "dbInstanceType": "NA",
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "encryption": true,
-      "endpoint": "2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe.c7dvrhud08vgdqo60090.databases.appdomain.cloud:32473",
       "highAvailability": false,
       "id": "test-rdbms-ibm",
-      "keyValueList": [
-        {
-          "key": "ID",
-          "value": "crn:v1:bluemix:public:databases-for-mysql:us-south:a/ab205347a7c3b57f09dabb32df178bcf:2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe::"
-        },
-        {
-          "key": "GUID",
-          "value": "2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe"
-        },
-        {
-          "key": "URL",
-          "value": "/v2/resource_instances/2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe"
-        },
-        {
-          "key": "CreatedAt",
-          "value": "2026-11-25T09:55:15.299Z"
-        },
-        {
-          "key": "UpdatedAt",
-          "value": "2026-11-25T10:05:17.058Z"
-        },
-        {
-          "key": "CreatedBy",
-          "value": "IBMid-692000RYMF"
-        },
-        {
-          "key": "Name",
-          "value": "tbun4h3ej4rgndeesotl"
-        },
-        {
-          "key": "RegionID",
-          "value": "us-south"
-        },
-        {
-          "key": "AccountID",
-          "value": "ab205347a7c3b57f09dabb32df178bcf"
-        },
-        {
-          "key": "ResourcePlanID",
-          "value": "databases-for-mysql-standard"
-        },
-        {
-          "key": "ResourceGroupID",
-          "value": "e7c20a4f7ee64603b1c06d46b0c2385c"
-        },
-        {
-          "key": "ResourceGroupCRN",
-          "value": "crn:v1:bluemix:public:resource-controller::a/ab205347a7c3b57f09dabb32df178bcf::resource-group:e7c20a4f7ee64603b1c06d46b0c2385c"
-        },
-        {
-          "key": "TargetCRN",
-          "value": "crn:v1:bluemix:public:globalcatalog::::deployment:databases-for-mysql-standard%3Aus-south"
-        },
-        {
-          "key": "OnetimeCredentials",
-          "value": "false"
-        },
-        {
-          "key": "Parameters",
-          "value": "{members_disk_allocation_mb:307200,members_host_flavor:multitenant,service-endpoints:public,version:8.4}"
-        },
-        {
-          "key": "AllowCleanup",
-          "value": "false"
-        },
-        {
-          "key": "CRN",
-          "value": "crn:v1:bluemix:public:databases-for-mysql:us-south:a/ab205347a7c3b57f09dabb32df178bcf:2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe::"
-        },
-        {
-          "key": "State",
-          "value": "active"
-        },
-        {
-          "key": "Type",
-          "value": "service_instance"
-        },
-        {
-          "key": "SubType",
-          "value": "Public"
-        },
-        {
-          "key": "ResourceID",
-          "value": "databases-for-mysql"
-        },
-        {
-          "key": "DashboardURL",
-          "value": "https://cloud.ibm.com/?instance_id=crn%3Av1%3Abluemix%3Apublic%3Adatabases-for-mysql%3Aus-south%3Aa%2Fab205347a7c3b57f09dabb32df178bcf%3A2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe%3A%3A\\u0026platform=ibm"
-        },
-        {
-          "key": "LastOperation",
-          "value": "{async:true,cancelable:false,description:Provisioning mysql with version 8.4 (100%),poll:true,poll_after:30,state:succeeded,type:create}"
-        },
-        {
-          "key": "ResourceKeysURL",
-          "value": "/v2/resource_instances/2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe/resource_keys"
-        },
-        {
-          "key": "PlanHistory",
-          "value": "{resource_plan_id:databases-for-mysql-standard,start_date:2026-11-25T09:55:15.299Z,requestor_id:IBMid-692000RYMF}"
-        },
-        {
-          "key": "Migrated",
-          "value": "false"
-        },
-        {
-          "key": "Locked",
-          "value": "false"
-        }
-      ],
       "name": "test-rdbms-ibm",
       "publicAccess": true,
       "resourceType": "rdbms",
       "securityGroupIds": [
         "test-rdbms-sg-ibm"
       ],
-      "status": "Available",
+      "status": "Creating",
       "storageSize": 100,
-      "storageType": "NA",
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbun4h3ej4rgndeesotl",
+      "uid": "tbb6mvt2c7g83a4p29pj",
       "vNetId": "test-rdbms-vnet-ibm"
     },
     {
       "backupRetentionDays": 7,
-      "backupTime": "07:45",
+      "backupTime": "07:30",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:06:12Z",
+          "lastTransitionTime": "2026-12-15T10:03:14Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:06:12Z",
+          "lastTransitionTime": "2026-12-15T10:03:14Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -1985,15 +1902,15 @@
         "verified": true
       },
       "connectionName": "ncp-kr",
-      "cspResourceId": "147164850",
-      "cspResourceName": "tbpth30tovigfplksoib",
+      "cspResourceId": "147622812",
+      "cspResourceName": "tbod6dqb027lelrbrp3l",
       "dbEngine": "mysql",
       "dbEngineVersion": "MYSQL8.0.45",
       "dbInstanceSpec": "SVR.VDBAS.AMD.HICPU.C002.M004.NET.SSD.B050.G003",
       "dbInstanceType": "Stand Alone",
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "db-4cb3lv.vpc-cdb.ntruss.com:3306",
+      "endpoint": "db-4cp2tg.vpc-cdb.ntruss.com:3306",
       "highAvailability": false,
       "id": "test-rdbms-ncp",
       "keyValueList": [
@@ -2015,15 +1932,15 @@
         },
         {
           "key": "AccessControlGroupNos",
-          "value": "423546"
+          "value": "432926"
         },
         {
           "key": "ServerName",
-          "value": "tbpth30tovigfpl-001-a40j"
+          "value": "tbod6dqb027lelr-001-a8xq"
         },
         {
           "key": "ServerInstanceNo",
-          "value": "147164863"
+          "value": "147622832"
         },
         {
           "key": "ZoneCode",
@@ -2047,7 +1964,7 @@
         },
         {
           "key": "Uptime",
-          "value": "2026-11-25T18:57:56+0900"
+          "value": "2026-12-15T18:54:50+0900"
         }
       ],
       "name": "test-rdbms-ncp",
@@ -2063,21 +1980,21 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbpth30tovigfplksoib",
+      "uid": "tbod6dqb027lelrbrp3l",
       "vNetId": "test-rdbms-vnet-ncp"
     },
     {
       "backupRetentionDays": 7,
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
+          "lastTransitionTime": "2026-12-15T09:52:09Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
+          "lastTransitionTime": "2026-12-15T09:52:09Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -2132,7 +2049,7 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbsn6ljiu7npo3re8iqr",
+      "uid": "tb5sdr26oo96eah3skpn",
       "vNetId": "test-rdbms-vnet-nhn"
     }
   ]
@@ -2140,7 +2057,7 @@
 ```
 
 ### 11. Beetle POST Create Logical Database [✅ SUCCESS]
-- **Duration:** 7.454s
+- **Duration:** 6.66s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ncp/database`
 ```json
 // Request Body
@@ -2157,7 +2074,7 @@
 ```
 
 ### 12. Beetle GET List Logical Databases [✅ SUCCESS]
-- **Duration:** 2.092s
+- **Duration:** 1.864s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ncp/database`
 ```json
 // Response Body
@@ -2171,14 +2088,14 @@
 ```
 
 ### 13. Beetle GET Secure Transport Info [⚪ SKIPPED (Expected HTTP 422 fast-fail on private RDBMS (inspect TLS inside VPC))]
-- **Duration:** 22ms
+- **Duration:** 11ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ncp/secure-transport`
 
 ### 14. Data I/O Test (External Remote) [⚪ SKIPPED (Skipped: Public Access is not supported/configured for this CSP (VPC private endpoint only))]
 - **Duration:** 0s
 
 ### 15. Data I/O Test (Internal VPC VM) [✅ SUCCESS]
-- **Duration:** 5m56.158s
+- **Duration:** 6m4.565s
 ```json
 // Response Body
 {
@@ -2187,16 +2104,16 @@
 ```
 
 ### 16. Beetle DELETE Logical Database [✅ SUCCESS]
-- **Duration:** 18.677s
+- **Duration:** 19.119s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ncp/database/sampledb`
 
 ### 17. Beetle DELETE RDBMS Instance [✅ SUCCESS]
-- **Duration:** 4m22.238s
+- **Duration:** 3m54.137s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ncp?option=force`
 
 ### 18. Tumblebug DELETE /resources/securityGroup [✅ SUCCESS]
-- **Duration:** 1.122s
+- **Duration:** 6.25s
 
 ### 19. Tumblebug DELETE /resources/vNet [✅ SUCCESS]
-- **Duration:** 30.889s
+- **Duration:** 21.703s
 
