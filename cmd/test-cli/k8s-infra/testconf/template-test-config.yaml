@@ -224,12 +224,12 @@ verify:
 
 workload:
   enabled: true
-  kubeconfigTimeoutSec: 120
-  kubeconfigPollSec: 5
+  kubeconfigTimeoutSec: 300
+  kubeconfigPollSec: 10
   nodeReadyTimeoutSec: 600
   nodePollSec: 10
   podReadyTimeoutSec: 300
-  podPollSec: 5
+  podPollSec: 10
   loadBalancerEnabled: true
   lbAddressTimeoutSec: 300
   lbAccessTimeoutSec: 360

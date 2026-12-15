@@ -2052,9 +2052,9 @@ func generateMarkdownContent(report *CSPTestReport) string {
 	sb.WriteString("1. Recommend target model for computing infra with NLB via Beetle\n")
 	sb.WriteString("1. Validate the target model for computing infra via Beetle\n")
 	sb.WriteString("1. Migrate the computing infra as defined in the target model via Beetle\n")
-	sb.WriteString("1. List all MCIs via Beetle\n")
-	sb.WriteString("1. List MCI IDs via Beetle\n")
-	sb.WriteString("1. Get specific MCI details via Beetle\n")
+	sb.WriteString("1. List all Infrastructures via Beetle\n")
+	sb.WriteString("1. List Infra IDs via Beetle\n")
+	sb.WriteString("1. Get specific Infra details via Beetle\n")
 	sb.WriteString("1. Remote Command Accessibility Check\n")
 	sb.WriteString("1. Migrate NLBs to the cloud infra via Beetle\n")
 	sb.WriteString("1. Get a list of migrated NLBs via Beetle\n")
@@ -2157,7 +2157,7 @@ func generateMarkdownContent(report *CSPTestReport) string {
 		sb.WriteString(" ❌\n\n")
 	}
 
-	sb.WriteString(fmt.Sprintf("**Total Duration**: %v\n\n", report.Summary.Duration))
+	sb.WriteString(fmt.Sprintf("**Total Duration**: %v\n\n", report.Summary.Duration.Round(time.Millisecond)))
 
 	sb.WriteString(fmt.Sprintf("*Test executed on %s at %s (%s) using CM-Beetle automated test CLI*\n\n",
 		report.TestDate,

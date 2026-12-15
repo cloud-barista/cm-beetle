@@ -291,7 +291,7 @@
     ],
     "k8sCluster": {
       "name": "on-prem-k8s-cluster",
-      "version": "1.32.3",
+      "version": "1.34.0",
       "podCIDR": "192.168.0.0/16",
       "serviceCIDR": "10.96.0.0/12",
       "cniPlugin": "calico",

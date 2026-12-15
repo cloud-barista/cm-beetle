@@ -2,9 +2,9 @@
 
 - **Test Case:** AWS AP-Northeast-2 (Seoul) MariaDB Test
 - **Access Mode:** Public (publicAccess=true)
-- **Date & Time:** 2026-11-25 19:27:54
+- **Date & Time:** 2026-12-15 19:41:26
 - **Namespace:** `default`
-- **Total Duration:** 17m54.391s
+- **Total Duration:** 21m1.266s
 - **Overall Status:** ✅ PASSED
 
 ## Environment and Scenario
@@ -13,7 +13,7 @@
 - **Target CSP:** AWS
 - **Target Region:** `ap-northeast-2`
 - **Namespace:** `default`
-- **Test Date:** 2026-11-25 19:27:54
+- **Test Date:** 2026-12-15 19:41:26
 
 ### Scenario & Tested APIs
 1. **Pre-flight Spec & Image Review**: `POST /tumblebug/specImagePairReview`
@@ -32,10 +32,44 @@
 14. **Delete RDBMS**: `DELETE /beetle/migration/middleware/ns/{nsId}/rdbms/{rdbmsId}`
 15. **Delete Pre-requisite SG & VNet**: `DELETE /tumblebug/ns/{nsId}/resources/securityGroup/{sgId}`, `DELETE /tumblebug/ns/{nsId}/resources/vNet/{vNetId}`
 
+## Test result for AWS
+
+### Test Results Summary
+
+| Test | Step (Endpoint / Description) | Status | Duration | Details |
+|------|-------------------------------|--------|----------|----------|
+| 1 | `POST /tumblebug/specImagePairReview` | ✅ **PASS** | 2.065s | Pass |
+| 2 | `POST /tumblebug/ns/default/resources/vNet` | ✅ **PASS** | 3.447s | Pass |
+| 3 | `POST /tumblebug/ns/default/resources/securityGroup` | ✅ **PASS** | 1.835s | Pass |
+| 4 | `GET /beetle/recommendation/middleware/rdbms/support` | ✅ **PASS** | 6ms | Pass |
+| 5 | `GET /beetle/recommendation/middleware/rdbms/capability` | ✅ **PASS** | 1m33.089s | Pass |
+| 6 | `POST /beetle/recommendation/middleware/rdbms` | ✅ **PASS** | 3ms | Pass |
+| 7 | `POST /beetle/recommendation/middleware/rdbms/validate` | ✅ **PASS** | 10.095s | Pass |
+| 8 | `POST /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 12m30.705s | Pass |
+| 9 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 10ms | Pass |
+| 10 | `GET /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 15ms | Pass |
+| 11 | `POST /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 703ms | Pass |
+| 12 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 2.068s | Pass |
+| 13 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/secure-transport` | ✅ **PASS** | 2.038s | Pass |
+| 14 | Data I/O Verification (External) | ✅ **PASS** | 1.444s | Pass |
+| 15 | Data I/O Verification (Internal VPC) | ✅ **PASS** | 4m0.827s | Pass |
+| 16 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database/{{db}}` | ✅ **PASS** | 17.924s | Pass |
+| 17 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 1m51.782s | Pass |
+| 18 | `DELETE /tumblebug/ns/default/resources/securityGroup/{{sgId}}` | ✅ **PASS** | 1.105s | Pass |
+| 19 | `DELETE /tumblebug/ns/default/resources/vNet/{{vNetId}}` | ✅ **PASS** | 22.106s | Pass |
+
+**Overall Result**: 19/19 tests passed ✅
+
+**Total Duration**: 21m1.266s
+
+*Test executed on December 15, 2026 at 19:41:26 KST (2026-12-15 19:41:26 KST) using CM-Beetle automated test CLI*
+
+---
+
 ## Execution Steps & API Traces
 
 ### 1. Tumblebug POST /specImagePairReview (Pre-flight Spec & Image Review) [✅ SUCCESS]
-- **Duration:** 1.475s
+- **Duration:** 2.065s
 - **Request URL:** `http://localhost:1323/tumblebug/specImagePairReview`
 ```json
 // Request Body
@@ -52,17 +86,17 @@
     "cached": true,
     "instanceType": "t4g.medium",
     "provider": "aws",
-    "queriedAt": "2026-11-25T10:27:54.492180037Z",
+    "queriedAt": "2026-12-15T10:41:27.070248945Z",
     "quota": {
-      "fitCount": 1204,
+      "fitCount": 1191,
       "limit": 2421,
       "name": "Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances",
       "perInstance": 2,
       "scope": "region",
       "unit": "vCPU",
-      "used": 12
+      "used": 38
     },
-    "refreshAfter": "2026-11-25T10:32:54.492180037Z",
+    "refreshAfter": "2026-12-15T10:46:27.070248945Z",
     "region": "ap-northeast-2",
     "source": "aws:DescribeInstanceTypeOfferings",
     "status": "Available",
@@ -231,17 +265,17 @@
   "regionName": "ap-northeast-2",
   "specDetails": {
     "architecture": "arm64",
-    "availabilityCheckedAt": "2026-11-25T10:27:54.492180037Z",
+    "availabilityCheckedAt": "2026-12-15T10:41:27.070248945Z",
     "availabilityQuota": {
-      "fitCount": 1204,
+      "fitCount": 1191,
       "limit": 2421,
       "name": "Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances",
       "perInstance": 2,
       "scope": "region",
       "unit": "vCPU",
-      "used": 12
+      "used": 38
     },
-    "availabilityRefreshAfter": "2026-11-25T10:32:54.492180037Z",
+    "availabilityRefreshAfter": "2026-12-15T10:46:27.070248945Z",
     "availabilityStatus": "Available",
     "availableZones": [
       "ap-northeast-2a",
@@ -398,7 +432,7 @@
 ```
 
 ### 2. Tumblebug POST /resources/vNet (Create VNet & Subnets) [✅ SUCCESS]
-- **Duration:** 3.295s
+- **Duration:** 3.447s
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/vNet`
 ```json
 // Request Body
@@ -428,19 +462,19 @@
   "cidrBlock": "10.10.0.0/16",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T10:27:58Z",
+      "lastTransitionTime": "2026-12-15T10:41:31Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T10:27:58Z",
+      "lastTransitionTime": "2026-12-15T10:41:31Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
     },
     {
-      "lastTransitionTime": "2026-11-25T10:27:58Z",
+      "lastTransitionTime": "2026-12-15T10:41:31Z",
       "reason": "AllReady",
       "status": "True",
       "type": "ChildrenReady"
@@ -477,8 +511,8 @@
     "verified": true
   },
   "connectionName": "aws-ap-northeast-2",
-  "cspResourceId": "vpc-0df32b14dbcdda989",
-  "cspResourceName": "tbkn4dvv4rtl3f2eevp9",
+  "cspResourceId": "vpc-0b1a999004383916e",
+  "cspResourceName": "tbk76rdou686jomvlrq3",
   "description": "Pre-requisite VNet for CM-Beetle RDBMS test",
   "id": "test-rdbms-vnet-mariadb-aws",
   "isAutoGenerated": false,
@@ -489,7 +523,7 @@
     },
     {
       "key": "CidrBlockAssociationSet",
-      "value": "{AssociationId:vpc-cidr-assoc-0feec249e2801e2ca,CidrBlock:10.10.0.0/16,CidrBlockState:{State:associated,StatusMessage:null}}"
+      "value": "{AssociationId:vpc-cidr-assoc-063e4e2a85015a5c7,CidrBlock:10.10.0.0/16,CidrBlockState:{State:associated,StatusMessage:null}}"
     },
     {
       "key": "DhcpOptionsId",
@@ -513,11 +547,11 @@
     },
     {
       "key": "Tags",
-      "value": "{Key:Name,Value:tbkn4dvv4rtl3f2eevp9}"
+      "value": "{Key:Name,Value:tbk76rdou686jomvlrq3}"
     },
     {
       "key": "VpcId",
-      "value": "vpc-0df32b14dbcdda989"
+      "value": "vpc-0b1a999004383916e"
     }
   ],
   "name": "test-rdbms-vnet-mariadb-aws",
@@ -527,13 +561,13 @@
     {
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:27:58Z",
+          "lastTransitionTime": "2026-12-15T10:41:31Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:27:58Z",
+          "lastTransitionTime": "2026-12-15T10:41:31Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -570,10 +604,10 @@
         "verified": true
       },
       "connectionName": "aws-ap-northeast-2",
-      "cspResourceId": "subnet-0332b3b067d7b2be3",
-      "cspResourceName": "tbg20p2dsfjcpt29tate",
-      "cspVNetId": "vpc-0df32b14dbcdda989",
-      "cspVNetName": "tbkn4dvv4rtl3f2eevp9",
+      "cspResourceId": "subnet-0f9c97af4ac232f9b",
+      "cspResourceName": "tbrg8767neg47koobad8",
+      "cspVNetId": "vpc-0b1a999004383916e",
+      "cspVNetName": "tbk76rdou686jomvlrq3",
       "description": "",
       "id": "subnet-1",
       "ipv4_CIDR": "10.10.1.0/24",
@@ -620,37 +654,37 @@
         },
         {
           "key": "SubnetArn",
-          "value": "arn:aws:ec2:ap-northeast-2:635484366616:subnet/subnet-0332b3b067d7b2be3"
+          "value": "arn:aws:ec2:ap-northeast-2:635484366616:subnet/subnet-0f9c97af4ac232f9b"
         },
         {
           "key": "SubnetId",
-          "value": "subnet-0332b3b067d7b2be3"
+          "value": "subnet-0f9c97af4ac232f9b"
         },
         {
           "key": "Tags",
-          "value": "{Key:Name,Value:tbg20p2dsfjcpt29tate}"
+          "value": "{Key:Name,Value:tbrg8767neg47koobad8}"
         },
         {
           "key": "VpcId",
-          "value": "vpc-0df32b14dbcdda989"
+          "value": "vpc-0b1a999004383916e"
         }
       ],
       "name": "subnet-1",
       "resourceType": "subnet",
       "status": "Available",
-      "uid": "tbg20p2dsfjcpt29tate",
+      "uid": "tbrg8767neg47koobad8",
       "zone": "ap-northeast-2a"
     },
     {
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:27:58Z",
+          "lastTransitionTime": "2026-12-15T10:41:31Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:27:58Z",
+          "lastTransitionTime": "2026-12-15T10:41:31Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -687,10 +721,10 @@
         "verified": true
       },
       "connectionName": "aws-ap-northeast-2",
-      "cspResourceId": "subnet-0fcd6322d6b4d1720",
-      "cspResourceName": "tb8ojnbshcaqum9vpndt",
-      "cspVNetId": "vpc-0df32b14dbcdda989",
-      "cspVNetName": "tbkn4dvv4rtl3f2eevp9",
+      "cspResourceId": "subnet-09103c35cf58ee78a",
+      "cspResourceName": "tbqu4ied0nl6qbkmj1mh",
+      "cspVNetId": "vpc-0b1a999004383916e",
+      "cspVNetName": "tbk76rdou686jomvlrq3",
       "description": "",
       "id": "subnet-2",
       "ipv4_CIDR": "10.10.2.0/24",
@@ -737,35 +771,35 @@
         },
         {
           "key": "SubnetArn",
-          "value": "arn:aws:ec2:ap-northeast-2:635484366616:subnet/subnet-0fcd6322d6b4d1720"
+          "value": "arn:aws:ec2:ap-northeast-2:635484366616:subnet/subnet-09103c35cf58ee78a"
         },
         {
           "key": "SubnetId",
-          "value": "subnet-0fcd6322d6b4d1720"
+          "value": "subnet-09103c35cf58ee78a"
         },
         {
           "key": "Tags",
-          "value": "{Key:Name,Value:tb8ojnbshcaqum9vpndt}"
+          "value": "{Key:Name,Value:tbqu4ied0nl6qbkmj1mh}"
         },
         {
           "key": "VpcId",
-          "value": "vpc-0df32b14dbcdda989"
+          "value": "vpc-0b1a999004383916e"
         }
       ],
       "name": "subnet-2",
       "resourceType": "subnet",
       "status": "Available",
-      "uid": "tb8ojnbshcaqum9vpndt",
+      "uid": "tbqu4ied0nl6qbkmj1mh",
       "zone": "ap-northeast-2c"
     }
   ],
   "systemLabel": "",
-  "uid": "tbkn4dvv4rtl3f2eevp9"
+  "uid": "tbk76rdou686jomvlrq3"
 }
 ```
 
 ### 3. Tumblebug POST /resources/securityGroup (Create SecurityGroup) [✅ SUCCESS]
-- **Duration:** 1.408s
+- **Duration:** 1.835s
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/securityGroup`
 ```json
 // Request Body
@@ -825,8 +859,8 @@
     "verified": true
   },
   "connectionName": "aws-ap-northeast-2",
-  "cspResourceId": "sg-0dec51a4099d5aa2c",
-  "cspResourceName": "tbhbqd0ok297ddpvgpsm",
+  "cspResourceId": "sg-057c7f5e887317f72",
+  "cspResourceName": "tbr3v9edldfqopuc6k4a",
   "description": "Pre-requisite SecurityGroup for CM-Beetle RDBMS test",
   "firewallRules": [
     {
@@ -853,11 +887,11 @@
   "keyValueList": [
     {
       "key": "GroupName",
-      "value": "tbhbqd0ok297ddpvgpsm"
+      "value": "tbr3v9edldfqopuc6k4a"
     },
     {
       "key": "VpcID",
-      "value": "vpc-0df32b14dbcdda989"
+      "value": "vpc-0b1a999004383916e"
     },
     {
       "key": "OwnerID",
@@ -865,19 +899,19 @@
     },
     {
       "key": "Description",
-      "value": "tbhbqd0ok297ddpvgpsm"
+      "value": "tbr3v9edldfqopuc6k4a"
     }
   ],
   "name": "test-rdbms-sg-mariadb-aws",
   "resourceType": "securityGroup",
   "systemLabel": "",
-  "uid": "tbhbqd0ok297ddpvgpsm",
+  "uid": "tbr3v9edldfqopuc6k4a",
   "vNetId": "test-rdbms-vnet-mariadb-aws"
 }
 ```
 
 ### 4. Beetle GET RDBMS Support [✅ SUCCESS]
-- **Duration:** 7ms
+- **Duration:** 6ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/support?providerName=aws`
 ```json
 // Response Body
@@ -899,7 +933,7 @@
 ```
 
 ### 5. Beetle GET RDBMS Capability [✅ SUCCESS]
-- **Duration:** 1m5.974s
+- **Duration:** 1m33.089s
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/capability?connectionName=aws-ap-northeast-2&dbEngine=mariadb`
 ```json
 // Response Body
@@ -2567,7 +2601,7 @@
 ```
 
 ### 6. Beetle POST Recommend RDBMS [✅ SUCCESS]
-- **Duration:** 6ms
+- **Duration:** 3ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms`
 ```json
 // Request Body
@@ -2674,7 +2708,7 @@
 ```
 
 ### 7. Beetle POST Validate RDBMS Recommendation [✅ SUCCESS]
-- **Duration:** 8.314s
+- **Duration:** 10.095s
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/validate?nsId=default`
 ```json
 // Request Body
@@ -2729,7 +2763,7 @@
 ```
 
 ### 8. Beetle POST Migrate RDBMS (Provisioning) [✅ SUCCESS]
-- **Duration:** 9m56.784s
+- **Duration:** 12m30.705s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms?nameSeed=test`
 ```json
 // Request Body
@@ -2783,22 +2817,22 @@
 ```
 
 ### 9. Beetle GET RDBMS Info [✅ SUCCESS]
-- **Duration:** 12ms
+- **Duration:** 10ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-mariadb-aws`
 ```json
 // Response Body
 {
   "backupRetentionDays": 7,
-  "backupTime": "15:06-15:36",
+  "backupTime": "17:49-18:19",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T10:38:32Z",
+      "lastTransitionTime": "2026-12-15T10:55:46Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T10:38:32Z",
+      "lastTransitionTime": "2026-12-15T10:55:46Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
@@ -2835,15 +2869,15 @@
     "verified": true
   },
   "connectionName": "aws-ap-northeast-2",
-  "cspResourceId": "tb55rm4aqne7bvtmh109",
-  "cspResourceName": "tb55rm4aqne7bvtmh109",
+  "cspResourceId": "tbsd5gltosghk69vqdqd",
+  "cspResourceName": "tbsd5gltosghk69vqdqd",
   "dbEngine": "mariadb",
   "dbEngineVersion": "10.6.28",
   "dbInstanceSpec": "db.t3.medium",
   "dbInstanceType": "Primary",
   "deletionProtection": false,
   "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-  "endpoint": "tb55rm4aqne7bvtmh109.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com:3306",
+  "endpoint": "tbsd5gltosghk69vqdqd.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com:3306",
   "highAvailability": false,
   "id": "test-rdbms-mariadb-aws",
   "iops": "3000",
@@ -2882,7 +2916,7 @@
     },
     {
       "key": "DBInstanceArn",
-      "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tb55rm4aqne7bvtmh109"
+      "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tbsd5gltosghk69vqdqd"
     },
     {
       "key": "DBInstanceClass",
@@ -2890,7 +2924,7 @@
     },
     {
       "key": "DBInstanceIdentifier",
-      "value": "tb55rm4aqne7bvtmh109"
+      "value": "tbsd5gltosghk69vqdqd"
     },
     {
       "key": "DBInstanceStatus",
@@ -2902,7 +2936,7 @@
     },
     {
       "key": "DBSubnetGroup",
-      "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tb55rm4aqne7bvtmh109,DBSubnetGroupName:cb-spider-tb55rm4aqne7bvtmh109,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0332b3b067d7b2be3,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-0fcd6322d6b4d1720,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-0df32b14dbcdda989}"
+      "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tbsd5gltosghk69vqdqd,DBSubnetGroupName:cb-spider-tbsd5gltosghk69vqdqd,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-09103c35cf58ee78a,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0f9c97af4ac232f9b,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-0b1a999004383916e}"
     },
     {
       "key": "DbInstancePort",
@@ -2910,7 +2944,7 @@
     },
     {
       "key": "DbiResourceId",
-      "value": "db-6S54HILSY73L2WFC6GXJJLPUJM"
+      "value": "db-GWN7EAA5IXOQPDMVLHFLS5J3FQ"
     },
     {
       "key": "DeletionProtection",
@@ -2918,7 +2952,7 @@
     },
     {
       "key": "Endpoint",
-      "value": "{Address:tb55rm4aqne7bvtmh109.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com,HostedZoneId:ZLA2NUCOLGUUR,Port:3306}"
+      "value": "{Address:tbsd5gltosghk69vqdqd.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com,HostedZoneId:ZLA2NUCOLGUUR,Port:3306}"
     },
     {
       "key": "Engine",
@@ -2934,7 +2968,7 @@
     },
     {
       "key": "InstanceCreateTime",
-      "value": "2026-11-25T10:32:42.286Z"
+      "value": "2026-12-15T10:46:48.309Z"
     },
     {
       "key": "Iops",
@@ -2942,7 +2976,7 @@
     },
     {
       "key": "LatestRestorableTime",
-      "value": "2026-11-25T10:34:00.588Z"
+      "value": "2026-12-15T10:51:03.381Z"
     },
     {
       "key": "LicenseModel",
@@ -2974,11 +3008,11 @@
     },
     {
       "key": "PreferredBackupWindow",
-      "value": "15:06-15:36"
+      "value": "17:49-18:19"
     },
     {
       "key": "PreferredMaintenanceWindow",
-      "value": "sun:16:40-sun:17:10"
+      "value": "mon:16:54-mon:17:24"
     },
     {
       "key": "PubliclyAccessible",
@@ -2994,11 +3028,11 @@
     },
     {
       "key": "TagList",
-      "value": "{Key:Name,Value:tb55rm4aqne7bvtmh109}"
+      "value": "{Key:Name,Value:tbsd5gltosghk69vqdqd}"
     },
     {
       "key": "VpcSecurityGroups",
-      "value": "{Status:active,VpcSecurityGroupId:sg-0dec51a4099d5aa2c}"
+      "value": "{Status:active,VpcSecurityGroupId:sg-057c7f5e887317f72}"
     }
   ],
   "name": "test-rdbms-mariadb-aws",
@@ -3017,16 +3051,16 @@
   "tagList": [
     {
       "key": "Name",
-      "value": "tb55rm4aqne7bvtmh109"
+      "value": "tbsd5gltosghk69vqdqd"
     }
   ],
-  "uid": "tb55rm4aqne7bvtmh109",
+  "uid": "tbsd5gltosghk69vqdqd",
   "vNetId": "test-rdbms-vnet-mariadb-aws"
 }
 ```
 
 ### 10. Beetle GET RDBMS List [✅ SUCCESS]
-- **Duration:** 21ms
+- **Duration:** 15ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms`
 ```json
 // Response Body
@@ -3034,17 +3068,17 @@
   "rdbms": [
     {
       "backupRetentionDays": 7,
-      "backupTime": "09:00Z-10:00Z",
+      "backupTime": "17:00Z-18:00Z",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:34:16Z",
+          "lastTransitionTime": "2026-12-15T10:49:32Z",
           "message": "RDBMS deletion in progress",
           "reason": "Deleting",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:31:22Z",
+          "lastTransitionTime": "2026-12-15T10:45:35Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -3079,15 +3113,15 @@
         "verified": true
       },
       "connectionName": "alibaba-ap-northeast-2",
-      "cspResourceId": "rm-mj7yv170t22mnj1bz",
-      "cspResourceName": "tbg504bm99cilsq7lbb2",
+      "cspResourceId": "rm-mj7bu2gu4mj2u085z",
+      "cspResourceName": "tbefjmiv4uer6d1kf693",
       "dbEngine": "mariadb",
       "dbEngineVersion": "10.6",
       "dbInstanceSpec": "mariadb.n2.medium.2c",
       "dbInstanceType": "HighAvailability",
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "43.108.66.115:3306",
+      "endpoint": "43.108.66.14:3306",
       "highAvailability": true,
       "id": "test-rdbms-mariadb-alibaba",
       "keyValueList": [
@@ -3105,7 +3139,7 @@
         },
         {
           "key": "VpcCloudInstanceId",
-          "value": "rm-mj7yv170t22mnj1bz-20261125182909"
+          "value": "rm-mj7bu2gu4mj2u085z-20261215184245"
         },
         {
           "key": "DBInstanceNetType",
@@ -3145,11 +3179,11 @@
         },
         {
           "key": "DBInstanceId",
-          "value": "rm-mj7yv170t22mnj1bz"
+          "value": "rm-mj7bu2gu4mj2u085z"
         },
         {
           "key": "VpcId",
-          "value": "vpc-mj7fosavcqa9tajq8qsyy"
+          "value": "vpc-mj7xiex81ogcu70vc3wcv"
         },
         {
           "key": "DBInstanceMemory",
@@ -3253,7 +3287,7 @@
         },
         {
           "key": "DBInstanceDescription",
-          "value": "tbg504bm99cilsq7lbb2"
+          "value": "tbefjmiv4uer6d1kf693"
         },
         {
           "key": "AccountType",
@@ -3293,11 +3327,11 @@
         },
         {
           "key": "VSwitchId",
-          "value": "vsw-mj7mlhi0t2mhxca0s54s7"
+          "value": "vsw-mj77xlc82yu775fovgoer"
         },
         {
           "key": "CreationTime",
-          "value": "2026-11-25T10:29:13Z"
+          "value": "2026-12-15T10:42:49Z"
         },
         {
           "key": "SecurityIPMode",
@@ -3313,7 +3347,7 @@
         },
         {
           "key": "ConnectionString",
-          "value": "rm-mj7yv170t22mnj1bz.mariadb.ap-northeast-2.rds.aliyuncs.com"
+          "value": "rm-mj7bu2gu4mj2u085z.mariadb.ap-northeast-2.rds.aliyuncs.com"
         },
         {
           "key": "TempUpgradeRecoveryCpu",
@@ -3364,21 +3398,21 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbg504bm99cilsq7lbb2",
+      "uid": "tbefjmiv4uer6d1kf693",
       "vNetId": "test-rdbms-vnet-mariadb-alibaba"
     },
     {
       "backupRetentionDays": 7,
-      "backupTime": "15:06-15:36",
+      "backupTime": "17:49-18:19",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:38:32Z",
+          "lastTransitionTime": "2026-12-15T10:55:46Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:38:32Z",
+          "lastTransitionTime": "2026-12-15T10:55:46Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -3415,15 +3449,15 @@
         "verified": true
       },
       "connectionName": "aws-ap-northeast-2",
-      "cspResourceId": "tb55rm4aqne7bvtmh109",
-      "cspResourceName": "tb55rm4aqne7bvtmh109",
+      "cspResourceId": "tbsd5gltosghk69vqdqd",
+      "cspResourceName": "tbsd5gltosghk69vqdqd",
       "dbEngine": "mariadb",
       "dbEngineVersion": "10.6.28",
       "dbInstanceSpec": "db.t3.medium",
       "dbInstanceType": "Primary",
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "tb55rm4aqne7bvtmh109.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com:3306",
+      "endpoint": "tbsd5gltosghk69vqdqd.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com:3306",
       "highAvailability": false,
       "id": "test-rdbms-mariadb-aws",
       "iops": "3000",
@@ -3462,7 +3496,7 @@
         },
         {
           "key": "DBInstanceArn",
-          "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tb55rm4aqne7bvtmh109"
+          "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tbsd5gltosghk69vqdqd"
         },
         {
           "key": "DBInstanceClass",
@@ -3470,7 +3504,7 @@
         },
         {
           "key": "DBInstanceIdentifier",
-          "value": "tb55rm4aqne7bvtmh109"
+          "value": "tbsd5gltosghk69vqdqd"
         },
         {
           "key": "DBInstanceStatus",
@@ -3482,7 +3516,7 @@
         },
         {
           "key": "DBSubnetGroup",
-          "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tb55rm4aqne7bvtmh109,DBSubnetGroupName:cb-spider-tb55rm4aqne7bvtmh109,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0332b3b067d7b2be3,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-0fcd6322d6b4d1720,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-0df32b14dbcdda989}"
+          "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tbsd5gltosghk69vqdqd,DBSubnetGroupName:cb-spider-tbsd5gltosghk69vqdqd,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-09103c35cf58ee78a,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0f9c97af4ac232f9b,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-0b1a999004383916e}"
         },
         {
           "key": "DbInstancePort",
@@ -3490,7 +3524,7 @@
         },
         {
           "key": "DbiResourceId",
-          "value": "db-6S54HILSY73L2WFC6GXJJLPUJM"
+          "value": "db-GWN7EAA5IXOQPDMVLHFLS5J3FQ"
         },
         {
           "key": "DeletionProtection",
@@ -3498,7 +3532,7 @@
         },
         {
           "key": "Endpoint",
-          "value": "{Address:tb55rm4aqne7bvtmh109.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com,HostedZoneId:ZLA2NUCOLGUUR,Port:3306}"
+          "value": "{Address:tbsd5gltosghk69vqdqd.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com,HostedZoneId:ZLA2NUCOLGUUR,Port:3306}"
         },
         {
           "key": "Engine",
@@ -3514,7 +3548,7 @@
         },
         {
           "key": "InstanceCreateTime",
-          "value": "2026-11-25T10:32:42.286Z"
+          "value": "2026-12-15T10:46:48.309Z"
         },
         {
           "key": "Iops",
@@ -3522,7 +3556,7 @@
         },
         {
           "key": "LatestRestorableTime",
-          "value": "2026-11-25T10:34:00.588Z"
+          "value": "2026-12-15T10:51:03.381Z"
         },
         {
           "key": "LicenseModel",
@@ -3554,11 +3588,11 @@
         },
         {
           "key": "PreferredBackupWindow",
-          "value": "15:06-15:36"
+          "value": "17:49-18:19"
         },
         {
           "key": "PreferredMaintenanceWindow",
-          "value": "sun:16:40-sun:17:10"
+          "value": "mon:16:54-mon:17:24"
         },
         {
           "key": "PubliclyAccessible",
@@ -3574,11 +3608,11 @@
         },
         {
           "key": "TagList",
-          "value": "{Key:Name,Value:tb55rm4aqne7bvtmh109}"
+          "value": "{Key:Name,Value:tbsd5gltosghk69vqdqd}"
         },
         {
           "key": "VpcSecurityGroups",
-          "value": "{Status:active,VpcSecurityGroupId:sg-0dec51a4099d5aa2c}"
+          "value": "{Status:active,VpcSecurityGroupId:sg-057c7f5e887317f72}"
         }
       ],
       "name": "test-rdbms-mariadb-aws",
@@ -3597,26 +3631,26 @@
       "tagList": [
         {
           "key": "Name",
-          "value": "tb55rm4aqne7bvtmh109"
+          "value": "tbsd5gltosghk69vqdqd"
         }
       ],
-      "uid": "tb55rm4aqne7bvtmh109",
+      "uid": "tbsd5gltosghk69vqdqd",
       "vNetId": "test-rdbms-vnet-mariadb-aws"
     },
     {
       "backupRetentionDays": 7,
+      "backupTime": "03:00",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:28:37Z",
-          "message": "RDBMS creation in progress",
-          "reason": "Creating",
-          "status": "False",
+          "lastTransitionTime": "2026-12-15T10:51:56Z",
+          "reason": "Available",
+          "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:28:37Z",
-          "reason": "Creating",
-          "status": "False",
+          "lastTransitionTime": "2026-12-15T10:51:56Z",
+          "reason": "Available",
+          "status": "True",
           "type": "Synced"
         }
       ],
@@ -3649,13 +3683,31 @@
         "verified": true
       },
       "connectionName": "nhn-kr1",
+      "cspResourceId": "d4e5f90d-de04-435d-a5a4-21c55a37739b",
+      "cspResourceName": "tbc1gmiq6493ju4ik50g",
       "dbEngine": "mariadb",
       "dbEngineVersion": "MARIADB_V101118",
       "dbInstanceSpec": "m2.c2m4",
+      "dbInstanceType": "NA",
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
+      "endpoint": "188966ac-46a2-4d2c-848b-f7d3fa0d67fd.external.kr1.mariadb.rds.nhncloudservice.com:3306",
       "highAvailability": false,
       "id": "test-rdbms-mariadb-nhn",
+      "keyValueList": [
+        {
+          "key": "DBInstanceStatus",
+          "value": "AVAILABLE"
+        },
+        {
+          "key": "DBFlavorId",
+          "value": "71f69bf9-3c01-4c1a-b135-bb75e93f6268"
+        },
+        {
+          "key": "SubnetId",
+          "value": "34749459-008f-40fb-9dd8-29527a63ee34"
+        }
+      ],
       "name": "test-rdbms-mariadb-nhn",
       "nhnDBSGToAllowAllInbound": true,
       "publicAccess": true,
@@ -3663,13 +3715,13 @@
       "securityGroupIds": [
         "test-rdbms-sg-mariadb-nhn"
       ],
-      "status": "Creating",
+      "status": "Available",
       "storageSize": 100,
       "storageType": "General SSD",
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tb5jnso3laaus5n58f8i",
+      "uid": "tbc1gmiq6493ju4ik50g",
       "vNetId": "test-rdbms-vnet-mariadb-nhn"
     }
   ]
@@ -3677,7 +3729,7 @@
 ```
 
 ### 11. Beetle POST Create Logical Database [✅ SUCCESS]
-- **Duration:** 488ms
+- **Duration:** 703ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-mariadb-aws/database`
 ```json
 // Request Body
@@ -3696,7 +3748,7 @@
 ```
 
 ### 12. Beetle GET List Logical Databases [✅ SUCCESS]
-- **Duration:** 350ms
+- **Duration:** 2.068s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-mariadb-aws/database`
 ```json
 // Response Body
@@ -3714,7 +3766,7 @@
 ```
 
 ### 13. Beetle GET Secure Transport Info [✅ SUCCESS]
-- **Duration:** 410ms
+- **Duration:** 2.038s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-mariadb-aws/secure-transport`
 ```json
 // Response Body
@@ -3737,7 +3789,7 @@
 ```
 
 ### 14. Data I/O Test (External Remote) [✅ SUCCESS]
-- **Duration:** 25ms
+- **Duration:** 1.444s
 ```json
 // Response Body
 {
@@ -3746,7 +3798,7 @@
 ```
 
 ### 15. Data I/O Test (Internal VPC VM) [✅ SUCCESS]
-- **Duration:** 3m50.314s
+- **Duration:** 4m0.827s
 ```json
 // Response Body
 {
@@ -3755,16 +3807,16 @@
 ```
 
 ### 16. Beetle DELETE Logical Database [✅ SUCCESS]
-- **Duration:** 13.294s
+- **Duration:** 17.924s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-mariadb-aws/database/sampledb`
 
 ### 17. Beetle DELETE RDBMS Instance [✅ SUCCESS]
-- **Duration:** 2m21.278s
+- **Duration:** 1m51.782s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-mariadb-aws?option=force`
 
 ### 18. Tumblebug DELETE /resources/securityGroup [✅ SUCCESS]
-- **Duration:** 839ms
+- **Duration:** 1.105s
 
 ### 19. Tumblebug DELETE /resources/vNet [✅ SUCCESS]
-- **Duration:** 10.1s
+- **Duration:** 22.106s
 

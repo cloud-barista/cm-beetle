@@ -148,9 +148,9 @@ func generateCSPReport(report *CSPTestReport) error {
 func buildCSPMarkdown(report *CSPTestReport) string {
 	var sb strings.Builder
 
-	sb.WriteString(fmt.Sprintf("# CM-Beetle K8s Infra Migration Test Results — %s\n\n", report.DisplayName))
+	sb.WriteString(fmt.Sprintf("# CM-Beetle K8s Infra Migration Test Results - %s\n\n", report.DisplayName))
 	sb.WriteString("> [!NOTE]\n")
-	sb.WriteString("> Full lifecycle against a real CSP: recommend → validate → migrate → list → get → workload → delete → residual.\n\n")
+	sb.WriteString("> Full lifecycle against a real CSP: recommend -> validate -> migrate -> list -> get -> workload -> delete -> residual.\n\n")
 
 	sb.WriteString("## Environment\n\n")
 	sb.WriteString(fmt.Sprintf("- CSP / Region: %s / %s\n", report.CSP, report.Region))
@@ -165,32 +165,40 @@ func buildCSPMarkdown(report *CSPTestReport) string {
 	sb.WriteString("\n")
 
 	passed, total := countSteps(report)
-	sb.WriteString("## Test Results Summary\n\n")
-	sb.WriteString("| Step | Description | Status | Duration |\n")
-	sb.WriteString("|------|-------------|--------|----------|\n")
+	sb.WriteString(fmt.Sprintf("## Test result for %s\n\n", strings.ToUpper(report.CSP)))
+	sb.WriteString("### Test Results Summary\n\n")
+	sb.WriteString("| Test | Step (Endpoint / Description) | Status | Duration | Details |\n")
+	sb.WriteString("|------|-------------------------------|--------|----------|----------|\n")
 	var totalDuration time.Duration
 	for _, s := range report.Steps {
 		status := "✅ **PASS**"
+		details := "Pass"
 		switch {
 		case s.Skipped:
 			status = "⏭️ **SKIP**"
+			details = "Skip"
 		case !s.Success:
 			status = "❌ **FAIL**"
+			details = "Fail"
 		}
-		sb.WriteString(fmt.Sprintf("| %d | %s | %s | %v |\n", s.Number, s.Name, status, s.Duration.Truncate(time.Millisecond)))
+		sb.WriteString(fmt.Sprintf("| %d | %s | %s | %v | %s |\n", s.Number, s.Name, status, s.Duration.Round(time.Millisecond), details))
 		totalDuration += s.Duration
 	}
-	sb.WriteString(fmt.Sprintf("\n**Overall Result**: %d/%d steps passed", passed, total))
+	sb.WriteString(fmt.Sprintf("\n**Overall Result**: %d/%d tests passed", passed, total))
 	if passed == total {
 		sb.WriteString(" ✅\n\n")
 	} else {
 		sb.WriteString(" ❌\n\n")
 	}
-	sb.WriteString(fmt.Sprintf("**Total Duration**: %v\n\n---\n\n", totalDuration.Truncate(time.Second)))
+	sb.WriteString(fmt.Sprintf("**Total Duration**: %v\n\n", totalDuration.Round(time.Millisecond)))
+	sb.WriteString(fmt.Sprintf("*Test executed on %s at %s (%s) using CM-Beetle automated test CLI*\n\n---\n\n",
+		report.TestDateTime.Format("January 2, 2006"),
+		report.TestDateTime.Format("15:04:05 MST"),
+		report.TestDateTime.Format("2006-01-02 15:04:05 MST")))
 
 	sb.WriteString("## Step Details\n\n")
 	for _, s := range report.Steps {
-		sb.WriteString(fmt.Sprintf("### Step %d — %s\n\n", s.Number, s.Name))
+		sb.WriteString(fmt.Sprintf("### Step %d: %s\n\n", s.Number, s.Name))
 		sb.WriteString(fmt.Sprintf("- **Duration**: %v\n", s.Duration.Truncate(time.Millisecond)))
 		if s.StatusCode != 0 {
 			sb.WriteString(fmt.Sprintf("- **Status Code**: %d\n", s.StatusCode))
@@ -247,7 +255,7 @@ func generateSummaryReport(reports []*CSPTestReport) error {
 		}
 		clusterID := r.ClusterID
 		if clusterID == "" {
-			clusterID = "—"
+			clusterID = "-"
 		}
 		sb.WriteString(fmt.Sprintf("| %s | %s / %s | %d/%d | `%s` | %s |\n",
 			r.DisplayName, r.CSP, r.Region, passed, total, clusterID, result))

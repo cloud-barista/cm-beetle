@@ -2,9 +2,9 @@
 
 - **Test Case:** Alibaba AP-Northeast-2 (Seoul) MariaDB Test
 - **Access Mode:** Public (publicAccess=true)
-- **Date & Time:** 2026-11-25 19:27:54
+- **Date & Time:** 2026-12-15 19:41:26
 - **Namespace:** `default`
-- **Total Duration:** 15m35.363s
+- **Total Duration:** 16m56.817s
 - **Overall Status:** ✅ PASSED
 
 ## Environment and Scenario
@@ -13,7 +13,7 @@
 - **Target CSP:** ALIBABA
 - **Target Region:** `ap-northeast-2`
 - **Namespace:** `default`
-- **Test Date:** 2026-11-25 19:27:54
+- **Test Date:** 2026-12-15 19:41:26
 
 ### Scenario & Tested APIs
 1. **Pre-flight Spec & Image Review**: `POST /tumblebug/specImagePairReview`
@@ -32,10 +32,44 @@
 14. **Delete RDBMS**: `DELETE /beetle/migration/middleware/ns/{nsId}/rdbms/{rdbmsId}`
 15. **Delete Pre-requisite SG & VNet**: `DELETE /tumblebug/ns/{nsId}/resources/securityGroup/{sgId}`, `DELETE /tumblebug/ns/{nsId}/resources/vNet/{vNetId}`
 
+## Test result for ALIBABA
+
+### Test Results Summary
+
+| Test | Step (Endpoint / Description) | Status | Duration | Details |
+|------|-------------------------------|--------|----------|----------|
+| 1 | `POST /tumblebug/specImagePairReview` | ✅ **PASS** | 1.343s | Pass |
+| 2 | `POST /tumblebug/ns/default/resources/vNet` | ✅ **PASS** | 7.362s | Pass |
+| 3 | `POST /tumblebug/ns/default/resources/securityGroup` | ✅ **PASS** | 645ms | Pass |
+| 4 | `GET /beetle/recommendation/middleware/rdbms/support` | ✅ **PASS** | 5ms | Pass |
+| 5 | `GET /beetle/recommendation/middleware/rdbms/capability` | ✅ **PASS** | 30.721s | Pass |
+| 6 | `POST /beetle/recommendation/middleware/rdbms` | ✅ **PASS** | 9ms | Pass |
+| 7 | `POST /beetle/recommendation/middleware/rdbms/validate` | ✅ **PASS** | 30.965s | Pass |
+| 8 | `POST /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 2m59.369s | Pass |
+| 9 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 12ms | Pass |
+| 10 | `GET /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 17ms | Pass |
+| 11 | `POST /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 915ms | Pass |
+| 12 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 834ms | Pass |
+| 13 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/secure-transport` | ✅ **PASS** | 1.684s | Pass |
+| 14 | Data I/O Verification (External) | ✅ **PASS** | 5ms | Pass |
+| 15 | Data I/O Verification (Internal VPC) | ✅ **PASS** | 3m34.133s | Pass |
+| 16 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database/{{db}}` | ✅ **PASS** | 18.066s | Pass |
+| 17 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 8m41.76s | Pass |
+| 18 | `DELETE /tumblebug/ns/default/resources/securityGroup/{{sgId}}` | ✅ **PASS** | 1.205s | Pass |
+| 19 | `DELETE /tumblebug/ns/default/resources/vNet/{{vNetId}}` | ✅ **PASS** | 7.766s | Pass |
+
+**Overall Result**: 19/19 tests passed ✅
+
+**Total Duration**: 16m56.817s
+
+*Test executed on December 15, 2026 at 19:41:26 KST (2026-12-15 19:41:26 KST) using CM-Beetle automated test CLI*
+
+---
+
 ## Execution Steps & API Traces
 
 ### 1. Tumblebug POST /specImagePairReview (Pre-flight Spec & Image Review) [✅ SUCCESS]
-- **Duration:** 1.862s
+- **Duration:** 1.343s
 - **Request URL:** `http://localhost:1323/tumblebug/specImagePairReview`
 ```json
 // Request Body
@@ -52,8 +86,8 @@
     "cached": true,
     "instanceType": "ecs.e-c1m2.large",
     "provider": "alibaba",
-    "queriedAt": "2026-11-25T10:27:55.738422136Z",
-    "refreshAfter": "2026-11-25T11:27:55.738422136Z",
+    "queriedAt": "2026-12-15T09:51:25.629160175Z",
+    "refreshAfter": "2026-12-15T10:51:25.629160175Z",
     "region": "ap-northeast-2",
     "source": "alibaba:DescribeAvailableResource",
     "status": "Available",
@@ -63,11 +97,10 @@
         "available": true,
         "status": "Available",
         "supportedDisks": [
-          "cloud_essd_entry",
           "cloud_auto",
           "cloud_essd"
         ],
-        "zoneId": "ap-northeast-2a"
+        "zoneId": "ap-northeast-2b"
       },
       {
         "available": true,
@@ -82,10 +115,11 @@
         "available": true,
         "status": "Available",
         "supportedDisks": [
+          "cloud_essd_entry",
           "cloud_auto",
           "cloud_essd"
         ],
-        "zoneId": "ap-northeast-2b"
+        "zoneId": "ap-northeast-2a"
       }
     ]
   },
@@ -95,7 +129,7 @@
     "commandHistory": null,
     "connectionName": "alibaba-us-west-1",
     "creationDate": "",
-    "cspImageName": "ubuntu_24_04_x64_20G_alibase_20261016.vhd",
+    "cspImageName": "ubuntu_24_04_x64_20G_alibase_20261123.vhd",
     "description": "Kernel version is 6.8.0-139-generic, 2026.9.17",
     "details": [
       {
@@ -264,7 +298,7 @@
   },
   "imageId": "ubuntu_24_04_x64_20G_alibase_20260916.vhd",
   "imageValidation": {
-    "cspResourceId": "ubuntu_24_04_x64_20G_alibase_20261016.vhd",
+    "cspResourceId": "ubuntu_24_04_x64_20G_alibase_20261123.vhd",
     "isAvailable": true,
     "resourceId": "ubuntu_24_04_x64_20G_alibase_20260916.vhd",
     "resourceName": "ubuntu_24_04_x64_20G_alibase_20260916.vhd",
@@ -276,8 +310,8 @@
   "regionName": "ap-northeast-2",
   "specDetails": {
     "architecture": "x86_64",
-    "availabilityCheckedAt": "2026-11-25T10:27:55.738422136Z",
-    "availabilityRefreshAfter": "2026-11-25T11:27:55.738422136Z",
+    "availabilityCheckedAt": "2026-12-15T09:51:25.629160175Z",
+    "availabilityRefreshAfter": "2026-12-15T10:51:25.629160175Z",
     "availabilityStatus": "Available",
     "availableZones": [
       "ap-northeast-2a",
@@ -328,13 +362,13 @@
     "status": "Available"
   },
   "status": "OK",
-  "suggestedSystemDisk": "cloud_essd_entry",
-  "suggestedZone": "ap-northeast-2a"
+  "suggestedSystemDisk": "cloud_auto",
+  "suggestedZone": "ap-northeast-2b"
 }
 ```
 
 ### 2. Tumblebug POST /resources/vNet (Create VNet & Subnets) [✅ SUCCESS]
-- **Duration:** 7.4s
+- **Duration:** 7.362s
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/vNet`
 ```json
 // Request Body
@@ -359,19 +393,19 @@
   "cidrBlock": "10.13.0.0/16",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T10:28:03Z",
+      "lastTransitionTime": "2026-12-15T10:41:35Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T10:28:03Z",
+      "lastTransitionTime": "2026-12-15T10:41:35Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
     },
     {
-      "lastTransitionTime": "2026-11-25T10:28:03Z",
+      "lastTransitionTime": "2026-12-15T10:41:35Z",
       "reason": "AllReady",
       "status": "True",
       "type": "ChildrenReady"
@@ -406,15 +440,15 @@
     "verified": true
   },
   "connectionName": "alibaba-ap-northeast-2",
-  "cspResourceId": "vpc-mj7fosavcqa9tajq8qsyy",
-  "cspResourceName": "tbmn0752el49bmc647rn",
+  "cspResourceId": "vpc-mj7xiex81ogcu70vc3wcv",
+  "cspResourceName": "tbb41a3tna3kte57sajj",
   "description": "Pre-requisite VNet for CM-Beetle RDBMS test",
   "id": "test-rdbms-vnet-mariadb-alibaba",
   "isAutoGenerated": false,
   "keyValueList": [
     {
       "key": "CreationTime",
-      "value": "2026-11-25T10:27:55Z"
+      "value": "2026-12-15T10:41:28Z"
     },
     {
       "key": "Status",
@@ -422,7 +456,7 @@
     },
     {
       "key": "VpcId",
-      "value": "vpc-mj7fosavcqa9tajq8qsyy"
+      "value": "vpc-mj7xiex81ogcu70vc3wcv"
     },
     {
       "key": "IsDefault",
@@ -442,11 +476,11 @@
     },
     {
       "key": "VpcName",
-      "value": "tbmn0752el49bmc647rn"
+      "value": "tbb41a3tna3kte57sajj"
     },
     {
       "key": "VRouterId",
-      "value": "vrt-mj7geazw9m9822uysc7jf"
+      "value": "vrt-mj78pzxngfkgln8gbbyj4"
     },
     {
       "key": "CidrBlock",
@@ -478,7 +512,7 @@
     },
     {
       "key": "VSwitchIds",
-      "value": "{VSwitchId:[vsw-mj7mlhi0t2mhxca0s54s7]}"
+      "value": "{VSwitchId:[vsw-mj77xlc82yu775fovgoer]}"
     },
     {
       "key": "SecondaryCidrBlocks",
@@ -494,7 +528,7 @@
     },
     {
       "key": "RouterTableIds",
-      "value": "{RouterTableIds:[vtb-mj7osfow5k73c8wrvhsfg]}"
+      "value": "{RouterTableIds:[vtb-mj72yyh1or1jhn92697yp]}"
     },
     {
       "key": "Tags",
@@ -512,13 +546,13 @@
     {
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:28:03Z",
+          "lastTransitionTime": "2026-12-15T10:41:35Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:28:03Z",
+          "lastTransitionTime": "2026-12-15T10:41:35Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -553,17 +587,17 @@
         "verified": true
       },
       "connectionName": "alibaba-ap-northeast-2",
-      "cspResourceId": "vsw-mj7mlhi0t2mhxca0s54s7",
-      "cspResourceName": "tbothpirh3am43b8ta16",
-      "cspVNetId": "vpc-mj7fosavcqa9tajq8qsyy",
-      "cspVNetName": "tbmn0752el49bmc647rn",
+      "cspResourceId": "vsw-mj77xlc82yu775fovgoer",
+      "cspResourceName": "tbe2c35dkkoblltei05r",
+      "cspVNetId": "vpc-mj7xiex81ogcu70vc3wcv",
+      "cspVNetName": "tbb41a3tna3kte57sajj",
       "description": "",
       "id": "subnet-1",
       "ipv4_CIDR": "10.13.1.0/24",
       "keyValueList": [
         {
           "key": "VpcId",
-          "value": "vpc-mj7fosavcqa9tajq8qsyy"
+          "value": "vpc-mj7xiex81ogcu70vc3wcv"
         },
         {
           "key": "Status",
@@ -571,7 +605,7 @@
         },
         {
           "key": "CreationTime",
-          "value": "2026-11-25T10:27:58Z"
+          "value": "2026-12-15T10:41:31Z"
         },
         {
           "key": "IsDefault",
@@ -587,7 +621,7 @@
         },
         {
           "key": "VSwitchId",
-          "value": "vsw-mj7mlhi0t2mhxca0s54s7"
+          "value": "vsw-mj77xlc82yu775fovgoer"
         },
         {
           "key": "CidrBlock",
@@ -603,7 +637,7 @@
         },
         {
           "key": "VSwitchName",
-          "value": "tbothpirh3am43b8ta16"
+          "value": "tbe2c35dkkoblltei05r"
         },
         {
           "key": "EnabledIpv6",
@@ -611,7 +645,7 @@
         },
         {
           "key": "RouteTable",
-          "value": "{ResourceGroupId:,CreationTime:,Status:,RouteTableType:System,VRouterId:,RouteTableId:vtb-mj7osfow5k73c8wrvhsfg,VSwitchIds:{VSwitchId:null},RouteEntrys:{RouteEntry:null}}"
+          "value": "{ResourceGroupId:,CreationTime:,Status:,RouteTableType:System,VRouterId:,RouteTableId:vtb-mj72yyh1or1jhn92697yp,VSwitchIds:{VSwitchId:null},RouteEntrys:{RouteEntry:null}}"
         },
         {
           "key": "Tags",
@@ -621,17 +655,17 @@
       "name": "subnet-1",
       "resourceType": "subnet",
       "status": "Available",
-      "uid": "tbothpirh3am43b8ta16",
+      "uid": "tbe2c35dkkoblltei05r",
       "zone": "ap-northeast-2a"
     }
   ],
   "systemLabel": "",
-  "uid": "tbmn0752el49bmc647rn"
+  "uid": "tbb41a3tna3kte57sajj"
 }
 ```
 
 ### 3. Tumblebug POST /resources/securityGroup (Create SecurityGroup) [✅ SUCCESS]
-- **Duration:** 871ms
+- **Duration:** 645ms
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/securityGroup`
 ```json
 // Request Body
@@ -689,8 +723,8 @@
     "verified": true
   },
   "connectionName": "alibaba-ap-northeast-2",
-  "cspResourceId": "sg-mj7e5z2uqzhddk96jr8c",
-  "cspResourceName": "tb9ehgnl877annadvmc6",
+  "cspResourceId": "sg-mj7jbzi7ban4idl8138g",
+  "cspResourceName": "tb3dk4n363r4bm7vo2lg",
   "description": "Pre-requisite SecurityGroup for CM-Beetle RDBMS test",
   "firewallRules": [
     {
@@ -717,15 +751,15 @@
   "keyValueList": [
     {
       "key": "SecurityGroupId",
-      "value": "sg-mj7e5z2uqzhddk96jr8c"
+      "value": "sg-mj7jbzi7ban4idl8138g"
     },
     {
       "key": "SecurityGroupName",
-      "value": "tb9ehgnl877annadvmc6"
+      "value": "tb3dk4n363r4bm7vo2lg"
     },
     {
       "key": "Description",
-      "value": "tb9ehgnl877annadvmc6"
+      "value": "tb3dk4n363r4bm7vo2lg"
     },
     {
       "key": "SecurityGroupType",
@@ -733,11 +767,11 @@
     },
     {
       "key": "VpcId",
-      "value": "vpc-mj7fosavcqa9tajq8qsyy"
+      "value": "vpc-mj7xiex81ogcu70vc3wcv"
     },
     {
       "key": "CreationTime",
-      "value": "2026-11-25T10:28:02Z"
+      "value": "2026-12-15T10:41:35Z"
     },
     {
       "key": "EcsCount",
@@ -771,13 +805,13 @@
   "name": "test-rdbms-sg-mariadb-alibaba",
   "resourceType": "securityGroup",
   "systemLabel": "",
-  "uid": "tb9ehgnl877annadvmc6",
+  "uid": "tb3dk4n363r4bm7vo2lg",
   "vNetId": "test-rdbms-vnet-mariadb-alibaba"
 }
 ```
 
 ### 4. Beetle GET RDBMS Support [✅ SUCCESS]
-- **Duration:** 6ms
+- **Duration:** 5ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/support?providerName=alibaba`
 ```json
 // Response Body
@@ -799,7 +833,7 @@
 ```
 
 ### 5. Beetle GET RDBMS Capability [✅ SUCCESS]
-- **Duration:** 40.459s
+- **Duration:** 30.721s
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/capability?connectionName=alibaba-ap-northeast-2&dbEngine=mariadb`
 ```json
 // Response Body
@@ -1035,7 +1069,7 @@
 ```
 
 ### 6. Beetle POST Recommend RDBMS [✅ SUCCESS]
-- **Duration:** 6ms
+- **Duration:** 9ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms`
 ```json
 // Request Body
@@ -1143,7 +1177,7 @@
 ```
 
 ### 7. Beetle POST Validate RDBMS Recommendation [✅ SUCCESS]
-- **Duration:** 20.983s
+- **Duration:** 30.965s
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/validate?nsId=default`
 ```json
 // Request Body
@@ -1196,7 +1230,7 @@
 ```
 
 ### 8. Beetle POST Migrate RDBMS (Provisioning) [✅ SUCCESS]
-- **Duration:** 2m30.505s
+- **Duration:** 2m59.369s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms?nameSeed=test`
 ```json
 // Request Body
@@ -1257,16 +1291,16 @@
 // Response Body
 {
   "backupRetentionDays": 7,
-  "backupTime": "09:00Z-10:00Z",
+  "backupTime": "17:00Z-18:00Z",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T10:31:22Z",
+      "lastTransitionTime": "2026-12-15T10:45:35Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T10:31:22Z",
+      "lastTransitionTime": "2026-12-15T10:45:35Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
@@ -1301,15 +1335,15 @@
     "verified": true
   },
   "connectionName": "alibaba-ap-northeast-2",
-  "cspResourceId": "rm-mj7yv170t22mnj1bz",
-  "cspResourceName": "tbg504bm99cilsq7lbb2",
+  "cspResourceId": "rm-mj7bu2gu4mj2u085z",
+  "cspResourceName": "tbefjmiv4uer6d1kf693",
   "dbEngine": "mariadb",
   "dbEngineVersion": "10.6",
   "dbInstanceSpec": "mariadb.n2.medium.2c",
   "dbInstanceType": "HighAvailability",
   "deletionProtection": false,
   "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-  "endpoint": "43.108.66.115:3306",
+  "endpoint": "43.108.66.14:3306",
   "highAvailability": true,
   "id": "test-rdbms-mariadb-alibaba",
   "keyValueList": [
@@ -1327,7 +1361,7 @@
     },
     {
       "key": "VpcCloudInstanceId",
-      "value": "rm-mj7yv170t22mnj1bz-20261125182909"
+      "value": "rm-mj7bu2gu4mj2u085z-20261215184245"
     },
     {
       "key": "DBInstanceNetType",
@@ -1367,11 +1401,11 @@
     },
     {
       "key": "DBInstanceId",
-      "value": "rm-mj7yv170t22mnj1bz"
+      "value": "rm-mj7bu2gu4mj2u085z"
     },
     {
       "key": "VpcId",
-      "value": "vpc-mj7fosavcqa9tajq8qsyy"
+      "value": "vpc-mj7xiex81ogcu70vc3wcv"
     },
     {
       "key": "DBInstanceMemory",
@@ -1475,7 +1509,7 @@
     },
     {
       "key": "DBInstanceDescription",
-      "value": "tbg504bm99cilsq7lbb2"
+      "value": "tbefjmiv4uer6d1kf693"
     },
     {
       "key": "AccountType",
@@ -1515,11 +1549,11 @@
     },
     {
       "key": "VSwitchId",
-      "value": "vsw-mj7mlhi0t2mhxca0s54s7"
+      "value": "vsw-mj77xlc82yu775fovgoer"
     },
     {
       "key": "CreationTime",
-      "value": "2026-11-25T10:29:13Z"
+      "value": "2026-12-15T10:42:49Z"
     },
     {
       "key": "SecurityIPMode",
@@ -1535,7 +1569,7 @@
     },
     {
       "key": "ConnectionString",
-      "value": "rm-mj7yv170t22mnj1bz.mariadb.ap-northeast-2.rds.aliyuncs.com"
+      "value": "rm-mj7bu2gu4mj2u085z.mariadb.ap-northeast-2.rds.aliyuncs.com"
     },
     {
       "key": "TempUpgradeRecoveryCpu",
@@ -1586,13 +1620,13 @@
   "subnetIds": [
     "subnet-1"
   ],
-  "uid": "tbg504bm99cilsq7lbb2",
+  "uid": "tbefjmiv4uer6d1kf693",
   "vNetId": "test-rdbms-vnet-mariadb-alibaba"
 }
 ```
 
 ### 10. Beetle GET RDBMS List [✅ SUCCESS]
-- **Duration:** 21ms
+- **Duration:** 17ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms`
 ```json
 // Response Body
@@ -1600,16 +1634,16 @@
   "rdbms": [
     {
       "backupRetentionDays": 7,
-      "backupTime": "09:00Z-10:00Z",
+      "backupTime": "17:00Z-18:00Z",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:31:22Z",
+          "lastTransitionTime": "2026-12-15T10:45:35Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:31:22Z",
+          "lastTransitionTime": "2026-12-15T10:45:35Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -1644,15 +1678,15 @@
         "verified": true
       },
       "connectionName": "alibaba-ap-northeast-2",
-      "cspResourceId": "rm-mj7yv170t22mnj1bz",
-      "cspResourceName": "tbg504bm99cilsq7lbb2",
+      "cspResourceId": "rm-mj7bu2gu4mj2u085z",
+      "cspResourceName": "tbefjmiv4uer6d1kf693",
       "dbEngine": "mariadb",
       "dbEngineVersion": "10.6",
       "dbInstanceSpec": "mariadb.n2.medium.2c",
       "dbInstanceType": "HighAvailability",
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "43.108.66.115:3306",
+      "endpoint": "43.108.66.14:3306",
       "highAvailability": true,
       "id": "test-rdbms-mariadb-alibaba",
       "keyValueList": [
@@ -1670,7 +1704,7 @@
         },
         {
           "key": "VpcCloudInstanceId",
-          "value": "rm-mj7yv170t22mnj1bz-20261125182909"
+          "value": "rm-mj7bu2gu4mj2u085z-20261215184245"
         },
         {
           "key": "DBInstanceNetType",
@@ -1710,11 +1744,11 @@
         },
         {
           "key": "DBInstanceId",
-          "value": "rm-mj7yv170t22mnj1bz"
+          "value": "rm-mj7bu2gu4mj2u085z"
         },
         {
           "key": "VpcId",
-          "value": "vpc-mj7fosavcqa9tajq8qsyy"
+          "value": "vpc-mj7xiex81ogcu70vc3wcv"
         },
         {
           "key": "DBInstanceMemory",
@@ -1818,7 +1852,7 @@
         },
         {
           "key": "DBInstanceDescription",
-          "value": "tbg504bm99cilsq7lbb2"
+          "value": "tbefjmiv4uer6d1kf693"
         },
         {
           "key": "AccountType",
@@ -1858,11 +1892,11 @@
         },
         {
           "key": "VSwitchId",
-          "value": "vsw-mj7mlhi0t2mhxca0s54s7"
+          "value": "vsw-mj77xlc82yu775fovgoer"
         },
         {
           "key": "CreationTime",
-          "value": "2026-11-25T10:29:13Z"
+          "value": "2026-12-15T10:42:49Z"
         },
         {
           "key": "SecurityIPMode",
@@ -1878,7 +1912,7 @@
         },
         {
           "key": "ConnectionString",
-          "value": "rm-mj7yv170t22mnj1bz.mariadb.ap-northeast-2.rds.aliyuncs.com"
+          "value": "rm-mj7bu2gu4mj2u085z.mariadb.ap-northeast-2.rds.aliyuncs.com"
         },
         {
           "key": "TempUpgradeRecoveryCpu",
@@ -1929,22 +1963,22 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbg504bm99cilsq7lbb2",
+      "uid": "tbefjmiv4uer6d1kf693",
       "vNetId": "test-rdbms-vnet-mariadb-alibaba"
     },
     {
       "backupRetentionDays": 7,
-      "backupTime": "15:06-15:36",
+      "backupTime": "17:49-18:19",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:29:09Z",
+          "lastTransitionTime": "2026-12-15T10:43:17Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:29:09Z",
+          "lastTransitionTime": "2026-12-15T10:43:17Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -1981,8 +2015,8 @@
         "verified": true
       },
       "connectionName": "aws-ap-northeast-2",
-      "cspResourceId": "tb55rm4aqne7bvtmh109",
-      "cspResourceName": "tb55rm4aqne7bvtmh109",
+      "cspResourceId": "tbsd5gltosghk69vqdqd",
+      "cspResourceName": "tbsd5gltosghk69vqdqd",
       "dbEngine": "mariadb",
       "dbEngineVersion": "10.6.28",
       "dbInstanceSpec": "db.t3.medium",
@@ -2027,7 +2061,7 @@
         },
         {
           "key": "DBInstanceArn",
-          "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tb55rm4aqne7bvtmh109"
+          "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tbsd5gltosghk69vqdqd"
         },
         {
           "key": "DBInstanceClass",
@@ -2035,7 +2069,7 @@
         },
         {
           "key": "DBInstanceIdentifier",
-          "value": "tb55rm4aqne7bvtmh109"
+          "value": "tbsd5gltosghk69vqdqd"
         },
         {
           "key": "DBInstanceStatus",
@@ -2047,7 +2081,7 @@
         },
         {
           "key": "DBSubnetGroup",
-          "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tb55rm4aqne7bvtmh109,DBSubnetGroupName:cb-spider-tb55rm4aqne7bvtmh109,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0332b3b067d7b2be3,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-0fcd6322d6b4d1720,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-0df32b14dbcdda989}"
+          "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tbsd5gltosghk69vqdqd,DBSubnetGroupName:cb-spider-tbsd5gltosghk69vqdqd,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-09103c35cf58ee78a,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0f9c97af4ac232f9b,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-0b1a999004383916e}"
         },
         {
           "key": "DbInstancePort",
@@ -2055,7 +2089,7 @@
         },
         {
           "key": "DbiResourceId",
-          "value": "db-6S54HILSY73L2WFC6GXJJLPUJM"
+          "value": "db-GWN7EAA5IXOQPDMVLHFLS5J3FQ"
         },
         {
           "key": "DeletionProtection",
@@ -2107,11 +2141,11 @@
         },
         {
           "key": "PreferredBackupWindow",
-          "value": "15:06-15:36"
+          "value": "17:49-18:19"
         },
         {
           "key": "PreferredMaintenanceWindow",
-          "value": "sun:16:40-sun:17:10"
+          "value": "mon:16:54-mon:17:24"
         },
         {
           "key": "PubliclyAccessible",
@@ -2127,11 +2161,11 @@
         },
         {
           "key": "TagList",
-          "value": "{Key:Name,Value:tb55rm4aqne7bvtmh109}"
+          "value": "{Key:Name,Value:tbsd5gltosghk69vqdqd}"
         },
         {
           "key": "VpcSecurityGroups",
-          "value": "{Status:active,VpcSecurityGroupId:sg-0dec51a4099d5aa2c}"
+          "value": "{Status:active,VpcSecurityGroupId:sg-057c7f5e887317f72}"
         }
       ],
       "name": "test-rdbms-mariadb-aws",
@@ -2150,24 +2184,24 @@
       "tagList": [
         {
           "key": "Name",
-          "value": "tb55rm4aqne7bvtmh109"
+          "value": "tbsd5gltosghk69vqdqd"
         }
       ],
-      "uid": "tb55rm4aqne7bvtmh109",
+      "uid": "tbsd5gltosghk69vqdqd",
       "vNetId": "test-rdbms-vnet-mariadb-aws"
     },
     {
       "backupRetentionDays": 7,
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:28:37Z",
+          "lastTransitionTime": "2026-12-15T10:42:21Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:28:37Z",
+          "lastTransitionTime": "2026-12-15T10:42:21Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -2222,82 +2256,15 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tb5jnso3laaus5n58f8i",
+      "uid": "tbc1gmiq6493ju4ik50g",
       "vNetId": "test-rdbms-vnet-mariadb-nhn"
-    },
-    {
-      "backupRetentionDays": 7,
-      "conditions": [
-        {
-          "lastTransitionTime": "2026-11-25T10:28:03Z",
-          "message": "RDBMS creation in progress",
-          "reason": "Creating",
-          "status": "False",
-          "type": "Ready"
-        },
-        {
-          "lastTransitionTime": "2026-11-25T10:28:03Z",
-          "reason": "Creating",
-          "status": "False",
-          "type": "Synced"
-        }
-      ],
-      "connectionConfig": {
-        "configName": "openstack-regionone",
-        "credentialHolder": "admin",
-        "credentialName": "openstack",
-        "driverName": "openstack-driver-v1.0.so",
-        "providerName": "openstack",
-        "regionDetail": {
-          "description": "Korea Daejeon (Internal)",
-          "location": {
-            "display": "South Korea (Daejeon)",
-            "latitude": 36.3804,
-            "longitude": 127.365
-          },
-          "regionId": "RegionOne",
-          "regionName": "regionone",
-          "zones": [
-            "nova"
-          ]
-        },
-        "regionRepresentative": true,
-        "regionZoneInfo": {
-          "assignedRegion": "RegionOne",
-          "assignedZone": "nova"
-        },
-        "regionZoneInfoName": "openstack-regionone",
-        "verified": true
-      },
-      "connectionName": "openstack-regionone",
-      "dbEngine": "mariadb",
-      "dbEngineVersion": "11.4",
-      "dbInstanceSpec": "m1.medium",
-      "deletionProtection": false,
-      "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "highAvailability": false,
-      "id": "test-rdbms-mariadb-openstack",
-      "name": "test-rdbms-mariadb-openstack",
-      "publicAccess": true,
-      "resourceType": "rdbms",
-      "securityGroupIds": [
-        "test-rdbms-sg-openstack"
-      ],
-      "status": "Creating",
-      "storageSize": 100,
-      "storageType": "RBD",
-      "subnetIds": [
-        "subnet-1"
-      ],
-      "uid": "tb0lg7ct0lnh5v9libpg",
-      "vNetId": "test-rdbms-vnet-openstack"
     }
   ]
 }
 ```
 
 ### 11. Beetle POST Create Logical Database [✅ SUCCESS]
-- **Duration:** 1.049s
+- **Duration:** 915ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-mariadb-alibaba/database`
 ```json
 // Request Body
@@ -2315,20 +2282,20 @@
 ```
 
 ### 12. Beetle GET List Logical Databases [✅ SUCCESS]
-- **Duration:** 1.611s
+- **Duration:** 834ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-mariadb-alibaba/database`
 ```json
 // Response Body
 {
   "databases": [
-    "sampledb",
-    "sampledb_dyn"
+    "sampledb_dyn",
+    "sampledb"
   ]
 }
 ```
 
 ### 13. Beetle GET Secure Transport Info [✅ SUCCESS]
-- **Duration:** 806ms
+- **Duration:** 1.684s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-mariadb-alibaba/secure-transport`
 ```json
 // Response Body
@@ -2351,7 +2318,7 @@
 ```
 
 ### 14. Data I/O Test (External Remote) [✅ SUCCESS]
-- **Duration:** 7ms
+- **Duration:** 5ms
 ```json
 // Response Body
 {
@@ -2360,7 +2327,7 @@
 ```
 
 ### 15. Data I/O Test (Internal VPC VM) [✅ SUCCESS]
-- **Duration:** 2m42.692s
+- **Duration:** 3m34.133s
 ```json
 // Response Body
 {
@@ -2369,16 +2336,16 @@
 ```
 
 ### 16. Beetle DELETE Logical Database [✅ SUCCESS]
-- **Duration:** 17.153s
+- **Duration:** 18.066s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-mariadb-alibaba/database/sampledb`
 
 ### 17. Beetle DELETE RDBMS Instance [✅ SUCCESS]
-- **Duration:** 8m41.532s
+- **Duration:** 8m41.76s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-mariadb-alibaba?option=force`
 
 ### 18. Tumblebug DELETE /resources/securityGroup [✅ SUCCESS]
-- **Duration:** 917ms
+- **Duration:** 1.205s
 
 ### 19. Tumblebug DELETE /resources/vNet [✅ SUCCESS]
-- **Duration:** 7.469s
+- **Duration:** 7.766s
 

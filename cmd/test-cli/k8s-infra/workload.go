@@ -76,7 +76,7 @@ const (
 // workload on it. A cluster that reports Active but cannot schedule a pod has not actually
 // been migrated in any useful sense, which is what this step is here to catch.
 func stepWorkload(_ *resty.Client, cfg TestConfig, auth AuthConfig, report *CSPTestReport, _ []byte) StepResult {
-	res := StepResult{Target: report.DisplayName, Number: 5, Name: "Workload verification (kubeconfig -> K8s API -> nginx)", StartTime: time.Now()}
+	res := StepResult{Target: report.DisplayName, Number: 6, Name: "Workload Verification (Kubeconfig, K8s API, Nginx)", StartTime: time.Now()}
 
 	if auth.TumblebugEndpoint == "" {
 		res.Duration = time.Since(res.StartTime)
@@ -180,22 +180,38 @@ func stepWorkload(_ *resty.Client, cfg TestConfig, auth AuthConfig, report *CSPT
 func fetchKubeconfig(tb *resty.Client, url string, cfg TestConfig, res *StepResult) (string, error) {
 	deadline := time.Now().Add(time.Duration(cfg.Workload.KubeconfigTimeoutSec) * time.Second)
 	interval := time.Duration(cfg.Workload.KubeconfigPollSec) * time.Second
+	if interval < 10*time.Second {
+		interval = 10 * time.Second
+	}
 
+	var lastStatus int
+	var lastErr string
+	var lastBody string
 	for attempt := 1; ; attempt++ {
 		resp, err := tb.R().Get(url)
-		if err == nil && resp.StatusCode() == http.StatusOK {
-			var body struct {
-				Kubeconfig string `json:"kubeconfig"`
-			}
-			if jsonErr := json.Unmarshal(resp.Body(), &body); jsonErr == nil &&
-				strings.Contains(body.Kubeconfig, "apiVersion") {
-				return body.Kubeconfig, nil
+		if err != nil {
+			lastErr = err.Error()
+		} else {
+			lastStatus = resp.StatusCode()
+			lastErr = ""
+			lastBody = truncate(string(resp.Body()), 300)
+			if resp.StatusCode() == http.StatusOK {
+				var body struct {
+					Kubeconfig string `json:"kubeconfig"`
+				}
+				if jsonErr := json.Unmarshal(resp.Body(), &body); jsonErr == nil &&
+					strings.Contains(body.Kubeconfig, "apiVersion") {
+					return body.Kubeconfig, nil
+				}
 			}
 		}
 		if time.Now().After(deadline) {
-			return "", fmt.Errorf("kubeconfig not ready within %ds", cfg.Workload.KubeconfigTimeoutSec)
+			if lastErr != "" {
+				return "", fmt.Errorf("kubeconfig not ready within %ds (last error: %s)", cfg.Workload.KubeconfigTimeoutSec, lastErr)
+			}
+			return "", fmt.Errorf("kubeconfig not ready within %ds (last status: %d, body: %s)", cfg.Workload.KubeconfigTimeoutSec, lastStatus, lastBody)
 		}
-		progressf(res.Target, "... kubeconfig not ready yet, retrying in %v (attempt %d)", interval, attempt)
+		progressf(res.Target, "... kubeconfig not ready yet (status=%d), retrying in %v (attempt %d)", lastStatus, interval, attempt)
 		time.Sleep(interval)
 	}
 }
