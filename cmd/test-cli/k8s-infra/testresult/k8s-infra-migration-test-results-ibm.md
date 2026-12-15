@@ -1,113 +1,123 @@
-# CM-Beetle K8s Infra Migration Test Results — IBMCloud-Sydney
+# CM-Beetle K8s Infra Migration Test Results - IBMCloud-Sydney
 
 > [!NOTE]
-> Full lifecycle against a real CSP: recommend → validate → migrate → list → get → workload → delete → residual.
+> Full lifecycle against a real CSP: recommend -> validate -> migrate -> list -> get -> workload -> delete -> residual.
 
 ## Environment
 
 - CSP / Region: ibm / au-syd
 - CM-Beetle URL: http://localhost:8056
-- CM-Beetle Version: v0.6.1+ (cd1f3a2)
-- Git Commit: cd1f3a2
+- CM-Beetle Version: v0.6.6+ (7f4a5c8)
+- Git Commit: 7f4a5c8
 - Namespace: mig01
-- Test Date: 2026-10-07 20:05:55 KST
+- Test Date: 2026-12-15 20:58:57 KST
 - Cluster ID: mig06-on-prem-k8s-cluster
 
-## Test Results Summary
+## Test result for IBM
 
-| Step | Description | Status | Duration |
-|------|-------------|--------|----------|
-| 1 | POST /recommendation/k8sCluster | ✅ **PASS** | 867ms |
-| 2 | POST /beetle/validation/ns/{nsId}/k8sCluster (Pre-flight validation) | ✅ **PASS** | 160ms |
-| 3 | POST /migration/ns/{nsId}/k8sCluster | ✅ **PASS** | 22m16.034s |
-| 4 | GET /migration/ns/{nsId}/k8sCluster | ✅ **PASS** | 2ms |
-| 5 | GET /migration/ns/{nsId}/k8sCluster/{id} + verify vs recommendation | ✅ **PASS** | 5ms |
-| 5 | Workload verification (kubeconfig -> K8s API -> nginx) | ✅ **PASS** | 3m59.009s |
-| 7 | DELETE /migration/ns/{nsId}/k8sCluster/{id} | ✅ **PASS** | 5m34.67s |
-| 8 | Residual resource check (Tumblebug) | ✅ **PASS** | 6ms |
+### Test Results Summary
 
-**Overall Result**: 8/8 steps passed ✅
+| Test | Step (Endpoint / Description) | Status | Duration | Details |
+|------|-------------------------------|--------|----------|----------|
+| 1 | `POST /beetle/recommendation/k8sCluster` | ✅ **PASS** | 3.15s | Pass |
+| 2 | `POST /beetle/validation/ns/mig01/k8sCluster` | ✅ **PASS** | 104ms | Pass |
+| 3 | `POST /beetle/migration/ns/mig01/k8sCluster` | ✅ **PASS** | 21m0.253s | Pass |
+| 4 | `GET /beetle/migration/ns/mig01/k8sCluster?option=id` | ✅ **PASS** | 3ms | Pass |
+| 5 | `GET /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}` | ✅ **PASS** | 23ms | Pass |
+| 6 | Workload Verification (Kubeconfig, K8s API, Nginx) | ✅ **PASS** | 4m3.238s | Pass |
+| 7 | `DELETE /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}` | ✅ **PASS** | 5m8.332s | Pass |
+| 8 | Residual Resource Check | ✅ **PASS** | 23ms | Pass |
 
-**Total Duration**: 31m50s
+**Overall Result**: 8/8 tests passed ✅
+
+**Total Duration**: 30m15.126s
+
+*Test executed on December 15, 2026 at 20:58:57 KST (2026-12-15 20:58:57 KST) using CM-Beetle automated test CLI*
 
 ---
 
 ## Step Details
 
-### Step 1 — POST /recommendation/k8sCluster
+### Step 1: `POST /beetle/recommendation/k8sCluster`
 
-- **Duration**: 867ms
+- **Duration**: 3.149s
 - **Status Code**: 200
 
-- ℹ️  cluster: on-prem-k8s-cluster (version 1.35.9)
+- ℹ️  cluster: on-prem-k8s-cluster (version 1.35.10)
 - ℹ️  node groups: 1
 - ℹ️  node group[0] "workers1" spec=ibm+au-syd+cxf-4x8 nodes=2
 
-### Step 2 — POST /beetle/validation/ns/{nsId}/k8sCluster (Pre-flight validation)
+### Step 2: `POST /beetle/validation/ns/mig01/k8sCluster`
 
-- **Duration**: 160ms
+- **Duration**: 103ms
 - **Status Code**: 200
 
 - ✅ Target K8s infra model is valid for migration (0 issues)
 
-### Step 3 — POST /migration/ns/{nsId}/k8sCluster
+### Step 3: `POST /beetle/migration/ns/mig01/k8sCluster`
 
-- **Duration**: 22m16.034s
+- **Duration**: 21m0.253s
 - **Status Code**: 202
 
+- ℹ️  lineage: {SourceGroupId:sg-k8s-test SourceModelId:src-mdl-k8s-test PlanningModelId:plan-mdl-k8s-test TargetModelId:tgt-mdl-k8s-test}
 - ℹ️  nameSeed: mig06
-- ℹ️  async reqId: 1791371156924617100
+- ℹ️  async reqId: 1797335941239750353
 - ℹ️  cluster id: mig06-on-prem-k8s-cluster
-- ℹ️  elapsed: 22m16s
+- ℹ️  elapsed: 21m0s
 - ✅ status: Active
 
-### Step 4 — GET /migration/ns/{nsId}/k8sCluster
+### Step 4: `GET /beetle/migration/ns/mig01/k8sCluster?option=id`
 
-- **Duration**: 2ms
+- **Duration**: 3ms
 - **Status Code**: 200
 
-- ✅ migrated cluster present in list (1 total)
+- ✅ migrated cluster present in list (2 total)
 
-### Step 5 — GET /migration/ns/{nsId}/k8sCluster/{id} + verify vs recommendation
+### Step 5: `GET /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}`
 
-- **Duration**: 5ms
+- **Duration**: 22ms
 - **Status Code**: 200
 
 - ✅ status: Active
 - ✅ node group count matches recommendation: 1
 - ✅ node group "workers1" matches (spec=ibm+au-syd+cxf-4x8, nodes=2)
-- ✅ version: 1.35.9_1546 (recommended 1.35.9)
+- ✅ version: 1.35.10_1552 (recommended 1.35.10)
+- ✅ label cm-migrated-at=2026-12-15T11:59:51Z
+- ✅ label cm-source-group-id=sg-k8s-test
+- ✅ label cm-source-model-id=src-mdl-k8s-test
+- ✅ label cm-planning-model-id=plan-mdl-k8s-test
+- ✅ label cm-target-model-id=tgt-mdl-k8s-test
 
-### Step 5 — Workload verification (kubeconfig -> K8s API -> nginx)
+### Step 6: Workload Verification (Kubeconfig, K8s API, Nginx)
 
-- **Duration**: 3m59.009s
+- **Duration**: 4m3.238s
 
-- ✅ kubeconfig obtained (server: https://c105.au-syd.containers.cloud.ibm.com:32343)
+- ✅ kubeconfig obtained (server: https://c105.au-syd.containers.cloud.ibm.com:30110)
 - ℹ️  auth method: client certificate in kubeconfig
-- ✅ API server reachable (v1.35.9+IKS)
+- ✅ API server reachable (v1.35.10+IKS)
 - ✅ 2 node(s) Ready, matching the recommendation
 - ✅ nginx Deployment created
-- ✅ nginx pod Running (attempt 3)
+- ✅ nginx pod Running (attempt 2)
 - ✅ LoadBalancer Service created
-- ✅ LoadBalancer address assigned: 9c279c4b-au-syd.lb.appdomain.cloud
-- ✅ nginx served over the LoadBalancer at 9c279c4b-au-syd.lb.appdomain.cloud (attempt 1)
+- ✅ LoadBalancer address assigned: 65ec533a-au-syd.lb.appdomain.cloud
+- ✅ nginx served over the LoadBalancer at 65ec533a-au-syd.lb.appdomain.cloud (attempt 1)
 - ✅ LoadBalancer Service removed
 - ✅ nginx Deployment removed
 
-### Step 7 — DELETE /migration/ns/{nsId}/k8sCluster/{id}
+### Step 7: `DELETE /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}`
 
-- **Duration**: 5m34.67s
+- **Duration**: 5m8.332s
 - **Status Code**: 200
 
-- ✅ deleted on attempt 1 (5m34s)
+- ✅ deleted on attempt 1 (5m8s)
 
-### Step 8 — Residual resource check (Tumblebug)
+### Step 8: Residual Resource Check
 
-- **Duration**: 6ms
+- **Duration**: 23ms
 
-- ℹ️  VNet mig06-k8s-vpc still exists (known gap)
-- ℹ️  SecurityGroup mig06-k8s-sg still exists (known gap)
-- ℹ️  SshKey mig06-k8s-sshkey still exists (known gap)
+- ℹ️  VNet mig06-k8s-vpc preserved (managed independently from cluster lifecycle)
+- ℹ️  SecurityGroup mig06-k8s-sg preserved (managed independently from cluster lifecycle)
+- ℹ️  SshKey mig06-k8s-sshkey preserved (managed independently from cluster lifecycle)
 
 ## Recommendation (input to migration)
 
@@ -117,14 +127,13 @@
 ```json
 {
   "status": "recommended",
-  "description": "K8s cluster recommendation for ibm au-syd (source: v1.32.3 → target: v1.35.9)",
+  "description": "K8s cluster recommendation for ibm au-syd (source: v1.34.0 → target: v1.35.10)",
   "targetCloud": {
     "csp": "ibm",
     "region": "au-syd"
   },
   "targetInfra": {
     "name": "",
-    "installMonAgent": "",
     "label": null,
     "systemLabel": "",
     "description": "",
@@ -253,9 +262,9 @@
   ],
   "targetK8sCluster": {
     "connectionName": "ibm-au-syd",
-    "description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
+    "description": "Migrated from on-premise K8s cluster (v1.34.0, 2 workers)",
     "name": "on-prem-k8s-cluster",
-    "version": "1.35.9",
+    "version": "1.35.10",
     "vNetId": "",
     "subnetIds": null,
     "securityGroupIds": null,
@@ -293,7 +302,7 @@
 {
   "resourceType": "k8s",
   "id": "mig06-on-prem-k8s-cluster",
-  "uid": "tbn9e2fqrrhumthk6j20",
+  "uid": "tbrsrfk2i2do16jder0g",
   "name": "mig06-on-prem-k8s-cluster",
   "connectionName": "ibm-au-syd",
   "connectionConfig": {
@@ -325,24 +334,29 @@
     "regionRepresentative": true,
     "verified": true
   },
-  "description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
+  "description": "Migrated from on-premise K8s cluster (v1.34.0, 2 workers)",
   "systemMessage": "",
   "label": {
+    "cm-migrated-at": "2026-12-15T11:59:51Z",
+    "cm-planning-model-id": "plan-mdl-k8s-test",
+    "cm-source-group-id": "sg-k8s-test",
+    "cm-source-model-id": "src-mdl-k8s-test",
+    "cm-target-model-id": "tgt-mdl-k8s-test",
     "sys.connectionName": "ibm-au-syd",
-    "sys.createdTime": "2026-10-07 11:06:11 +0000 UTC",
-    "sys.cspResourceId": "db32f95s0learmn856i0",
-    "sys.cspResourceName": "tbn9e2fqrrhumthk6j20",
-    "sys.description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
+    "sys.createdTime": "2026-12-15 12:00:15 +0000 UTC",
+    "sys.cspResourceId": "dcgink7s0phogn5hqlj0",
+    "sys.cspResourceName": "tbrsrfk2i2do16jder0g",
+    "sys.description": "Migrated from on-premise K8s cluster (v1.34.0, 2 workers)",
     "sys.id": "mig06-on-prem-k8s-cluster",
     "sys.labelType": "k8s",
     "sys.manager": "cb-tumblebug",
     "sys.name": "mig06-on-prem-k8s-cluster",
     "sys.namespace": "mig01",
-    "sys.uid": "tbn9e2fqrrhumthk6j20",
-    "sys.version": "1.35.9_1546"
+    "sys.uid": "tbrsrfk2i2do16jder0g",
+    "sys.version": "1.35.10_1552"
   },
   "systemLabel": "",
-  "version": "1.35.9_1546",
+  "version": "1.35.10_1552",
   "network": {
     "vNetId": "mig06-k8s-vpc",
     "subnetIds": [
@@ -354,19 +368,19 @@
     "keyValueList": [
       {
         "key": "VpcIID",
-        "value": "{NameId:tblo85b3uaik2dvvkjg2,SystemId:r026-1f28c17f-150a-434e-ae0f-a2a321fd4536}"
+        "value": "{NameId:tbqcu7fb081jeeu5hk83,SystemId:r026-7d1a1c3c-8d50-46df-9640-a16eeae8b2e7}"
       },
       {
         "key": "SubnetIIDs",
-        "value": "{NameId:tbp1ba7rn56rirasj2pe,SystemId:02h7-f7ea2bcc-1ff6-41d8-a8f8-e2acdb019147}"
+        "value": "{NameId:tbk0d88k9jd8l2otkuit,SystemId:02h7-eab094f4-478d-4bd6-87b3-49efbe13b5dc}"
       },
       {
         "key": "SecurityGroupIIDs",
-        "value": "{NameId:kube-db32f95s0learmn856i0,SystemId:r026-02b8e88f-2be0-4f01-8592-ce88b2a66999}"
+        "value": "{NameId:kube-dcgink7s0phogn5hqlj0,SystemId:r026-2b275f9c-a81e-4430-a341-446cbee764b7}"
       },
       {
         "key": "KeyValueList",
-        "value": "{Key:VpcIID,Value:{NameId:tblo85b3uaik2dvvkjg2,SystemId:r026-1f28c17f-150a-434e-ae0f-a2a321fd4536}}; {Key:SubnetIIDs,Value:{NameId:tbp1ba7rn56rirasj2pe,SystemId:02h7-f7ea2bcc-1ff6-41d8-a8f8-e2acdb019147}}; {Key:SecurityGroupIIDs,Value:{NameId:kube-db32f95s0learmn856i0,SystemId:r026-02b8e88f-2be0-4f01-8592-ce88b2a66999}}"
+        "value": "{Key:VpcIID,Value:{NameId:tbqcu7fb081jeeu5hk83,SystemId:r026-7d1a1c3c-8d50-46df-9640-a16eeae8b2e7}}; {Key:SubnetIIDs,Value:{NameId:tbk0d88k9jd8l2otkuit,SystemId:02h7-eab094f4-478d-4bd6-87b3-49efbe13b5dc}}; {Key:SecurityGroupIIDs,Value:{NameId:kube-dcgink7s0phogn5hqlj0,SystemId:r026-2b275f9c-a81e-4430-a341-446cbee764b7}}"
       }
     ]
   },
@@ -387,17 +401,17 @@
       "k8sNodes": [
         {
           "cspResourceName": "Not visible in IBM",
-          "cspResourceId": "kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-00000168"
+          "cspResourceId": "kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-0000018d"
         },
         {
           "cspResourceName": "Not visible in IBM",
-          "cspResourceId": "kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-000002da"
+          "cspResourceId": "kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-000002c6"
         }
       ],
       "keyValueList": [
         {
           "key": "IId",
-          "value": "{NameId:workers1,SystemId:db32f95s0learmn856i0-c67c62f}"
+          "value": "{NameId:workers1,SystemId:dcgink7s0phogn5hqlj0-be1c38c}"
         },
         {
           "key": "ImageIID",
@@ -441,15 +455,15 @@
         },
         {
           "key": "Nodes",
-          "value": "{NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-00000168}; {NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-000002da}"
+          "value": "{NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-0000018d}; {NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-000002c6}"
         }
       ],
       "cspResourceName": "workers1",
-      "cspResourceId": "db32f95s0learmn856i0-c67c62f",
+      "cspResourceId": "dcgink7s0phogn5hqlj0-be1c38c",
       "spiderViewK8sNodeGroupDetail": {
         "IId": {
           "NameId": "workers1",
-          "SystemId": "db32f95s0learmn856i0-c67c62f"
+          "SystemId": "dcgink7s0phogn5hqlj0-be1c38c"
         },
         "ImageIID": {
           "NameId": "Not visible in IBM",
@@ -470,17 +484,17 @@
         "Nodes": [
           {
             "NameId": "Not visible in IBM",
-            "SystemId": "kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-00000168"
+            "SystemId": "kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-0000018d"
           },
           {
             "NameId": "Not visible in IBM",
-            "SystemId": "kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-000002da"
+            "SystemId": "kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-000002c6"
           }
         ],
         "KeyValueList": [
           {
             "key": "IId",
-            "value": "{NameId:workers1,SystemId:db32f95s0learmn856i0-c67c62f}"
+            "value": "{NameId:workers1,SystemId:dcgink7s0phogn5hqlj0-be1c38c}"
           },
           {
             "key": "ImageIID",
@@ -524,22 +538,18 @@
           },
           {
             "key": "Nodes",
-            "value": "{NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-00000168}; {NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-000002da}"
+            "value": "{NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-0000018d}; {NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-000002c6}"
           }
         ]
       }
     }
   ],
   "accessInfo": {
-    "endpoint": "https://c105.au-syd.containers.cloud.ibm.com:32343",
-    "kubeconfig": "apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURRRENDQWlpZ0F3SUJBZ0lVZnp2VEoxdkpXQVVoOU93cnk0T0J2VHdqNExFd0RRWUpLb1pJaHZjTkFRRUwKQlFBd09ERTJNRFFHQTFVRUF4TXRaR0l6TW1ZNU5YTXdiR1ZoY20xdU9EVTJhVEF0YTNWaVpYSnVaWFJsY3kxagpZUzB4TnpreE16Y3hNalF5TUI0WERUSTJNVEF3TnpFeE1ETXdNRm9YRFRNMk1UQXdOREV4TURNd01Gb3dPREUyCk1EUUdBMVVFQXhNdFpHSXpNbVk1TlhNd2JHVmhjbTF1T0RVMmFUQXRhM1ZpWlhKdVpYUmxjeTFqWVMweE56a3gKTXpjeE1qUXlNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQThubGY3V3FQeFlhNgphRG0rc0VCWS9qSVBiNlFXb2RBY09zTEdTNDdRT24xTEN6TWlpRTJSZzdtemtoQmNnamNkUWRTQ1NCVTF3RWFQCkN1N01oNCtJTWlsUGxYdzRmaG13RHIwbVlpR01qdFVhN3UrcWtNYmlsSTU5cUpoYXVFMFBVYXV4ZWpEZUxzb3cKaXpuellXaVZ4MDFlcG9PQ3RHUDEzU3oxWmFzSjNBbXl2Z1B3T1BmTnk2U2hESGRtWUUrWGJEZW5qR2tOMWwxUwovVGZEcjk3bU5WREdDNHhUSU1Kcjl3S3htdmIyYnV0bksrb3NaUlNFRkpoRmFDYmRlQXNkb05mVEdlemFiLzNxCmQ0S2w0d1hkdk1wcnZGT3gyWS91UzlXSDlJZ21GSUc4N254RzE4cXNkV2E0OUxPSGFBT1Rrczl4Tmg4ZEhUNk0KWDFXRlNMRU1IUUlEQVFBQm8wSXdRREFPQmdOVkhROEJBZjhFQkFNQ0FZWXdEd1lEVlIwVEFRSC9CQVV3QXdFQgovekFkQmdOVkhRNEVGZ1FVWGtCVlU5QmZpczc2aHNtZ3hVeHRERVU0ZjZrd0RRWUpLb1pJaHZjTkFRRUxCUUFECmdnRUJBS3RrcnppcVdSNVVpTk5uOW1kRmN2L1haRFJlYkEraDMwVHFGTXA5UFRSM2dFVWhmclJqUVlJMGJWWUIKOEgxZUdQdStoV0lvUElzVUJvYTJDM3g2c1dJQWN6c0tUWm9lQ0xJdXJ4YWZlVXVjdEpmaHFVRHhiN3FxSFl1SAoxanp1TmdzZ2pDZGliSFpUeGFLSURWbTF4TW0vVWpQMW05TXc1eWUvcXhETElEaTRFaGtSTGQyc0xsdDZoTTQxCks2YlRYMjUydFFIbDA0Y05ISStPY1kyOVhSVnpvVW82VzNVdDEzZnEzMTBGbGNJZm0zQndUcWNDL2VYZFFCdkQKRFhJbjh1RXFBVGdHanpGM1BocDVVVHlSd2ZJNnUrWnFSdXlPNXFveW9jVC9uTUQxbUgyQW85UUNRQmhOL1JHUQp5WnQrcjJXSXdiVjFGaE5NcUl5MWk2SXBIL009Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n    server: https://c105.au-syd.containers.cloud.ibm.com:32343\n  name: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0\ncontexts:\n- context:\n    cluster: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0\n    namespace: default\n    user: admin/db32f95s0learmn856i0\n  name: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0/admin\ncurrent-context: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0/admin\nkind: Config\nusers:\n- name: admin/db32f95s0learmn856i0\n  user:\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURzRENDQXBpZ0F3SUJBZ0lSQVBDUk1tUGZnS1hMLytyRG5QU1NhY1l3RFFZSktvWklodmNOQVFFTEJRQXcKT0RFMk1EUUdBMVVFQXhNdFpHSXpNbVk1TlhNd2JHVmhjbTF1T0RVMmFUQXRhM1ZpWlhKdVpYUmxjeTFqWVMweApOemt4TXpjeE1qUXlNQjRYRFRJMk1UQXdOekV4TVRrMU4xb1hEVEk0TVRBd056RXhNVGsxTjFvd2F6RUxNQWtHCkExVUVCaE1DVlZNeEZqQVVCZ05WQkFnVERWTmhiaUJHY21GdVkybHpZMjh4Q3pBSkJnTlZCQWNUQWtOQk1STXcKRVFZRFZRUUtFd3BwWW0wdFlXUnRhVzV6TVNJd0lBWURWUVFEREJsTGRXSmxRMlZ5ZENOSlFrMXBaQzAyT1RRdwpNREZDVHpkWE1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBdC8vc0J3cFA1bDhpClNzM3RiSkFZZi9jN0U5QlM2N0s1YXRGRFJlcEYzUVZJUzBUNTBoY285WElqSW5IREl2Umo1VFMyYzlnQi9FekoKT3BoM3lJOFNVWTgzanVzZUlBalVLaHBadFUwNEMvZWFFcEhYVk9hdzQ3Qi9iTXlhY3Era3NLUHZ5WnN2eS9qeAo2bW1UOUxEZ1E2dTFHbTVtUkpnYzFUb2NvVDFacW1XSXN6WWFRY25VVnpDVGdFa3V3dkpyQkJjQ09tdllqWitrCnRLc3czM3pIQ01aNElkS2hZN3N4c0dEVTk4VHpLaG9ybEhZRGlMRWR3RThmeCtRUkREbVByRDZqbDlYTDFESUYKVUZ4Y2N4ZVZTS0FKcm9vRVRIN09nTmxTVWFZZ2I4UTZoZ1RJUVRaM1ZEYlZlQmR0OWdUMksxQXhxNkNnSzZ2ZQpEZEpuRzVmaTN3SURBUUFCbzRHQk1IOHdEZ1lEVlIwUEFRSC9CQVFEQWdLRU1CMEdBMVVkSlFRV01CUUdDQ3NHCkFRVUZCd01DQmdnckJnRUZCUWNEQVRBTUJnTlZIUk1CQWY4RUFqQUFNQjhHQTFVZEl3UVlNQmFBRkY1QVZWUFEKWDRyTytvYkpvTVZNYlF4Rk9IK3BNQjhHQTFVZEVRUVlNQmFCRkdoaGJtbDZZVzVuTnpkQVoyMWhhV3d1WTI5dApNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUF3OUVkQkJWWmhTUHMrWXJqUDhoNUJVVWxWTzBzZnZhR1djMlVKCi9VTlVHVUJTZm1FTXFSanZHYythV1JtbjdnV1VBMW92azJ4NE10NU5WTWpNYkVOVEMwWk1Ja1NTdWttR3hOYW4KSkE2RGdXMXpOdlBzazIvMDNnQU1DbUJtd1RheC93V0lwWC9QQTU2RXk4bEhIRVZpdWttNS9uU0lGYUIxZ0ZNbQpvczB2OE1WdFc4YVVlRGEySTVrajRaQlZicytOc3hXU0RCK2RoL2NBcUlGVS9sQzgwakRjeFMxbkl0K2o3UnN3CjVQeFJHcEllbUM1NjdDNEMxdUpZa2tLazJ2WStvZ05GczlQVzlGTXBjdjdPUEtMc3ZNb0lyNER4L1lvK3V4dTEKS3BuRm40M21tUVk5TERMelliTCtyK2R2Nm9ZVVFEZDZqS0VQSS9CK293d3BzcGxxCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcFFJQkFBS0NBUUVBdC8vc0J3cFA1bDhpU3MzdGJKQVlmL2M3RTlCUzY3SzVhdEZEUmVwRjNRVklTMFQ1CjBoY285WElqSW5IREl2Umo1VFMyYzlnQi9FekpPcGgzeUk4U1VZODNqdXNlSUFqVUtocFp0VTA0Qy9lYUVwSFgKVk9hdzQ3Qi9iTXlhY3Era3NLUHZ5WnN2eS9qeDZtbVQ5TERnUTZ1MUdtNW1SSmdjMVRvY29UMVpxbVdJc3pZYQpRY25VVnpDVGdFa3V3dkpyQkJjQ09tdllqWitrdEtzdzMzekhDTVo0SWRLaFk3c3hzR0RVOThUektob3JsSFlECmlMRWR3RThmeCtRUkREbVByRDZqbDlYTDFESUZVRnhjY3hlVlNLQUpyb29FVEg3T2dObFNVYVlnYjhRNmhnVEkKUVRaM1ZEYlZlQmR0OWdUMksxQXhxNkNnSzZ2ZURkSm5HNWZpM3dJREFRQUJBb0lCQUFhRkpoc0FiWXU1OXFBZgpUZmpaTTZwaWhoQm5XRzQyWmhyMzVyZGYzREUvSjZ4Vnp3M05JNkZzU3Z4dkpaSzVNRXBiVDMvVURyWDBZL08vClJXSUdWOTJBclYrb3l6elNzMFNrQWJ2S29iVjRMNjNWY2RqMkFuSC9FTW8zM0lmbDIzaDY4VnRSTkNTNU4wYXUKNDc3NXFaTnhvK0xzNHo0dVdibmdsa3AzRkduL29iRDFpcGdoTzVTbkxQOWhpUDRjM3psNnE0T3dibXk0d0M0MApRcHlKTk9LcVVRa2hoVzhlREV4aDlGNW9GYUtMWmxLb2RaejN0c3llUHlPa3dFdHNBSVRoMG13S1RhZlNxdWlOCjBWUDlBMVZWTzlUMXpzZURMK0FZdFBNN2lZekRUN0tSbmNsUE43NmNrTEp5aytpQUlsejFQTzB2QWFEb2p4NmoKUGVpd0d0a0NnWUVBM3dkY1BRcHNSTVdnSWlMVU1xTVdEb0E0RlFxb2lOQmc1SVAxb1RYa1Rhc01ZSVM4NUQ3ZwpxakZXR0RLSnNSZ3I4eCtvSFoxa1BuWThPdlVBTWw1REwxWnZTcC9RRHpCYktlc1lXeU96MFNRWjZsMHZmbjNUClFNNllOektGWm5ZcXlGTXIxTUpNQStMV3hsbUxVNTRhbHdXQUUrWEErMWsvOFk1LzY1UkdIbHNDZ1lFQTB6TjgKbFBuTTdkVE1DMSsvK2V2K0JPQ05iWFdWY1F5OXdFVEw5WUVmZ0VCaDVyc0xQYmR5eWtBazJuNXBTMmhHMDVYNAowcDRzaHAvbmZRaEJaRXovVDlBWVppemtPUGhRL1RhRkY4aFF4VDVkeTVlVFc4OURBa3Jtb3EzbWpBTFdiWjVtCnRhbW1QelgyTTArMzA1bnc0L2d1N2lSalpPVkpvMUVxOVdHdy9NMENnWUVBcUt2TVdtMnpqQjlhQi9jSFBIU1MKamN6eW5SYytkcG9CYlZGUFJ1aVhEUlk3ZWhOcE44VkY2L0Q4QjdqUTRacENRdERDT0FOOGVMQzZ4R3ZlQmptNwozZVVrcmU5SFR2Vm5QTUNMM3dHVlVLcFkzeUl5ZFJ0NzFSdHBpdlV1WmxzZjUvamV3VDFnZDkvcVJvQWFHdGNMCmpRT2Y1V3h4RXFaZzhiS3ZrOTdEV05rQ2dZRUFoaHMxU2l0c0VzQ0NaOTUrdWlVOWdMOU5UbW5SWUoxa2g0ZW4Kc3RZd3VIRXBPU2NmdGlxY093eUwyaWxXbHNrNTMvUmtzT2c3QWFqYmhxc05TckVSbFE1Zno5RkZnVjg3bmUxVwppWWxxc0RRdnZxMGFwcnR1b3pBSVR0ZjVnb0h5d2x4SWY2V2ZxSmVOSTN2RkVCbTV1aWZITlBQcUlSRHV0ME04CjhkNzhVU2tDZ1lFQXpIMWlpL0xWYUJxOFducFBaUFVBOHhtRjZkUEtESGR1T0JVQURNNklFUGx0TXdjWm03NmoKQ3V4RXdkVTE1MVhkNUNDRUxzYVU3d1d0Tjd2TzEvRk9kZTljUStSR2NOd3JCRTR1MWxEMkpseUltOUROZ1BiaApoNm8rOWJQMHlqdGZzNHAreEZVVm5ab0NGd0hqYks4eUM2Q3pqYVZjK2M2NFhuSk1VUmlRNnZJPQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=\n"
+    "endpoint": "https://c105.au-syd.containers.cloud.ibm.com:30110",
+    "kubeconfig": "apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURRRENDQWlpZ0F3SUJBZ0lVV3lLaGR6WEZPZU5EeTdBZm1IbzQwY2JCUXlvd0RRWUpLb1pJaHZjTkFRRUwKQlFBd09ERTJNRFFHQTFVRUF4TXRaR05uYVc1ck4zTXdjR2h2WjI0MWFIRnNhakF0YTNWaVpYSnVaWFJsY3kxagpZUzB4TnprM016TTJNRFk0TUI0WERUSTJNVEl4TlRFeE5UWXdNRm9YRFRNMk1USXhNakV4TlRZd01Gb3dPREUyCk1EUUdBMVVFQXhNdFpHTm5hVzVyTjNNd2NHaHZaMjQxYUhGc2FqQXRhM1ZpWlhKdVpYUmxjeTFqWVMweE56azMKTXpNMk1EWTRNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQXBGUzdTeno5RytSSgo0MjZ2SUdZcTU1cmVTNXlLTmF3RGFMNzdCdGVGSnRvbkhvYldYaWN3bFpjY3JFcWNZWk9EajJSYThaMXlJUGQvCjBSVmxjOFlGa1FCNk5oTU5yZmxuOUY4R0VaN29tQzhzd2RBQ3VTM3RQRlR6b2s5UFBQQVlRS0tuMzJFWktnL0cKSjNuS3M3SHJHZnpuSk94eXg3UzlHdlczMlRHYzQ3SVMyYTQrc3A0K2JVV2ZDU2h1KzVjTWhBbkF1NkdCNWlsUgozNi9QdENxblFLcVU2eEM1ZDBJaTV4SmtGWi9zSE5XUHFaTTdaZmRMTWtMbXdkajBSQzk4eWp4QVNVZ0pDZ1d4CjVCY2d5QmlqUEE2SFZpbUQ1Y3NoSUdSUVFaSGVHeEpIaTBxaHd6cERyQVNjZytVcWNLRnJyYkMvaDR6WjRPUXEKMmVpY2hiWlpoUUlEQVFBQm8wSXdRREFPQmdOVkhROEJBZjhFQkFNQ0FZWXdEd1lEVlIwVEFRSC9CQVV3QXdFQgovekFkQmdOVkhRNEVGZ1FVcExVTytDWnM0Z29TWHBSSjdDMGpWUmE2UVZjd0RRWUpLb1pJaHZjTkFRRUxCUUFECmdnRUJBS0ZYNzNMVXQ0dnhpQzZnU3lNY2hJSzd2N1crYndRQ0tpTUprNkpVV3NUaWxSVHFDUnFTZWxsOGVDZXMKbGdSeUM4THFwUXJlZ0hDRTFxNU5zN05ocHptRlUxZ1dyTHZydWpzRW1ITUlIR0x0SWYrUWhwVEtkeFpQa3BTTgp1RUYyOVY0QXEyVUhmbTRFOENVeHR4cDlueElnRWwwV3lpZlhwTndOUVVlUUN2WnNMRXYwY1JzSzcxdUVCMzNyClY0aEcreGRrV3N1RG5HNlkwdXJZME9PWll4VDlOUERwc1EwRUl5SmhvMWJDSkpjY1Z3N2tJYjY0TXdMeTJiSGoKdlBocGtuQU9Ib0U0WVRhVSt5ZjBHVGFJdXJHYTUrY0Z3dnk3eGltUTRYMzZvaVZheTIyV0tWZ1hRYTRyUk9XNQpjZ3JOYkNKc1VHUmY0YlhxNkgvZ1FLVzRzTm89Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n    server: https://c105.au-syd.containers.cloud.ibm.com:30110\n  name: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0\ncontexts:\n- context:\n    cluster: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0\n    namespace: default\n    user: admin/dcgink7s0phogn5hqlj0\n  name: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0/admin\ncurrent-context: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0/admin\nkind: Config\nusers:\n- name: admin/dcgink7s0phogn5hqlj0\n  user:\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURyekNDQXBlZ0F3SUJBZ0lRSjYzbk9MYVNBRDhKL3hMRnZua1lVREFOQmdrcWhraUc5dzBCQVFzRkFEQTQKTVRZd05BWURWUVFERXkxa1kyZHBibXMzY3pCd2FHOW5ialZvY1d4cU1DMXJkV0psY201bGRHVnpMV05oTFRFMwpPVGN6TXpZd05qZ3dIaGNOTWpZeE1qRTFNVEl4TWpReVdoY05Namd4TWpFMU1USXhNalF5V2pCck1Rc3dDUVlEClZRUUdFd0pWVXpFV01CUUdBMVVFQ0JNTlUyRnVJRVp5WVc1amFYTmpiekVMTUFrR0ExVUVCeE1DUTBFeEV6QVIKQmdOVkJBb1RDbWxpYlMxaFpHMXBibk14SWpBZ0JnTlZCQU1NR1V0MVltVkRaWEowSTBsQ1RXbGtMVFk1TWpBdwpNRkpaVFVZd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUURBejJPNzRIbmljR0VFClNPOSswdDVHR252SlpmeUFFRzA3dm8rYWJ5VnJjV2dsSHh0MUh0L1paWlhOeTBheWxzSEtQekYvcWNUaUdmaysKV3BmMTN1M0R5a2poUXNRNUxmZjlqbkpMQk5wdkpZUVlqK2toWkVaaHF1Rmk3NThra2h2eFo0SS9LT1FncGZNVApLK2o0S056K25BallFS3FnZEpqT1Uwc0xuSkVDUE5YL3JnY3BLSlZjOFo0TDBlOHpOYUpWNmVwU21QQ1lGNUF5CkUzcituSmw5N2VzdnppYndFY3B0TXUzQUszcUtnQjJuL0FBNUpIZmR6aXNTRUNzMTB0TmYzVzlhTHJhalE5UG4KYUE1Z0dscGNxUDY5L1NvYlYwMUp4L1RjV3htK0dkU0ZKU3JKRytTLy9wZVVCT0YwNmVxcWNTaDkrUlZDT2d1cgpydFdwZGM0REFnTUJBQUdqZ1lFd2Z6QU9CZ05WSFE4QkFmOEVCQU1DQW9Rd0hRWURWUjBsQkJZd0ZBWUlLd1lCCkJRVUhBd0lHQ0NzR0FRVUZCd01CTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVcExVTytDWnMKNGdvU1hwUko3QzBqVlJhNlFWY3dId1lEVlIwUkJCZ3dGb0VVYUdWeWJXbDBhMmx0TVVCbmJXRnBiQzVqYjIwdwpEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBREw1TUxOR29PNC9pYlpiWmFxbjMyNW9ackRzcTJ2KzRaZVlEbFNFCm9uN09LTi9uN1pkU0l3NC91cE5oY2NIMFQ1alArOFk1TnNRVnpkVzBybFAzMzNDMjFjMGNoVTh6Q3lGbmRIUmkKeTBRV0dBLytqL2pWUU05dm5zTktQWDhTZzFnOVVZN0hqSnlEOFZEQmNFU0NsdTZZZWIxWkEvUS9vOStraXByUwpJTDZOTmtFOElEOUVySlJEOE8yVUNwajM2eFdwdDd4MC9NYXFJNFdrekVSOWo1TWxiTjdDbVJHL1M3M1Yvc3JVCk9TT0oxbTQvZGR3N05PaWFreFZic295KzVrZjh6dTRtUTRUL0RROGxpZUlodlNtc2FXUEhwVjBBUkZZZzYzNW0KUm9yRUhBZXdnc1F1eStvRVU1Wm5XSitmSTRMT2ZUVS9rVlVLZURIbyszVW1DUms9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBd005anUrQjU0bkJoQkVqdmZ0TGVSaHA3eVdYOGdCQnRPNzZQbW04bGEzRm9KUjhiCmRSN2YyV1dWemN0R3NwYkJ5ajh4ZjZuRTRobjVQbHFYOWQ3dHc4cEk0VUxFT1MzMy9ZNXlTd1RhYnlXRUdJL3AKSVdSR1lhcmhZdStmSkpJYjhXZUNQeWprSUtYekV5dm8rQ2pjL3B3STJCQ3FvSFNZemxOTEM1eVJBanpWLzY0SApLU2lWWFBHZUM5SHZNeldpVmVucVVwandtQmVRTWhONi9weVpmZTNyTDg0bThCSEtiVEx0d0N0NmlvQWRwL3dBCk9TUjMzYzRyRWhBck5kTFRYOTF2V2k2Mm8wUFQ1MmdPWUJwYVhLait2ZjBxRzFkTlNjZjAzRnNadmhuVWhTVXEKeVJ2a3YvNlhsQVRoZE9ucXFuRW9mZmtWUWpvTHE2N1ZxWFhPQXdJREFRQUJBb0lCQUNweHZSZlB5NlVRYmhyKwpYMUtBNHhOMW93aHIzaERuRE5UWkYwMjg1L1RtQ3pJWXpmZVRhMTIxSWl3aWNwYS8zenRCZkFrSmUyRDJyTXFRCk1PR2NTS1VRTThqNjVLMWR0RGpxRWJqNEFZbjBMVWNtN3dBOXpjeVVUSGQySG9kemJwbE8ydnBDYXkzUXVsamYKRXJNR2M5Zk15NW1jMmFMbTUvaUxsM3FmNWNBaStIc3RBRXRuU2VGQS9Id1RINHp0dEVqTHBDVkQxUU9ISHlSWQoyci9UU2x4QVg4Qkc1VERtYmplVVVJQSt4NU4wTm1wWnhHQjdJbStYeEVOYXdHUGFMRHNlUnlsQkNVMzVQdEloCm5JaTlCS0c4UGVCNWVXcHR0ekgyUXNaaDE5Z1d2b2xiOGZKc0VvSlRqdXVob0FsQTU2WXNOWUNxb3dJdTBWangKYmtjVWRnRUNnWUVBNEE1RnFrUkpoUjJxNmxScEFwOHVhOWo0WDV1NW5hQ3VvbUIyUDVYNlBhbHNpQmNsYU1hUQppM1k3U21mZWs0eTJyWGdzM29QdHNkOHBFWmZuM0ZqOGJ3dXY2eDB4VDdHMnFiN0M2U0Zmdk9ETnk5S3FPV1BpCmFUUWkxMi9wZUcxUlRwSHI1V1dsSG5GaTZsTmszckk1T2drRWRPYkkyMHRuVlBleUZCYWZvUUVDZ1lFQTNFeXgKMFJoNjBka05iV2xnWU1BbmZIKy9uQitWUlhUY2M1cWtTdXhReENQenlTL0pXVkxmd0VsWWZIVHZYOHEwUlhjNgpQZ3FiOUQzaCs4Vk9JRXBVTG1YcHpHNWpGZ0s4Y0kveUtaOHBHb2lpY094dmgxVnZBYWNTSkZDWGZpN0Jzc0ROCmt2OFp4dUt6MjYrN1FTY0FQWVZFUC9Pcmw0MUlKN2phYnpITDZ3TUNnWUVBeHdibWkyRXRqYm5VNFdNcUJOSXkKQWtzeUZudldYbGNseWNlMlFyV1BITWNyU1ppRitwU29RYm84NE5OenU4MzdXQXl3anRqU2hIYWZuS2s3cFZqRwpwRDNWZnh6bmVNdDhYenk5RnlvMlNTbklwWTMwK0JYcVFWbTJ1WGtJQTVuWDU5dG5tTmE1M2xrS2JPeTNaYnNiCmFwb29BMUFlaSs1blUrclRuVlNiYUFFQ2dZQkZkU3p2UnkrYU1Ed3FqZm5rSjFHTDBGOWlZeGJXVWxVYllkdUEKLytjcklFYkIzUDQzMm9oUGdSQ1VGTzVRSG9JZUVNeGRPVTBZZ2RaWllra1NwenpKY0RwNXlTZ1dqWUJLWVNneAo5VXVwWVFFT1o0MTJkdnBMNUJnMU9PKzZ5aFVxUGQzVEJmbGptcUNvbUV5SzZ6Z0pMWlpxTDNLZmt0ejRJVEZGCnM4YWVid0tCZ1FDbkJGdjgxSGg4WVo3R0RlblUzc25TTGhwREVKQ1RrTmF6dWxlYnB2VVhYdEMwMXpqN0tsbi8KeUpac0xJK0Ixa3ZhSTc5RlphSlVQeDBidkZWZHo5ZFhjaFpNT2JQMzRPWEMyVTVjSmVCQjVuRjRGbTM4aE1PNApzS0oxSGpweFRKT3cxNDJYTEp3aGphckVYYm40ZHdmUldQdWpPZExtMTJoQ0VPczRXR29GdGc9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=\n"
   },
   "addons": {
     "keyValueList": [
-      {
-        "key": "cluster-autoscaler",
-        "value": "{\"installOptionsTemplate\":{},\"name\":\"cluster-autoscaler\",\"targetVersion\":\"2.0.0\",\"version\":\"2.0.0\"}"
-      },
       {
         "key": "ibm-storage-operator",
         "value": "{\"healthStatus\":\"Enabling\",\"installOptionsTemplate\":{},\"name\":\"ibm-storage-operator\",\"targetVersion\":\"1.0\",\"version\":\"1.0\"}"
@@ -551,31 +561,31 @@
     ]
   },
   "status": "Active",
-  "createdTime": "2026-10-07T11:06:11Z",
+  "createdTime": "2026-12-15T12:00:15Z",
   "keyValueList": [
     {
       "key": "IId",
-      "value": "{NameId:tbn9e2fqrrhumthk6j20,SystemId:db32f95s0learmn856i0}"
+      "value": "{NameId:tbrsrfk2i2do16jder0g,SystemId:dcgink7s0phogn5hqlj0}"
     },
     {
       "key": "Version",
-      "value": "1.35.9_1546"
+      "value": "1.35.10_1552"
     },
     {
       "key": "Network",
-      "value": "{VpcIID:{NameId:tblo85b3uaik2dvvkjg2,SystemId:r026-1f28c17f-150a-434e-ae0f-a2a321fd4536},SubnetIIDs:[{NameId:tbp1ba7rn56rirasj2pe,SystemId:02h7-f7ea2bcc-1ff6-41d8-a8f8-e2acdb019147}],SecurityGroupIIDs:[{NameId:kube-db32f95s0learmn856i0,SystemId:r026-02b8e88f-2be0-4f01-8592-ce88b2a66999}],KeyValueList:[{Key:VpcIID,Value:{NameId:tblo85b3uaik2dvvkjg2,SystemId:r026-1f28c17f-150a-434e-ae0f-a2a321fd4536}},{Key:SubnetIIDs,Value:{NameId:tbp1ba7rn56rirasj2pe,SystemId:02h7-f7ea2bcc-1ff6-41d8-a8f8-e2acdb019147}},{Key:SecurityGroupIIDs,Value:{NameId:kube-db32f95s0learmn856i0,SystemId:r026-02b8e88f-2be0-4f01-8592-ce88b2a66999}},{Key:KeyValueList,Value:{Key:VpcIID,Value:{NameId:tblo85b3uaik2dvvkjg2,SystemId:r026-1f28c17f-150a-434e-ae0f-a2a321fd4536}}; {Key:SubnetIIDs,Value:{NameId:tbp1ba7rn56rirasj2pe,SystemId:02h7-f7ea2bcc-1ff6-41d8-a8f8-e2acdb019147}}; {Key:SecurityGroupIIDs,Value:{NameId:kube-db32f95s0learmn856i0,SystemId:r026-02b8e88f-2be0-4f01-8592-ce88b2a66999}}}]}"
+      "value": "{VpcIID:{NameId:tbqcu7fb081jeeu5hk83,SystemId:r026-7d1a1c3c-8d50-46df-9640-a16eeae8b2e7},SubnetIIDs:[{NameId:tbk0d88k9jd8l2otkuit,SystemId:02h7-eab094f4-478d-4bd6-87b3-49efbe13b5dc}],SecurityGroupIIDs:[{NameId:kube-dcgink7s0phogn5hqlj0,SystemId:r026-2b275f9c-a81e-4430-a341-446cbee764b7}],KeyValueList:[{Key:VpcIID,Value:{NameId:tbqcu7fb081jeeu5hk83,SystemId:r026-7d1a1c3c-8d50-46df-9640-a16eeae8b2e7}},{Key:SubnetIIDs,Value:{NameId:tbk0d88k9jd8l2otkuit,SystemId:02h7-eab094f4-478d-4bd6-87b3-49efbe13b5dc}},{Key:SecurityGroupIIDs,Value:{NameId:kube-dcgink7s0phogn5hqlj0,SystemId:r026-2b275f9c-a81e-4430-a341-446cbee764b7}},{Key:KeyValueList,Value:{Key:VpcIID,Value:{NameId:tbqcu7fb081jeeu5hk83,SystemId:r026-7d1a1c3c-8d50-46df-9640-a16eeae8b2e7}}; {Key:SubnetIIDs,Value:{NameId:tbk0d88k9jd8l2otkuit,SystemId:02h7-eab094f4-478d-4bd6-87b3-49efbe13b5dc}}; {Key:SecurityGroupIIDs,Value:{NameId:kube-dcgink7s0phogn5hqlj0,SystemId:r026-2b275f9c-a81e-4430-a341-446cbee764b7}}}]}"
     },
     {
       "key": "NodeGroupList",
-      "value": "{IId:{NameId:workers1,SystemId:db32f95s0learmn856i0-c67c62f},ImageIID:{NameId:Not visible in IBM,SystemId:Not visible in IBM},VMSpecName:cxf.4x8,RootDiskType:Not visible in IBM,RootDiskSize:Not visible in IBM,KeyPairIID:{NameId:Not visible in IBM,SystemId:Not visible in IBM},OnAutoScaling:false,DesiredNodeSize:2,MinNodeSize:0,MaxNodeSize:0,AutoScalingInfoAvailable:false,Status:Active,Nodes:[{NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-00000168},{NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-000002da}],KeyValueList:[{Key:IId,Value:{NameId:workers1,SystemId:db32f95s0learmn856i0-c67c62f}},{Key:ImageIID,Value:{NameId:Not visible in IBM,SystemId:Not visible in IBM}},{Key:VMSpecName,Value:cxf.4x8},{Key:RootDiskType,Value:Not visible in IBM},{Key:RootDiskSize,Value:Not visible in IBM},{Key:KeyPairIID,Value:{NameId:Not visible in IBM,SystemId:Not visible in IBM}},{Key:OnAutoScaling,Value:false},{Key:DesiredNodeSize,Value:2},{Key:MinNodeSize,Value:0},{Key:MaxNodeSize,Value:0},{Key:Status,Value:Active},{Key:Nodes,Value:{NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-00000168}; {NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-000002da}}]}"
+      "value": "{IId:{NameId:workers1,SystemId:dcgink7s0phogn5hqlj0-be1c38c},ImageIID:{NameId:Not visible in IBM,SystemId:Not visible in IBM},VMSpecName:cxf.4x8,RootDiskType:Not visible in IBM,RootDiskSize:Not visible in IBM,KeyPairIID:{NameId:Not visible in IBM,SystemId:Not visible in IBM},OnAutoScaling:false,DesiredNodeSize:2,MinNodeSize:0,MaxNodeSize:0,Status:Active,Nodes:[{NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-0000018d},{NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-000002c6}],KeyValueList:[{Key:IId,Value:{NameId:workers1,SystemId:dcgink7s0phogn5hqlj0-be1c38c}},{Key:ImageIID,Value:{NameId:Not visible in IBM,SystemId:Not visible in IBM}},{Key:VMSpecName,Value:cxf.4x8},{Key:RootDiskType,Value:Not visible in IBM},{Key:RootDiskSize,Value:Not visible in IBM},{Key:KeyPairIID,Value:{NameId:Not visible in IBM,SystemId:Not visible in IBM}},{Key:OnAutoScaling,Value:false},{Key:DesiredNodeSize,Value:2},{Key:MinNodeSize,Value:0},{Key:MaxNodeSize,Value:0},{Key:Status,Value:Active},{Key:Nodes,Value:{NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-0000018d}; {NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-000002c6}}]}"
     },
     {
       "key": "AccessInfo",
-      "value": "{Endpoint:https://c105.au-syd.containers.cloud.ibm.com:32343,Kubeconfig:apiVersion: v1\\nclusters:\\n- cluster:\\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURRRENDQWlpZ0F3SUJBZ0lVZnp2VEoxdkpXQVVoOU93cnk0T0J2VHdqNExFd0RRWUpLb1pJaHZjTkFRRUwKQlFBd09ERTJNRFFHQTFVRUF4TXRaR0l6TW1ZNU5YTXdiR1ZoY20xdU9EVTJhVEF0YTNWaVpYSnVaWFJsY3kxagpZUzB4TnpreE16Y3hNalF5TUI0WERUSTJNVEF3TnpFeE1ETXdNRm9YRFRNMk1UQXdOREV4TURNd01Gb3dPREUyCk1EUUdBMVVFQXhNdFpHSXpNbVk1TlhNd2JHVmhjbTF1T0RVMmFUQXRhM1ZpWlhKdVpYUmxjeTFqWVMweE56a3gKTXpjeE1qUXlNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQThubGY3V3FQeFlhNgphRG0rc0VCWS9qSVBiNlFXb2RBY09zTEdTNDdRT24xTEN6TWlpRTJSZzdtemtoQmNnamNkUWRTQ1NCVTF3RWFQCkN1N01oNCtJTWlsUGxYdzRmaG13RHIwbVlpR01qdFVhN3UrcWtNYmlsSTU5cUpoYXVFMFBVYXV4ZWpEZUxzb3cKaXpuellXaVZ4MDFlcG9PQ3RHUDEzU3oxWmFzSjNBbXl2Z1B3T1BmTnk2U2hESGRtWUUrWGJEZW5qR2tOMWwxUwovVGZEcjk3bU5WREdDNHhUSU1Kcjl3S3htdmIyYnV0bksrb3NaUlNFRkpoRmFDYmRlQXNkb05mVEdlemFiLzNxCmQ0S2w0d1hkdk1wcnZGT3gyWS91UzlXSDlJZ21GSUc4N254RzE4cXNkV2E0OUxPSGFBT1Rrczl4Tmg4ZEhUNk0KWDFXRlNMRU1IUUlEQVFBQm8wSXdRREFPQmdOVkhROEJBZjhFQkFNQ0FZWXdEd1lEVlIwVEFRSC9CQVV3QXdFQgovekFkQmdOVkhRNEVGZ1FVWGtCVlU5QmZpczc2aHNtZ3hVeHRERVU0ZjZrd0RRWUpLb1pJaHZjTkFRRUxCUUFECmdnRUJBS3RrcnppcVdSNVVpTk5uOW1kRmN2L1haRFJlYkEraDMwVHFGTXA5UFRSM2dFVWhmclJqUVlJMGJWWUIKOEgxZUdQdStoV0lvUElzVUJvYTJDM3g2c1dJQWN6c0tUWm9lQ0xJdXJ4YWZlVXVjdEpmaHFVRHhiN3FxSFl1SAoxanp1TmdzZ2pDZGliSFpUeGFLSURWbTF4TW0vVWpQMW05TXc1eWUvcXhETElEaTRFaGtSTGQyc0xsdDZoTTQxCks2YlRYMjUydFFIbDA0Y05ISStPY1kyOVhSVnpvVW82VzNVdDEzZnEzMTBGbGNJZm0zQndUcWNDL2VYZFFCdkQKRFhJbjh1RXFBVGdHanpGM1BocDVVVHlSd2ZJNnUrWnFSdXlPNXFveW9jVC9uTUQxbUgyQW85UUNRQmhOL1JHUQp5WnQrcjJXSXdiVjFGaE5NcUl5MWk2SXBIL009Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\\n    server: https://c105.au-syd.containers.cloud.ibm.com:32343\\n  name: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0\\ncontexts:\\n- context:\\n    cluster: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0\\n    namespace: default\\n    user: admin/db32f95s0learmn856i0\\n  name: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0/admin\\ncurrent-context: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0/admin\\nkind: Config\\nusers:\\n- name: admin/db32f95s0learmn856i0\\n  user:\\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURzRENDQXBpZ0F3SUJBZ0lSQVBDUk1tUGZnS1hMLytyRG5QU1NhY1l3RFFZSktvWklodmNOQVFFTEJRQXcKT0RFMk1EUUdBMVVFQXhNdFpHSXpNbVk1TlhNd2JHVmhjbTF1T0RVMmFUQXRhM1ZpWlhKdVpYUmxjeTFqWVMweApOemt4TXpjeE1qUXlNQjRYRFRJMk1UQXdOekV4TVRrMU4xb1hEVEk0TVRBd056RXhNVGsxTjFvd2F6RUxNQWtHCkExVUVCaE1DVlZNeEZqQVVCZ05WQkFnVERWTmhiaUJHY21GdVkybHpZMjh4Q3pBSkJnTlZCQWNUQWtOQk1STXcKRVFZRFZRUUtFd3BwWW0wdFlXUnRhVzV6TVNJd0lBWURWUVFEREJsTGRXSmxRMlZ5ZENOSlFrMXBaQzAyT1RRdwpNREZDVHpkWE1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBdC8vc0J3cFA1bDhpClNzM3RiSkFZZi9jN0U5QlM2N0s1YXRGRFJlcEYzUVZJUzBUNTBoY285WElqSW5IREl2Umo1VFMyYzlnQi9FekoKT3BoM3lJOFNVWTgzanVzZUlBalVLaHBadFUwNEMvZWFFcEhYVk9hdzQ3Qi9iTXlhY3Era3NLUHZ5WnN2eS9qeAo2bW1UOUxEZ1E2dTFHbTVtUkpnYzFUb2NvVDFacW1XSXN6WWFRY25VVnpDVGdFa3V3dkpyQkJjQ09tdllqWitrCnRLc3czM3pIQ01aNElkS2hZN3N4c0dEVTk4VHpLaG9ybEhZRGlMRWR3RThmeCtRUkREbVByRDZqbDlYTDFESUYKVUZ4Y2N4ZVZTS0FKcm9vRVRIN09nTmxTVWFZZ2I4UTZoZ1RJUVRaM1ZEYlZlQmR0OWdUMksxQXhxNkNnSzZ2ZQpEZEpuRzVmaTN3SURBUUFCbzRHQk1IOHdEZ1lEVlIwUEFRSC9CQVFEQWdLRU1CMEdBMVVkSlFRV01CUUdDQ3NHCkFRVUZCd01DQmdnckJnRUZCUWNEQVRBTUJnTlZIUk1CQWY4RUFqQUFNQjhHQTFVZEl3UVlNQmFBRkY1QVZWUFEKWDRyTytvYkpvTVZNYlF4Rk9IK3BNQjhHQTFVZEVRUVlNQmFCRkdoaGJtbDZZVzVuTnpkQVoyMWhhV3d1WTI5dApNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUF3OUVkQkJWWmhTUHMrWXJqUDhoNUJVVWxWTzBzZnZhR1djMlVKCi9VTlVHVUJTZm1FTXFSanZHYythV1JtbjdnV1VBMW92azJ4NE10NU5WTWpNYkVOVEMwWk1Ja1NTdWttR3hOYW4KSkE2RGdXMXpOdlBzazIvMDNnQU1DbUJtd1RheC93V0lwWC9QQTU2RXk4bEhIRVZpdWttNS9uU0lGYUIxZ0ZNbQpvczB2OE1WdFc4YVVlRGEySTVrajRaQlZicytOc3hXU0RCK2RoL2NBcUlGVS9sQzgwakRjeFMxbkl0K2o3UnN3CjVQeFJHcEllbUM1NjdDNEMxdUpZa2tLazJ2WStvZ05GczlQVzlGTXBjdjdPUEtMc3ZNb0lyNER4L1lvK3V4dTEKS3BuRm40M21tUVk5TERMelliTCtyK2R2Nm9ZVVFEZDZqS0VQSS9CK293d3BzcGxxCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcFFJQkFBS0NBUUVBdC8vc0J3cFA1bDhpU3MzdGJKQVlmL2M3RTlCUzY3SzVhdEZEUmVwRjNRVklTMFQ1CjBoY285WElqSW5IREl2Umo1VFMyYzlnQi9FekpPcGgzeUk4U1VZODNqdXNlSUFqVUtocFp0VTA0Qy9lYUVwSFgKVk9hdzQ3Qi9iTXlhY3Era3NLUHZ5WnN2eS9qeDZtbVQ5TERnUTZ1MUdtNW1SSmdjMVRvY29UMVpxbVdJc3pZYQpRY25VVnpDVGdFa3V3dkpyQkJjQ09tdllqWitrdEtzdzMzekhDTVo0SWRLaFk3c3hzR0RVOThUektob3JsSFlECmlMRWR3RThmeCtRUkREbVByRDZqbDlYTDFESUZVRnhjY3hlVlNLQUpyb29FVEg3T2dObFNVYVlnYjhRNmhnVEkKUVRaM1ZEYlZlQmR0OWdUMksxQXhxNkNnSzZ2ZURkSm5HNWZpM3dJREFRQUJBb0lCQUFhRkpoc0FiWXU1OXFBZgpUZmpaTTZwaWhoQm5XRzQyWmhyMzVyZGYzREUvSjZ4Vnp3M05JNkZzU3Z4dkpaSzVNRXBiVDMvVURyWDBZL08vClJXSUdWOTJBclYrb3l6elNzMFNrQWJ2S29iVjRMNjNWY2RqMkFuSC9FTW8zM0lmbDIzaDY4VnRSTkNTNU4wYXUKNDc3NXFaTnhvK0xzNHo0dVdibmdsa3AzRkduL29iRDFpcGdoTzVTbkxQOWhpUDRjM3psNnE0T3dibXk0d0M0MApRcHlKTk9LcVVRa2hoVzhlREV4aDlGNW9GYUtMWmxLb2RaejN0c3llUHlPa3dFdHNBSVRoMG13S1RhZlNxdWlOCjBWUDlBMVZWTzlUMXpzZURMK0FZdFBNN2lZekRUN0tSbmNsUE43NmNrTEp5aytpQUlsejFQTzB2QWFEb2p4NmoKUGVpd0d0a0NnWUVBM3dkY1BRcHNSTVdnSWlMVU1xTVdEb0E0RlFxb2lOQmc1SVAxb1RYa1Rhc01ZSVM4NUQ3ZwpxakZXR0RLSnNSZ3I4eCtvSFoxa1BuWThPdlVBTWw1REwxWnZTcC9RRHpCYktlc1lXeU96MFNRWjZsMHZmbjNUClFNNllOektGWm5ZcXlGTXIxTUpNQStMV3hsbUxVNTRhbHdXQUUrWEErMWsvOFk1LzY1UkdIbHNDZ1lFQTB6TjgKbFBuTTdkVE1DMSsvK2V2K0JPQ05iWFdWY1F5OXdFVEw5WUVmZ0VCaDVyc0xQYmR5eWtBazJuNXBTMmhHMDVYNAowcDRzaHAvbmZRaEJaRXovVDlBWVppemtPUGhRL1RhRkY4aFF4VDVkeTVlVFc4OURBa3Jtb3EzbWpBTFdiWjVtCnRhbW1QelgyTTArMzA1bnc0L2d1N2lSalpPVkpvMUVxOVdHdy9NMENnWUVBcUt2TVdtMnpqQjlhQi9jSFBIU1MKamN6eW5SYytkcG9CYlZGUFJ1aVhEUlk3ZWhOcE44VkY2L0Q4QjdqUTRacENRdERDT0FOOGVMQzZ4R3ZlQmptNwozZVVrcmU5SFR2Vm5QTUNMM3dHVlVLcFkzeUl5ZFJ0NzFSdHBpdlV1WmxzZjUvamV3VDFnZDkvcVJvQWFHdGNMCmpRT2Y1V3h4RXFaZzhiS3ZrOTdEV05rQ2dZRUFoaHMxU2l0c0VzQ0NaOTUrdWlVOWdMOU5UbW5SWUoxa2g0ZW4Kc3RZd3VIRXBPU2NmdGlxY093eUwyaWxXbHNrNTMvUmtzT2c3QWFqYmhxc05TckVSbFE1Zno5RkZnVjg3bmUxVwppWWxxc0RRdnZxMGFwcnR1b3pBSVR0ZjVnb0h5d2x4SWY2V2ZxSmVOSTN2RkVCbTV1aWZITlBQcUlSRHV0ME04CjhkNzhVU2tDZ1lFQXpIMWlpL0xWYUJxOFducFBaUFVBOHhtRjZkUEtESGR1T0JVQURNNklFUGx0TXdjWm03NmoKQ3V4RXdkVTE1MVhkNUNDRUxzYVU3d1d0Tjd2TzEvRk9kZTljUStSR2NOd3JCRTR1MWxEMkpseUltOUROZ1BiaApoNm8rOWJQMHlqdGZzNHAreEZVVm5ab0NGd0hqYks4eUM2Q3pqYVZjK2M2NFhuSk1VUmlRNnZJPQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=\\n}"
+      "value": "{Endpoint:https://c105.au-syd.containers.cloud.ibm.com:30110,Kubeconfig:apiVersion: v1\\nclusters:\\n- cluster:\\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURRRENDQWlpZ0F3SUJBZ0lVV3lLaGR6WEZPZU5EeTdBZm1IbzQwY2JCUXlvd0RRWUpLb1pJaHZjTkFRRUwKQlFBd09ERTJNRFFHQTFVRUF4TXRaR05uYVc1ck4zTXdjR2h2WjI0MWFIRnNhakF0YTNWaVpYSnVaWFJsY3kxagpZUzB4TnprM016TTJNRFk0TUI0WERUSTJNVEl4TlRFeE5UWXdNRm9YRFRNMk1USXhNakV4TlRZd01Gb3dPREUyCk1EUUdBMVVFQXhNdFpHTm5hVzVyTjNNd2NHaHZaMjQxYUhGc2FqQXRhM1ZpWlhKdVpYUmxjeTFqWVMweE56azMKTXpNMk1EWTRNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQXBGUzdTeno5RytSSgo0MjZ2SUdZcTU1cmVTNXlLTmF3RGFMNzdCdGVGSnRvbkhvYldYaWN3bFpjY3JFcWNZWk9EajJSYThaMXlJUGQvCjBSVmxjOFlGa1FCNk5oTU5yZmxuOUY4R0VaN29tQzhzd2RBQ3VTM3RQRlR6b2s5UFBQQVlRS0tuMzJFWktnL0cKSjNuS3M3SHJHZnpuSk94eXg3UzlHdlczMlRHYzQ3SVMyYTQrc3A0K2JVV2ZDU2h1KzVjTWhBbkF1NkdCNWlsUgozNi9QdENxblFLcVU2eEM1ZDBJaTV4SmtGWi9zSE5XUHFaTTdaZmRMTWtMbXdkajBSQzk4eWp4QVNVZ0pDZ1d4CjVCY2d5QmlqUEE2SFZpbUQ1Y3NoSUdSUVFaSGVHeEpIaTBxaHd6cERyQVNjZytVcWNLRnJyYkMvaDR6WjRPUXEKMmVpY2hiWlpoUUlEQVFBQm8wSXdRREFPQmdOVkhROEJBZjhFQkFNQ0FZWXdEd1lEVlIwVEFRSC9CQVV3QXdFQgovekFkQmdOVkhRNEVGZ1FVcExVTytDWnM0Z29TWHBSSjdDMGpWUmE2UVZjd0RRWUpLb1pJaHZjTkFRRUxCUUFECmdnRUJBS0ZYNzNMVXQ0dnhpQzZnU3lNY2hJSzd2N1crYndRQ0tpTUprNkpVV3NUaWxSVHFDUnFTZWxsOGVDZXMKbGdSeUM4THFwUXJlZ0hDRTFxNU5zN05ocHptRlUxZ1dyTHZydWpzRW1ITUlIR0x0SWYrUWhwVEtkeFpQa3BTTgp1RUYyOVY0QXEyVUhmbTRFOENVeHR4cDlueElnRWwwV3lpZlhwTndOUVVlUUN2WnNMRXYwY1JzSzcxdUVCMzNyClY0aEcreGRrV3N1RG5HNlkwdXJZME9PWll4VDlOUERwc1EwRUl5SmhvMWJDSkpjY1Z3N2tJYjY0TXdMeTJiSGoKdlBocGtuQU9Ib0U0WVRhVSt5ZjBHVGFJdXJHYTUrY0Z3dnk3eGltUTRYMzZvaVZheTIyV0tWZ1hRYTRyUk9XNQpjZ3JOYkNKc1VHUmY0YlhxNkgvZ1FLVzRzTm89Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\\n    server: https://c105.au-syd.containers.cloud.ibm.com:30110\\n  name: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0\\ncontexts:\\n- context:\\n    cluster: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0\\n    namespace: default\\n    user: admin/dcgink7s0phogn5hqlj0\\n  name: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0/admin\\ncurrent-context: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0/admin\\nkind: Config\\nusers:\\n- name: admin/dcgink7s0phogn5hqlj0\\n  user:\\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURyekNDQXBlZ0F3SUJBZ0lRSjYzbk9MYVNBRDhKL3hMRnZua1lVREFOQmdrcWhraUc5dzBCQVFzRkFEQTQKTVRZd05BWURWUVFERXkxa1kyZHBibXMzY3pCd2FHOW5ialZvY1d4cU1DMXJkV0psY201bGRHVnpMV05oTFRFMwpPVGN6TXpZd05qZ3dIaGNOTWpZeE1qRTFNVEl4TWpReVdoY05Namd4TWpFMU1USXhNalF5V2pCck1Rc3dDUVlEClZRUUdFd0pWVXpFV01CUUdBMVVFQ0JNTlUyRnVJRVp5WVc1amFYTmpiekVMTUFrR0ExVUVCeE1DUTBFeEV6QVIKQmdOVkJBb1RDbWxpYlMxaFpHMXBibk14SWpBZ0JnTlZCQU1NR1V0MVltVkRaWEowSTBsQ1RXbGtMVFk1TWpBdwpNRkpaVFVZd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUURBejJPNzRIbmljR0VFClNPOSswdDVHR252SlpmeUFFRzA3dm8rYWJ5VnJjV2dsSHh0MUh0L1paWlhOeTBheWxzSEtQekYvcWNUaUdmaysKV3BmMTN1M0R5a2poUXNRNUxmZjlqbkpMQk5wdkpZUVlqK2toWkVaaHF1Rmk3NThra2h2eFo0SS9LT1FncGZNVApLK2o0S056K25BallFS3FnZEpqT1Uwc0xuSkVDUE5YL3JnY3BLSlZjOFo0TDBlOHpOYUpWNmVwU21QQ1lGNUF5CkUzcituSmw5N2VzdnppYndFY3B0TXUzQUszcUtnQjJuL0FBNUpIZmR6aXNTRUNzMTB0TmYzVzlhTHJhalE5UG4KYUE1Z0dscGNxUDY5L1NvYlYwMUp4L1RjV3htK0dkU0ZKU3JKRytTLy9wZVVCT0YwNmVxcWNTaDkrUlZDT2d1cgpydFdwZGM0REFnTUJBQUdqZ1lFd2Z6QU9CZ05WSFE4QkFmOEVCQU1DQW9Rd0hRWURWUjBsQkJZd0ZBWUlLd1lCCkJRVUhBd0lHQ0NzR0FRVUZCd01CTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVcExVTytDWnMKNGdvU1hwUko3QzBqVlJhNlFWY3dId1lEVlIwUkJCZ3dGb0VVYUdWeWJXbDBhMmx0TVVCbmJXRnBiQzVqYjIwdwpEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBREw1TUxOR29PNC9pYlpiWmFxbjMyNW9ackRzcTJ2KzRaZVlEbFNFCm9uN09LTi9uN1pkU0l3NC91cE5oY2NIMFQ1alArOFk1TnNRVnpkVzBybFAzMzNDMjFjMGNoVTh6Q3lGbmRIUmkKeTBRV0dBLytqL2pWUU05dm5zTktQWDhTZzFnOVVZN0hqSnlEOFZEQmNFU0NsdTZZZWIxWkEvUS9vOStraXByUwpJTDZOTmtFOElEOUVySlJEOE8yVUNwajM2eFdwdDd4MC9NYXFJNFdrekVSOWo1TWxiTjdDbVJHL1M3M1Yvc3JVCk9TT0oxbTQvZGR3N05PaWFreFZic295KzVrZjh6dTRtUTRUL0RROGxpZUlodlNtc2FXUEhwVjBBUkZZZzYzNW0KUm9yRUhBZXdnc1F1eStvRVU1Wm5XSitmSTRMT2ZUVS9rVlVLZURIbyszVW1DUms9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBd005anUrQjU0bkJoQkVqdmZ0TGVSaHA3eVdYOGdCQnRPNzZQbW04bGEzRm9KUjhiCmRSN2YyV1dWemN0R3NwYkJ5ajh4ZjZuRTRobjVQbHFYOWQ3dHc4cEk0VUxFT1MzMy9ZNXlTd1RhYnlXRUdJL3AKSVdSR1lhcmhZdStmSkpJYjhXZUNQeWprSUtYekV5dm8rQ2pjL3B3STJCQ3FvSFNZemxOTEM1eVJBanpWLzY0SApLU2lWWFBHZUM5SHZNeldpVmVucVVwandtQmVRTWhONi9weVpmZTNyTDg0bThCSEtiVEx0d0N0NmlvQWRwL3dBCk9TUjMzYzRyRWhBck5kTFRYOTF2V2k2Mm8wUFQ1MmdPWUJwYVhLait2ZjBxRzFkTlNjZjAzRnNadmhuVWhTVXEKeVJ2a3YvNlhsQVRoZE9ucXFuRW9mZmtWUWpvTHE2N1ZxWFhPQXdJREFRQUJBb0lCQUNweHZSZlB5NlVRYmhyKwpYMUtBNHhOMW93aHIzaERuRE5UWkYwMjg1L1RtQ3pJWXpmZVRhMTIxSWl3aWNwYS8zenRCZkFrSmUyRDJyTXFRCk1PR2NTS1VRTThqNjVLMWR0RGpxRWJqNEFZbjBMVWNtN3dBOXpjeVVUSGQySG9kemJwbE8ydnBDYXkzUXVsamYKRXJNR2M5Zk15NW1jMmFMbTUvaUxsM3FmNWNBaStIc3RBRXRuU2VGQS9Id1RINHp0dEVqTHBDVkQxUU9ISHlSWQoyci9UU2x4QVg4Qkc1VERtYmplVVVJQSt4NU4wTm1wWnhHQjdJbStYeEVOYXdHUGFMRHNlUnlsQkNVMzVQdEloCm5JaTlCS0c4UGVCNWVXcHR0ekgyUXNaaDE5Z1d2b2xiOGZKc0VvSlRqdXVob0FsQTU2WXNOWUNxb3dJdTBWangKYmtjVWRnRUNnWUVBNEE1RnFrUkpoUjJxNmxScEFwOHVhOWo0WDV1NW5hQ3VvbUIyUDVYNlBhbHNpQmNsYU1hUQppM1k3U21mZWs0eTJyWGdzM29QdHNkOHBFWmZuM0ZqOGJ3dXY2eDB4VDdHMnFiN0M2U0Zmdk9ETnk5S3FPV1BpCmFUUWkxMi9wZUcxUlRwSHI1V1dsSG5GaTZsTmszckk1T2drRWRPYkkyMHRuVlBleUZCYWZvUUVDZ1lFQTNFeXgKMFJoNjBka05iV2xnWU1BbmZIKy9uQitWUlhUY2M1cWtTdXhReENQenlTL0pXVkxmd0VsWWZIVHZYOHEwUlhjNgpQZ3FiOUQzaCs4Vk9JRXBVTG1YcHpHNWpGZ0s4Y0kveUtaOHBHb2lpY094dmgxVnZBYWNTSkZDWGZpN0Jzc0ROCmt2OFp4dUt6MjYrN1FTY0FQWVZFUC9Pcmw0MUlKN2phYnpITDZ3TUNnWUVBeHdibWkyRXRqYm5VNFdNcUJOSXkKQWtzeUZudldYbGNseWNlMlFyV1BITWNyU1ppRitwU29RYm84NE5OenU4MzdXQXl3anRqU2hIYWZuS2s3cFZqRwpwRDNWZnh6bmVNdDhYenk5RnlvMlNTbklwWTMwK0JYcVFWbTJ1WGtJQTVuWDU5dG5tTmE1M2xrS2JPeTNaYnNiCmFwb29BMUFlaSs1blUrclRuVlNiYUFFQ2dZQkZkU3p2UnkrYU1Ed3FqZm5rSjFHTDBGOWlZeGJXVWxVYllkdUEKLytjcklFYkIzUDQzMm9oUGdSQ1VGTzVRSG9JZUVNeGRPVTBZZ2RaWllra1NwenpKY0RwNXlTZ1dqWUJLWVNneAo5VXVwWVFFT1o0MTJkdnBMNUJnMU9PKzZ5aFVxUGQzVEJmbGptcUNvbUV5SzZ6Z0pMWlpxTDNLZmt0ejRJVEZGCnM4YWVid0tCZ1FDbkJGdjgxSGg4WVo3R0RlblUzc25TTGhwREVKQ1RrTmF6dWxlYnB2VVhYdEMwMXpqN0tsbi8KeUpac0xJK0Ixa3ZhSTc5RlphSlVQeDBidkZWZHo5ZFhjaFpNT2JQMzRPWEMyVTVjSmVCQjVuRjRGbTM4aE1PNApzS0oxSGpweFRKT3cxNDJYTEp3aGphckVYYm40ZHdmUldQdWpPZExtMTJoQ0VPczRXR29GdGc9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=\\n}"
     },
     {
       "key": "Addons",
-      "value": "{KeyValueList:[{Key:cluster-autoscaler,Value:{\\installOptionsTemplate\\:{},\\name\\:\\cluster-autoscaler\\,\\targetVersion\\:\\2.0.0\\,\\version\\:\\2.0.0\\}},{Key:ibm-storage-operator,Value:{\\healthStatus\\:\\Enabling\\,\\installOptionsTemplate\\:{},\\name\\:\\ibm-storage-operator\\,\\targetVersion\\:\\1.0\\,\\version\\:\\1.0\\}},{Key:vpc-block-csi-driver,Value:{\\allowed_upgrade_versions\\:[\\5.2\\],\\healthStatus\\:\\Enabling\\,\\installOptionsTemplate\\:{},\\name\\:\\vpc-block-csi-driver\\,\\targetVersion\\:\\5.1\\,\\version\\:\\5.1\\}}]}"
+      "value": "{KeyValueList:[{Key:ibm-storage-operator,Value:{\\healthStatus\\:\\Enabling\\,\\installOptionsTemplate\\:{},\\name\\:\\ibm-storage-operator\\,\\targetVersion\\:\\1.0\\,\\version\\:\\1.0\\}},{Key:vpc-block-csi-driver,Value:{\\allowed_upgrade_versions\\:[\\5.2\\],\\healthStatus\\:\\Enabling\\,\\installOptionsTemplate\\:{},\\name\\:\\vpc-block-csi-driver\\,\\targetVersion\\:\\5.1\\,\\version\\:\\5.1\\}}]}"
     },
     {
       "key": "Status",
@@ -583,54 +593,54 @@
     },
     {
       "key": "CreatedTime",
-      "value": "2026-10-07T11:06:11Z"
+      "value": "2026-12-15T12:00:15Z"
     },
     {
       "key": "TagList",
-      "value": "{Key:cb-spider-pmks-autoscaler-status,Value:deploying}"
+      "value": "{Key:cb-spider-pmks-autoscaler-status,Value:waiting}"
     }
   ],
-  "cspResourceName": "tbn9e2fqrrhumthk6j20",
-  "cspResourceId": "db32f95s0learmn856i0",
+  "cspResourceName": "tbrsrfk2i2do16jder0g",
+  "cspResourceId": "dcgink7s0phogn5hqlj0",
   "spiderViewK8sClusterDetail": {
     "IId": {
-      "NameId": "tbn9e2fqrrhumthk6j20",
-      "SystemId": "db32f95s0learmn856i0"
+      "NameId": "tbrsrfk2i2do16jder0g",
+      "SystemId": "dcgink7s0phogn5hqlj0"
     },
-    "Version": "1.35.9_1546",
+    "Version": "1.35.10_1552",
     "Network": {
       "VpcIID": {
-        "NameId": "tblo85b3uaik2dvvkjg2",
-        "SystemId": "r026-1f28c17f-150a-434e-ae0f-a2a321fd4536"
+        "NameId": "tbqcu7fb081jeeu5hk83",
+        "SystemId": "r026-7d1a1c3c-8d50-46df-9640-a16eeae8b2e7"
       },
       "SubnetIIDs": [
         {
-          "NameId": "tbp1ba7rn56rirasj2pe",
-          "SystemId": "02h7-f7ea2bcc-1ff6-41d8-a8f8-e2acdb019147"
+          "NameId": "tbk0d88k9jd8l2otkuit",
+          "SystemId": "02h7-eab094f4-478d-4bd6-87b3-49efbe13b5dc"
         }
       ],
       "SecurityGroupIIDs": [
         {
-          "NameId": "kube-db32f95s0learmn856i0",
-          "SystemId": "r026-02b8e88f-2be0-4f01-8592-ce88b2a66999"
+          "NameId": "kube-dcgink7s0phogn5hqlj0",
+          "SystemId": "r026-2b275f9c-a81e-4430-a341-446cbee764b7"
         }
       ],
       "KeyValueList": [
         {
           "key": "VpcIID",
-          "value": "{NameId:tblo85b3uaik2dvvkjg2,SystemId:r026-1f28c17f-150a-434e-ae0f-a2a321fd4536}"
+          "value": "{NameId:tbqcu7fb081jeeu5hk83,SystemId:r026-7d1a1c3c-8d50-46df-9640-a16eeae8b2e7}"
         },
         {
           "key": "SubnetIIDs",
-          "value": "{NameId:tbp1ba7rn56rirasj2pe,SystemId:02h7-f7ea2bcc-1ff6-41d8-a8f8-e2acdb019147}"
+          "value": "{NameId:tbk0d88k9jd8l2otkuit,SystemId:02h7-eab094f4-478d-4bd6-87b3-49efbe13b5dc}"
         },
         {
           "key": "SecurityGroupIIDs",
-          "value": "{NameId:kube-db32f95s0learmn856i0,SystemId:r026-02b8e88f-2be0-4f01-8592-ce88b2a66999}"
+          "value": "{NameId:kube-dcgink7s0phogn5hqlj0,SystemId:r026-2b275f9c-a81e-4430-a341-446cbee764b7}"
         },
         {
           "key": "KeyValueList",
-          "value": "{Key:VpcIID,Value:{NameId:tblo85b3uaik2dvvkjg2,SystemId:r026-1f28c17f-150a-434e-ae0f-a2a321fd4536}}; {Key:SubnetIIDs,Value:{NameId:tbp1ba7rn56rirasj2pe,SystemId:02h7-f7ea2bcc-1ff6-41d8-a8f8-e2acdb019147}}; {Key:SecurityGroupIIDs,Value:{NameId:kube-db32f95s0learmn856i0,SystemId:r026-02b8e88f-2be0-4f01-8592-ce88b2a66999}}"
+          "value": "{Key:VpcIID,Value:{NameId:tbqcu7fb081jeeu5hk83,SystemId:r026-7d1a1c3c-8d50-46df-9640-a16eeae8b2e7}}; {Key:SubnetIIDs,Value:{NameId:tbk0d88k9jd8l2otkuit,SystemId:02h7-eab094f4-478d-4bd6-87b3-49efbe13b5dc}}; {Key:SecurityGroupIIDs,Value:{NameId:kube-dcgink7s0phogn5hqlj0,SystemId:r026-2b275f9c-a81e-4430-a341-446cbee764b7}}"
         }
       ]
     },
@@ -638,7 +648,7 @@
       {
         "IId": {
           "NameId": "workers1",
-          "SystemId": "db32f95s0learmn856i0-c67c62f"
+          "SystemId": "dcgink7s0phogn5hqlj0-be1c38c"
         },
         "ImageIID": {
           "NameId": "Not visible in IBM",
@@ -659,17 +669,17 @@
         "Nodes": [
           {
             "NameId": "Not visible in IBM",
-            "SystemId": "kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-00000168"
+            "SystemId": "kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-0000018d"
           },
           {
             "NameId": "Not visible in IBM",
-            "SystemId": "kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-000002da"
+            "SystemId": "kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-000002c6"
           }
         ],
         "KeyValueList": [
           {
             "key": "IId",
-            "value": "{NameId:workers1,SystemId:db32f95s0learmn856i0-c67c62f}"
+            "value": "{NameId:workers1,SystemId:dcgink7s0phogn5hqlj0-be1c38c}"
           },
           {
             "key": "ImageIID",
@@ -713,21 +723,17 @@
           },
           {
             "key": "Nodes",
-            "value": "{NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-00000168}; {NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-000002da}"
+            "value": "{NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-0000018d}; {NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-000002c6}"
           }
         ]
       }
     ],
     "AccessInfo": {
-      "Endpoint": "https://c105.au-syd.containers.cloud.ibm.com:32343",
-      "Kubeconfig": "apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURRRENDQWlpZ0F3SUJBZ0lVZnp2VEoxdkpXQVVoOU93cnk0T0J2VHdqNExFd0RRWUpLb1pJaHZjTkFRRUwKQlFBd09ERTJNRFFHQTFVRUF4TXRaR0l6TW1ZNU5YTXdiR1ZoY20xdU9EVTJhVEF0YTNWaVpYSnVaWFJsY3kxagpZUzB4TnpreE16Y3hNalF5TUI0WERUSTJNVEF3TnpFeE1ETXdNRm9YRFRNMk1UQXdOREV4TURNd01Gb3dPREUyCk1EUUdBMVVFQXhNdFpHSXpNbVk1TlhNd2JHVmhjbTF1T0RVMmFUQXRhM1ZpWlhKdVpYUmxjeTFqWVMweE56a3gKTXpjeE1qUXlNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQThubGY3V3FQeFlhNgphRG0rc0VCWS9qSVBiNlFXb2RBY09zTEdTNDdRT24xTEN6TWlpRTJSZzdtemtoQmNnamNkUWRTQ1NCVTF3RWFQCkN1N01oNCtJTWlsUGxYdzRmaG13RHIwbVlpR01qdFVhN3UrcWtNYmlsSTU5cUpoYXVFMFBVYXV4ZWpEZUxzb3cKaXpuellXaVZ4MDFlcG9PQ3RHUDEzU3oxWmFzSjNBbXl2Z1B3T1BmTnk2U2hESGRtWUUrWGJEZW5qR2tOMWwxUwovVGZEcjk3bU5WREdDNHhUSU1Kcjl3S3htdmIyYnV0bksrb3NaUlNFRkpoRmFDYmRlQXNkb05mVEdlemFiLzNxCmQ0S2w0d1hkdk1wcnZGT3gyWS91UzlXSDlJZ21GSUc4N254RzE4cXNkV2E0OUxPSGFBT1Rrczl4Tmg4ZEhUNk0KWDFXRlNMRU1IUUlEQVFBQm8wSXdRREFPQmdOVkhROEJBZjhFQkFNQ0FZWXdEd1lEVlIwVEFRSC9CQVV3QXdFQgovekFkQmdOVkhRNEVGZ1FVWGtCVlU5QmZpczc2aHNtZ3hVeHRERVU0ZjZrd0RRWUpLb1pJaHZjTkFRRUxCUUFECmdnRUJBS3RrcnppcVdSNVVpTk5uOW1kRmN2L1haRFJlYkEraDMwVHFGTXA5UFRSM2dFVWhmclJqUVlJMGJWWUIKOEgxZUdQdStoV0lvUElzVUJvYTJDM3g2c1dJQWN6c0tUWm9lQ0xJdXJ4YWZlVXVjdEpmaHFVRHhiN3FxSFl1SAoxanp1TmdzZ2pDZGliSFpUeGFLSURWbTF4TW0vVWpQMW05TXc1eWUvcXhETElEaTRFaGtSTGQyc0xsdDZoTTQxCks2YlRYMjUydFFIbDA0Y05ISStPY1kyOVhSVnpvVW82VzNVdDEzZnEzMTBGbGNJZm0zQndUcWNDL2VYZFFCdkQKRFhJbjh1RXFBVGdHanpGM1BocDVVVHlSd2ZJNnUrWnFSdXlPNXFveW9jVC9uTUQxbUgyQW85UUNRQmhOL1JHUQp5WnQrcjJXSXdiVjFGaE5NcUl5MWk2SXBIL009Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n    server: https://c105.au-syd.containers.cloud.ibm.com:32343\n  name: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0\ncontexts:\n- context:\n    cluster: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0\n    namespace: default\n    user: admin/db32f95s0learmn856i0\n  name: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0/admin\ncurrent-context: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0/admin\nkind: Config\nusers:\n- name: admin/db32f95s0learmn856i0\n  user:\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURzRENDQXBpZ0F3SUJBZ0lSQVBDUk1tUGZnS1hMLytyRG5QU1NhY1l3RFFZSktvWklodmNOQVFFTEJRQXcKT0RFMk1EUUdBMVVFQXhNdFpHSXpNbVk1TlhNd2JHVmhjbTF1T0RVMmFUQXRhM1ZpWlhKdVpYUmxjeTFqWVMweApOemt4TXpjeE1qUXlNQjRYRFRJMk1UQXdOekV4TVRrMU4xb1hEVEk0TVRBd056RXhNVGsxTjFvd2F6RUxNQWtHCkExVUVCaE1DVlZNeEZqQVVCZ05WQkFnVERWTmhiaUJHY21GdVkybHpZMjh4Q3pBSkJnTlZCQWNUQWtOQk1STXcKRVFZRFZRUUtFd3BwWW0wdFlXUnRhVzV6TVNJd0lBWURWUVFEREJsTGRXSmxRMlZ5ZENOSlFrMXBaQzAyT1RRdwpNREZDVHpkWE1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBdC8vc0J3cFA1bDhpClNzM3RiSkFZZi9jN0U5QlM2N0s1YXRGRFJlcEYzUVZJUzBUNTBoY285WElqSW5IREl2Umo1VFMyYzlnQi9FekoKT3BoM3lJOFNVWTgzanVzZUlBalVLaHBadFUwNEMvZWFFcEhYVk9hdzQ3Qi9iTXlhY3Era3NLUHZ5WnN2eS9qeAo2bW1UOUxEZ1E2dTFHbTVtUkpnYzFUb2NvVDFacW1XSXN6WWFRY25VVnpDVGdFa3V3dkpyQkJjQ09tdllqWitrCnRLc3czM3pIQ01aNElkS2hZN3N4c0dEVTk4VHpLaG9ybEhZRGlMRWR3RThmeCtRUkREbVByRDZqbDlYTDFESUYKVUZ4Y2N4ZVZTS0FKcm9vRVRIN09nTmxTVWFZZ2I4UTZoZ1RJUVRaM1ZEYlZlQmR0OWdUMksxQXhxNkNnSzZ2ZQpEZEpuRzVmaTN3SURBUUFCbzRHQk1IOHdEZ1lEVlIwUEFRSC9CQVFEQWdLRU1CMEdBMVVkSlFRV01CUUdDQ3NHCkFRVUZCd01DQmdnckJnRUZCUWNEQVRBTUJnTlZIUk1CQWY4RUFqQUFNQjhHQTFVZEl3UVlNQmFBRkY1QVZWUFEKWDRyTytvYkpvTVZNYlF4Rk9IK3BNQjhHQTFVZEVRUVlNQmFCRkdoaGJtbDZZVzVuTnpkQVoyMWhhV3d1WTI5dApNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUF3OUVkQkJWWmhTUHMrWXJqUDhoNUJVVWxWTzBzZnZhR1djMlVKCi9VTlVHVUJTZm1FTXFSanZHYythV1JtbjdnV1VBMW92azJ4NE10NU5WTWpNYkVOVEMwWk1Ja1NTdWttR3hOYW4KSkE2RGdXMXpOdlBzazIvMDNnQU1DbUJtd1RheC93V0lwWC9QQTU2RXk4bEhIRVZpdWttNS9uU0lGYUIxZ0ZNbQpvczB2OE1WdFc4YVVlRGEySTVrajRaQlZicytOc3hXU0RCK2RoL2NBcUlGVS9sQzgwakRjeFMxbkl0K2o3UnN3CjVQeFJHcEllbUM1NjdDNEMxdUpZa2tLazJ2WStvZ05GczlQVzlGTXBjdjdPUEtMc3ZNb0lyNER4L1lvK3V4dTEKS3BuRm40M21tUVk5TERMelliTCtyK2R2Nm9ZVVFEZDZqS0VQSS9CK293d3BzcGxxCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcFFJQkFBS0NBUUVBdC8vc0J3cFA1bDhpU3MzdGJKQVlmL2M3RTlCUzY3SzVhdEZEUmVwRjNRVklTMFQ1CjBoY285WElqSW5IREl2Umo1VFMyYzlnQi9FekpPcGgzeUk4U1VZODNqdXNlSUFqVUtocFp0VTA0Qy9lYUVwSFgKVk9hdzQ3Qi9iTXlhY3Era3NLUHZ5WnN2eS9qeDZtbVQ5TERnUTZ1MUdtNW1SSmdjMVRvY29UMVpxbVdJc3pZYQpRY25VVnpDVGdFa3V3dkpyQkJjQ09tdllqWitrdEtzdzMzekhDTVo0SWRLaFk3c3hzR0RVOThUektob3JsSFlECmlMRWR3RThmeCtRUkREbVByRDZqbDlYTDFESUZVRnhjY3hlVlNLQUpyb29FVEg3T2dObFNVYVlnYjhRNmhnVEkKUVRaM1ZEYlZlQmR0OWdUMksxQXhxNkNnSzZ2ZURkSm5HNWZpM3dJREFRQUJBb0lCQUFhRkpoc0FiWXU1OXFBZgpUZmpaTTZwaWhoQm5XRzQyWmhyMzVyZGYzREUvSjZ4Vnp3M05JNkZzU3Z4dkpaSzVNRXBiVDMvVURyWDBZL08vClJXSUdWOTJBclYrb3l6elNzMFNrQWJ2S29iVjRMNjNWY2RqMkFuSC9FTW8zM0lmbDIzaDY4VnRSTkNTNU4wYXUKNDc3NXFaTnhvK0xzNHo0dVdibmdsa3AzRkduL29iRDFpcGdoTzVTbkxQOWhpUDRjM3psNnE0T3dibXk0d0M0MApRcHlKTk9LcVVRa2hoVzhlREV4aDlGNW9GYUtMWmxLb2RaejN0c3llUHlPa3dFdHNBSVRoMG13S1RhZlNxdWlOCjBWUDlBMVZWTzlUMXpzZURMK0FZdFBNN2lZekRUN0tSbmNsUE43NmNrTEp5aytpQUlsejFQTzB2QWFEb2p4NmoKUGVpd0d0a0NnWUVBM3dkY1BRcHNSTVdnSWlMVU1xTVdEb0E0RlFxb2lOQmc1SVAxb1RYa1Rhc01ZSVM4NUQ3ZwpxakZXR0RLSnNSZ3I4eCtvSFoxa1BuWThPdlVBTWw1REwxWnZTcC9RRHpCYktlc1lXeU96MFNRWjZsMHZmbjNUClFNNllOektGWm5ZcXlGTXIxTUpNQStMV3hsbUxVNTRhbHdXQUUrWEErMWsvOFk1LzY1UkdIbHNDZ1lFQTB6TjgKbFBuTTdkVE1DMSsvK2V2K0JPQ05iWFdWY1F5OXdFVEw5WUVmZ0VCaDVyc0xQYmR5eWtBazJuNXBTMmhHMDVYNAowcDRzaHAvbmZRaEJaRXovVDlBWVppemtPUGhRL1RhRkY4aFF4VDVkeTVlVFc4OURBa3Jtb3EzbWpBTFdiWjVtCnRhbW1QelgyTTArMzA1bnc0L2d1N2lSalpPVkpvMUVxOVdHdy9NMENnWUVBcUt2TVdtMnpqQjlhQi9jSFBIU1MKamN6eW5SYytkcG9CYlZGUFJ1aVhEUlk3ZWhOcE44VkY2L0Q4QjdqUTRacENRdERDT0FOOGVMQzZ4R3ZlQmptNwozZVVrcmU5SFR2Vm5QTUNMM3dHVlVLcFkzeUl5ZFJ0NzFSdHBpdlV1WmxzZjUvamV3VDFnZDkvcVJvQWFHdGNMCmpRT2Y1V3h4RXFaZzhiS3ZrOTdEV05rQ2dZRUFoaHMxU2l0c0VzQ0NaOTUrdWlVOWdMOU5UbW5SWUoxa2g0ZW4Kc3RZd3VIRXBPU2NmdGlxY093eUwyaWxXbHNrNTMvUmtzT2c3QWFqYmhxc05TckVSbFE1Zno5RkZnVjg3bmUxVwppWWxxc0RRdnZxMGFwcnR1b3pBSVR0ZjVnb0h5d2x4SWY2V2ZxSmVOSTN2RkVCbTV1aWZITlBQcUlSRHV0ME04CjhkNzhVU2tDZ1lFQXpIMWlpL0xWYUJxOFducFBaUFVBOHhtRjZkUEtESGR1T0JVQURNNklFUGx0TXdjWm03NmoKQ3V4RXdkVTE1MVhkNUNDRUxzYVU3d1d0Tjd2TzEvRk9kZTljUStSR2NOd3JCRTR1MWxEMkpseUltOUROZ1BiaApoNm8rOWJQMHlqdGZzNHAreEZVVm5ab0NGd0hqYks4eUM2Q3pqYVZjK2M2NFhuSk1VUmlRNnZJPQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=\n"
+      "Endpoint": "https://c105.au-syd.containers.cloud.ibm.com:30110",
+      "Kubeconfig": "apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURRRENDQWlpZ0F3SUJBZ0lVV3lLaGR6WEZPZU5EeTdBZm1IbzQwY2JCUXlvd0RRWUpLb1pJaHZjTkFRRUwKQlFBd09ERTJNRFFHQTFVRUF4TXRaR05uYVc1ck4zTXdjR2h2WjI0MWFIRnNhakF0YTNWaVpYSnVaWFJsY3kxagpZUzB4TnprM016TTJNRFk0TUI0WERUSTJNVEl4TlRFeE5UWXdNRm9YRFRNMk1USXhNakV4TlRZd01Gb3dPREUyCk1EUUdBMVVFQXhNdFpHTm5hVzVyTjNNd2NHaHZaMjQxYUhGc2FqQXRhM1ZpWlhKdVpYUmxjeTFqWVMweE56azMKTXpNMk1EWTRNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQXBGUzdTeno5RytSSgo0MjZ2SUdZcTU1cmVTNXlLTmF3RGFMNzdCdGVGSnRvbkhvYldYaWN3bFpjY3JFcWNZWk9EajJSYThaMXlJUGQvCjBSVmxjOFlGa1FCNk5oTU5yZmxuOUY4R0VaN29tQzhzd2RBQ3VTM3RQRlR6b2s5UFBQQVlRS0tuMzJFWktnL0cKSjNuS3M3SHJHZnpuSk94eXg3UzlHdlczMlRHYzQ3SVMyYTQrc3A0K2JVV2ZDU2h1KzVjTWhBbkF1NkdCNWlsUgozNi9QdENxblFLcVU2eEM1ZDBJaTV4SmtGWi9zSE5XUHFaTTdaZmRMTWtMbXdkajBSQzk4eWp4QVNVZ0pDZ1d4CjVCY2d5QmlqUEE2SFZpbUQ1Y3NoSUdSUVFaSGVHeEpIaTBxaHd6cERyQVNjZytVcWNLRnJyYkMvaDR6WjRPUXEKMmVpY2hiWlpoUUlEQVFBQm8wSXdRREFPQmdOVkhROEJBZjhFQkFNQ0FZWXdEd1lEVlIwVEFRSC9CQVV3QXdFQgovekFkQmdOVkhRNEVGZ1FVcExVTytDWnM0Z29TWHBSSjdDMGpWUmE2UVZjd0RRWUpLb1pJaHZjTkFRRUxCUUFECmdnRUJBS0ZYNzNMVXQ0dnhpQzZnU3lNY2hJSzd2N1crYndRQ0tpTUprNkpVV3NUaWxSVHFDUnFTZWxsOGVDZXMKbGdSeUM4THFwUXJlZ0hDRTFxNU5zN05ocHptRlUxZ1dyTHZydWpzRW1ITUlIR0x0SWYrUWhwVEtkeFpQa3BTTgp1RUYyOVY0QXEyVUhmbTRFOENVeHR4cDlueElnRWwwV3lpZlhwTndOUVVlUUN2WnNMRXYwY1JzSzcxdUVCMzNyClY0aEcreGRrV3N1RG5HNlkwdXJZME9PWll4VDlOUERwc1EwRUl5SmhvMWJDSkpjY1Z3N2tJYjY0TXdMeTJiSGoKdlBocGtuQU9Ib0U0WVRhVSt5ZjBHVGFJdXJHYTUrY0Z3dnk3eGltUTRYMzZvaVZheTIyV0tWZ1hRYTRyUk9XNQpjZ3JOYkNKc1VHUmY0YlhxNkgvZ1FLVzRzTm89Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n    server: https://c105.au-syd.containers.cloud.ibm.com:30110\n  name: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0\ncontexts:\n- context:\n    cluster: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0\n    namespace: default\n    user: admin/dcgink7s0phogn5hqlj0\n  name: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0/admin\ncurrent-context: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0/admin\nkind: Config\nusers:\n- name: admin/dcgink7s0phogn5hqlj0\n  user:\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURyekNDQXBlZ0F3SUJBZ0lRSjYzbk9MYVNBRDhKL3hMRnZua1lVREFOQmdrcWhraUc5dzBCQVFzRkFEQTQKTVRZd05BWURWUVFERXkxa1kyZHBibXMzY3pCd2FHOW5ialZvY1d4cU1DMXJkV0psY201bGRHVnpMV05oTFRFMwpPVGN6TXpZd05qZ3dIaGNOTWpZeE1qRTFNVEl4TWpReVdoY05Namd4TWpFMU1USXhNalF5V2pCck1Rc3dDUVlEClZRUUdFd0pWVXpFV01CUUdBMVVFQ0JNTlUyRnVJRVp5WVc1amFYTmpiekVMTUFrR0ExVUVCeE1DUTBFeEV6QVIKQmdOVkJBb1RDbWxpYlMxaFpHMXBibk14SWpBZ0JnTlZCQU1NR1V0MVltVkRaWEowSTBsQ1RXbGtMVFk1TWpBdwpNRkpaVFVZd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUURBejJPNzRIbmljR0VFClNPOSswdDVHR252SlpmeUFFRzA3dm8rYWJ5VnJjV2dsSHh0MUh0L1paWlhOeTBheWxzSEtQekYvcWNUaUdmaysKV3BmMTN1M0R5a2poUXNRNUxmZjlqbkpMQk5wdkpZUVlqK2toWkVaaHF1Rmk3NThra2h2eFo0SS9LT1FncGZNVApLK2o0S056K25BallFS3FnZEpqT1Uwc0xuSkVDUE5YL3JnY3BLSlZjOFo0TDBlOHpOYUpWNmVwU21QQ1lGNUF5CkUzcituSmw5N2VzdnppYndFY3B0TXUzQUszcUtnQjJuL0FBNUpIZmR6aXNTRUNzMTB0TmYzVzlhTHJhalE5UG4KYUE1Z0dscGNxUDY5L1NvYlYwMUp4L1RjV3htK0dkU0ZKU3JKRytTLy9wZVVCT0YwNmVxcWNTaDkrUlZDT2d1cgpydFdwZGM0REFnTUJBQUdqZ1lFd2Z6QU9CZ05WSFE4QkFmOEVCQU1DQW9Rd0hRWURWUjBsQkJZd0ZBWUlLd1lCCkJRVUhBd0lHQ0NzR0FRVUZCd01CTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVcExVTytDWnMKNGdvU1hwUko3QzBqVlJhNlFWY3dId1lEVlIwUkJCZ3dGb0VVYUdWeWJXbDBhMmx0TVVCbmJXRnBiQzVqYjIwdwpEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBREw1TUxOR29PNC9pYlpiWmFxbjMyNW9ackRzcTJ2KzRaZVlEbFNFCm9uN09LTi9uN1pkU0l3NC91cE5oY2NIMFQ1alArOFk1TnNRVnpkVzBybFAzMzNDMjFjMGNoVTh6Q3lGbmRIUmkKeTBRV0dBLytqL2pWUU05dm5zTktQWDhTZzFnOVVZN0hqSnlEOFZEQmNFU0NsdTZZZWIxWkEvUS9vOStraXByUwpJTDZOTmtFOElEOUVySlJEOE8yVUNwajM2eFdwdDd4MC9NYXFJNFdrekVSOWo1TWxiTjdDbVJHL1M3M1Yvc3JVCk9TT0oxbTQvZGR3N05PaWFreFZic295KzVrZjh6dTRtUTRUL0RROGxpZUlodlNtc2FXUEhwVjBBUkZZZzYzNW0KUm9yRUhBZXdnc1F1eStvRVU1Wm5XSitmSTRMT2ZUVS9rVlVLZURIbyszVW1DUms9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBd005anUrQjU0bkJoQkVqdmZ0TGVSaHA3eVdYOGdCQnRPNzZQbW04bGEzRm9KUjhiCmRSN2YyV1dWemN0R3NwYkJ5ajh4ZjZuRTRobjVQbHFYOWQ3dHc4cEk0VUxFT1MzMy9ZNXlTd1RhYnlXRUdJL3AKSVdSR1lhcmhZdStmSkpJYjhXZUNQeWprSUtYekV5dm8rQ2pjL3B3STJCQ3FvSFNZemxOTEM1eVJBanpWLzY0SApLU2lWWFBHZUM5SHZNeldpVmVucVVwandtQmVRTWhONi9weVpmZTNyTDg0bThCSEtiVEx0d0N0NmlvQWRwL3dBCk9TUjMzYzRyRWhBck5kTFRYOTF2V2k2Mm8wUFQ1MmdPWUJwYVhLait2ZjBxRzFkTlNjZjAzRnNadmhuVWhTVXEKeVJ2a3YvNlhsQVRoZE9ucXFuRW9mZmtWUWpvTHE2N1ZxWFhPQXdJREFRQUJBb0lCQUNweHZSZlB5NlVRYmhyKwpYMUtBNHhOMW93aHIzaERuRE5UWkYwMjg1L1RtQ3pJWXpmZVRhMTIxSWl3aWNwYS8zenRCZkFrSmUyRDJyTXFRCk1PR2NTS1VRTThqNjVLMWR0RGpxRWJqNEFZbjBMVWNtN3dBOXpjeVVUSGQySG9kemJwbE8ydnBDYXkzUXVsamYKRXJNR2M5Zk15NW1jMmFMbTUvaUxsM3FmNWNBaStIc3RBRXRuU2VGQS9Id1RINHp0dEVqTHBDVkQxUU9ISHlSWQoyci9UU2x4QVg4Qkc1VERtYmplVVVJQSt4NU4wTm1wWnhHQjdJbStYeEVOYXdHUGFMRHNlUnlsQkNVMzVQdEloCm5JaTlCS0c4UGVCNWVXcHR0ekgyUXNaaDE5Z1d2b2xiOGZKc0VvSlRqdXVob0FsQTU2WXNOWUNxb3dJdTBWangKYmtjVWRnRUNnWUVBNEE1RnFrUkpoUjJxNmxScEFwOHVhOWo0WDV1NW5hQ3VvbUIyUDVYNlBhbHNpQmNsYU1hUQppM1k3U21mZWs0eTJyWGdzM29QdHNkOHBFWmZuM0ZqOGJ3dXY2eDB4VDdHMnFiN0M2U0Zmdk9ETnk5S3FPV1BpCmFUUWkxMi9wZUcxUlRwSHI1V1dsSG5GaTZsTmszckk1T2drRWRPYkkyMHRuVlBleUZCYWZvUUVDZ1lFQTNFeXgKMFJoNjBka05iV2xnWU1BbmZIKy9uQitWUlhUY2M1cWtTdXhReENQenlTL0pXVkxmd0VsWWZIVHZYOHEwUlhjNgpQZ3FiOUQzaCs4Vk9JRXBVTG1YcHpHNWpGZ0s4Y0kveUtaOHBHb2lpY094dmgxVnZBYWNTSkZDWGZpN0Jzc0ROCmt2OFp4dUt6MjYrN1FTY0FQWVZFUC9Pcmw0MUlKN2phYnpITDZ3TUNnWUVBeHdibWkyRXRqYm5VNFdNcUJOSXkKQWtzeUZudldYbGNseWNlMlFyV1BITWNyU1ppRitwU29RYm84NE5OenU4MzdXQXl3anRqU2hIYWZuS2s3cFZqRwpwRDNWZnh6bmVNdDhYenk5RnlvMlNTbklwWTMwK0JYcVFWbTJ1WGtJQTVuWDU5dG5tTmE1M2xrS2JPeTNaYnNiCmFwb29BMUFlaSs1blUrclRuVlNiYUFFQ2dZQkZkU3p2UnkrYU1Ed3FqZm5rSjFHTDBGOWlZeGJXVWxVYllkdUEKLytjcklFYkIzUDQzMm9oUGdSQ1VGTzVRSG9JZUVNeGRPVTBZZ2RaWllra1NwenpKY0RwNXlTZ1dqWUJLWVNneAo5VXVwWVFFT1o0MTJkdnBMNUJnMU9PKzZ5aFVxUGQzVEJmbGptcUNvbUV5SzZ6Z0pMWlpxTDNLZmt0ejRJVEZGCnM4YWVid0tCZ1FDbkJGdjgxSGg4WVo3R0RlblUzc25TTGhwREVKQ1RrTmF6dWxlYnB2VVhYdEMwMXpqN0tsbi8KeUpac0xJK0Ixa3ZhSTc5RlphSlVQeDBidkZWZHo5ZFhjaFpNT2JQMzRPWEMyVTVjSmVCQjVuRjRGbTM4aE1PNApzS0oxSGpweFRKT3cxNDJYTEp3aGphckVYYm40ZHdmUldQdWpPZExtMTJoQ0VPczRXR29GdGc9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=\n"
     },
     "Addons": {
       "KeyValueList": [
-        {
-          "key": "cluster-autoscaler",
-          "value": "{\"installOptionsTemplate\":{},\"name\":\"cluster-autoscaler\",\"targetVersion\":\"2.0.0\",\"version\":\"2.0.0\"}"
-        },
         {
           "key": "ibm-storage-operator",
           "value": "{\"healthStatus\":\"Enabling\",\"installOptionsTemplate\":{},\"name\":\"ibm-storage-operator\",\"targetVersion\":\"1.0\",\"version\":\"1.0\"}"
@@ -739,31 +745,31 @@
       ]
     },
     "Status": "Active",
-    "CreatedTime": "2026-10-07T11:06:11Z",
+    "CreatedTime": "2026-12-15T12:00:15Z",
     "KeyValueList": [
       {
         "key": "IId",
-        "value": "{NameId:tbn9e2fqrrhumthk6j20,SystemId:db32f95s0learmn856i0}"
+        "value": "{NameId:tbrsrfk2i2do16jder0g,SystemId:dcgink7s0phogn5hqlj0}"
       },
       {
         "key": "Version",
-        "value": "1.35.9_1546"
+        "value": "1.35.10_1552"
       },
       {
         "key": "Network",
-        "value": "{VpcIID:{NameId:tblo85b3uaik2dvvkjg2,SystemId:r026-1f28c17f-150a-434e-ae0f-a2a321fd4536},SubnetIIDs:[{NameId:tbp1ba7rn56rirasj2pe,SystemId:02h7-f7ea2bcc-1ff6-41d8-a8f8-e2acdb019147}],SecurityGroupIIDs:[{NameId:kube-db32f95s0learmn856i0,SystemId:r026-02b8e88f-2be0-4f01-8592-ce88b2a66999}],KeyValueList:[{Key:VpcIID,Value:{NameId:tblo85b3uaik2dvvkjg2,SystemId:r026-1f28c17f-150a-434e-ae0f-a2a321fd4536}},{Key:SubnetIIDs,Value:{NameId:tbp1ba7rn56rirasj2pe,SystemId:02h7-f7ea2bcc-1ff6-41d8-a8f8-e2acdb019147}},{Key:SecurityGroupIIDs,Value:{NameId:kube-db32f95s0learmn856i0,SystemId:r026-02b8e88f-2be0-4f01-8592-ce88b2a66999}},{Key:KeyValueList,Value:{Key:VpcIID,Value:{NameId:tblo85b3uaik2dvvkjg2,SystemId:r026-1f28c17f-150a-434e-ae0f-a2a321fd4536}}; {Key:SubnetIIDs,Value:{NameId:tbp1ba7rn56rirasj2pe,SystemId:02h7-f7ea2bcc-1ff6-41d8-a8f8-e2acdb019147}}; {Key:SecurityGroupIIDs,Value:{NameId:kube-db32f95s0learmn856i0,SystemId:r026-02b8e88f-2be0-4f01-8592-ce88b2a66999}}}]}"
+        "value": "{VpcIID:{NameId:tbqcu7fb081jeeu5hk83,SystemId:r026-7d1a1c3c-8d50-46df-9640-a16eeae8b2e7},SubnetIIDs:[{NameId:tbk0d88k9jd8l2otkuit,SystemId:02h7-eab094f4-478d-4bd6-87b3-49efbe13b5dc}],SecurityGroupIIDs:[{NameId:kube-dcgink7s0phogn5hqlj0,SystemId:r026-2b275f9c-a81e-4430-a341-446cbee764b7}],KeyValueList:[{Key:VpcIID,Value:{NameId:tbqcu7fb081jeeu5hk83,SystemId:r026-7d1a1c3c-8d50-46df-9640-a16eeae8b2e7}},{Key:SubnetIIDs,Value:{NameId:tbk0d88k9jd8l2otkuit,SystemId:02h7-eab094f4-478d-4bd6-87b3-49efbe13b5dc}},{Key:SecurityGroupIIDs,Value:{NameId:kube-dcgink7s0phogn5hqlj0,SystemId:r026-2b275f9c-a81e-4430-a341-446cbee764b7}},{Key:KeyValueList,Value:{Key:VpcIID,Value:{NameId:tbqcu7fb081jeeu5hk83,SystemId:r026-7d1a1c3c-8d50-46df-9640-a16eeae8b2e7}}; {Key:SubnetIIDs,Value:{NameId:tbk0d88k9jd8l2otkuit,SystemId:02h7-eab094f4-478d-4bd6-87b3-49efbe13b5dc}}; {Key:SecurityGroupIIDs,Value:{NameId:kube-dcgink7s0phogn5hqlj0,SystemId:r026-2b275f9c-a81e-4430-a341-446cbee764b7}}}]}"
       },
       {
         "key": "NodeGroupList",
-        "value": "{IId:{NameId:workers1,SystemId:db32f95s0learmn856i0-c67c62f},ImageIID:{NameId:Not visible in IBM,SystemId:Not visible in IBM},VMSpecName:cxf.4x8,RootDiskType:Not visible in IBM,RootDiskSize:Not visible in IBM,KeyPairIID:{NameId:Not visible in IBM,SystemId:Not visible in IBM},OnAutoScaling:false,DesiredNodeSize:2,MinNodeSize:0,MaxNodeSize:0,AutoScalingInfoAvailable:false,Status:Active,Nodes:[{NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-00000168},{NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-000002da}],KeyValueList:[{Key:IId,Value:{NameId:workers1,SystemId:db32f95s0learmn856i0-c67c62f}},{Key:ImageIID,Value:{NameId:Not visible in IBM,SystemId:Not visible in IBM}},{Key:VMSpecName,Value:cxf.4x8},{Key:RootDiskType,Value:Not visible in IBM},{Key:RootDiskSize,Value:Not visible in IBM},{Key:KeyPairIID,Value:{NameId:Not visible in IBM,SystemId:Not visible in IBM}},{Key:OnAutoScaling,Value:false},{Key:DesiredNodeSize,Value:2},{Key:MinNodeSize,Value:0},{Key:MaxNodeSize,Value:0},{Key:Status,Value:Active},{Key:Nodes,Value:{NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-00000168}; {NameId:Not visible in IBM,SystemId:kube-db32f95s0learmn856i0-tbn9e2fqrrh-workers-000002da}}]}"
+        "value": "{IId:{NameId:workers1,SystemId:dcgink7s0phogn5hqlj0-be1c38c},ImageIID:{NameId:Not visible in IBM,SystemId:Not visible in IBM},VMSpecName:cxf.4x8,RootDiskType:Not visible in IBM,RootDiskSize:Not visible in IBM,KeyPairIID:{NameId:Not visible in IBM,SystemId:Not visible in IBM},OnAutoScaling:false,DesiredNodeSize:2,MinNodeSize:0,MaxNodeSize:0,Status:Active,Nodes:[{NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-0000018d},{NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-000002c6}],KeyValueList:[{Key:IId,Value:{NameId:workers1,SystemId:dcgink7s0phogn5hqlj0-be1c38c}},{Key:ImageIID,Value:{NameId:Not visible in IBM,SystemId:Not visible in IBM}},{Key:VMSpecName,Value:cxf.4x8},{Key:RootDiskType,Value:Not visible in IBM},{Key:RootDiskSize,Value:Not visible in IBM},{Key:KeyPairIID,Value:{NameId:Not visible in IBM,SystemId:Not visible in IBM}},{Key:OnAutoScaling,Value:false},{Key:DesiredNodeSize,Value:2},{Key:MinNodeSize,Value:0},{Key:MaxNodeSize,Value:0},{Key:Status,Value:Active},{Key:Nodes,Value:{NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-0000018d}; {NameId:Not visible in IBM,SystemId:kube-dcgink7s0phogn5hqlj0-tbrsrfk2i2d-workers-000002c6}}]}"
       },
       {
         "key": "AccessInfo",
-        "value": "{Endpoint:https://c105.au-syd.containers.cloud.ibm.com:32343,Kubeconfig:apiVersion: v1\\nclusters:\\n- cluster:\\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURRRENDQWlpZ0F3SUJBZ0lVZnp2VEoxdkpXQVVoOU93cnk0T0J2VHdqNExFd0RRWUpLb1pJaHZjTkFRRUwKQlFBd09ERTJNRFFHQTFVRUF4TXRaR0l6TW1ZNU5YTXdiR1ZoY20xdU9EVTJhVEF0YTNWaVpYSnVaWFJsY3kxagpZUzB4TnpreE16Y3hNalF5TUI0WERUSTJNVEF3TnpFeE1ETXdNRm9YRFRNMk1UQXdOREV4TURNd01Gb3dPREUyCk1EUUdBMVVFQXhNdFpHSXpNbVk1TlhNd2JHVmhjbTF1T0RVMmFUQXRhM1ZpWlhKdVpYUmxjeTFqWVMweE56a3gKTXpjeE1qUXlNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQThubGY3V3FQeFlhNgphRG0rc0VCWS9qSVBiNlFXb2RBY09zTEdTNDdRT24xTEN6TWlpRTJSZzdtemtoQmNnamNkUWRTQ1NCVTF3RWFQCkN1N01oNCtJTWlsUGxYdzRmaG13RHIwbVlpR01qdFVhN3UrcWtNYmlsSTU5cUpoYXVFMFBVYXV4ZWpEZUxzb3cKaXpuellXaVZ4MDFlcG9PQ3RHUDEzU3oxWmFzSjNBbXl2Z1B3T1BmTnk2U2hESGRtWUUrWGJEZW5qR2tOMWwxUwovVGZEcjk3bU5WREdDNHhUSU1Kcjl3S3htdmIyYnV0bksrb3NaUlNFRkpoRmFDYmRlQXNkb05mVEdlemFiLzNxCmQ0S2w0d1hkdk1wcnZGT3gyWS91UzlXSDlJZ21GSUc4N254RzE4cXNkV2E0OUxPSGFBT1Rrczl4Tmg4ZEhUNk0KWDFXRlNMRU1IUUlEQVFBQm8wSXdRREFPQmdOVkhROEJBZjhFQkFNQ0FZWXdEd1lEVlIwVEFRSC9CQVV3QXdFQgovekFkQmdOVkhRNEVGZ1FVWGtCVlU5QmZpczc2aHNtZ3hVeHRERVU0ZjZrd0RRWUpLb1pJaHZjTkFRRUxCUUFECmdnRUJBS3RrcnppcVdSNVVpTk5uOW1kRmN2L1haRFJlYkEraDMwVHFGTXA5UFRSM2dFVWhmclJqUVlJMGJWWUIKOEgxZUdQdStoV0lvUElzVUJvYTJDM3g2c1dJQWN6c0tUWm9lQ0xJdXJ4YWZlVXVjdEpmaHFVRHhiN3FxSFl1SAoxanp1TmdzZ2pDZGliSFpUeGFLSURWbTF4TW0vVWpQMW05TXc1eWUvcXhETElEaTRFaGtSTGQyc0xsdDZoTTQxCks2YlRYMjUydFFIbDA0Y05ISStPY1kyOVhSVnpvVW82VzNVdDEzZnEzMTBGbGNJZm0zQndUcWNDL2VYZFFCdkQKRFhJbjh1RXFBVGdHanpGM1BocDVVVHlSd2ZJNnUrWnFSdXlPNXFveW9jVC9uTUQxbUgyQW85UUNRQmhOL1JHUQp5WnQrcjJXSXdiVjFGaE5NcUl5MWk2SXBIL009Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\\n    server: https://c105.au-syd.containers.cloud.ibm.com:32343\\n  name: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0\\ncontexts:\\n- context:\\n    cluster: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0\\n    namespace: default\\n    user: admin/db32f95s0learmn856i0\\n  name: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0/admin\\ncurrent-context: tbn9e2fqrrhumthk6j20/db32f95s0learmn856i0/admin\\nkind: Config\\nusers:\\n- name: admin/db32f95s0learmn856i0\\n  user:\\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURzRENDQXBpZ0F3SUJBZ0lSQVBDUk1tUGZnS1hMLytyRG5QU1NhY1l3RFFZSktvWklodmNOQVFFTEJRQXcKT0RFMk1EUUdBMVVFQXhNdFpHSXpNbVk1TlhNd2JHVmhjbTF1T0RVMmFUQXRhM1ZpWlhKdVpYUmxjeTFqWVMweApOemt4TXpjeE1qUXlNQjRYRFRJMk1UQXdOekV4TVRrMU4xb1hEVEk0TVRBd056RXhNVGsxTjFvd2F6RUxNQWtHCkExVUVCaE1DVlZNeEZqQVVCZ05WQkFnVERWTmhiaUJHY21GdVkybHpZMjh4Q3pBSkJnTlZCQWNUQWtOQk1STXcKRVFZRFZRUUtFd3BwWW0wdFlXUnRhVzV6TVNJd0lBWURWUVFEREJsTGRXSmxRMlZ5ZENOSlFrMXBaQzAyT1RRdwpNREZDVHpkWE1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0NBUUVBdC8vc0J3cFA1bDhpClNzM3RiSkFZZi9jN0U5QlM2N0s1YXRGRFJlcEYzUVZJUzBUNTBoY285WElqSW5IREl2Umo1VFMyYzlnQi9FekoKT3BoM3lJOFNVWTgzanVzZUlBalVLaHBadFUwNEMvZWFFcEhYVk9hdzQ3Qi9iTXlhY3Era3NLUHZ5WnN2eS9qeAo2bW1UOUxEZ1E2dTFHbTVtUkpnYzFUb2NvVDFacW1XSXN6WWFRY25VVnpDVGdFa3V3dkpyQkJjQ09tdllqWitrCnRLc3czM3pIQ01aNElkS2hZN3N4c0dEVTk4VHpLaG9ybEhZRGlMRWR3RThmeCtRUkREbVByRDZqbDlYTDFESUYKVUZ4Y2N4ZVZTS0FKcm9vRVRIN09nTmxTVWFZZ2I4UTZoZ1RJUVRaM1ZEYlZlQmR0OWdUMksxQXhxNkNnSzZ2ZQpEZEpuRzVmaTN3SURBUUFCbzRHQk1IOHdEZ1lEVlIwUEFRSC9CQVFEQWdLRU1CMEdBMVVkSlFRV01CUUdDQ3NHCkFRVUZCd01DQmdnckJnRUZCUWNEQVRBTUJnTlZIUk1CQWY4RUFqQUFNQjhHQTFVZEl3UVlNQmFBRkY1QVZWUFEKWDRyTytvYkpvTVZNYlF4Rk9IK3BNQjhHQTFVZEVRUVlNQmFCRkdoaGJtbDZZVzVuTnpkQVoyMWhhV3d1WTI5dApNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUF3OUVkQkJWWmhTUHMrWXJqUDhoNUJVVWxWTzBzZnZhR1djMlVKCi9VTlVHVUJTZm1FTXFSanZHYythV1JtbjdnV1VBMW92azJ4NE10NU5WTWpNYkVOVEMwWk1Ja1NTdWttR3hOYW4KSkE2RGdXMXpOdlBzazIvMDNnQU1DbUJtd1RheC93V0lwWC9QQTU2RXk4bEhIRVZpdWttNS9uU0lGYUIxZ0ZNbQpvczB2OE1WdFc4YVVlRGEySTVrajRaQlZicytOc3hXU0RCK2RoL2NBcUlGVS9sQzgwakRjeFMxbkl0K2o3UnN3CjVQeFJHcEllbUM1NjdDNEMxdUpZa2tLazJ2WStvZ05GczlQVzlGTXBjdjdPUEtMc3ZNb0lyNER4L1lvK3V4dTEKS3BuRm40M21tUVk5TERMelliTCtyK2R2Nm9ZVVFEZDZqS0VQSS9CK293d3BzcGxxCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcFFJQkFBS0NBUUVBdC8vc0J3cFA1bDhpU3MzdGJKQVlmL2M3RTlCUzY3SzVhdEZEUmVwRjNRVklTMFQ1CjBoY285WElqSW5IREl2Umo1VFMyYzlnQi9FekpPcGgzeUk4U1VZODNqdXNlSUFqVUtocFp0VTA0Qy9lYUVwSFgKVk9hdzQ3Qi9iTXlhY3Era3NLUHZ5WnN2eS9qeDZtbVQ5TERnUTZ1MUdtNW1SSmdjMVRvY29UMVpxbVdJc3pZYQpRY25VVnpDVGdFa3V3dkpyQkJjQ09tdllqWitrdEtzdzMzekhDTVo0SWRLaFk3c3hzR0RVOThUektob3JsSFlECmlMRWR3RThmeCtRUkREbVByRDZqbDlYTDFESUZVRnhjY3hlVlNLQUpyb29FVEg3T2dObFNVYVlnYjhRNmhnVEkKUVRaM1ZEYlZlQmR0OWdUMksxQXhxNkNnSzZ2ZURkSm5HNWZpM3dJREFRQUJBb0lCQUFhRkpoc0FiWXU1OXFBZgpUZmpaTTZwaWhoQm5XRzQyWmhyMzVyZGYzREUvSjZ4Vnp3M05JNkZzU3Z4dkpaSzVNRXBiVDMvVURyWDBZL08vClJXSUdWOTJBclYrb3l6elNzMFNrQWJ2S29iVjRMNjNWY2RqMkFuSC9FTW8zM0lmbDIzaDY4VnRSTkNTNU4wYXUKNDc3NXFaTnhvK0xzNHo0dVdibmdsa3AzRkduL29iRDFpcGdoTzVTbkxQOWhpUDRjM3psNnE0T3dibXk0d0M0MApRcHlKTk9LcVVRa2hoVzhlREV4aDlGNW9GYUtMWmxLb2RaejN0c3llUHlPa3dFdHNBSVRoMG13S1RhZlNxdWlOCjBWUDlBMVZWTzlUMXpzZURMK0FZdFBNN2lZekRUN0tSbmNsUE43NmNrTEp5aytpQUlsejFQTzB2QWFEb2p4NmoKUGVpd0d0a0NnWUVBM3dkY1BRcHNSTVdnSWlMVU1xTVdEb0E0RlFxb2lOQmc1SVAxb1RYa1Rhc01ZSVM4NUQ3ZwpxakZXR0RLSnNSZ3I4eCtvSFoxa1BuWThPdlVBTWw1REwxWnZTcC9RRHpCYktlc1lXeU96MFNRWjZsMHZmbjNUClFNNllOektGWm5ZcXlGTXIxTUpNQStMV3hsbUxVNTRhbHdXQUUrWEErMWsvOFk1LzY1UkdIbHNDZ1lFQTB6TjgKbFBuTTdkVE1DMSsvK2V2K0JPQ05iWFdWY1F5OXdFVEw5WUVmZ0VCaDVyc0xQYmR5eWtBazJuNXBTMmhHMDVYNAowcDRzaHAvbmZRaEJaRXovVDlBWVppemtPUGhRL1RhRkY4aFF4VDVkeTVlVFc4OURBa3Jtb3EzbWpBTFdiWjVtCnRhbW1QelgyTTArMzA1bnc0L2d1N2lSalpPVkpvMUVxOVdHdy9NMENnWUVBcUt2TVdtMnpqQjlhQi9jSFBIU1MKamN6eW5SYytkcG9CYlZGUFJ1aVhEUlk3ZWhOcE44VkY2L0Q4QjdqUTRacENRdERDT0FOOGVMQzZ4R3ZlQmptNwozZVVrcmU5SFR2Vm5QTUNMM3dHVlVLcFkzeUl5ZFJ0NzFSdHBpdlV1WmxzZjUvamV3VDFnZDkvcVJvQWFHdGNMCmpRT2Y1V3h4RXFaZzhiS3ZrOTdEV05rQ2dZRUFoaHMxU2l0c0VzQ0NaOTUrdWlVOWdMOU5UbW5SWUoxa2g0ZW4Kc3RZd3VIRXBPU2NmdGlxY093eUwyaWxXbHNrNTMvUmtzT2c3QWFqYmhxc05TckVSbFE1Zno5RkZnVjg3bmUxVwppWWxxc0RRdnZxMGFwcnR1b3pBSVR0ZjVnb0h5d2x4SWY2V2ZxSmVOSTN2RkVCbTV1aWZITlBQcUlSRHV0ME04CjhkNzhVU2tDZ1lFQXpIMWlpL0xWYUJxOFducFBaUFVBOHhtRjZkUEtESGR1T0JVQURNNklFUGx0TXdjWm03NmoKQ3V4RXdkVTE1MVhkNUNDRUxzYVU3d1d0Tjd2TzEvRk9kZTljUStSR2NOd3JCRTR1MWxEMkpseUltOUROZ1BiaApoNm8rOWJQMHlqdGZzNHAreEZVVm5ab0NGd0hqYks4eUM2Q3pqYVZjK2M2NFhuSk1VUmlRNnZJPQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=\\n}"
+        "value": "{Endpoint:https://c105.au-syd.containers.cloud.ibm.com:30110,Kubeconfig:apiVersion: v1\\nclusters:\\n- cluster:\\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURRRENDQWlpZ0F3SUJBZ0lVV3lLaGR6WEZPZU5EeTdBZm1IbzQwY2JCUXlvd0RRWUpLb1pJaHZjTkFRRUwKQlFBd09ERTJNRFFHQTFVRUF4TXRaR05uYVc1ck4zTXdjR2h2WjI0MWFIRnNhakF0YTNWaVpYSnVaWFJsY3kxagpZUzB4TnprM016TTJNRFk0TUI0WERUSTJNVEl4TlRFeE5UWXdNRm9YRFRNMk1USXhNakV4TlRZd01Gb3dPREUyCk1EUUdBMVVFQXhNdFpHTm5hVzVyTjNNd2NHaHZaMjQxYUhGc2FqQXRhM1ZpWlhKdVpYUmxjeTFqWVMweE56azMKTXpNMk1EWTRNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQXBGUzdTeno5RytSSgo0MjZ2SUdZcTU1cmVTNXlLTmF3RGFMNzdCdGVGSnRvbkhvYldYaWN3bFpjY3JFcWNZWk9EajJSYThaMXlJUGQvCjBSVmxjOFlGa1FCNk5oTU5yZmxuOUY4R0VaN29tQzhzd2RBQ3VTM3RQRlR6b2s5UFBQQVlRS0tuMzJFWktnL0cKSjNuS3M3SHJHZnpuSk94eXg3UzlHdlczMlRHYzQ3SVMyYTQrc3A0K2JVV2ZDU2h1KzVjTWhBbkF1NkdCNWlsUgozNi9QdENxblFLcVU2eEM1ZDBJaTV4SmtGWi9zSE5XUHFaTTdaZmRMTWtMbXdkajBSQzk4eWp4QVNVZ0pDZ1d4CjVCY2d5QmlqUEE2SFZpbUQ1Y3NoSUdSUVFaSGVHeEpIaTBxaHd6cERyQVNjZytVcWNLRnJyYkMvaDR6WjRPUXEKMmVpY2hiWlpoUUlEQVFBQm8wSXdRREFPQmdOVkhROEJBZjhFQkFNQ0FZWXdEd1lEVlIwVEFRSC9CQVV3QXdFQgovekFkQmdOVkhRNEVGZ1FVcExVTytDWnM0Z29TWHBSSjdDMGpWUmE2UVZjd0RRWUpLb1pJaHZjTkFRRUxCUUFECmdnRUJBS0ZYNzNMVXQ0dnhpQzZnU3lNY2hJSzd2N1crYndRQ0tpTUprNkpVV3NUaWxSVHFDUnFTZWxsOGVDZXMKbGdSeUM4THFwUXJlZ0hDRTFxNU5zN05ocHptRlUxZ1dyTHZydWpzRW1ITUlIR0x0SWYrUWhwVEtkeFpQa3BTTgp1RUYyOVY0QXEyVUhmbTRFOENVeHR4cDlueElnRWwwV3lpZlhwTndOUVVlUUN2WnNMRXYwY1JzSzcxdUVCMzNyClY0aEcreGRrV3N1RG5HNlkwdXJZME9PWll4VDlOUERwc1EwRUl5SmhvMWJDSkpjY1Z3N2tJYjY0TXdMeTJiSGoKdlBocGtuQU9Ib0U0WVRhVSt5ZjBHVGFJdXJHYTUrY0Z3dnk3eGltUTRYMzZvaVZheTIyV0tWZ1hRYTRyUk9XNQpjZ3JOYkNKc1VHUmY0YlhxNkgvZ1FLVzRzTm89Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\\n    server: https://c105.au-syd.containers.cloud.ibm.com:30110\\n  name: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0\\ncontexts:\\n- context:\\n    cluster: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0\\n    namespace: default\\n    user: admin/dcgink7s0phogn5hqlj0\\n  name: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0/admin\\ncurrent-context: tbrsrfk2i2do16jder0g/dcgink7s0phogn5hqlj0/admin\\nkind: Config\\nusers:\\n- name: admin/dcgink7s0phogn5hqlj0\\n  user:\\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURyekNDQXBlZ0F3SUJBZ0lRSjYzbk9MYVNBRDhKL3hMRnZua1lVREFOQmdrcWhraUc5dzBCQVFzRkFEQTQKTVRZd05BWURWUVFERXkxa1kyZHBibXMzY3pCd2FHOW5ialZvY1d4cU1DMXJkV0psY201bGRHVnpMV05oTFRFMwpPVGN6TXpZd05qZ3dIaGNOTWpZeE1qRTFNVEl4TWpReVdoY05Namd4TWpFMU1USXhNalF5V2pCck1Rc3dDUVlEClZRUUdFd0pWVXpFV01CUUdBMVVFQ0JNTlUyRnVJRVp5WVc1amFYTmpiekVMTUFrR0ExVUVCeE1DUTBFeEV6QVIKQmdOVkJBb1RDbWxpYlMxaFpHMXBibk14SWpBZ0JnTlZCQU1NR1V0MVltVkRaWEowSTBsQ1RXbGtMVFk1TWpBdwpNRkpaVFVZd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUURBejJPNzRIbmljR0VFClNPOSswdDVHR252SlpmeUFFRzA3dm8rYWJ5VnJjV2dsSHh0MUh0L1paWlhOeTBheWxzSEtQekYvcWNUaUdmaysKV3BmMTN1M0R5a2poUXNRNUxmZjlqbkpMQk5wdkpZUVlqK2toWkVaaHF1Rmk3NThra2h2eFo0SS9LT1FncGZNVApLK2o0S056K25BallFS3FnZEpqT1Uwc0xuSkVDUE5YL3JnY3BLSlZjOFo0TDBlOHpOYUpWNmVwU21QQ1lGNUF5CkUzcituSmw5N2VzdnppYndFY3B0TXUzQUszcUtnQjJuL0FBNUpIZmR6aXNTRUNzMTB0TmYzVzlhTHJhalE5UG4KYUE1Z0dscGNxUDY5L1NvYlYwMUp4L1RjV3htK0dkU0ZKU3JKRytTLy9wZVVCT0YwNmVxcWNTaDkrUlZDT2d1cgpydFdwZGM0REFnTUJBQUdqZ1lFd2Z6QU9CZ05WSFE4QkFmOEVCQU1DQW9Rd0hRWURWUjBsQkJZd0ZBWUlLd1lCCkJRVUhBd0lHQ0NzR0FRVUZCd01CTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVcExVTytDWnMKNGdvU1hwUko3QzBqVlJhNlFWY3dId1lEVlIwUkJCZ3dGb0VVYUdWeWJXbDBhMmx0TVVCbmJXRnBiQzVqYjIwdwpEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBREw1TUxOR29PNC9pYlpiWmFxbjMyNW9ackRzcTJ2KzRaZVlEbFNFCm9uN09LTi9uN1pkU0l3NC91cE5oY2NIMFQ1alArOFk1TnNRVnpkVzBybFAzMzNDMjFjMGNoVTh6Q3lGbmRIUmkKeTBRV0dBLytqL2pWUU05dm5zTktQWDhTZzFnOVVZN0hqSnlEOFZEQmNFU0NsdTZZZWIxWkEvUS9vOStraXByUwpJTDZOTmtFOElEOUVySlJEOE8yVUNwajM2eFdwdDd4MC9NYXFJNFdrekVSOWo1TWxiTjdDbVJHL1M3M1Yvc3JVCk9TT0oxbTQvZGR3N05PaWFreFZic295KzVrZjh6dTRtUTRUL0RROGxpZUlodlNtc2FXUEhwVjBBUkZZZzYzNW0KUm9yRUhBZXdnc1F1eStvRVU1Wm5XSitmSTRMT2ZUVS9rVlVLZURIbyszVW1DUms9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBd005anUrQjU0bkJoQkVqdmZ0TGVSaHA3eVdYOGdCQnRPNzZQbW04bGEzRm9KUjhiCmRSN2YyV1dWemN0R3NwYkJ5ajh4ZjZuRTRobjVQbHFYOWQ3dHc4cEk0VUxFT1MzMy9ZNXlTd1RhYnlXRUdJL3AKSVdSR1lhcmhZdStmSkpJYjhXZUNQeWprSUtYekV5dm8rQ2pjL3B3STJCQ3FvSFNZemxOTEM1eVJBanpWLzY0SApLU2lWWFBHZUM5SHZNeldpVmVucVVwandtQmVRTWhONi9weVpmZTNyTDg0bThCSEtiVEx0d0N0NmlvQWRwL3dBCk9TUjMzYzRyRWhBck5kTFRYOTF2V2k2Mm8wUFQ1MmdPWUJwYVhLait2ZjBxRzFkTlNjZjAzRnNadmhuVWhTVXEKeVJ2a3YvNlhsQVRoZE9ucXFuRW9mZmtWUWpvTHE2N1ZxWFhPQXdJREFRQUJBb0lCQUNweHZSZlB5NlVRYmhyKwpYMUtBNHhOMW93aHIzaERuRE5UWkYwMjg1L1RtQ3pJWXpmZVRhMTIxSWl3aWNwYS8zenRCZkFrSmUyRDJyTXFRCk1PR2NTS1VRTThqNjVLMWR0RGpxRWJqNEFZbjBMVWNtN3dBOXpjeVVUSGQySG9kemJwbE8ydnBDYXkzUXVsamYKRXJNR2M5Zk15NW1jMmFMbTUvaUxsM3FmNWNBaStIc3RBRXRuU2VGQS9Id1RINHp0dEVqTHBDVkQxUU9ISHlSWQoyci9UU2x4QVg4Qkc1VERtYmplVVVJQSt4NU4wTm1wWnhHQjdJbStYeEVOYXdHUGFMRHNlUnlsQkNVMzVQdEloCm5JaTlCS0c4UGVCNWVXcHR0ekgyUXNaaDE5Z1d2b2xiOGZKc0VvSlRqdXVob0FsQTU2WXNOWUNxb3dJdTBWangKYmtjVWRnRUNnWUVBNEE1RnFrUkpoUjJxNmxScEFwOHVhOWo0WDV1NW5hQ3VvbUIyUDVYNlBhbHNpQmNsYU1hUQppM1k3U21mZWs0eTJyWGdzM29QdHNkOHBFWmZuM0ZqOGJ3dXY2eDB4VDdHMnFiN0M2U0Zmdk9ETnk5S3FPV1BpCmFUUWkxMi9wZUcxUlRwSHI1V1dsSG5GaTZsTmszckk1T2drRWRPYkkyMHRuVlBleUZCYWZvUUVDZ1lFQTNFeXgKMFJoNjBka05iV2xnWU1BbmZIKy9uQitWUlhUY2M1cWtTdXhReENQenlTL0pXVkxmd0VsWWZIVHZYOHEwUlhjNgpQZ3FiOUQzaCs4Vk9JRXBVTG1YcHpHNWpGZ0s4Y0kveUtaOHBHb2lpY094dmgxVnZBYWNTSkZDWGZpN0Jzc0ROCmt2OFp4dUt6MjYrN1FTY0FQWVZFUC9Pcmw0MUlKN2phYnpITDZ3TUNnWUVBeHdibWkyRXRqYm5VNFdNcUJOSXkKQWtzeUZudldYbGNseWNlMlFyV1BITWNyU1ppRitwU29RYm84NE5OenU4MzdXQXl3anRqU2hIYWZuS2s3cFZqRwpwRDNWZnh6bmVNdDhYenk5RnlvMlNTbklwWTMwK0JYcVFWbTJ1WGtJQTVuWDU5dG5tTmE1M2xrS2JPeTNaYnNiCmFwb29BMUFlaSs1blUrclRuVlNiYUFFQ2dZQkZkU3p2UnkrYU1Ed3FqZm5rSjFHTDBGOWlZeGJXVWxVYllkdUEKLytjcklFYkIzUDQzMm9oUGdSQ1VGTzVRSG9JZUVNeGRPVTBZZ2RaWllra1NwenpKY0RwNXlTZ1dqWUJLWVNneAo5VXVwWVFFT1o0MTJkdnBMNUJnMU9PKzZ5aFVxUGQzVEJmbGptcUNvbUV5SzZ6Z0pMWlpxTDNLZmt0ejRJVEZGCnM4YWVid0tCZ1FDbkJGdjgxSGg4WVo3R0RlblUzc25TTGhwREVKQ1RrTmF6dWxlYnB2VVhYdEMwMXpqN0tsbi8KeUpac0xJK0Ixa3ZhSTc5RlphSlVQeDBidkZWZHo5ZFhjaFpNT2JQMzRPWEMyVTVjSmVCQjVuRjRGbTM4aE1PNApzS0oxSGpweFRKT3cxNDJYTEp3aGphckVYYm40ZHdmUldQdWpPZExtMTJoQ0VPczRXR29GdGc9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=\\n}"
       },
       {
         "key": "Addons",
-        "value": "{KeyValueList:[{Key:cluster-autoscaler,Value:{\\installOptionsTemplate\\:{},\\name\\:\\cluster-autoscaler\\,\\targetVersion\\:\\2.0.0\\,\\version\\:\\2.0.0\\}},{Key:ibm-storage-operator,Value:{\\healthStatus\\:\\Enabling\\,\\installOptionsTemplate\\:{},\\name\\:\\ibm-storage-operator\\,\\targetVersion\\:\\1.0\\,\\version\\:\\1.0\\}},{Key:vpc-block-csi-driver,Value:{\\allowed_upgrade_versions\\:[\\5.2\\],\\healthStatus\\:\\Enabling\\,\\installOptionsTemplate\\:{},\\name\\:\\vpc-block-csi-driver\\,\\targetVersion\\:\\5.1\\,\\version\\:\\5.1\\}}]}"
+        "value": "{KeyValueList:[{Key:ibm-storage-operator,Value:{\\healthStatus\\:\\Enabling\\,\\installOptionsTemplate\\:{},\\name\\:\\ibm-storage-operator\\,\\targetVersion\\:\\1.0\\,\\version\\:\\1.0\\}},{Key:vpc-block-csi-driver,Value:{\\allowed_upgrade_versions\\:[\\5.2\\],\\healthStatus\\:\\Enabling\\,\\installOptionsTemplate\\:{},\\name\\:\\vpc-block-csi-driver\\,\\targetVersion\\:\\5.1\\,\\version\\:\\5.1\\}}]}"
       },
       {
         "key": "Status",
@@ -771,11 +777,11 @@
       },
       {
         "key": "CreatedTime",
-        "value": "2026-10-07T11:06:11Z"
+        "value": "2026-12-15T12:00:15Z"
       },
       {
         "key": "TagList",
-        "value": "{Key:cb-spider-pmks-autoscaler-status,Value:deploying}"
+        "value": "{Key:cb-spider-pmks-autoscaler-status,Value:waiting}"
       }
     ]
   }

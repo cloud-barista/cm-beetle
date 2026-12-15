@@ -1,7 +1,7 @@
 # CM-Beetle K8s Infra Migration Test Summary
 
-- CM-Beetle Version: v0.6.1+ (cd1f3a2)
-- Test Date: 2026-10-07 16:41:05 KST
+- CM-Beetle Version: v0.6.6+ (7f4a5c8)
+- Test Date: 2026-12-15 20:58:42 KST
 
 | Target | CSP / Region | Steps Passed | Cluster ID | Result |
 |--------|--------------|--------------|------------|--------|
@@ -9,7 +9,7 @@
 | Azure-Busan | azure / koreasouth | 8/8 | `mig02-on-prem-k8s-cluster` | ✅ PASS |
 | GCP-Seoul | gcp / asia-northeast3 | 8/8 | `mig03-on-prem-k8s-cluster` | ✅ PASS |
 | Alibaba-Seoul | alibaba / ap-northeast-2 | 8/8 | `mig04-on-prem-k8s-cluster` | ✅ PASS |
-| Tencent-Seoul | tencent / ap-seoul | 7/8 | `mig05-on-prem-k8s-cluster` | ❌ FAIL |
+| Tencent-Seoul | tencent / ap-seoul | 8/8 | `mig05-on-prem-k8s-cluster` | ✅ PASS |
 | IBMCloud-Sydney | ibm / au-syd | 8/8 | `mig06-on-prem-k8s-cluster` | ✅ PASS |
 | NCP-Seoul | ncp / kr | 8/8 | `mig07-on-prem-k8s-cluster` | ✅ PASS |
 | NHNCloud-Pangyo | nhn / kr1 | 8/8 | `mig08-on-prem-k8s-cluster` | ✅ PASS |

@@ -17,7 +17,7 @@ replace github.com/cloud-barista/cm-beetle/imdl => ./imdl
 replace github.com/cloud-barista/cm-beetle/transx => ./transx
 
 require (
-	github.com/cloud-barista/cb-tumblebug v0.14.0
+	github.com/cloud-barista/cb-tumblebug v0.14.1
 	github.com/cloud-barista/cm-beetle/imdl v0.1.22
 	github.com/cloud-barista/cm-beetle/transx v0.1.5
 	github.com/fsnotify/fsnotify v1.9.0
@@ -124,7 +124,7 @@ require (
 	github.com/jmespath/go-jmespath v0.4.0 // indirect
 	github.com/josharian/intern v1.0.0 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
-	github.com/klauspost/compress v1.18.7 // indirect
+	github.com/klauspost/compress v1.20.2 // indirect
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
 	github.com/klauspost/crc32 v1.3.0 // indirect
 	github.com/kylelemons/godebug v1.1.0 // indirect

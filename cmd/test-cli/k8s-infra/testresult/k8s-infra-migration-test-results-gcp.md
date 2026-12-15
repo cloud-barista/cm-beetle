@@ -1,114 +1,124 @@
-# CM-Beetle K8s Infra Migration Test Results — GCP-Seoul
+# CM-Beetle K8s Infra Migration Test Results - GCP-Seoul
 
 > [!NOTE]
-> Full lifecycle against a real CSP: recommend → validate → migrate → list → get → workload → delete → residual.
+> Full lifecycle against a real CSP: recommend -> validate -> migrate -> list -> get -> workload -> delete -> residual.
 
 ## Environment
 
 - CSP / Region: gcp / asia-northeast3
 - CM-Beetle URL: http://localhost:8056
-- CM-Beetle Version: v0.6.1+ (cd1f3a2)
-- Git Commit: cd1f3a2
+- CM-Beetle Version: v0.6.6
+- Git Commit: e0b85ce
 - Namespace: mig01
-- Test Date: 2026-10-07 16:41:25 KST
+- Test Date: 2026-12-15 17:09:47 KST
 - Cluster ID: mig03-on-prem-k8s-cluster
 
-## Test Results Summary
+## Test result for GCP
 
-| Step | Description | Status | Duration |
-|------|-------------|--------|----------|
-| 1 | POST /recommendation/k8sCluster | ✅ **PASS** | 22ms |
-| 2 | POST /beetle/validation/ns/{nsId}/k8sCluster (Pre-flight validation) | ✅ **PASS** | 36ms |
-| 3 | POST /migration/ns/{nsId}/k8sCluster | ✅ **PASS** | 4m0.069s |
-| 4 | GET /migration/ns/{nsId}/k8sCluster | ✅ **PASS** | 3ms |
-| 5 | GET /migration/ns/{nsId}/k8sCluster/{id} + verify vs recommendation | ✅ **PASS** | 1.169s |
-| 5 | Workload verification (kubeconfig -> K8s API -> nginx) | ✅ **PASS** | 1m1.786s |
-| 7 | DELETE /migration/ns/{nsId}/k8sCluster/{id} | ✅ **PASS** | 8m34.543s |
-| 8 | Residual resource check (Tumblebug) | ✅ **PASS** | 4ms |
+### Test Results Summary
 
-**Overall Result**: 8/8 steps passed ✅
+| Test | Step (Endpoint / Description) | Status | Duration | Details |
+|------|-------------------------------|--------|----------|----------|
+| 1 | `POST /beetle/recommendation/k8sCluster` | ✅ **PASS** | 1.52s | Pass |
+| 2 | `POST /beetle/validation/ns/mig01/k8sCluster` | ✅ **PASS** | 145ms | Pass |
+| 3 | `POST /beetle/migration/ns/mig01/k8sCluster` | ✅ **PASS** | 6m45.083s | Pass |
+| 4 | `GET /beetle/migration/ns/mig01/k8sCluster?option=id` | ✅ **PASS** | 6ms | Pass |
+| 5 | `GET /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}` | ✅ **PASS** | 927ms | Pass |
+| 6 | Workload Verification (Kubeconfig, K8s API, Nginx) | ✅ **PASS** | 1m1.64s | Pass |
+| 7 | `DELETE /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}` | ✅ **PASS** | 8m32.845s | Pass |
+| 8 | Residual Resource Check | ✅ **PASS** | 37ms | Pass |
 
-**Total Duration**: 13m37s
+**Overall Result**: 8/8 tests passed ✅
+
+**Total Duration**: 16m22.204s
+
+*Test executed on December 15, 2026 at 17:09:47 KST (2026-12-15 17:09:47 KST) using CM-Beetle automated test CLI*
 
 ---
 
 ## Step Details
 
-### Step 1 — POST /recommendation/k8sCluster
+### Step 1: `POST /beetle/recommendation/k8sCluster`
 
-- **Duration**: 22ms
+- **Duration**: 1.52s
 - **Status Code**: 200
 
 - ℹ️  cluster: on-prem-k8s-cluster (version 1.34)
 - ℹ️  node groups: 1
-- ℹ️  node group[0] "workers1" spec=gcp+asia-northeast3+n1-standard-4 nodes=2
+- ℹ️  node group[0] "workers1" spec=gcp+asia-northeast3+c2d-highcpu-4 nodes=2
 
-### Step 2 — POST /beetle/validation/ns/{nsId}/k8sCluster (Pre-flight validation)
+### Step 2: `POST /beetle/validation/ns/mig01/k8sCluster`
 
-- **Duration**: 36ms
+- **Duration**: 145ms
 - **Status Code**: 200
 
 - ✅ Target K8s infra model is valid for migration (0 issues)
 
-### Step 3 — POST /migration/ns/{nsId}/k8sCluster
+### Step 3: `POST /beetle/migration/ns/mig01/k8sCluster`
 
-- **Duration**: 4m0.069s
+- **Duration**: 6m45.082s
 - **Status Code**: 202
 
+- ℹ️  lineage: {SourceGroupId:sg-k8s-test SourceModelId:src-mdl-k8s-test PlanningModelId:plan-mdl-k8s-test TargetModelId:tgt-mdl-k8s-test}
 - ℹ️  nameSeed: mig03
-- ℹ️  async reqId: 1791358885692729312
+- ℹ️  async reqId: 1797322189016613787
 - ℹ️  cluster id: mig03-on-prem-k8s-cluster
-- ℹ️  elapsed: 4m0s
+- ℹ️  elapsed: 6m45s
 - ✅ status: Active
 
-### Step 4 — GET /migration/ns/{nsId}/k8sCluster
+### Step 4: `GET /beetle/migration/ns/mig01/k8sCluster?option=id`
 
-- **Duration**: 3ms
+- **Duration**: 5ms
 - **Status Code**: 200
 
-- ✅ migrated cluster present in list (8 total)
+- ✅ migrated cluster present in list (4 total)
 
-### Step 5 — GET /migration/ns/{nsId}/k8sCluster/{id} + verify vs recommendation
+### Step 5: `GET /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}`
 
-- **Duration**: 1.169s
+- **Duration**: 927ms
 - **Status Code**: 200
 
 - ✅ status: Active
 - ✅ node group count matches recommendation: 1
-- ✅ node group "workers1" matches (spec=gcp+asia-northeast3+n1-standard-4, nodes=2)
-- ✅ version: 1.34.11-gke.1044000 (recommended 1.34)
+- ✅ node group "workers1" matches (spec=gcp+asia-northeast3+c2d-highcpu-4, nodes=2)
+- ✅ version: 1.34.12-gke.1776001 (recommended 1.34)
+- ✅ label cm-migrated-at=2026-12-15T08:12:30Z
+- ✅ label cm-source-group-id=sg-k8s-test
+- ✅ label cm-source-model-id=src-mdl-k8s-test
+- ✅ label cm-planning-model-id=plan-mdl-k8s-test
+- ✅ label cm-target-model-id=tgt-mdl-k8s-test
 
-### Step 5 — Workload verification (kubeconfig -> K8s API -> nginx)
+### Step 6: Workload Verification (Kubeconfig, K8s API, Nginx)
 
-- **Duration**: 1m1.786s
+- **Duration**: 1m1.639s
 
-- ✅ kubeconfig obtained (server: https://34.64.51.188)
+- ✅ kubeconfig obtained (server: https://34.22.82.20)
 - ℹ️  auth method: exec credential plugin
 - ✅ cluster token obtained from Tumblebug
-- ✅ API server reachable (v1.34.11-gke.1044000)
+- ✅ API server reachable (v1.34.12-gke.1776001)
 - ✅ 2 node(s) Ready, matching the recommendation
 - ✅ nginx Deployment created
-- ✅ nginx pod Running (attempt 2)
+- ✅ nginx pod Running (attempt 1)
 - ✅ LoadBalancer Service created
-- ✅ LoadBalancer address assigned: 34.47.81.95
-- ✅ nginx served over the LoadBalancer at http://34.47.81.95/ (attempt 1)
+- ✅ LoadBalancer address assigned: 34.64.71.188
+- ✅ nginx served over the LoadBalancer at 34.64.71.188 (attempt 1)
 - ✅ LoadBalancer Service removed
 - ✅ nginx Deployment removed
 
-### Step 7 — DELETE /migration/ns/{nsId}/k8sCluster/{id}
+### Step 7: `DELETE /beetle/migration/ns/mig01/k8sCluster/{{clusterId}}`
 
-- **Duration**: 8m34.543s
+- **Duration**: 8m32.845s
 - **Status Code**: 200
 
-- ✅ deleted on attempt 1 (8m34s)
+- ✅ deleted on attempt 1 (8m32s)
 
-### Step 8 — Residual resource check (Tumblebug)
+### Step 8: Residual Resource Check
 
-- **Duration**: 4ms
+- **Duration**: 37ms
 
-- ℹ️  VNet mig03-k8s-vpc still exists (known gap)
-- ℹ️  SecurityGroup mig03-k8s-sg still exists (known gap)
-- ℹ️  SshKey mig03-k8s-sshkey still exists (known gap)
+- ℹ️  VNet mig03-k8s-vpc preserved (managed independently from cluster lifecycle)
+- ℹ️  SecurityGroup mig03-k8s-sg preserved (managed independently from cluster lifecycle)
+- ℹ️  SshKey mig03-k8s-sshkey preserved (managed independently from cluster lifecycle)
 
 ## Recommendation (input to migration)
 
@@ -125,7 +135,6 @@
   },
   "targetInfra": {
     "name": "",
-    "installMonAgent": "",
     "label": null,
     "systemLabel": "",
     "description": "",
@@ -264,7 +273,7 @@
       {
         "name": "workers1",
         "imageId": "default",
-        "specId": "gcp+asia-northeast3+n1-standard-4",
+        "specId": "gcp+asia-northeast3+c2d-highcpu-4",
         "rootDiskType": "default",
         "rootDiskSize": 100,
         "sshKeyId": "",
@@ -294,7 +303,7 @@
 {
   "resourceType": "k8s",
   "id": "mig03-on-prem-k8s-cluster",
-  "uid": "tbnr2ov8dm5t5gbqr6fo",
+  "uid": "tbv9dil6h10vfbvlarvl",
   "name": "mig03-on-prem-k8s-cluster",
   "connectionName": "gcp-asia-northeast3",
   "connectionConfig": {
@@ -329,21 +338,26 @@
   "description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
   "systemMessage": "",
   "label": {
+    "cm-migrated-at": "2026-12-15T08:12:30Z",
+    "cm-planning-model-id": "plan-mdl-k8s-test",
+    "cm-source-group-id": "sg-k8s-test",
+    "cm-source-model-id": "src-mdl-k8s-test",
+    "cm-target-model-id": "tgt-mdl-k8s-test",
     "sys.connectionName": "gcp-asia-northeast3",
-    "sys.createdTime": "2026-10-07 07:41:26 +0000 UTC",
-    "sys.cspResourceId": "tbnr2ov8dm5t5gbqr6fo",
-    "sys.cspResourceName": "tbnr2ov8dm5t5gbqr6fo",
+    "sys.createdTime": "2026-12-15 08:12:31 +0000 UTC",
+    "sys.cspResourceId": "tbv9dil6h10vfbvlarvl",
+    "sys.cspResourceName": "tbv9dil6h10vfbvlarvl",
     "sys.description": "Migrated from on-premise K8s cluster (v1.32.3, 2 workers)",
     "sys.id": "mig03-on-prem-k8s-cluster",
     "sys.labelType": "k8s",
     "sys.manager": "cb-tumblebug",
     "sys.name": "mig03-on-prem-k8s-cluster",
     "sys.namespace": "mig01",
-    "sys.uid": "tbnr2ov8dm5t5gbqr6fo",
-    "sys.version": "1.34.11-gke.1044000"
+    "sys.uid": "tbv9dil6h10vfbvlarvl",
+    "sys.version": "1.34.12-gke.1776001"
   },
   "systemLabel": "",
-  "version": "1.34.11-gke.1044000",
+  "version": "1.34.12-gke.1776001",
   "network": {
     "vNetId": "mig03-k8s-vpc",
     "subnetIds": [
@@ -359,7 +373,7 @@
       "id": "workers1",
       "name": "workers1",
       "imageId": "default",
-      "specId": "gcp+asia-northeast3+n1-standard-4",
+      "specId": "gcp+asia-northeast3+c2d-highcpu-4",
       "rootDiskType": "pd-balanced",
       "rootDiskSize": 100,
       "sshKeyId": "mig03-k8s-sshkey",
@@ -370,22 +384,22 @@
       "status": "Active",
       "k8sNodes": [
         {
-          "cspResourceName": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-c7t0",
-          "cspResourceId": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-c7t0"
+          "cspResourceName": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-1fnt",
+          "cspResourceId": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-1fnt"
         },
         {
-          "cspResourceName": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-nwcg",
-          "cspResourceId": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-nwcg"
+          "cspResourceName": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-g6zm",
+          "cspResourceId": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-g6zm"
         }
       ],
       "keyValueList": [
         {
           "key": "Config",
-          "value": "{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tb4jmnhc0vlt4svljbps},machineType:n1-standard-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tb5vuo31rrnng9587m1n],windowsNodeConfig:{}}"
+          "value": "{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tbu1a8rup1lk6vn2lqlv},machineType:c2d-highcpu-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tbdv1hkhkn033ook5bn7],windowsNodeConfig:{}}"
         },
         {
           "key": "Etag",
-          "value": "4d9b274e-12d0-43bd-9eec-463d29afdd49"
+          "value": "d8e3ef5e-35cc-4534-8cff-2cb4ba794a30"
         },
         {
           "key": "InitialNodeCount",
@@ -393,7 +407,7 @@
         },
         {
           "key": "InstanceGroupUrls",
-          "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-grp"
+          "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-grp"
         },
         {
           "key": "Locations",
@@ -413,7 +427,7 @@
         },
         {
           "key": "NetworkConfig",
-          "value": "{networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podIpv4CidrBlock:10.180.0.0/14,podIpv4RangeUtilization:0.002,podRange:gke-tbnr2ov8dm5t5gbqr6fo-pods-b6e4e373,subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbf74se4bdd1ilmjkavo}"
+          "value": "{networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podIpv4CidrBlock:10.192.0.0/14,podRange:gke-tbv9dil6h10vfbvlarvl-pods-272025cb,subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbi7o8h1israbr7mctli}"
         },
         {
           "key": "PodIpv4CidrSize",
@@ -421,7 +435,7 @@
         },
         {
           "key": "SelfLink",
-          "value": "https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbnr2ov8dm5t5gbqr6fo/nodePools/workers1"
+          "value": "https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbv9dil6h10vfbvlarvl/nodePools/workers1"
         },
         {
           "key": "Status",
@@ -433,15 +447,15 @@
         },
         {
           "key": "Version",
-          "value": "1.34.11-gke.1044000"
+          "value": "1.34.12-gke.1776001"
         },
         {
           "key": "InstanceGroup_0",
-          "value": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-grp"
+          "value": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-grp"
         },
         {
           "key": "keypair",
-          "value": "tb4jmnhc0vlt4svljbps"
+          "value": "tbu1a8rup1lk6vn2lqlv"
         }
       ],
       "cspResourceName": "workers1",
@@ -455,12 +469,12 @@
           "NameId": "COS_CONTAINERD",
           "SystemId": "COS_CONTAINERD"
         },
-        "VMSpecName": "n1-standard-4",
+        "VMSpecName": "c2d-highcpu-4",
         "RootDiskType": "pd-balanced",
         "RootDiskSize": "100",
         "KeyPairIID": {
-          "NameId": "tb4jmnhc0vlt4svljbps",
-          "SystemId": "tb4jmnhc0vlt4svljbps"
+          "NameId": "tbu1a8rup1lk6vn2lqlv",
+          "SystemId": "tbu1a8rup1lk6vn2lqlv"
         },
         "OnAutoScaling": false,
         "DesiredNodeSize": 2,
@@ -469,22 +483,22 @@
         "Status": "Active",
         "Nodes": [
           {
-            "NameId": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-c7t0",
-            "SystemId": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-c7t0"
+            "NameId": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-1fnt",
+            "SystemId": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-1fnt"
           },
           {
-            "NameId": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-nwcg",
-            "SystemId": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-nwcg"
+            "NameId": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-g6zm",
+            "SystemId": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-g6zm"
           }
         ],
         "KeyValueList": [
           {
             "key": "Config",
-            "value": "{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tb4jmnhc0vlt4svljbps},machineType:n1-standard-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tb5vuo31rrnng9587m1n],windowsNodeConfig:{}}"
+            "value": "{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tbu1a8rup1lk6vn2lqlv},machineType:c2d-highcpu-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tbdv1hkhkn033ook5bn7],windowsNodeConfig:{}}"
           },
           {
             "key": "Etag",
-            "value": "4d9b274e-12d0-43bd-9eec-463d29afdd49"
+            "value": "d8e3ef5e-35cc-4534-8cff-2cb4ba794a30"
           },
           {
             "key": "InitialNodeCount",
@@ -492,7 +506,7 @@
           },
           {
             "key": "InstanceGroupUrls",
-            "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-grp"
+            "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-grp"
           },
           {
             "key": "Locations",
@@ -512,7 +526,7 @@
           },
           {
             "key": "NetworkConfig",
-            "value": "{networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podIpv4CidrBlock:10.180.0.0/14,podIpv4RangeUtilization:0.002,podRange:gke-tbnr2ov8dm5t5gbqr6fo-pods-b6e4e373,subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbf74se4bdd1ilmjkavo}"
+            "value": "{networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podIpv4CidrBlock:10.192.0.0/14,podRange:gke-tbv9dil6h10vfbvlarvl-pods-272025cb,subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbi7o8h1israbr7mctli}"
           },
           {
             "key": "PodIpv4CidrSize",
@@ -520,7 +534,7 @@
           },
           {
             "key": "SelfLink",
-            "value": "https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbnr2ov8dm5t5gbqr6fo/nodePools/workers1"
+            "value": "https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbv9dil6h10vfbvlarvl/nodePools/workers1"
           },
           {
             "key": "Status",
@@ -532,29 +546,29 @@
           },
           {
             "key": "Version",
-            "value": "1.34.11-gke.1044000"
+            "value": "1.34.12-gke.1776001"
           },
           {
             "key": "InstanceGroup_0",
-            "value": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-grp"
+            "value": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-grp"
           },
           {
             "key": "keypair",
-            "value": "tb4jmnhc0vlt4svljbps"
+            "value": "tbu1a8rup1lk6vn2lqlv"
           }
         ]
       }
     }
   ],
   "accessInfo": {
-    "endpoint": "34.64.51.188",
-    "kubeconfig": "apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    server: https://34.64.51.188\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMRENDQXBTZ0F3SUJBZ0lRUXBwc0hTRnl0V2czYUNLUHYwaXIxekFOQmdrcWhraUc5dzBCQVFzRkFEQXYKTVMwd0t3WURWUVFERXlRek1qazBaR1ZtTkMwM1pEVmpMVFF6WWpjdE9EaGhZUzFsTmpZMVpEZGtOVGhoT1RBdwpJQmNOTWpZeE1EQTNNRFkwTVRJM1doZ1BNakExTmpBNU1qa3dOelF4TWpkYU1DOHhMVEFyQmdOVkJBTVRKRE15Ck9UUmtaV1kwTFRka05XTXRORE5pTnkwNE9HRmhMV1UyTmpWa04yUTFPR0U1TURDQ0FhSXdEUVlKS29aSWh2Y04KQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU94ZHdnaVNLNlVmQlBWdTJpcUZZRzVHbTlWN21rNEtYTzA4UElaWQpBQjYzYU11bnpkbVZXK2VBNGJ1c1FKYXk0Q0ZCbnJNdE9hdHBpQjdMWUsvN3BuN3ZrSWFHVGdCN1h5ZkNNSEoxCjlUVlMrQm1mUE1lLzNpenFhODdIbEhDM2NHK1BaeFU0aXhlWjJwdWZtQ1hSOUgvYzNmU20vejJkbHpYazZQK0gKRmR6SmhmWVF2U0NHV240c0k0TGhiT0lhQ2Y0cXRldTZWQzNudExjZTY0WFpqcmtPT0ZrRjhOaWFRaXV2bVN3YQo4Q21WL3gvYnNveVdabS9rdHZWaXZOaERwNDZiNkxWd0JpeWpzcWdUdEdEWWE3T1R6eWg0WDRRSmlYU0ljQWdxClJjd09DOEQrckNrbzhOcFdvVUVhTUJCb3I1UkxVZjI2VmdkU0FQSFoxLzlFOUR0Y1FDRWR2YWorUFRiZWJVa2gKMGVrK0dzai9Jem02cUVMWGxvbDhiYzcvaWhuQlF3NUtqNkdSdUF4NFVqNGZIcUl4OUVOWUx4bjVqenZhV0JvUAphL09aVnBVVjFRL2JXMkNicmd6bk5XY0MydlJTZkF0V25obTc2Mk1ST2J4cWRJVElVRDNYam1Ha3RQM29FKzFlCnNTL3hNLzN5dTFoTHpNdm5IcUZHY0JhbGxRSURBUUFCbzBJd1FEQU9CZ05WSFE4QkFmOEVCQU1DQWdRd0R3WUQKVlIwVEFRSC9CQVV3QXdFQi96QWRCZ05WSFE0RUZnUVVwTzUwMmZML3dRdk9GQ0MxUjNRaW1YemxMczR3RFFZSgpLb1pJaHZjTkFRRUxCUUFEZ2dHQkFGN0xUQWZURUhmUjBwak5BRktwbHlTK0RZRVg3aExLM3JpcHE5cURibGVWClNvQXUrK2tzZi85SmtRZWJFS25vNC8rS0FJVEdzcHlBK3ZqbTZlNTZkdlpDWW5PdUpTc0pWSWNlYVQxOXJYM0cKaUVEQkx0Z3BnMFZseW1UNUdHN3hWWk1pcHBzb0JBY2phRFRVd0dza01ablFNdVdoMjQ1cW04cmNQT2dUeEdZNwpiOGVlREtQS2ZRb1pTQXJDYzViL1RWckowRE42NVJIWUQ0czB6bXBSU0Vndk5hbVlINXpvVG5TQ2xwcnB2WFM5CmhUQ1o4NFVPMHR5NGIremFOUHdQdzMzYzVkUVVWL2Y2aWlvSGJiTEVPdkZtMlFrcDlRQW50UHUxMEtJZ3VRbE8KcTBacVU2SUpKUWxsbnVEOUhzQjZ6S2JlZDNoY0FjSnlOQktsTVZxZVZIamxnY092WFQ0cVN3MkZvK0xMMXhMUgp3bGszdmlmOHg3akVXOXV5V0RiQis2WjVuZ2ZMWG1RM1FPRGJKa21jczRodzZ4OVRiWFRydTFORTR4N1ArV1EzCi96ZkNsT2tSdC8yZE1wRWorL2w5WWtWc1Z4VER3NVVmWTU5VHVqb0NGeDc3d09oQkdMSmdBdXF4c3VudmQ0TTEKNE9GUHdMSkhkL2JjbTQ1TjROc21wQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n  name: gke_asia-northeast3-a_tbnr2ov8dm5t5gbqr6fo\ncontexts:\n- context:\n    cluster: gke_asia-northeast3-a_tbnr2ov8dm5t5gbqr6fo\n    user: gcp-dynamic-token\n  name: gke_asia-northeast3-a_tbnr2ov8dm5t5gbqr6fo\ncurrent-context: gke_asia-northeast3-a_tbnr2ov8dm5t5gbqr6fo\nusers:\n- name: gcp-dynamic-token\n  user:\n    exec:\n      apiVersion: client.authentication.k8s.io/v1\n      interactiveMode: Never\n      command: sh\n      args:\n      - -c\n      - \". ~/.cb-spider/.spider-credential \u0026\u0026 curl -s -u \\\"$SPIDER_USERNAME:$SPIDER_PASSWORD\\\" \\\"http://0.0.0.0:1024/spider/cluster/tbnr2ov8dm5t5gbqr6fo/token?ConnectionName=gcp-asia-northeast3\\\"\"\n"
+    "endpoint": "34.22.82.20",
+    "kubeconfig": "apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    server: https://34.22.82.20\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMVENDQXBXZ0F3SUJBZ0lSQVBERHcxelRrMEZrZzdxSkdpc0ZjVFV3RFFZSktvWklodmNOQVFFTEJRQXcKTHpFdE1Dc0dBMVVFQXhNa05tSTBNRGxpTldFdE0yVmhaQzAwTkRjMkxUZzFPVEl0TmpBek5EQTVNamcxT0RRNApNQ0FYRFRJMk1USXhOVEEzTVRJek0xb1lEekl3TlRZeE1qQTNNRGd4TWpNeldqQXZNUzB3S3dZRFZRUURFeVEyCllqUXdPV0kxWVMwelpXRmtMVFEwTnpZdE9EVTVNaTAyTURNME1Ea3lPRFU0TkRnd2dnR2lNQTBHQ1NxR1NJYjMKRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FDM2kycllpSjVYcEVRcWFQR2krRWN2VXRoR0RZc2hwQ042eGUwQwp1NjZtSDdVZUFac0duSnZNaVFLWjN1NysxbVRENkw3MThNWFZYeUVuQUlmSlp3cXRLM3BVVkNmUmtsRk5wamR6ClhOaG9USDBGL0hRYUtKbXlWVTZicWczK3ZSOVpEdkpRdWpoN2I2M3dXL3dvUjhGS3dweGhJN2EyMlpjVHlqdVgKVytCTkR6Q3VhRmgyVzdic003WXB1amRIL1BUdHNaSnZRcWJzNFhrNU5rME9Qek1aemovNHdhRnVMek0wd0x0TApob1pSaUdBWkJBSkl0eDkzU1R5R0RHVG9YaVM1cUI3T2VOSUx6NmxRdnAzS2Q1bDFkWjZlYkYzT2IxckcrU0UzCnRiak15THB5RjNvbDY2cmZLekZnZGk0TkpqYUQ1OURGdkp4WUxQc3k5YWFGNDJjTXlJZVI5SCtvYmF5ODJTcTcKNEt3RGFLNEJoZmRzVG1yVGRHVklnOUc4OWhGb3BpVnN6NDh1aEtFcGFIOXNBYVM4MDliUmZGRFA1bHpXdlpSSwo0UU9ncmZOYU1zaEcxWCsyZUNnaWdVbFU5b3pqRm5Ka2JhMDgxRStsVnoyRmdWVjVMOU8wdm52d2hGYmx4NGhXCjZpTEh4M2dHK3pMT0MxdzhVOGpjaTE3RkExRUNBd0VBQWFOQ01FQXdEZ1lEVlIwUEFRSC9CQVFEQWdJRU1BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSXE5c2VORi91eVR6U0dlTEFjeWcvN053Z0s1TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQmdRQm5uTVYxaTNKczZudXMzTXgxQU0wZ0lQUlErRWdmRE5NNEhDVlkxZUxaCmRDVzZiUlh4ZlJ2SFFDVnBqOUpIVXVEdkhWejVLTVBuMjlvTXYyN2Q0KytldzgwTjBxT1FibE8vM1ZLcWZzYmUKamRPb1M3eTF4aGtRc0dHUVBCQnpja05nY0I5cnE2SmVQandwRGpYRElvc1R2Q0VGYU10NHg2R2xMR3NvU2NzbwppYXpHOWVrL0RmMmRyQldtQmhSVEdOMHFVY0JIbytydTRUbjJvV1hWYXJscXFnTFB0eGJnYW9WM1VySWVGRlRqCkFkM2IzbVh5bmg5QlExN1JaNTBFY2NUdVcrK3N6MG9Na2RnWVJqa29LbVJLS3pDbkpTU09xbEVDZ09XK1pPR1MKUGtCdy90a2ttTnE3dEw2UFRhN1JBWThSZnhLTXo2cHBmMFJibG1FNjJ3VEVZZW05bXZ1OFV4NTlkSzFQMXJuNwpsdTZqQWVjeVdSUUIxL0tob1cxdncwMDNsSFVJYUVEWitBUC9BUXdnTU1FeTRzSEFSTWZVV0IvTGkwMHl6Wkl0CnllaFNzenkvdm4ybUIrWDZ4SmpNYmM2bXgwdUphMVY0ZSs1WVZMRmMzUkxIbFh1RE44YlUxbDd2bjRudk1SaFMKZEtGSXNpK29mSFhjbllUSWlGalpMUFU9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n  name: gke_asia-northeast3-a_tbv9dil6h10vfbvlarvl\ncontexts:\n- context:\n    cluster: gke_asia-northeast3-a_tbv9dil6h10vfbvlarvl\n    user: gcp-dynamic-token\n  name: gke_asia-northeast3-a_tbv9dil6h10vfbvlarvl\ncurrent-context: gke_asia-northeast3-a_tbv9dil6h10vfbvlarvl\nusers:\n- name: gcp-dynamic-token\n  user:\n    exec:\n      apiVersion: client.authentication.k8s.io/v1\n      interactiveMode: Never\n      command: sh\n      args:\n      - -c\n      - \". ~/.cb-spider/.spider-credential \u0026\u0026 curl -s -u \\\"$SPIDER_USERNAME:$SPIDER_PASSWORD\\\" \\\"http://0.0.0.0:1024/spider/cluster/tbv9dil6h10vfbvlarvl/token?ConnectionName=gcp-asia-northeast3\\\"\"\n"
   },
   "addons": {
     "keyValueList": null
   },
   "status": "Active",
-  "createdTime": "2026-10-07T07:41:26Z",
+  "createdTime": "2026-12-15T08:12:31Z",
   "keyValueList": [
     {
       "key": "AddonsConfig",
@@ -574,19 +588,19 @@
     },
     {
       "key": "ClusterIpv4Cidr",
-      "value": "10.180.0.0/14"
+      "value": "10.192.0.0/14"
     },
     {
       "key": "ControlPlaneEndpointsConfig",
-      "value": "{dnsEndpointConfig:{endpoint:gke-b6e4e373f0564f21b70fb4d5e71d63e42d4a-1064665102650.asia-northeast3-a.gke.goog},ipEndpointsConfig:{authorizedNetworksConfig:{},enablePublicEndpoint:true,enabled:true,privateEndpoint:10.0.1.11,publicEndpoint:34.64.51.188}}"
+      "value": "{dnsEndpointConfig:{endpoint:gke-272025cb9e4d4192a88854e6b6dd925f0dc4-222905318825.asia-northeast3-a.gke.goog},ipEndpointsConfig:{authorizedNetworksConfig:{},enablePublicEndpoint:true,enabled:true,privateEndpoint:10.0.1.2,publicEndpoint:34.22.82.20}}"
     },
     {
       "key": "CreateTime",
-      "value": "2026-10-07T07:41:26+00:00"
+      "value": "2026-12-15T08:12:31+00:00"
     },
     {
       "key": "CurrentMasterVersion",
-      "value": "1.34.11-gke.1044000"
+      "value": "1.34.12-gke.1776001"
     },
     {
       "key": "CurrentNodeCount",
@@ -594,7 +608,7 @@
     },
     {
       "key": "CurrentNodeVersion",
-      "value": "1.34.11-gke.1044000"
+      "value": "1.34.12-gke.1776001"
     },
     {
       "key": "DatabaseEncryption",
@@ -614,7 +628,7 @@
     },
     {
       "key": "Endpoint",
-      "value": "34.64.51.188"
+      "value": "34.22.82.20"
     },
     {
       "key": "EnterpriseConfig",
@@ -622,15 +636,15 @@
     },
     {
       "key": "Etag",
-      "value": "7be10119-5698-4923-b82e-811e17532a16"
+      "value": "43763312-db9f-4a5f-b7c8-39b30bcf4ee6"
     },
     {
       "key": "Id",
-      "value": "b6e4e373f0564f21b70fb4d5e71d63e42d4aea8938854933bf1ca3a7c6f5b039"
+      "value": "272025cb9e4d4192a88854e6b6dd925f0dc4017a254f40ba85ef539dc6e550d9"
     },
     {
       "key": "InitialClusterVersion",
-      "value": "1.34.11-gke.1044000"
+      "value": "1.34.12-gke.1776001"
     },
     {
       "key": "InitialNodeCount",
@@ -638,15 +652,15 @@
     },
     {
       "key": "InstanceGroupUrls",
-      "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-grp"
+      "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-grp"
     },
     {
       "key": "IpAllocationPolicy",
-      "value": "{clusterIpv4Cidr:10.180.0.0/14,clusterIpv4CidrBlock:10.180.0.0/14,clusterSecondaryRangeName:gke-tbnr2ov8dm5t5gbqr6fo-pods-b6e4e373,defaultPodIpv4RangeUtilization:0.002,networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podCidrOverprovisionConfig:{},servicesIpv4Cidr:34.118.224.0/20,servicesIpv4CidrBlock:34.118.224.0/20,stackType:IPV4,useIpAliases:true}"
+      "value": "{clusterIpv4Cidr:10.192.0.0/14,clusterIpv4CidrBlock:10.192.0.0/14,clusterSecondaryRangeName:gke-tbv9dil6h10vfbvlarvl-pods-272025cb,networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podCidrOverprovisionConfig:{},servicesIpv4Cidr:34.118.224.0/20,servicesIpv4CidrBlock:34.118.224.0/20,stackType:IPV4,useIpAliases:true}"
     },
     {
       "key": "LabelFingerprint",
-      "value": "17c2404d"
+      "value": "e4acdafd"
     },
     {
       "key": "LegacyAbac",
@@ -674,7 +688,7 @@
     },
     {
       "key": "MasterAuth",
-      "value": "{clientCertificateConfig:{},clusterCaCertificate:LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMRENDQXBTZ0F3SUJBZ0lRUXBwc0hTRnl0V2czYUNLUHYwaXIxekFOQmdrcWhraUc5dzBCQVFzRkFEQXYKTVMwd0t3WURWUVFERXlRek1qazBaR1ZtTkMwM1pEVmpMVFF6WWpjdE9EaGhZUzFsTmpZMVpEZGtOVGhoT1RBdwpJQmNOTWpZeE1EQTNNRFkwTVRJM1doZ1BNakExTmpBNU1qa3dOelF4TWpkYU1DOHhMVEFyQmdOVkJBTVRKRE15Ck9UUmtaV1kwTFRka05XTXRORE5pTnkwNE9HRmhMV1UyTmpWa04yUTFPR0U1TURDQ0FhSXdEUVlKS29aSWh2Y04KQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU94ZHdnaVNLNlVmQlBWdTJpcUZZRzVHbTlWN21rNEtYTzA4UElaWQpBQjYzYU11bnpkbVZXK2VBNGJ1c1FKYXk0Q0ZCbnJNdE9hdHBpQjdMWUsvN3BuN3ZrSWFHVGdCN1h5ZkNNSEoxCjlUVlMrQm1mUE1lLzNpenFhODdIbEhDM2NHK1BaeFU0aXhlWjJwdWZtQ1hSOUgvYzNmU20vejJkbHpYazZQK0gKRmR6SmhmWVF2U0NHV240c0k0TGhiT0lhQ2Y0cXRldTZWQzNudExjZTY0WFpqcmtPT0ZrRjhOaWFRaXV2bVN3YQo4Q21WL3gvYnNveVdabS9rdHZWaXZOaERwNDZiNkxWd0JpeWpzcWdUdEdEWWE3T1R6eWg0WDRRSmlYU0ljQWdxClJjd09DOEQrckNrbzhOcFdvVUVhTUJCb3I1UkxVZjI2VmdkU0FQSFoxLzlFOUR0Y1FDRWR2YWorUFRiZWJVa2gKMGVrK0dzai9Jem02cUVMWGxvbDhiYzcvaWhuQlF3NUtqNkdSdUF4NFVqNGZIcUl4OUVOWUx4bjVqenZhV0JvUAphL09aVnBVVjFRL2JXMkNicmd6bk5XY0MydlJTZkF0V25obTc2Mk1ST2J4cWRJVElVRDNYam1Ha3RQM29FKzFlCnNTL3hNLzN5dTFoTHpNdm5IcUZHY0JhbGxRSURBUUFCbzBJd1FEQU9CZ05WSFE4QkFmOEVCQU1DQWdRd0R3WUQKVlIwVEFRSC9CQVV3QXdFQi96QWRCZ05WSFE0RUZnUVVwTzUwMmZML3dRdk9GQ0MxUjNRaW1YemxMczR3RFFZSgpLb1pJaHZjTkFRRUxCUUFEZ2dHQkFGN0xUQWZURUhmUjBwak5BRktwbHlTK0RZRVg3aExLM3JpcHE5cURibGVWClNvQXUrK2tzZi85SmtRZWJFS25vNC8rS0FJVEdzcHlBK3ZqbTZlNTZkdlpDWW5PdUpTc0pWSWNlYVQxOXJYM0cKaUVEQkx0Z3BnMFZseW1UNUdHN3hWWk1pcHBzb0JBY2phRFRVd0dza01ablFNdVdoMjQ1cW04cmNQT2dUeEdZNwpiOGVlREtQS2ZRb1pTQXJDYzViL1RWckowRE42NVJIWUQ0czB6bXBSU0Vndk5hbVlINXpvVG5TQ2xwcnB2WFM5CmhUQ1o4NFVPMHR5NGIremFOUHdQdzMzYzVkUVVWL2Y2aWlvSGJiTEVPdkZtMlFrcDlRQW50UHUxMEtJZ3VRbE8KcTBacVU2SUpKUWxsbnVEOUhzQjZ6S2JlZDNoY0FjSnlOQktsTVZxZVZIamxnY092WFQ0cVN3MkZvK0xMMXhMUgp3bGszdmlmOHg3akVXOXV5V0RiQis2WjVuZ2ZMWG1RM1FPRGJKa21jczRodzZ4OVRiWFRydTFORTR4N1ArV1EzCi96ZkNsT2tSdC8yZE1wRWorL2w5WWtWc1Z4VER3NVVmWTU5VHVqb0NGeDc3d09oQkdMSmdBdXF4c3VudmQ0TTEKNE9GUHdMSkhkL2JjbTQ1TjROc21wQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K}"
+      "value": "{clientCertificateConfig:{},clusterCaCertificate:LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMVENDQXBXZ0F3SUJBZ0lSQVBERHcxelRrMEZrZzdxSkdpc0ZjVFV3RFFZSktvWklodmNOQVFFTEJRQXcKTHpFdE1Dc0dBMVVFQXhNa05tSTBNRGxpTldFdE0yVmhaQzAwTkRjMkxUZzFPVEl0TmpBek5EQTVNamcxT0RRNApNQ0FYRFRJMk1USXhOVEEzTVRJek0xb1lEekl3TlRZeE1qQTNNRGd4TWpNeldqQXZNUzB3S3dZRFZRUURFeVEyCllqUXdPV0kxWVMwelpXRmtMVFEwTnpZdE9EVTVNaTAyTURNME1Ea3lPRFU0TkRnd2dnR2lNQTBHQ1NxR1NJYjMKRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FDM2kycllpSjVYcEVRcWFQR2krRWN2VXRoR0RZc2hwQ042eGUwQwp1NjZtSDdVZUFac0duSnZNaVFLWjN1NysxbVRENkw3MThNWFZYeUVuQUlmSlp3cXRLM3BVVkNmUmtsRk5wamR6ClhOaG9USDBGL0hRYUtKbXlWVTZicWczK3ZSOVpEdkpRdWpoN2I2M3dXL3dvUjhGS3dweGhJN2EyMlpjVHlqdVgKVytCTkR6Q3VhRmgyVzdic003WXB1amRIL1BUdHNaSnZRcWJzNFhrNU5rME9Qek1aemovNHdhRnVMek0wd0x0TApob1pSaUdBWkJBSkl0eDkzU1R5R0RHVG9YaVM1cUI3T2VOSUx6NmxRdnAzS2Q1bDFkWjZlYkYzT2IxckcrU0UzCnRiak15THB5RjNvbDY2cmZLekZnZGk0TkpqYUQ1OURGdkp4WUxQc3k5YWFGNDJjTXlJZVI5SCtvYmF5ODJTcTcKNEt3RGFLNEJoZmRzVG1yVGRHVklnOUc4OWhGb3BpVnN6NDh1aEtFcGFIOXNBYVM4MDliUmZGRFA1bHpXdlpSSwo0UU9ncmZOYU1zaEcxWCsyZUNnaWdVbFU5b3pqRm5Ka2JhMDgxRStsVnoyRmdWVjVMOU8wdm52d2hGYmx4NGhXCjZpTEh4M2dHK3pMT0MxdzhVOGpjaTE3RkExRUNBd0VBQWFOQ01FQXdEZ1lEVlIwUEFRSC9CQVFEQWdJRU1BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSXE5c2VORi91eVR6U0dlTEFjeWcvN053Z0s1TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQmdRQm5uTVYxaTNKczZudXMzTXgxQU0wZ0lQUlErRWdmRE5NNEhDVlkxZUxaCmRDVzZiUlh4ZlJ2SFFDVnBqOUpIVXVEdkhWejVLTVBuMjlvTXYyN2Q0KytldzgwTjBxT1FibE8vM1ZLcWZzYmUKamRPb1M3eTF4aGtRc0dHUVBCQnpja05nY0I5cnE2SmVQandwRGpYRElvc1R2Q0VGYU10NHg2R2xMR3NvU2NzbwppYXpHOWVrL0RmMmRyQldtQmhSVEdOMHFVY0JIbytydTRUbjJvV1hWYXJscXFnTFB0eGJnYW9WM1VySWVGRlRqCkFkM2IzbVh5bmg5QlExN1JaNTBFY2NUdVcrK3N6MG9Na2RnWVJqa29LbVJLS3pDbkpTU09xbEVDZ09XK1pPR1MKUGtCdy90a2ttTnE3dEw2UFRhN1JBWThSZnhLTXo2cHBmMFJibG1FNjJ3VEVZZW05bXZ1OFV4NTlkSzFQMXJuNwpsdTZqQWVjeVdSUUIxL0tob1cxdncwMDNsSFVJYUVEWitBUC9BUXdnTU1FeTRzSEFSTWZVV0IvTGkwMHl6Wkl0CnllaFNzenkvdm4ybUIrWDZ4SmpNYmM2bXgwdUphMVY0ZSs1WVZMRmMzUkxIbFh1RE44YlUxbDd2bjRudk1SaFMKZEtGSXNpK29mSFhjbllUSWlGalpMUFU9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K}"
     },
     {
       "key": "MasterAuthorizedNetworksConfig",
@@ -690,19 +704,19 @@
     },
     {
       "key": "Name",
-      "value": "tbnr2ov8dm5t5gbqr6fo"
+      "value": "tbv9dil6h10vfbvlarvl"
     },
     {
       "key": "Network",
-      "value": "tb8e4ivjhph8tj8eq3c5"
+      "value": "tbdn5onoepr5gihr884h"
     },
     {
       "key": "NetworkConfig",
-      "value": "{network:projects/GCP_PROJECT_ID/global/networks/tb8e4ivjhph8tj8eq3c5,serviceExternalIpsConfig:{},subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbf74se4bdd1ilmjkavo}"
+      "value": "{network:projects/GCP_PROJECT_ID/global/networks/tbdn5onoepr5gihr884h,serviceExternalIpsConfig:{},subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbi7o8h1israbr7mctli}"
     },
     {
       "key": "NodeConfig",
-      "value": "{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tb4jmnhc0vlt4svljbps},machineType:n1-standard-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tb5vuo31rrnng9587m1n],windowsNodeConfig:{}}"
+      "value": "{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tbu1a8rup1lk6vn2lqlv},machineType:c2d-highcpu-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tbdv1hkhkn033ook5bn7],windowsNodeConfig:{}}"
     },
     {
       "key": "NodeIpv4CidrSize",
@@ -718,7 +732,7 @@
     },
     {
       "key": "NodePools",
-      "value": "{config:{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tb4jmnhc0vlt4svljbps},machineType:n1-standard-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tb5vuo31rrnng9587m1n],windowsNodeConfig:{}},etag:4d9b274e-12d0-43bd-9eec-463d29afdd49,initialNodeCount:2,instanceGroupUrls:[https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-grp],locations:[asia-northeast3-a],management:{autoRepair:true,autoUpgrade:true},maxPodsConstraint:{maxPodsPerNode:110},name:workers1,networkConfig:{networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podIpv4CidrBlock:10.180.0.0/14,podIpv4RangeUtilization:0.002,podRange:gke-tbnr2ov8dm5t5gbqr6fo-pods-b6e4e373,subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbf74se4bdd1ilmjkavo},podIpv4CidrSize:24,selfLink:https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbnr2ov8dm5t5gbqr6fo/nodePools/workers1,status:RUNNING,upgradeSettings:{maxSurge:1,strategy:SURGE},version:1.34.11-gke.1044000}"
+      "value": "{config:{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tbu1a8rup1lk6vn2lqlv},machineType:c2d-highcpu-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tbdv1hkhkn033ook5bn7],windowsNodeConfig:{}},etag:d8e3ef5e-35cc-4534-8cff-2cb4ba794a30,initialNodeCount:2,instanceGroupUrls:[https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-grp],locations:[asia-northeast3-a],management:{autoRepair:true,autoUpgrade:true},maxPodsConstraint:{maxPodsPerNode:110},name:workers1,networkConfig:{networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podIpv4CidrBlock:10.192.0.0/14,podRange:gke-tbv9dil6h10vfbvlarvl-pods-272025cb,subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbi7o8h1israbr7mctli},podIpv4CidrSize:24,selfLink:https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbv9dil6h10vfbvlarvl/nodePools/workers1,status:RUNNING,upgradeSettings:{maxSurge:1,strategy:SURGE},version:1.34.12-gke.1776001}"
     },
     {
       "key": "NotificationConfig",
@@ -730,7 +744,7 @@
     },
     {
       "key": "PrivateClusterConfig",
-      "value": "{privateEndpoint:10.0.1.11,publicEndpoint:34.64.51.188}"
+      "value": "{privateEndpoint:10.0.1.2,publicEndpoint:34.22.82.20}"
     },
     {
       "key": "RbacBindingConfig",
@@ -742,7 +756,7 @@
     },
     {
       "key": "ResourceLabels",
-      "value": "{cb-spider-pmks-securitygroup-0:tb5vuo31rrnng9587m1n}"
+      "value": "{cb-spider-pmks-securitygroup-0:tbdv1hkhkn033ook5bn7}"
     },
     {
       "key": "SatisfiesPzi",
@@ -758,7 +772,7 @@
     },
     {
       "key": "SelfLink",
-      "value": "https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbnr2ov8dm5t5gbqr6fo"
+      "value": "https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbv9dil6h10vfbvlarvl"
     },
     {
       "key": "ServicesIpv4Cidr",
@@ -774,7 +788,7 @@
     },
     {
       "key": "Subnetwork",
-      "value": "tbf74se4bdd1ilmjkavo"
+      "value": "tbi7o8h1israbr7mctli"
     },
     {
       "key": "UserManagedKeysConfig",
@@ -785,29 +799,29 @@
       "value": "asia-northeast3-a"
     }
   ],
-  "cspResourceName": "tbnr2ov8dm5t5gbqr6fo",
-  "cspResourceId": "tbnr2ov8dm5t5gbqr6fo",
+  "cspResourceName": "tbv9dil6h10vfbvlarvl",
+  "cspResourceId": "tbv9dil6h10vfbvlarvl",
   "spiderViewK8sClusterDetail": {
     "IId": {
-      "NameId": "tbnr2ov8dm5t5gbqr6fo",
-      "SystemId": "tbnr2ov8dm5t5gbqr6fo"
+      "NameId": "tbv9dil6h10vfbvlarvl",
+      "SystemId": "tbv9dil6h10vfbvlarvl"
     },
-    "Version": "1.34.11-gke.1044000",
+    "Version": "1.34.12-gke.1776001",
     "Network": {
       "VpcIID": {
-        "NameId": "tb8e4ivjhph8tj8eq3c5",
-        "SystemId": "tb8e4ivjhph8tj8eq3c5"
+        "NameId": "tbdn5onoepr5gihr884h",
+        "SystemId": "tbdn5onoepr5gihr884h"
       },
       "SubnetIIDs": [
         {
-          "NameId": "tbf74se4bdd1ilmjkavo",
-          "SystemId": "tbf74se4bdd1ilmjkavo"
+          "NameId": "tbi7o8h1israbr7mctli",
+          "SystemId": "tbi7o8h1israbr7mctli"
         }
       ],
       "SecurityGroupIIDs": [
         {
-          "NameId": "tb5vuo31rrnng9587m1n",
-          "SystemId": "tb5vuo31rrnng9587m1n"
+          "NameId": "tbdv1hkhkn033ook5bn7",
+          "SystemId": "tbdv1hkhkn033ook5bn7"
         }
       ],
       "KeyValueList": null
@@ -822,12 +836,12 @@
           "NameId": "COS_CONTAINERD",
           "SystemId": "COS_CONTAINERD"
         },
-        "VMSpecName": "n1-standard-4",
+        "VMSpecName": "c2d-highcpu-4",
         "RootDiskType": "pd-balanced",
         "RootDiskSize": "100",
         "KeyPairIID": {
-          "NameId": "tb4jmnhc0vlt4svljbps",
-          "SystemId": "tb4jmnhc0vlt4svljbps"
+          "NameId": "tbu1a8rup1lk6vn2lqlv",
+          "SystemId": "tbu1a8rup1lk6vn2lqlv"
         },
         "OnAutoScaling": false,
         "DesiredNodeSize": 2,
@@ -836,22 +850,22 @@
         "Status": "Active",
         "Nodes": [
           {
-            "NameId": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-c7t0",
-            "SystemId": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-c7t0"
+            "NameId": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-1fnt",
+            "SystemId": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-1fnt"
           },
           {
-            "NameId": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-nwcg",
-            "SystemId": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-nwcg"
+            "NameId": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-g6zm",
+            "SystemId": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-g6zm"
           }
         ],
         "KeyValueList": [
           {
             "key": "Config",
-            "value": "{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tb4jmnhc0vlt4svljbps},machineType:n1-standard-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tb5vuo31rrnng9587m1n],windowsNodeConfig:{}}"
+            "value": "{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tbu1a8rup1lk6vn2lqlv},machineType:c2d-highcpu-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tbdv1hkhkn033ook5bn7],windowsNodeConfig:{}}"
           },
           {
             "key": "Etag",
-            "value": "4d9b274e-12d0-43bd-9eec-463d29afdd49"
+            "value": "d8e3ef5e-35cc-4534-8cff-2cb4ba794a30"
           },
           {
             "key": "InitialNodeCount",
@@ -859,7 +873,7 @@
           },
           {
             "key": "InstanceGroupUrls",
-            "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-grp"
+            "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-grp"
           },
           {
             "key": "Locations",
@@ -879,7 +893,7 @@
           },
           {
             "key": "NetworkConfig",
-            "value": "{networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podIpv4CidrBlock:10.180.0.0/14,podIpv4RangeUtilization:0.002,podRange:gke-tbnr2ov8dm5t5gbqr6fo-pods-b6e4e373,subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbf74se4bdd1ilmjkavo}"
+            "value": "{networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podIpv4CidrBlock:10.192.0.0/14,podRange:gke-tbv9dil6h10vfbvlarvl-pods-272025cb,subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbi7o8h1israbr7mctli}"
           },
           {
             "key": "PodIpv4CidrSize",
@@ -887,7 +901,7 @@
           },
           {
             "key": "SelfLink",
-            "value": "https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbnr2ov8dm5t5gbqr6fo/nodePools/workers1"
+            "value": "https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbv9dil6h10vfbvlarvl/nodePools/workers1"
           },
           {
             "key": "Status",
@@ -899,28 +913,28 @@
           },
           {
             "key": "Version",
-            "value": "1.34.11-gke.1044000"
+            "value": "1.34.12-gke.1776001"
           },
           {
             "key": "InstanceGroup_0",
-            "value": "gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-grp"
+            "value": "gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-grp"
           },
           {
             "key": "keypair",
-            "value": "tb4jmnhc0vlt4svljbps"
+            "value": "tbu1a8rup1lk6vn2lqlv"
           }
         ]
       }
     ],
     "AccessInfo": {
-      "Endpoint": "34.64.51.188",
-      "Kubeconfig": "apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    server: https://34.64.51.188\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMRENDQXBTZ0F3SUJBZ0lRUXBwc0hTRnl0V2czYUNLUHYwaXIxekFOQmdrcWhraUc5dzBCQVFzRkFEQXYKTVMwd0t3WURWUVFERXlRek1qazBaR1ZtTkMwM1pEVmpMVFF6WWpjdE9EaGhZUzFsTmpZMVpEZGtOVGhoT1RBdwpJQmNOTWpZeE1EQTNNRFkwTVRJM1doZ1BNakExTmpBNU1qa3dOelF4TWpkYU1DOHhMVEFyQmdOVkJBTVRKRE15Ck9UUmtaV1kwTFRka05XTXRORE5pTnkwNE9HRmhMV1UyTmpWa04yUTFPR0U1TURDQ0FhSXdEUVlKS29aSWh2Y04KQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU94ZHdnaVNLNlVmQlBWdTJpcUZZRzVHbTlWN21rNEtYTzA4UElaWQpBQjYzYU11bnpkbVZXK2VBNGJ1c1FKYXk0Q0ZCbnJNdE9hdHBpQjdMWUsvN3BuN3ZrSWFHVGdCN1h5ZkNNSEoxCjlUVlMrQm1mUE1lLzNpenFhODdIbEhDM2NHK1BaeFU0aXhlWjJwdWZtQ1hSOUgvYzNmU20vejJkbHpYazZQK0gKRmR6SmhmWVF2U0NHV240c0k0TGhiT0lhQ2Y0cXRldTZWQzNudExjZTY0WFpqcmtPT0ZrRjhOaWFRaXV2bVN3YQo4Q21WL3gvYnNveVdabS9rdHZWaXZOaERwNDZiNkxWd0JpeWpzcWdUdEdEWWE3T1R6eWg0WDRRSmlYU0ljQWdxClJjd09DOEQrckNrbzhOcFdvVUVhTUJCb3I1UkxVZjI2VmdkU0FQSFoxLzlFOUR0Y1FDRWR2YWorUFRiZWJVa2gKMGVrK0dzai9Jem02cUVMWGxvbDhiYzcvaWhuQlF3NUtqNkdSdUF4NFVqNGZIcUl4OUVOWUx4bjVqenZhV0JvUAphL09aVnBVVjFRL2JXMkNicmd6bk5XY0MydlJTZkF0V25obTc2Mk1ST2J4cWRJVElVRDNYam1Ha3RQM29FKzFlCnNTL3hNLzN5dTFoTHpNdm5IcUZHY0JhbGxRSURBUUFCbzBJd1FEQU9CZ05WSFE4QkFmOEVCQU1DQWdRd0R3WUQKVlIwVEFRSC9CQVV3QXdFQi96QWRCZ05WSFE0RUZnUVVwTzUwMmZML3dRdk9GQ0MxUjNRaW1YemxMczR3RFFZSgpLb1pJaHZjTkFRRUxCUUFEZ2dHQkFGN0xUQWZURUhmUjBwak5BRktwbHlTK0RZRVg3aExLM3JpcHE5cURibGVWClNvQXUrK2tzZi85SmtRZWJFS25vNC8rS0FJVEdzcHlBK3ZqbTZlNTZkdlpDWW5PdUpTc0pWSWNlYVQxOXJYM0cKaUVEQkx0Z3BnMFZseW1UNUdHN3hWWk1pcHBzb0JBY2phRFRVd0dza01ablFNdVdoMjQ1cW04cmNQT2dUeEdZNwpiOGVlREtQS2ZRb1pTQXJDYzViL1RWckowRE42NVJIWUQ0czB6bXBSU0Vndk5hbVlINXpvVG5TQ2xwcnB2WFM5CmhUQ1o4NFVPMHR5NGIremFOUHdQdzMzYzVkUVVWL2Y2aWlvSGJiTEVPdkZtMlFrcDlRQW50UHUxMEtJZ3VRbE8KcTBacVU2SUpKUWxsbnVEOUhzQjZ6S2JlZDNoY0FjSnlOQktsTVZxZVZIamxnY092WFQ0cVN3MkZvK0xMMXhMUgp3bGszdmlmOHg3akVXOXV5V0RiQis2WjVuZ2ZMWG1RM1FPRGJKa21jczRodzZ4OVRiWFRydTFORTR4N1ArV1EzCi96ZkNsT2tSdC8yZE1wRWorL2w5WWtWc1Z4VER3NVVmWTU5VHVqb0NGeDc3d09oQkdMSmdBdXF4c3VudmQ0TTEKNE9GUHdMSkhkL2JjbTQ1TjROc21wQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n  name: gke_asia-northeast3-a_tbnr2ov8dm5t5gbqr6fo\ncontexts:\n- context:\n    cluster: gke_asia-northeast3-a_tbnr2ov8dm5t5gbqr6fo\n    user: gcp-dynamic-token\n  name: gke_asia-northeast3-a_tbnr2ov8dm5t5gbqr6fo\ncurrent-context: gke_asia-northeast3-a_tbnr2ov8dm5t5gbqr6fo\nusers:\n- name: gcp-dynamic-token\n  user:\n    exec:\n      apiVersion: client.authentication.k8s.io/v1\n      interactiveMode: Never\n      command: sh\n      args:\n      - -c\n      - \". ~/.cb-spider/.spider-credential \u0026\u0026 curl -s -u \\\"$SPIDER_USERNAME:$SPIDER_PASSWORD\\\" \\\"http://0.0.0.0:1024/spider/cluster/tbnr2ov8dm5t5gbqr6fo/token?ConnectionName=gcp-asia-northeast3\\\"\"\n"
+      "Endpoint": "34.22.82.20",
+      "Kubeconfig": "apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    server: https://34.22.82.20\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMVENDQXBXZ0F3SUJBZ0lSQVBERHcxelRrMEZrZzdxSkdpc0ZjVFV3RFFZSktvWklodmNOQVFFTEJRQXcKTHpFdE1Dc0dBMVVFQXhNa05tSTBNRGxpTldFdE0yVmhaQzAwTkRjMkxUZzFPVEl0TmpBek5EQTVNamcxT0RRNApNQ0FYRFRJMk1USXhOVEEzTVRJek0xb1lEekl3TlRZeE1qQTNNRGd4TWpNeldqQXZNUzB3S3dZRFZRUURFeVEyCllqUXdPV0kxWVMwelpXRmtMVFEwTnpZdE9EVTVNaTAyTURNME1Ea3lPRFU0TkRnd2dnR2lNQTBHQ1NxR1NJYjMKRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FDM2kycllpSjVYcEVRcWFQR2krRWN2VXRoR0RZc2hwQ042eGUwQwp1NjZtSDdVZUFac0duSnZNaVFLWjN1NysxbVRENkw3MThNWFZYeUVuQUlmSlp3cXRLM3BVVkNmUmtsRk5wamR6ClhOaG9USDBGL0hRYUtKbXlWVTZicWczK3ZSOVpEdkpRdWpoN2I2M3dXL3dvUjhGS3dweGhJN2EyMlpjVHlqdVgKVytCTkR6Q3VhRmgyVzdic003WXB1amRIL1BUdHNaSnZRcWJzNFhrNU5rME9Qek1aemovNHdhRnVMek0wd0x0TApob1pSaUdBWkJBSkl0eDkzU1R5R0RHVG9YaVM1cUI3T2VOSUx6NmxRdnAzS2Q1bDFkWjZlYkYzT2IxckcrU0UzCnRiak15THB5RjNvbDY2cmZLekZnZGk0TkpqYUQ1OURGdkp4WUxQc3k5YWFGNDJjTXlJZVI5SCtvYmF5ODJTcTcKNEt3RGFLNEJoZmRzVG1yVGRHVklnOUc4OWhGb3BpVnN6NDh1aEtFcGFIOXNBYVM4MDliUmZGRFA1bHpXdlpSSwo0UU9ncmZOYU1zaEcxWCsyZUNnaWdVbFU5b3pqRm5Ka2JhMDgxRStsVnoyRmdWVjVMOU8wdm52d2hGYmx4NGhXCjZpTEh4M2dHK3pMT0MxdzhVOGpjaTE3RkExRUNBd0VBQWFOQ01FQXdEZ1lEVlIwUEFRSC9CQVFEQWdJRU1BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSXE5c2VORi91eVR6U0dlTEFjeWcvN053Z0s1TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQmdRQm5uTVYxaTNKczZudXMzTXgxQU0wZ0lQUlErRWdmRE5NNEhDVlkxZUxaCmRDVzZiUlh4ZlJ2SFFDVnBqOUpIVXVEdkhWejVLTVBuMjlvTXYyN2Q0KytldzgwTjBxT1FibE8vM1ZLcWZzYmUKamRPb1M3eTF4aGtRc0dHUVBCQnpja05nY0I5cnE2SmVQandwRGpYRElvc1R2Q0VGYU10NHg2R2xMR3NvU2NzbwppYXpHOWVrL0RmMmRyQldtQmhSVEdOMHFVY0JIbytydTRUbjJvV1hWYXJscXFnTFB0eGJnYW9WM1VySWVGRlRqCkFkM2IzbVh5bmg5QlExN1JaNTBFY2NUdVcrK3N6MG9Na2RnWVJqa29LbVJLS3pDbkpTU09xbEVDZ09XK1pPR1MKUGtCdy90a2ttTnE3dEw2UFRhN1JBWThSZnhLTXo2cHBmMFJibG1FNjJ3VEVZZW05bXZ1OFV4NTlkSzFQMXJuNwpsdTZqQWVjeVdSUUIxL0tob1cxdncwMDNsSFVJYUVEWitBUC9BUXdnTU1FeTRzSEFSTWZVV0IvTGkwMHl6Wkl0CnllaFNzenkvdm4ybUIrWDZ4SmpNYmM2bXgwdUphMVY0ZSs1WVZMRmMzUkxIbFh1RE44YlUxbDd2bjRudk1SaFMKZEtGSXNpK29mSFhjbllUSWlGalpMUFU9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n  name: gke_asia-northeast3-a_tbv9dil6h10vfbvlarvl\ncontexts:\n- context:\n    cluster: gke_asia-northeast3-a_tbv9dil6h10vfbvlarvl\n    user: gcp-dynamic-token\n  name: gke_asia-northeast3-a_tbv9dil6h10vfbvlarvl\ncurrent-context: gke_asia-northeast3-a_tbv9dil6h10vfbvlarvl\nusers:\n- name: gcp-dynamic-token\n  user:\n    exec:\n      apiVersion: client.authentication.k8s.io/v1\n      interactiveMode: Never\n      command: sh\n      args:\n      - -c\n      - \". ~/.cb-spider/.spider-credential \u0026\u0026 curl -s -u \\\"$SPIDER_USERNAME:$SPIDER_PASSWORD\\\" \\\"http://0.0.0.0:1024/spider/cluster/tbv9dil6h10vfbvlarvl/token?ConnectionName=gcp-asia-northeast3\\\"\"\n"
     },
     "Addons": {
       "KeyValueList": null
     },
     "Status": "Active",
-    "CreatedTime": "2026-10-07T07:41:26Z",
+    "CreatedTime": "2026-12-15T08:12:31Z",
     "KeyValueList": [
       {
         "key": "AddonsConfig",
@@ -940,19 +954,19 @@
       },
       {
         "key": "ClusterIpv4Cidr",
-        "value": "10.180.0.0/14"
+        "value": "10.192.0.0/14"
       },
       {
         "key": "ControlPlaneEndpointsConfig",
-        "value": "{dnsEndpointConfig:{endpoint:gke-b6e4e373f0564f21b70fb4d5e71d63e42d4a-1064665102650.asia-northeast3-a.gke.goog},ipEndpointsConfig:{authorizedNetworksConfig:{},enablePublicEndpoint:true,enabled:true,privateEndpoint:10.0.1.11,publicEndpoint:34.64.51.188}}"
+        "value": "{dnsEndpointConfig:{endpoint:gke-272025cb9e4d4192a88854e6b6dd925f0dc4-222905318825.asia-northeast3-a.gke.goog},ipEndpointsConfig:{authorizedNetworksConfig:{},enablePublicEndpoint:true,enabled:true,privateEndpoint:10.0.1.2,publicEndpoint:34.22.82.20}}"
       },
       {
         "key": "CreateTime",
-        "value": "2026-10-07T07:41:26+00:00"
+        "value": "2026-12-15T08:12:31+00:00"
       },
       {
         "key": "CurrentMasterVersion",
-        "value": "1.34.11-gke.1044000"
+        "value": "1.34.12-gke.1776001"
       },
       {
         "key": "CurrentNodeCount",
@@ -960,7 +974,7 @@
       },
       {
         "key": "CurrentNodeVersion",
-        "value": "1.34.11-gke.1044000"
+        "value": "1.34.12-gke.1776001"
       },
       {
         "key": "DatabaseEncryption",
@@ -980,7 +994,7 @@
       },
       {
         "key": "Endpoint",
-        "value": "34.64.51.188"
+        "value": "34.22.82.20"
       },
       {
         "key": "EnterpriseConfig",
@@ -988,15 +1002,15 @@
       },
       {
         "key": "Etag",
-        "value": "7be10119-5698-4923-b82e-811e17532a16"
+        "value": "43763312-db9f-4a5f-b7c8-39b30bcf4ee6"
       },
       {
         "key": "Id",
-        "value": "b6e4e373f0564f21b70fb4d5e71d63e42d4aea8938854933bf1ca3a7c6f5b039"
+        "value": "272025cb9e4d4192a88854e6b6dd925f0dc4017a254f40ba85ef539dc6e550d9"
       },
       {
         "key": "InitialClusterVersion",
-        "value": "1.34.11-gke.1044000"
+        "value": "1.34.12-gke.1776001"
       },
       {
         "key": "InitialNodeCount",
@@ -1004,15 +1018,15 @@
       },
       {
         "key": "InstanceGroupUrls",
-        "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-grp"
+        "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-grp"
       },
       {
         "key": "IpAllocationPolicy",
-        "value": "{clusterIpv4Cidr:10.180.0.0/14,clusterIpv4CidrBlock:10.180.0.0/14,clusterSecondaryRangeName:gke-tbnr2ov8dm5t5gbqr6fo-pods-b6e4e373,defaultPodIpv4RangeUtilization:0.002,networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podCidrOverprovisionConfig:{},servicesIpv4Cidr:34.118.224.0/20,servicesIpv4CidrBlock:34.118.224.0/20,stackType:IPV4,useIpAliases:true}"
+        "value": "{clusterIpv4Cidr:10.192.0.0/14,clusterIpv4CidrBlock:10.192.0.0/14,clusterSecondaryRangeName:gke-tbv9dil6h10vfbvlarvl-pods-272025cb,networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podCidrOverprovisionConfig:{},servicesIpv4Cidr:34.118.224.0/20,servicesIpv4CidrBlock:34.118.224.0/20,stackType:IPV4,useIpAliases:true}"
       },
       {
         "key": "LabelFingerprint",
-        "value": "17c2404d"
+        "value": "e4acdafd"
       },
       {
         "key": "LegacyAbac",
@@ -1040,7 +1054,7 @@
       },
       {
         "key": "MasterAuth",
-        "value": "{clientCertificateConfig:{},clusterCaCertificate:LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMRENDQXBTZ0F3SUJBZ0lRUXBwc0hTRnl0V2czYUNLUHYwaXIxekFOQmdrcWhraUc5dzBCQVFzRkFEQXYKTVMwd0t3WURWUVFERXlRek1qazBaR1ZtTkMwM1pEVmpMVFF6WWpjdE9EaGhZUzFsTmpZMVpEZGtOVGhoT1RBdwpJQmNOTWpZeE1EQTNNRFkwTVRJM1doZ1BNakExTmpBNU1qa3dOelF4TWpkYU1DOHhMVEFyQmdOVkJBTVRKRE15Ck9UUmtaV1kwTFRka05XTXRORE5pTnkwNE9HRmhMV1UyTmpWa04yUTFPR0U1TURDQ0FhSXdEUVlKS29aSWh2Y04KQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU94ZHdnaVNLNlVmQlBWdTJpcUZZRzVHbTlWN21rNEtYTzA4UElaWQpBQjYzYU11bnpkbVZXK2VBNGJ1c1FKYXk0Q0ZCbnJNdE9hdHBpQjdMWUsvN3BuN3ZrSWFHVGdCN1h5ZkNNSEoxCjlUVlMrQm1mUE1lLzNpenFhODdIbEhDM2NHK1BaeFU0aXhlWjJwdWZtQ1hSOUgvYzNmU20vejJkbHpYazZQK0gKRmR6SmhmWVF2U0NHV240c0k0TGhiT0lhQ2Y0cXRldTZWQzNudExjZTY0WFpqcmtPT0ZrRjhOaWFRaXV2bVN3YQo4Q21WL3gvYnNveVdabS9rdHZWaXZOaERwNDZiNkxWd0JpeWpzcWdUdEdEWWE3T1R6eWg0WDRRSmlYU0ljQWdxClJjd09DOEQrckNrbzhOcFdvVUVhTUJCb3I1UkxVZjI2VmdkU0FQSFoxLzlFOUR0Y1FDRWR2YWorUFRiZWJVa2gKMGVrK0dzai9Jem02cUVMWGxvbDhiYzcvaWhuQlF3NUtqNkdSdUF4NFVqNGZIcUl4OUVOWUx4bjVqenZhV0JvUAphL09aVnBVVjFRL2JXMkNicmd6bk5XY0MydlJTZkF0V25obTc2Mk1ST2J4cWRJVElVRDNYam1Ha3RQM29FKzFlCnNTL3hNLzN5dTFoTHpNdm5IcUZHY0JhbGxRSURBUUFCbzBJd1FEQU9CZ05WSFE4QkFmOEVCQU1DQWdRd0R3WUQKVlIwVEFRSC9CQVV3QXdFQi96QWRCZ05WSFE0RUZnUVVwTzUwMmZML3dRdk9GQ0MxUjNRaW1YemxMczR3RFFZSgpLb1pJaHZjTkFRRUxCUUFEZ2dHQkFGN0xUQWZURUhmUjBwak5BRktwbHlTK0RZRVg3aExLM3JpcHE5cURibGVWClNvQXUrK2tzZi85SmtRZWJFS25vNC8rS0FJVEdzcHlBK3ZqbTZlNTZkdlpDWW5PdUpTc0pWSWNlYVQxOXJYM0cKaUVEQkx0Z3BnMFZseW1UNUdHN3hWWk1pcHBzb0JBY2phRFRVd0dza01ablFNdVdoMjQ1cW04cmNQT2dUeEdZNwpiOGVlREtQS2ZRb1pTQXJDYzViL1RWckowRE42NVJIWUQ0czB6bXBSU0Vndk5hbVlINXpvVG5TQ2xwcnB2WFM5CmhUQ1o4NFVPMHR5NGIremFOUHdQdzMzYzVkUVVWL2Y2aWlvSGJiTEVPdkZtMlFrcDlRQW50UHUxMEtJZ3VRbE8KcTBacVU2SUpKUWxsbnVEOUhzQjZ6S2JlZDNoY0FjSnlOQktsTVZxZVZIamxnY092WFQ0cVN3MkZvK0xMMXhMUgp3bGszdmlmOHg3akVXOXV5V0RiQis2WjVuZ2ZMWG1RM1FPRGJKa21jczRodzZ4OVRiWFRydTFORTR4N1ArV1EzCi96ZkNsT2tSdC8yZE1wRWorL2w5WWtWc1Z4VER3NVVmWTU5VHVqb0NGeDc3d09oQkdMSmdBdXF4c3VudmQ0TTEKNE9GUHdMSkhkL2JjbTQ1TjROc21wQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K}"
+        "value": "{clientCertificateConfig:{},clusterCaCertificate:LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMVENDQXBXZ0F3SUJBZ0lSQVBERHcxelRrMEZrZzdxSkdpc0ZjVFV3RFFZSktvWklodmNOQVFFTEJRQXcKTHpFdE1Dc0dBMVVFQXhNa05tSTBNRGxpTldFdE0yVmhaQzAwTkRjMkxUZzFPVEl0TmpBek5EQTVNamcxT0RRNApNQ0FYRFRJMk1USXhOVEEzTVRJek0xb1lEekl3TlRZeE1qQTNNRGd4TWpNeldqQXZNUzB3S3dZRFZRUURFeVEyCllqUXdPV0kxWVMwelpXRmtMVFEwTnpZdE9EVTVNaTAyTURNME1Ea3lPRFU0TkRnd2dnR2lNQTBHQ1NxR1NJYjMKRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FDM2kycllpSjVYcEVRcWFQR2krRWN2VXRoR0RZc2hwQ042eGUwQwp1NjZtSDdVZUFac0duSnZNaVFLWjN1NysxbVRENkw3MThNWFZYeUVuQUlmSlp3cXRLM3BVVkNmUmtsRk5wamR6ClhOaG9USDBGL0hRYUtKbXlWVTZicWczK3ZSOVpEdkpRdWpoN2I2M3dXL3dvUjhGS3dweGhJN2EyMlpjVHlqdVgKVytCTkR6Q3VhRmgyVzdic003WXB1amRIL1BUdHNaSnZRcWJzNFhrNU5rME9Qek1aemovNHdhRnVMek0wd0x0TApob1pSaUdBWkJBSkl0eDkzU1R5R0RHVG9YaVM1cUI3T2VOSUx6NmxRdnAzS2Q1bDFkWjZlYkYzT2IxckcrU0UzCnRiak15THB5RjNvbDY2cmZLekZnZGk0TkpqYUQ1OURGdkp4WUxQc3k5YWFGNDJjTXlJZVI5SCtvYmF5ODJTcTcKNEt3RGFLNEJoZmRzVG1yVGRHVklnOUc4OWhGb3BpVnN6NDh1aEtFcGFIOXNBYVM4MDliUmZGRFA1bHpXdlpSSwo0UU9ncmZOYU1zaEcxWCsyZUNnaWdVbFU5b3pqRm5Ka2JhMDgxRStsVnoyRmdWVjVMOU8wdm52d2hGYmx4NGhXCjZpTEh4M2dHK3pMT0MxdzhVOGpjaTE3RkExRUNBd0VBQWFOQ01FQXdEZ1lEVlIwUEFRSC9CQVFEQWdJRU1BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSXE5c2VORi91eVR6U0dlTEFjeWcvN053Z0s1TUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQmdRQm5uTVYxaTNKczZudXMzTXgxQU0wZ0lQUlErRWdmRE5NNEhDVlkxZUxaCmRDVzZiUlh4ZlJ2SFFDVnBqOUpIVXVEdkhWejVLTVBuMjlvTXYyN2Q0KytldzgwTjBxT1FibE8vM1ZLcWZzYmUKamRPb1M3eTF4aGtRc0dHUVBCQnpja05nY0I5cnE2SmVQandwRGpYRElvc1R2Q0VGYU10NHg2R2xMR3NvU2NzbwppYXpHOWVrL0RmMmRyQldtQmhSVEdOMHFVY0JIbytydTRUbjJvV1hWYXJscXFnTFB0eGJnYW9WM1VySWVGRlRqCkFkM2IzbVh5bmg5QlExN1JaNTBFY2NUdVcrK3N6MG9Na2RnWVJqa29LbVJLS3pDbkpTU09xbEVDZ09XK1pPR1MKUGtCdy90a2ttTnE3dEw2UFRhN1JBWThSZnhLTXo2cHBmMFJibG1FNjJ3VEVZZW05bXZ1OFV4NTlkSzFQMXJuNwpsdTZqQWVjeVdSUUIxL0tob1cxdncwMDNsSFVJYUVEWitBUC9BUXdnTU1FeTRzSEFSTWZVV0IvTGkwMHl6Wkl0CnllaFNzenkvdm4ybUIrWDZ4SmpNYmM2bXgwdUphMVY0ZSs1WVZMRmMzUkxIbFh1RE44YlUxbDd2bjRudk1SaFMKZEtGSXNpK29mSFhjbllUSWlGalpMUFU9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K}"
       },
       {
         "key": "MasterAuthorizedNetworksConfig",
@@ -1056,19 +1070,19 @@
       },
       {
         "key": "Name",
-        "value": "tbnr2ov8dm5t5gbqr6fo"
+        "value": "tbv9dil6h10vfbvlarvl"
       },
       {
         "key": "Network",
-        "value": "tb8e4ivjhph8tj8eq3c5"
+        "value": "tbdn5onoepr5gihr884h"
       },
       {
         "key": "NetworkConfig",
-        "value": "{network:projects/GCP_PROJECT_ID/global/networks/tb8e4ivjhph8tj8eq3c5,serviceExternalIpsConfig:{},subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbf74se4bdd1ilmjkavo}"
+        "value": "{network:projects/GCP_PROJECT_ID/global/networks/tbdn5onoepr5gihr884h,serviceExternalIpsConfig:{},subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbi7o8h1israbr7mctli}"
       },
       {
         "key": "NodeConfig",
-        "value": "{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tb4jmnhc0vlt4svljbps},machineType:n1-standard-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tb5vuo31rrnng9587m1n],windowsNodeConfig:{}}"
+        "value": "{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tbu1a8rup1lk6vn2lqlv},machineType:c2d-highcpu-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tbdv1hkhkn033ook5bn7],windowsNodeConfig:{}}"
       },
       {
         "key": "NodeIpv4CidrSize",
@@ -1084,7 +1098,7 @@
       },
       {
         "key": "NodePools",
-        "value": "{config:{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tb4jmnhc0vlt4svljbps},machineType:n1-standard-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tb5vuo31rrnng9587m1n],windowsNodeConfig:{}},etag:4d9b274e-12d0-43bd-9eec-463d29afdd49,initialNodeCount:2,instanceGroupUrls:[https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbnr2ov8dm5t5gbqr6fo-workers1-3d98af22-grp],locations:[asia-northeast3-a],management:{autoRepair:true,autoUpgrade:true},maxPodsConstraint:{maxPodsPerNode:110},name:workers1,networkConfig:{networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podIpv4CidrBlock:10.180.0.0/14,podIpv4RangeUtilization:0.002,podRange:gke-tbnr2ov8dm5t5gbqr6fo-pods-b6e4e373,subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbf74se4bdd1ilmjkavo},podIpv4CidrSize:24,selfLink:https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbnr2ov8dm5t5gbqr6fo/nodePools/workers1,status:RUNNING,upgradeSettings:{maxSurge:1,strategy:SURGE},version:1.34.11-gke.1044000}"
+        "value": "{config:{bootDisk:{diskType:pd-balanced,sizeGb:100},diskSizeGb:100,diskType:pd-balanced,effectiveCgroupMode:EFFECTIVE_CGROUP_MODE_V2,imageType:COS_CONTAINERD,kubeletConfig:{maxParallelImagePulls:2},labels:{keypair:tbu1a8rup1lk6vn2lqlv},machineType:c2d-highcpu-4,metadata:{disable-legacy-endpoints:true},oauthScopes:[https://www.googleapis.com/auth/devstorage.read_only,https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring,https://www.googleapis.com/auth/service.management.readonly,https://www.googleapis.com/auth/servicecontrol,https://www.googleapis.com/auth/trace.append],resourceLabels:{goog-gke-node-pool-provisioning-model:on-demand},serviceAccount:default,shieldedInstanceConfig:{enableIntegrityMonitoring:true},tags:[tbdv1hkhkn033ook5bn7],windowsNodeConfig:{}},etag:d8e3ef5e-35cc-4534-8cff-2cb4ba794a30,initialNodeCount:2,instanceGroupUrls:[https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/instanceGroupManagers/gke-tbv9dil6h10vfbvlarvl-workers1-8058c84d-grp],locations:[asia-northeast3-a],management:{autoRepair:true,autoUpgrade:true},maxPodsConstraint:{maxPodsPerNode:110},name:workers1,networkConfig:{networkTierConfig:{networkTier:NETWORK_TIER_DEFAULT},podIpv4CidrBlock:10.192.0.0/14,podRange:gke-tbv9dil6h10vfbvlarvl-pods-272025cb,subnetwork:projects/GCP_PROJECT_ID/regions/asia-northeast3/subnetworks/tbi7o8h1israbr7mctli},podIpv4CidrSize:24,selfLink:https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbv9dil6h10vfbvlarvl/nodePools/workers1,status:RUNNING,upgradeSettings:{maxSurge:1,strategy:SURGE},version:1.34.12-gke.1776001}"
       },
       {
         "key": "NotificationConfig",
@@ -1096,7 +1110,7 @@
       },
       {
         "key": "PrivateClusterConfig",
-        "value": "{privateEndpoint:10.0.1.11,publicEndpoint:34.64.51.188}"
+        "value": "{privateEndpoint:10.0.1.2,publicEndpoint:34.22.82.20}"
       },
       {
         "key": "RbacBindingConfig",
@@ -1108,7 +1122,7 @@
       },
       {
         "key": "ResourceLabels",
-        "value": "{cb-spider-pmks-securitygroup-0:tb5vuo31rrnng9587m1n}"
+        "value": "{cb-spider-pmks-securitygroup-0:tbdv1hkhkn033ook5bn7}"
       },
       {
         "key": "SatisfiesPzi",
@@ -1124,7 +1138,7 @@
       },
       {
         "key": "SelfLink",
-        "value": "https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbnr2ov8dm5t5gbqr6fo"
+        "value": "https://container.googleapis.com/v1/projects/GCP_PROJECT_ID/zones/asia-northeast3-a/clusters/tbv9dil6h10vfbvlarvl"
       },
       {
         "key": "ServicesIpv4Cidr",
@@ -1140,7 +1154,7 @@
       },
       {
         "key": "Subnetwork",
-        "value": "tbf74se4bdd1ilmjkavo"
+        "value": "tbi7o8h1israbr7mctli"
       },
       {
         "key": "UserManagedKeysConfig",

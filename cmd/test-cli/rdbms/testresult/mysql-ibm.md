@@ -2,9 +2,9 @@
 
 - **Test Case:** IBM US-South MySQL Test
 - **Access Mode:** Public (publicAccess=true)
-- **Date & Time:** 2026-11-25 18:54:32
+- **Date & Time:** 2026-12-15 18:51:23
 - **Namespace:** `default`
-- **Total Duration:** 17m30.868s
+- **Total Duration:** 47m5.354s
 - **Overall Status:** ✅ PASSED
 
 ## Environment and Scenario
@@ -13,7 +13,7 @@
 - **Target CSP:** IBM
 - **Target Region:** `us-south`
 - **Namespace:** `default`
-- **Test Date:** 2026-11-25 18:54:32
+- **Test Date:** 2026-12-15 18:51:23
 
 ### Scenario & Tested APIs
 1. **Pre-flight Spec & Image Review**: `POST /tumblebug/specImagePairReview`
@@ -32,10 +32,44 @@
 14. **Delete RDBMS**: `DELETE /beetle/migration/middleware/ns/{nsId}/rdbms/{rdbmsId}`
 15. **Delete Pre-requisite SG & VNet**: `DELETE /tumblebug/ns/{nsId}/resources/securityGroup/{sgId}`, `DELETE /tumblebug/ns/{nsId}/resources/vNet/{vNetId}`
 
+## Test result for IBM
+
+### Test Results Summary
+
+| Test | Step (Endpoint / Description) | Status | Duration | Details |
+|------|-------------------------------|--------|----------|----------|
+| 1 | `POST /tumblebug/specImagePairReview` | ✅ **PASS** | 5.224s | Pass |
+| 2 | `POST /tumblebug/ns/default/resources/vNet` | ✅ **PASS** | 30.589s | Pass |
+| 3 | `POST /tumblebug/ns/default/resources/securityGroup` | ✅ **PASS** | 10.189s | Pass |
+| 4 | `GET /beetle/recommendation/middleware/rdbms/support` | ✅ **PASS** | 7ms | Pass |
+| 5 | `GET /beetle/recommendation/middleware/rdbms/capability` | ✅ **PASS** | 5.865s | Pass |
+| 6 | `POST /beetle/recommendation/middleware/rdbms` | ✅ **PASS** | 6ms | Pass |
+| 7 | `POST /beetle/recommendation/middleware/rdbms/validate` | ✅ **PASS** | 23ms | Pass |
+| 8 | `POST /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 39m15.104s | Pass |
+| 9 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 9.856s | Pass |
+| 10 | `GET /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 9ms | Pass |
+| 11 | `POST /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 9.541s | Pass |
+| 12 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 20.9s | Pass |
+| 13 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/secure-transport` | ✅ **PASS** | 18.345s | Pass |
+| 14 | Data I/O Verification (External) | ✅ **PASS** | 1.436s | Pass |
+| 15 | Data I/O Verification (Internal VPC) | ✅ **PASS** | 4m19.964s | Pass |
+| 16 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database/{{db}}` | ✅ **PASS** | 41.247s | Pass |
+| 17 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 24.879s | Pass |
+| 18 | `DELETE /tumblebug/ns/default/resources/securityGroup/{{sgId}}` | ✅ **PASS** | 5.065s | Pass |
+| 19 | `DELETE /tumblebug/ns/default/resources/vNet/{{vNetId}}` | ✅ **PASS** | 27.105s | Pass |
+
+**Overall Result**: 19/19 tests passed ✅
+
+**Total Duration**: 47m5.354s
+
+*Test executed on December 15, 2026 at 18:51:23 KST (2026-12-15 18:51:23 KST) using CM-Beetle automated test CLI*
+
+---
+
 ## Execution Steps & API Traces
 
 ### 1. Tumblebug POST /specImagePairReview (Pre-flight Spec & Image Review) [✅ SUCCESS]
-- **Duration:** 3.525s
+- **Duration:** 5.224s
 - **Request URL:** `http://localhost:1323/tumblebug/specImagePairReview`
 ```json
 // Request Body
@@ -52,8 +86,8 @@
     "cached": true,
     "instanceType": "cxf-2x4",
     "provider": "ibm",
-    "queriedAt": "2026-11-25T09:54:35.20444583Z",
-    "refreshAfter": "2026-11-25T10:54:35.20444583Z",
+    "queriedAt": "2026-12-15T09:51:25.827979109Z",
+    "refreshAfter": "2026-12-15T10:51:25.827979109Z",
     "region": "us-south",
     "source": "ibm:GetInstanceProfile",
     "status": "Available",
@@ -194,8 +228,8 @@
   "regionName": "us-south",
   "specDetails": {
     "architecture": "x86_64",
-    "availabilityCheckedAt": "2026-11-25T09:54:35.20444583Z",
-    "availabilityRefreshAfter": "2026-11-25T10:54:35.20444583Z",
+    "availabilityCheckedAt": "2026-12-15T09:51:25.827979109Z",
+    "availabilityRefreshAfter": "2026-12-15T10:51:25.827979109Z",
     "availabilityStatus": "Available",
     "availableZones": [
       "us-south-1",
@@ -351,7 +385,7 @@
 ```
 
 ### 2. Tumblebug POST /resources/vNet (Create VNet & Subnets) [✅ SUCCESS]
-- **Duration:** 22.217s
+- **Duration:** 30.589s
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/vNet`
 ```json
 // Request Body
@@ -376,19 +410,19 @@
   "cidrBlock": "10.5.0.0/16",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T09:54:56Z",
+      "lastTransitionTime": "2026-12-15T09:51:59Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T09:54:56Z",
+      "lastTransitionTime": "2026-12-15T09:51:59Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
     },
     {
-      "lastTransitionTime": "2026-11-25T09:54:56Z",
+      "lastTransitionTime": "2026-12-15T09:51:59Z",
       "reason": "AllReady",
       "status": "True",
       "type": "ChildrenReady"
@@ -424,8 +458,8 @@
     "verified": true
   },
   "connectionName": "ibm-us-south",
-  "cspResourceId": "r006-04491d9f-e847-49be-9944-9448e3f8b10a",
-  "cspResourceName": "tbm6nu8dndcaujb0scli",
+  "cspResourceId": "r006-e24aefe0-06ee-4963-9792-45b94d87d8da",
+  "cspResourceName": "tbbqmqpvfi3b81so4jf4",
   "description": "Pre-requisite VNet for CM-Beetle RDBMS test",
   "id": "test-rdbms-vnet-ibm",
   "isAutoGenerated": false,
@@ -436,27 +470,27 @@
     },
     {
       "key": "CreatedAt",
-      "value": "2026-11-25T09:54:42.000Z"
+      "value": "2026-12-15T09:51:42.000Z"
     },
     {
       "key": "CRN",
-      "value": "crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc:r006-04491d9f-e847-49be-9944-9448e3f8b10a"
+      "value": "crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc:r006-e24aefe0-06ee-4963-9792-45b94d87d8da"
     },
     {
       "key": "CseSourceIps",
-      "value": "{ip:{address:10.12.123.100},zone:{href:https://us-south.iaas.cloud.ibm.com/v1/regions/us-south/zones/us-south-1,name:us-south-1}}; {ip:{address:10.12.156.226},zone:{href:https://us-south.iaas.cloud.ibm.com/v1/regions/us-south/zones/us-south-2,name:us-south-2}}; {ip:{address:10.12.168.127},zone:{href:https://us-south.iaas.cloud.ibm.com/v1/regions/us-south/zones/us-south-3,name:us-south-3}}"
+      "value": "{ip:{address:10.249.196.73},zone:{href:https://us-south.iaas.cloud.ibm.com/v1/regions/us-south/zones/us-south-1,name:us-south-1}}; {ip:{address:10.22.224.17},zone:{href:https://us-south.iaas.cloud.ibm.com/v1/regions/us-south/zones/us-south-2,name:us-south-2}}; {ip:{address:10.12.169.92},zone:{href:https://us-south.iaas.cloud.ibm.com/v1/regions/us-south/zones/us-south-3,name:us-south-3}}"
     },
     {
       "key": "DefaultNetworkACL",
-      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::network-acl:r006-d19cf538-5cfd-4de1-ae88-c016b335ee97,href:https://us-south.iaas.cloud.ibm.com/v1/network_acls/r006-d19cf538-5cfd-4de1-ae88-c016b335ee97,id:r006-d19cf538-5cfd-4de1-ae88-c016b335ee97,name:squatter-proofing-emphases-unthawed}"
+      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::network-acl:r006-c2fb832e-aeda-43a5-89ba-34a65509b160,href:https://us-south.iaas.cloud.ibm.com/v1/network_acls/r006-c2fb832e-aeda-43a5-89ba-34a65509b160,id:r006-c2fb832e-aeda-43a5-89ba-34a65509b160,name:uncounted-sweep-dizziness-crayoned}"
     },
     {
       "key": "DefaultRoutingTable",
-      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc-routing-table:r006-04491d9f-e847-49be-9944-9448e3f8b10a/r006-105c240f-62a9-4b28-bbf2-ec151a44461b,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-04491d9f-e847-49be-9944-9448e3f8b10a/routing_tables/r006-105c240f-62a9-4b28-bbf2-ec151a44461b,id:r006-105c240f-62a9-4b28-bbf2-ec151a44461b,name:chili-exclusion-conceded-overhand,resource_type:routing_table}"
+      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc-routing-table:r006-e24aefe0-06ee-4963-9792-45b94d87d8da/r006-7a3650a3-9977-471c-a066-2c7d6af1a76b,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-e24aefe0-06ee-4963-9792-45b94d87d8da/routing_tables/r006-7a3650a3-9977-471c-a066-2c7d6af1a76b,id:r006-7a3650a3-9977-471c-a066-2c7d6af1a76b,name:subatomic-popeyed-willow-movie,resource_type:routing_table}"
     },
     {
       "key": "DefaultSecurityGroup",
-      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::security-group:r006-0eccd748-a3ee-42c3-b2e3-f6d50c83a711,href:https://us-south.iaas.cloud.ibm.com/v1/security_groups/r006-0eccd748-a3ee-42c3-b2e3-f6d50c83a711,id:r006-0eccd748-a3ee-42c3-b2e3-f6d50c83a711,name:manifesto-slur-headstand-bottle}"
+      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::security-group:r006-3275139c-f838-4728-b0aa-c94fed41fba3,href:https://us-south.iaas.cloud.ibm.com/v1/security_groups/r006-3275139c-f838-4728-b0aa-c94fed41fba3,id:r006-3275139c-f838-4728-b0aa-c94fed41fba3,name:zoning-reformist-sweat-cushy}"
     },
     {
       "key": "Dns",
@@ -468,15 +502,15 @@
     },
     {
       "key": "Href",
-      "value": "https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-04491d9f-e847-49be-9944-9448e3f8b10a"
+      "value": "https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-e24aefe0-06ee-4963-9792-45b94d87d8da"
     },
     {
       "key": "ID",
-      "value": "r006-04491d9f-e847-49be-9944-9448e3f8b10a"
+      "value": "r006-e24aefe0-06ee-4963-9792-45b94d87d8da"
     },
     {
       "key": "Name",
-      "value": "tbm6nu8dndcaujb0scli"
+      "value": "tbbqmqpvfi3b81so4jf4"
     },
     {
       "key": "ResourceGroup",
@@ -496,19 +530,19 @@
     },
     {
       "key": "CreatedAt",
-      "value": "2026-11-25T09:54:51.000Z"
+      "value": "2026-12-15T09:51:55.000Z"
     },
     {
       "key": "CRN",
-      "value": "crn:v1:bluemix:public:is:us-south-1:a/ab205347a7c3b57f09dabb32df178bcf::subnet:0717-77963d09-dcf1-43e0-9201-04f89da02022"
+      "value": "crn:v1:bluemix:public:is:us-south-1:a/ab205347a7c3b57f09dabb32df178bcf::subnet:0717-5d93b112-6b86-4b06-b983-8f26f9205092"
     },
     {
       "key": "Href",
-      "value": "https://us-south.iaas.cloud.ibm.com/v1/subnets/0717-77963d09-dcf1-43e0-9201-04f89da02022"
+      "value": "https://us-south.iaas.cloud.ibm.com/v1/subnets/0717-5d93b112-6b86-4b06-b983-8f26f9205092"
     },
     {
       "key": "ID",
-      "value": "0717-77963d09-dcf1-43e0-9201-04f89da02022"
+      "value": "0717-5d93b112-6b86-4b06-b983-8f26f9205092"
     },
     {
       "key": "IPVersion",
@@ -520,11 +554,11 @@
     },
     {
       "key": "Name",
-      "value": "tb57pq87p48ek35mlrq7"
+      "value": "tbfcu3qpshoe3duntvri"
     },
     {
       "key": "NetworkACL",
-      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::network-acl:r006-d19cf538-5cfd-4de1-ae88-c016b335ee97,href:https://us-south.iaas.cloud.ibm.com/v1/network_acls/r006-d19cf538-5cfd-4de1-ae88-c016b335ee97,id:r006-d19cf538-5cfd-4de1-ae88-c016b335ee97,name:squatter-proofing-emphases-unthawed}"
+      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::network-acl:r006-c2fb832e-aeda-43a5-89ba-34a65509b160,href:https://us-south.iaas.cloud.ibm.com/v1/network_acls/r006-c2fb832e-aeda-43a5-89ba-34a65509b160,id:r006-c2fb832e-aeda-43a5-89ba-34a65509b160,name:uncounted-sweep-dizziness-crayoned}"
     },
     {
       "key": "ResourceGroup",
@@ -536,7 +570,7 @@
     },
     {
       "key": "RoutingTable",
-      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc-routing-table:r006-04491d9f-e847-49be-9944-9448e3f8b10a/r006-105c240f-62a9-4b28-bbf2-ec151a44461b,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-04491d9f-e847-49be-9944-9448e3f8b10a/routing_tables/r006-105c240f-62a9-4b28-bbf2-ec151a44461b,id:r006-105c240f-62a9-4b28-bbf2-ec151a44461b,name:chili-exclusion-conceded-overhand,resource_type:routing_table}"
+      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc-routing-table:r006-e24aefe0-06ee-4963-9792-45b94d87d8da/r006-7a3650a3-9977-471c-a066-2c7d6af1a76b,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-e24aefe0-06ee-4963-9792-45b94d87d8da/routing_tables/r006-7a3650a3-9977-471c-a066-2c7d6af1a76b,id:r006-7a3650a3-9977-471c-a066-2c7d6af1a76b,name:subatomic-popeyed-willow-movie,resource_type:routing_table}"
     },
     {
       "key": "Status",
@@ -548,7 +582,7 @@
     },
     {
       "key": "VPC",
-      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc:r006-04491d9f-e847-49be-9944-9448e3f8b10a,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-04491d9f-e847-49be-9944-9448e3f8b10a,id:r006-04491d9f-e847-49be-9944-9448e3f8b10a,name:tbm6nu8dndcaujb0scli,resource_type:vpc}"
+      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc:r006-e24aefe0-06ee-4963-9792-45b94d87d8da,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-e24aefe0-06ee-4963-9792-45b94d87d8da,id:r006-e24aefe0-06ee-4963-9792-45b94d87d8da,name:tbbqmqpvfi3b81so4jf4,resource_type:vpc}"
     },
     {
       "key": "Zone",
@@ -562,13 +596,13 @@
     {
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:54:56Z",
+          "lastTransitionTime": "2026-12-15T09:51:59Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:54:56Z",
+          "lastTransitionTime": "2026-12-15T09:51:59Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -604,10 +638,10 @@
         "verified": true
       },
       "connectionName": "ibm-us-south",
-      "cspResourceId": "0717-77963d09-dcf1-43e0-9201-04f89da02022",
-      "cspResourceName": "tb57pq87p48ek35mlrq7",
-      "cspVNetId": "r006-04491d9f-e847-49be-9944-9448e3f8b10a",
-      "cspVNetName": "tbm6nu8dndcaujb0scli",
+      "cspResourceId": "0717-5d93b112-6b86-4b06-b983-8f26f9205092",
+      "cspResourceName": "tbfcu3qpshoe3duntvri",
+      "cspVNetId": "r006-e24aefe0-06ee-4963-9792-45b94d87d8da",
+      "cspVNetName": "tbbqmqpvfi3b81so4jf4",
       "description": "",
       "id": "subnet-1",
       "ipv4_CIDR": "10.5.1.0/24",
@@ -618,19 +652,19 @@
         },
         {
           "key": "CreatedAt",
-          "value": "2026-11-25T09:54:51.000Z"
+          "value": "2026-12-15T09:51:55.000Z"
         },
         {
           "key": "CRN",
-          "value": "crn:v1:bluemix:public:is:us-south-1:a/ab205347a7c3b57f09dabb32df178bcf::subnet:0717-77963d09-dcf1-43e0-9201-04f89da02022"
+          "value": "crn:v1:bluemix:public:is:us-south-1:a/ab205347a7c3b57f09dabb32df178bcf::subnet:0717-5d93b112-6b86-4b06-b983-8f26f9205092"
         },
         {
           "key": "Href",
-          "value": "https://us-south.iaas.cloud.ibm.com/v1/subnets/0717-77963d09-dcf1-43e0-9201-04f89da02022"
+          "value": "https://us-south.iaas.cloud.ibm.com/v1/subnets/0717-5d93b112-6b86-4b06-b983-8f26f9205092"
         },
         {
           "key": "ID",
-          "value": "0717-77963d09-dcf1-43e0-9201-04f89da02022"
+          "value": "0717-5d93b112-6b86-4b06-b983-8f26f9205092"
         },
         {
           "key": "IPVersion",
@@ -642,11 +676,11 @@
         },
         {
           "key": "Name",
-          "value": "tb57pq87p48ek35mlrq7"
+          "value": "tbfcu3qpshoe3duntvri"
         },
         {
           "key": "NetworkACL",
-          "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::network-acl:r006-d19cf538-5cfd-4de1-ae88-c016b335ee97,href:https://us-south.iaas.cloud.ibm.com/v1/network_acls/r006-d19cf538-5cfd-4de1-ae88-c016b335ee97,id:r006-d19cf538-5cfd-4de1-ae88-c016b335ee97,name:squatter-proofing-emphases-unthawed}"
+          "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::network-acl:r006-c2fb832e-aeda-43a5-89ba-34a65509b160,href:https://us-south.iaas.cloud.ibm.com/v1/network_acls/r006-c2fb832e-aeda-43a5-89ba-34a65509b160,id:r006-c2fb832e-aeda-43a5-89ba-34a65509b160,name:uncounted-sweep-dizziness-crayoned}"
         },
         {
           "key": "ResourceGroup",
@@ -658,7 +692,7 @@
         },
         {
           "key": "RoutingTable",
-          "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc-routing-table:r006-04491d9f-e847-49be-9944-9448e3f8b10a/r006-105c240f-62a9-4b28-bbf2-ec151a44461b,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-04491d9f-e847-49be-9944-9448e3f8b10a/routing_tables/r006-105c240f-62a9-4b28-bbf2-ec151a44461b,id:r006-105c240f-62a9-4b28-bbf2-ec151a44461b,name:chili-exclusion-conceded-overhand,resource_type:routing_table}"
+          "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc-routing-table:r006-e24aefe0-06ee-4963-9792-45b94d87d8da/r006-7a3650a3-9977-471c-a066-2c7d6af1a76b,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-e24aefe0-06ee-4963-9792-45b94d87d8da/routing_tables/r006-7a3650a3-9977-471c-a066-2c7d6af1a76b,id:r006-7a3650a3-9977-471c-a066-2c7d6af1a76b,name:subatomic-popeyed-willow-movie,resource_type:routing_table}"
         },
         {
           "key": "Status",
@@ -670,7 +704,7 @@
         },
         {
           "key": "VPC",
-          "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc:r006-04491d9f-e847-49be-9944-9448e3f8b10a,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-04491d9f-e847-49be-9944-9448e3f8b10a,id:r006-04491d9f-e847-49be-9944-9448e3f8b10a,name:tbm6nu8dndcaujb0scli,resource_type:vpc}"
+          "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc:r006-e24aefe0-06ee-4963-9792-45b94d87d8da,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-e24aefe0-06ee-4963-9792-45b94d87d8da,id:r006-e24aefe0-06ee-4963-9792-45b94d87d8da,name:tbbqmqpvfi3b81so4jf4,resource_type:vpc}"
         },
         {
           "key": "Zone",
@@ -680,17 +714,17 @@
       "name": "subnet-1",
       "resourceType": "subnet",
       "status": "Available",
-      "uid": "tb57pq87p48ek35mlrq7",
+      "uid": "tbfcu3qpshoe3duntvri",
       "zone": "us-south-1"
     }
   ],
   "systemLabel": "",
-  "uid": "tbm6nu8dndcaujb0scli"
+  "uid": "tbbqmqpvfi3b81so4jf4"
 }
 ```
 
 ### 3. Tumblebug POST /resources/securityGroup (Create SecurityGroup) [✅ SUCCESS]
-- **Duration:** 7.156s
+- **Duration:** 10.189s
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/securityGroup`
 ```json
 // Request Body
@@ -749,8 +783,8 @@
     "verified": true
   },
   "connectionName": "ibm-us-south",
-  "cspResourceId": "r006-e9386ee2-dc76-4a9c-88d4-7e1df3e0b7df",
-  "cspResourceName": "tbbijd8qlo7rudnt5vi8",
+  "cspResourceId": "r006-cc0bff1e-489c-4c80-bc39-3b109872b79a",
+  "cspResourceName": "tben9lkiqhg9t7ku59sm",
   "description": "Pre-requisite SecurityGroup for CM-Beetle RDBMS test",
   "firewallRules": [
     {
@@ -777,23 +811,23 @@
   "keyValueList": [
     {
       "key": "CreatedAt",
-      "value": "2026-11-25T09:54:58.000Z"
+      "value": "2026-12-15T09:52:03.000Z"
     },
     {
       "key": "CRN",
-      "value": "crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::security-group:r006-e9386ee2-dc76-4a9c-88d4-7e1df3e0b7df"
+      "value": "crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::security-group:r006-cc0bff1e-489c-4c80-bc39-3b109872b79a"
     },
     {
       "key": "Href",
-      "value": "https://us-south.iaas.cloud.ibm.com/v1/security_groups/r006-e9386ee2-dc76-4a9c-88d4-7e1df3e0b7df"
+      "value": "https://us-south.iaas.cloud.ibm.com/v1/security_groups/r006-cc0bff1e-489c-4c80-bc39-3b109872b79a"
     },
     {
       "key": "ID",
-      "value": "r006-e9386ee2-dc76-4a9c-88d4-7e1df3e0b7df"
+      "value": "r006-cc0bff1e-489c-4c80-bc39-3b109872b79a"
     },
     {
       "key": "Name",
-      "value": "tbbijd8qlo7rudnt5vi8"
+      "value": "tben9lkiqhg9t7ku59sm"
     },
     {
       "key": "ResourceGroup",
@@ -801,17 +835,17 @@
     },
     {
       "key": "Rules",
-      "value": "{direction:inbound,href:https://us-south.iaas.cloud.ibm.com/v1/security_groups/r006-e9386ee2-dc76-4a9c-88d4-7e1df3e0b7df/rules/r006-5630009d-e0fa-4246-9903-e806a3b41c92,id:r006-5630009d-e0fa-4246-9903-e806a3b41c92,ip_version:ipv4,local:{cidr_block:0.0.0.0/0},name:mossy-join-architecture-tipoff,remote:{cidr_block:0.0.0.0/0},resource_type:security_group_rule,port_max:3306,port_min:3306,protocol:tcp}; {direction:inbound,href:https://us-south.iaas.cloud.ibm.com/v1/security_groups/r006-e9386ee2-dc76-4a9c-88d4-7e1df3e0b7df/rules/r006-e2131fdc-d2ac-47dc-9c40-0f3abeba92ec,id:r006-e2131fdc-d2ac-47dc-9c40-0f3abeba92ec,ip_version:ipv4,local:{cidr_block:0.0.0.0/0},name:dispersed-engraved-mouse-grinning,remote:{cidr_block:0.0.0.0/0},resource_type:security_group_rule,port_max:22,port_min:22,protocol:tcp}; {direction:outbound,href:https://us-south.iaas.cloud.ibm.com/v1/security_groups/r006-e9386ee2-dc76-4a9c-88d4-7e1df3e0b7df/rules/r006-18bca974-c5f4-4a91-8e1d-dfc05ef62209,id:r006-18bca974-c5f4-4a91-8e1d-dfc05ef62209,ip_version:ipv4,local:{cidr_block:0.0.0.0/0},name:rinse-sarcastic-quit-rubble,remote:{cidr_block:0.0.0.0/0},resource_type:security_group_rule,protocol:any}"
+      "value": "{direction:inbound,href:https://us-south.iaas.cloud.ibm.com/v1/security_groups/r006-cc0bff1e-489c-4c80-bc39-3b109872b79a/rules/r006-b6271929-8fba-4637-a803-9976db22bbac,id:r006-b6271929-8fba-4637-a803-9976db22bbac,ip_version:ipv4,local:{cidr_block:0.0.0.0/0},name:expansion-uproar-bleach-late,remote:{cidr_block:0.0.0.0/0},resource_type:security_group_rule,port_max:3306,port_min:3306,protocol:tcp}; {direction:inbound,href:https://us-south.iaas.cloud.ibm.com/v1/security_groups/r006-cc0bff1e-489c-4c80-bc39-3b109872b79a/rules/r006-ca25008d-54d1-4958-b18d-359ccffa5386,id:r006-ca25008d-54d1-4958-b18d-359ccffa5386,ip_version:ipv4,local:{cidr_block:0.0.0.0/0},name:convene-overkeen-portal-upswing,remote:{cidr_block:0.0.0.0/0},resource_type:security_group_rule,port_max:22,port_min:22,protocol:tcp}; {direction:outbound,href:https://us-south.iaas.cloud.ibm.com/v1/security_groups/r006-cc0bff1e-489c-4c80-bc39-3b109872b79a/rules/r006-3d08e8c2-0c39-4b1e-ae95-85ca4f9fe51a,id:r006-3d08e8c2-0c39-4b1e-ae95-85ca4f9fe51a,ip_version:ipv4,local:{cidr_block:0.0.0.0/0},name:egotistic-unfairly-perennial-dove,remote:{cidr_block:0.0.0.0/0},resource_type:security_group_rule,protocol:any}"
     },
     {
       "key": "VPC",
-      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc:r006-04491d9f-e847-49be-9944-9448e3f8b10a,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-04491d9f-e847-49be-9944-9448e3f8b10a,id:r006-04491d9f-e847-49be-9944-9448e3f8b10a,name:tbm6nu8dndcaujb0scli,resource_type:vpc}"
+      "value": "{crn:crn:v1:bluemix:public:is:us-south:a/ab205347a7c3b57f09dabb32df178bcf::vpc:r006-e24aefe0-06ee-4963-9792-45b94d87d8da,href:https://us-south.iaas.cloud.ibm.com/v1/vpcs/r006-e24aefe0-06ee-4963-9792-45b94d87d8da,id:r006-e24aefe0-06ee-4963-9792-45b94d87d8da,name:tbbqmqpvfi3b81so4jf4,resource_type:vpc}"
     }
   ],
   "name": "test-rdbms-sg-ibm",
   "resourceType": "securityGroup",
   "systemLabel": "",
-  "uid": "tbbijd8qlo7rudnt5vi8",
+  "uid": "tben9lkiqhg9t7ku59sm",
   "vNetId": "test-rdbms-vnet-ibm"
 }
 ```
@@ -838,7 +872,7 @@
 ```
 
 ### 5. Beetle GET RDBMS Capability [✅ SUCCESS]
-- **Duration:** 6.014s
+- **Duration:** 5.865s
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/capability?connectionName=ibm-us-south&dbEngine=mysql`
 ```json
 // Response Body
@@ -1083,7 +1117,7 @@
 ```
 
 ### 7. Beetle POST Validate RDBMS Recommendation [✅ SUCCESS]
-- **Duration:** 28ms
+- **Duration:** 23ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/validate?nsId=default`
 ```json
 // Request Body
@@ -1134,7 +1168,7 @@
 ```
 
 ### 8. Beetle POST Migrate RDBMS (Provisioning) [✅ SUCCESS]
-- **Duration:** 11m13.997s
+- **Duration:** 39m15.104s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms?nameSeed=test`
 ```json
 // Request Body
@@ -1190,7 +1224,7 @@
 ```
 
 ### 9. Beetle GET RDBMS Info [✅ SUCCESS]
-- **Duration:** 4.14s
+- **Duration:** 9.856s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ibm`
 ```json
 // Response Body
@@ -1199,13 +1233,13 @@
   "backupTime": "AUTO",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T10:05:39Z",
+      "lastTransitionTime": "2026-12-15T10:31:20Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T10:05:39Z",
+      "lastTransitionTime": "2026-12-15T10:31:20Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
@@ -1241,8 +1275,8 @@
     "verified": true
   },
   "connectionName": "ibm-us-south",
-  "cspResourceId": "2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe",
-  "cspResourceName": "tbun4h3ej4rgndeesotl",
+  "cspResourceId": "0c12297e-c09e-40e8-bda8-1bdb56375d89",
+  "cspResourceName": "tbb6mvt2c7g83a4p29pj",
   "dbEngine": "mysql",
   "dbEngineVersion": "8.4",
   "dbInstanceSpec": "multitenant",
@@ -1250,29 +1284,29 @@
   "deletionProtection": false,
   "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
   "encryption": true,
-  "endpoint": "2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe.c7dvrhud08vgdqo60090.databases.appdomain.cloud:32473",
+  "endpoint": "0c12297e-c09e-40e8-bda8-1bdb56375d89.c7dvrhud08vgdqo60090.databases.appdomain.cloud:31511",
   "highAvailability": false,
   "id": "test-rdbms-ibm",
   "keyValueList": [
     {
       "key": "ID",
-      "value": "crn:v1:bluemix:public:databases-for-mysql:us-south:a/ab205347a7c3b57f09dabb32df178bcf:2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe::"
+      "value": "crn:v1:bluemix:public:databases-for-mysql:us-south:a/ab205347a7c3b57f09dabb32df178bcf:0c12297e-c09e-40e8-bda8-1bdb56375d89::"
     },
     {
       "key": "GUID",
-      "value": "2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe"
+      "value": "0c12297e-c09e-40e8-bda8-1bdb56375d89"
     },
     {
       "key": "URL",
-      "value": "/v2/resource_instances/2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe"
+      "value": "/v2/resource_instances/0c12297e-c09e-40e8-bda8-1bdb56375d89"
     },
     {
       "key": "CreatedAt",
-      "value": "2026-11-25T09:55:15.299Z"
+      "value": "2026-12-15T09:52:24.307Z"
     },
     {
       "key": "UpdatedAt",
-      "value": "2026-11-25T10:05:17.058Z"
+      "value": "2026-12-15T10:31:00.452Z"
     },
     {
       "key": "CreatedBy",
@@ -1280,7 +1314,7 @@
     },
     {
       "key": "Name",
-      "value": "tbun4h3ej4rgndeesotl"
+      "value": "tbb6mvt2c7g83a4p29pj"
     },
     {
       "key": "RegionID",
@@ -1320,7 +1354,7 @@
     },
     {
       "key": "CRN",
-      "value": "crn:v1:bluemix:public:databases-for-mysql:us-south:a/ab205347a7c3b57f09dabb32df178bcf:2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe::"
+      "value": "crn:v1:bluemix:public:databases-for-mysql:us-south:a/ab205347a7c3b57f09dabb32df178bcf:0c12297e-c09e-40e8-bda8-1bdb56375d89::"
     },
     {
       "key": "State",
@@ -1340,7 +1374,7 @@
     },
     {
       "key": "DashboardURL",
-      "value": "https://cloud.ibm.com/?instance_id=crn%3Av1%3Abluemix%3Apublic%3Adatabases-for-mysql%3Aus-south%3Aa%2Fab205347a7c3b57f09dabb32df178bcf%3A2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe%3A%3A\\u0026platform=ibm"
+      "value": "https://cloud.ibm.com/?instance_id=crn%3Av1%3Abluemix%3Apublic%3Adatabases-for-mysql%3Aus-south%3Aa%2Fab205347a7c3b57f09dabb32df178bcf%3A0c12297e-c09e-40e8-bda8-1bdb56375d89%3A%3A\\u0026platform=ibm"
     },
     {
       "key": "LastOperation",
@@ -1348,11 +1382,11 @@
     },
     {
       "key": "ResourceKeysURL",
-      "value": "/v2/resource_instances/2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe/resource_keys"
+      "value": "/v2/resource_instances/0c12297e-c09e-40e8-bda8-1bdb56375d89/resource_keys"
     },
     {
       "key": "PlanHistory",
-      "value": "{resource_plan_id:databases-for-mysql-standard,start_date:2026-11-25T09:55:15.299Z,requestor_id:IBMid-692000RYMF}"
+      "value": "{resource_plan_id:databases-for-mysql-standard,start_date:2026-12-15T09:52:24.307Z,requestor_id:IBMid-692000RYMF}"
     },
     {
       "key": "Migrated",
@@ -1375,709 +1409,30 @@
   "subnetIds": [
     "subnet-1"
   ],
-  "uid": "tbun4h3ej4rgndeesotl",
+  "uid": "tbb6mvt2c7g83a4p29pj",
   "vNetId": "test-rdbms-vnet-ibm"
 }
 ```
 
 ### 10. Beetle GET RDBMS List [✅ SUCCESS]
-- **Duration:** 20ms
+- **Duration:** 9ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms`
 ```json
 // Response Body
 {
   "rdbms": [
     {
-      "backupRetentionDays": 7,
-      "backupTime": "07:00Z-08:00Z",
-      "conditions": [
-        {
-          "lastTransitionTime": "2026-11-25T10:04:29Z",
-          "message": "RDBMS deletion in progress",
-          "reason": "Deleting",
-          "status": "False",
-          "type": "Ready"
-        },
-        {
-          "lastTransitionTime": "2026-11-25T10:01:41Z",
-          "reason": "Available",
-          "status": "True",
-          "type": "Synced"
-        }
-      ],
-      "connectionConfig": {
-        "configName": "alibaba-ap-northeast-2",
-        "credentialHolder": "admin",
-        "credentialName": "alibaba",
-        "driverName": "alibaba-driver-v1.0.so",
-        "providerName": "alibaba",
-        "regionDetail": {
-          "description": "South Korea (Seoul)",
-          "location": {
-            "display": "South Korea (Seoul)",
-            "latitude": 37.36,
-            "longitude": 126.78
-          },
-          "regionId": "ap-northeast-2",
-          "regionName": "ap-northeast-2",
-          "zones": [
-            "ap-northeast-2a",
-            "ap-northeast-2b"
-          ]
-        },
-        "regionRepresentative": true,
-        "regionZoneInfo": {
-          "assignedRegion": "ap-northeast-2",
-          "assignedZone": "ap-northeast-2a"
-        },
-        "regionZoneInfoName": "alibaba-ap-northeast-2",
-        "verified": true
-      },
-      "connectionName": "alibaba-ap-northeast-2",
-      "cspResourceId": "rm-mj7uar0nh1r8n558k",
-      "cspResourceName": "tbc066ftkd9ijporkvrq",
-      "dbEngine": "mysql",
-      "dbEngineVersion": "8.0",
-      "dbInstanceSpec": "mysql.n2.medium.1",
-      "dbInstanceType": "Basic",
-      "deletionProtection": false,
-      "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "43.108.66.129:3306",
-      "highAvailability": false,
-      "id": "test-rdbms-alibaba",
-      "keyValueList": [
-        {
-          "key": "Engine",
-          "value": "MySQL"
-        },
-        {
-          "key": "DBInstanceDiskUsed",
-          "value": "0"
-        },
-        {
-          "key": "AdvancedFeatures",
-          "value": "LinkedServer,DistributeTransaction"
-        },
-        {
-          "key": "VpcCloudInstanceId",
-          "value": "rm-mj7uar0nh1r8n558k-20261125175911"
-        },
-        {
-          "key": "DBInstanceNetType",
-          "value": "Intranet"
-        },
-        {
-          "key": "DBInstanceClass",
-          "value": "mysql.n2.medium.1"
-        },
-        {
-          "key": "MaxIOMBPS",
-          "value": "128"
-        },
-        {
-          "key": "DBMaxQuantity",
-          "value": "99999"
-        },
-        {
-          "key": "DBInstanceCPU",
-          "value": "2"
-        },
-        {
-          "key": "MaxConnections",
-          "value": "4000"
-        },
-        {
-          "key": "InstanceNetworkType",
-          "value": "VPC"
-        },
-        {
-          "key": "MultipleTempUpgrade",
-          "value": "false"
-        },
-        {
-          "key": "DBInstanceType",
-          "value": "Primary"
-        },
-        {
-          "key": "DBInstanceId",
-          "value": "rm-mj7uar0nh1r8n558k"
-        },
-        {
-          "key": "VpcId",
-          "value": "vpc-mj7t8uchc521yb50jec8v"
-        },
-        {
-          "key": "DBInstanceMemory",
-          "value": "4096"
-        },
-        {
-          "key": "DBInstanceStorageType",
-          "value": "general_essd"
-        },
-        {
-          "key": "LatestKernelVersion",
-          "value": "rds_20260620"
-        },
-        {
-          "key": "SecurityIPList",
-          "value": "0.0.0.0/0"
-        },
-        {
-          "key": "SupportUpgradeAccountType",
-          "value": "No"
-        },
-        {
-          "key": "MaxIOPS",
-          "value": "7550"
-        },
-        {
-          "key": "TipsLevel",
-          "value": "1"
-        },
-        {
-          "key": "MaintainTime",
-          "value": "18:00Z-22:00Z"
-        },
-        {
-          "key": "EngineVersion",
-          "value": "8.0"
-        },
-        {
-          "key": "InstructionSetArch",
-          "value": "x86"
-        },
-        {
-          "key": "PayType",
-          "value": "Postpaid"
-        },
-        {
-          "key": "BurstingEnabled",
-          "value": "false"
-        },
-        {
-          "key": "Tips",
-          "value": "ok"
-        },
-        {
-          "key": "DBInstanceStorage",
-          "value": "100"
-        },
-        {
-          "key": "KindCode",
-          "value": "18"
-        },
-        {
-          "key": "ColdDataEnabled",
-          "value": "false"
-        },
-        {
-          "key": "SupportCreateSuperAccount",
-          "value": "No"
-        },
-        {
-          "key": "CurrentKernelVersion",
-          "value": "rds_20260620"
-        },
-        {
-          "key": "ZoneId",
-          "value": "ap-northeast-2a"
-        },
-        {
-          "key": "IPType",
-          "value": "IPv4"
-        },
-        {
-          "key": "ConnectionMode",
-          "value": "Standard"
-        },
-        {
-          "key": "LockMode",
-          "value": "Unlock"
-        },
-        {
-          "key": "CanTempUpgrade",
-          "value": "false"
-        },
-        {
-          "key": "Category",
-          "value": "Basic"
-        },
-        {
-          "key": "InsId",
-          "value": "1"
-        },
-        {
-          "key": "DBInstanceDescription",
-          "value": "tbc066ftkd9ijporkvrq"
-        },
-        {
-          "key": "AccountType",
-          "value": "Mix"
-        },
-        {
-          "key": "RegionId",
-          "value": "ap-northeast-2"
-        },
-        {
-          "key": "ConsoleVersion",
-          "value": "2"
-        },
-        {
-          "key": "ResourceGroupId",
-          "value": "rg-acfnvekhilw5kmy"
-        },
-        {
-          "key": "DispenseMode",
-          "value": "ClassicDispenseMode"
-        },
-        {
-          "key": "TempUpgradeRecoveryMemory",
-          "value": "0"
-        },
-        {
-          "key": "ProxyType",
-          "value": "2"
-        },
-        {
-          "key": "AccountMaxQuantity",
-          "value": "99999"
-        },
-        {
-          "key": "Port",
-          "value": "3306"
-        },
-        {
-          "key": "VSwitchId",
-          "value": "vsw-mj7yfvd5kk99kumix6i1u"
-        },
-        {
-          "key": "CreationTime",
-          "value": "2026-11-25T09:59:16Z"
-        },
-        {
-          "key": "SecurityIPMode",
-          "value": "normal"
-        },
-        {
-          "key": "DBInstanceClassType",
-          "value": "x"
-        },
-        {
-          "key": "DBInstanceStatus",
-          "value": "Running"
-        },
-        {
-          "key": "ConnectionString",
-          "value": "rm-mj7uar0nh1r8n558k.mysql.ap-northeast-2.rds.aliyuncs.com"
-        },
-        {
-          "key": "TempUpgradeRecoveryCpu",
-          "value": "0"
-        },
-        {
-          "key": "AvailabilityValue",
-          "value": "100.0%"
-        },
-        {
-          "key": "AutoUpgradeMinorVersion",
-          "value": "Auto"
-        },
-        {
-          "key": "DeletionProtection",
-          "value": "false"
-        },
-        {
-          "key": "Extra",
-          "value": "{ReplicaGroupStatus:,ActiveReplicaDBInstanceID:,ReplicaGroupID:,RecoveryModel:,DBInstanceIds:{DBInstanceId:[]}}"
-        },
-        {
-          "key": "ServerlessConfig",
-          "value": "{ScaleMin:,ScaleMax:,AutoPause:false,SwitchForce:false}"
-        },
-        {
-          "key": "BabelfishConfig",
-          "value": "{BabelfishEnabled:,MigrationMode:}"
-        },
-        {
-          "key": "DBClusterNodes",
-          "value": "{DBClusterNode:[]}"
-        },
-        {
-          "key": "ReadOnlyDBInstanceIds",
-          "value": "{ReadOnlyDBInstanceId:[]}"
-        },
-        {
-          "key": "SlaveZones",
-          "value": "{SlaveZone:[]}"
-        }
-      ],
-      "name": "test-rdbms-alibaba",
-      "publicAccess": true,
-      "resourceType": "rdbms",
-      "securityGroupIds": [
-        "test-rdbms-sg-alibaba"
-      ],
-      "status": "Deleting",
-      "storageSize": 100,
-      "storageType": "general_essd",
-      "subnetIds": [
-        "subnet-1"
-      ],
-      "uid": "tbc066ftkd9ijporkvrq",
-      "vNetId": "test-rdbms-vnet-alibaba"
-    },
-    {
-      "backupRetentionDays": 7,
-      "backupTime": "16:23-16:53",
-      "conditions": [
-        {
-          "lastTransitionTime": "2026-11-25T10:04:51Z",
-          "reason": "Available",
-          "status": "True",
-          "type": "Ready"
-        },
-        {
-          "lastTransitionTime": "2026-11-25T10:04:51Z",
-          "reason": "Available",
-          "status": "True",
-          "type": "Synced"
-        }
-      ],
-      "connectionConfig": {
-        "configName": "aws-ap-northeast-2",
-        "credentialHolder": "admin",
-        "credentialName": "aws",
-        "driverName": "aws-driver-v1.0.so",
-        "providerName": "aws",
-        "regionDetail": {
-          "description": "Asia Pacific (Seoul)",
-          "location": {
-            "display": "South Korea (Seoul)",
-            "latitude": 37.36,
-            "longitude": 126.78
-          },
-          "regionId": "ap-northeast-2",
-          "regionName": "ap-northeast-2",
-          "zones": [
-            "ap-northeast-2a",
-            "ap-northeast-2b",
-            "ap-northeast-2c",
-            "ap-northeast-2d"
-          ]
-        },
-        "regionRepresentative": true,
-        "regionZoneInfo": {
-          "assignedRegion": "ap-northeast-2",
-          "assignedZone": "ap-northeast-2a"
-        },
-        "regionZoneInfoName": "aws-ap-northeast-2",
-        "verified": true
-      },
-      "connectionName": "aws-ap-northeast-2",
-      "cspResourceId": "tbvtoteol9rtlis035nc",
-      "cspResourceName": "tbvtoteol9rtlis035nc",
-      "dbEngine": "mysql",
-      "dbEngineVersion": "8.0.46-rds.20260908",
-      "dbInstanceSpec": "db.t3.medium",
-      "dbInstanceType": "Primary",
-      "deletionProtection": false,
-      "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "tbvtoteol9rtlis035nc.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com:3306",
-      "highAvailability": false,
-      "id": "test-rdbms-aws",
-      "iops": "3000",
-      "keyValueList": [
-        {
-          "key": "ActivityStreamStatus",
-          "value": "stopped"
-        },
-        {
-          "key": "AllocatedStorage",
-          "value": "100"
-        },
-        {
-          "key": "AutoMinorVersionUpgrade",
-          "value": "true"
-        },
-        {
-          "key": "AvailabilityZone",
-          "value": "ap-northeast-2c"
-        },
-        {
-          "key": "BackupRetentionPeriod",
-          "value": "7"
-        },
-        {
-          "key": "CACertificateIdentifier",
-          "value": "rds-ca-rsa2048-g1"
-        },
-        {
-          "key": "CopyTagsToSnapshot",
-          "value": "false"
-        },
-        {
-          "key": "CustomerOwnedIpEnabled",
-          "value": "false"
-        },
-        {
-          "key": "DBInstanceArn",
-          "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tbvtoteol9rtlis035nc"
-        },
-        {
-          "key": "DBInstanceClass",
-          "value": "db.t3.medium"
-        },
-        {
-          "key": "DBInstanceIdentifier",
-          "value": "tbvtoteol9rtlis035nc"
-        },
-        {
-          "key": "DBInstanceStatus",
-          "value": "available"
-        },
-        {
-          "key": "DBParameterGroups",
-          "value": "{DBParameterGroupName:default.mysql8.0,ParameterApplyStatus:in-sync}"
-        },
-        {
-          "key": "DBSubnetGroup",
-          "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tbvtoteol9rtlis035nc,DBSubnetGroupName:cb-spider-tbvtoteol9rtlis035nc,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0cc10b17b6ec493e1,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-0d95aacbfb1b0dbeb,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-014472542cc87bfa5}"
-        },
-        {
-          "key": "DbInstancePort",
-          "value": "0"
-        },
-        {
-          "key": "DbiResourceId",
-          "value": "db-YIQ2PUCPDSN5UZ6AP34UZKPPJI"
-        },
-        {
-          "key": "DeletionProtection",
-          "value": "false"
-        },
-        {
-          "key": "Endpoint",
-          "value": "{Address:tbvtoteol9rtlis035nc.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com,HostedZoneId:ZLA2NUCOLGUUR,Port:3306}"
-        },
-        {
-          "key": "Engine",
-          "value": "mysql"
-        },
-        {
-          "key": "EngineVersion",
-          "value": "8.0.46-rds.20260908"
-        },
-        {
-          "key": "IAMDatabaseAuthenticationEnabled",
-          "value": "false"
-        },
-        {
-          "key": "InstanceCreateTime",
-          "value": "2026-11-25T09:58:58.611Z"
-        },
-        {
-          "key": "Iops",
-          "value": "3000"
-        },
-        {
-          "key": "LatestRestorableTime",
-          "value": "2026-11-25T10:00:09.563Z"
-        },
-        {
-          "key": "LicenseModel",
-          "value": "general-public-license"
-        },
-        {
-          "key": "MasterUsername",
-          "value": "admin"
-        },
-        {
-          "key": "MonitoringInterval",
-          "value": "0"
-        },
-        {
-          "key": "MultiAZ",
-          "value": "false"
-        },
-        {
-          "key": "OptionGroupMemberships",
-          "value": "{OptionGroupName:default:mysql-8-0,Status:in-sync}"
-        },
-        {
-          "key": "PendingModifiedValues",
-          "value": "{AllocatedStorage:null,BackupRetentionPeriod:null,CACertificateIdentifier:null,DBInstanceClass:null,DBInstanceIdentifier:null,DBSubnetGroupName:null,EngineVersion:null,IAMDatabaseAuthenticationEnabled:null,Iops:null,LicenseModel:null,MasterUserPassword:null,MultiAZ:null,PendingCloudwatchLogsExports:null,Port:null,ProcessorFeatures:null,StorageType:null}"
-        },
-        {
-          "key": "PerformanceInsightsEnabled",
-          "value": "false"
-        },
-        {
-          "key": "PreferredBackupWindow",
-          "value": "16:23-16:53"
-        },
-        {
-          "key": "PreferredMaintenanceWindow",
-          "value": "mon:14:06-mon:14:36"
-        },
-        {
-          "key": "PubliclyAccessible",
-          "value": "true"
-        },
-        {
-          "key": "StorageEncrypted",
-          "value": "false"
-        },
-        {
-          "key": "StorageType",
-          "value": "gp3"
-        },
-        {
-          "key": "TagList",
-          "value": "{Key:Name,Value:tbvtoteol9rtlis035nc}"
-        },
-        {
-          "key": "VpcSecurityGroups",
-          "value": "{Status:active,VpcSecurityGroupId:sg-00fbbe9cd2de98ea2}"
-        }
-      ],
-      "name": "test-rdbms-aws",
-      "publicAccess": true,
-      "resourceType": "rdbms",
-      "securityGroupIds": [
-        "test-rdbms-sg-aws"
-      ],
-      "status": "Available",
-      "storageSize": 100,
-      "storageType": "gp3",
-      "subnetIds": [
-        "subnet-1",
-        "subnet-2"
-      ],
-      "tagList": [
-        {
-          "key": "Name",
-          "value": "tbvtoteol9rtlis035nc"
-        }
-      ],
-      "uid": "tbvtoteol9rtlis035nc",
-      "vNetId": "test-rdbms-vnet-aws"
-    },
-    {
-      "backupRetentionDays": 7,
-      "backupTime": "AUTO",
-      "conditions": [
-        {
-          "lastTransitionTime": "2026-11-25T10:05:41Z",
-          "message": "RDBMS deletion in progress",
-          "reason": "Deleting",
-          "status": "False",
-          "type": "Ready"
-        },
-        {
-          "lastTransitionTime": "2026-11-25T09:59:42Z",
-          "reason": "Available",
-          "status": "True",
-          "type": "Synced"
-        }
-      ],
-      "connectionConfig": {
-        "configName": "azure-koreacentral",
-        "credentialHolder": "admin",
-        "credentialName": "azure",
-        "driverName": "azure-driver-v1.0.so",
-        "providerName": "azure",
-        "regionDetail": {
-          "description": "Korea Central",
-          "location": {
-            "display": "Korea Central",
-            "latitude": 37.5665,
-            "longitude": 126.978
-          },
-          "regionId": "koreacentral",
-          "regionName": "koreacentral",
-          "zones": [
-            "1",
-            "2",
-            "3"
-          ]
-        },
-        "regionRepresentative": true,
-        "regionZoneInfo": {
-          "assignedRegion": "koreacentral",
-          "assignedZone": ""
-        },
-        "regionZoneInfoName": "azure-koreacentral",
-        "verified": true
-      },
-      "connectionName": "azure-koreacentral",
-      "cspResourceId": "tbqt11ul0jr723gfs0im",
-      "cspResourceName": "tbqt11ul0jr723gfs0im",
-      "dbEngine": "mysql",
-      "dbEngineVersion": "8.0.21",
-      "dbInstanceSpec": "Standard_B2s",
-      "dbInstanceType": "Burstable",
-      "deletionProtection": false,
-      "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "tbqt11ul0jr723gfs0im.mysql.database.azure.com:3306",
-      "highAvailability": false,
-      "id": "test-rdbms-azure",
-      "keyValueList": [
-        {
-          "key": "Location",
-          "value": "Korea Central"
-        },
-        {
-          "key": "Properties",
-          "value": "{administratorLogin:dbadmin,availabilityZone:1,backup:{backupRetentionDays:7,earliestRestoreDate:2026-11-25T10:05:13.3889866Z,geoRedundantBackup:Disabled},fullyQualifiedDomainName:tbqt11ul0jr723gfs0im.mysql.database.azure.com,highAvailability:{mode:Disabled,standbyAvailabilityZone:,state:NotEnabled},maintenanceWindow:{customWindow:Disabled,dayOfWeek:0,startHour:0,startMinute:0},network:{publicNetworkAccess:Enabled},replicaCapacity:10,replicationRole:None,state:Ready,storage:{autoGrow:Enabled,iops:600,storageSizeGB:100,storageSku:Premium_LRS},version:8.0.21}"
-        },
-        {
-          "key": "SKU",
-          "value": "{name:Standard_B2s,tier:Burstable}"
-        },
-        {
-          "key": "ID",
-          "value": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.DBforMySQL/flexibleServers/tbqt11ul0jr723gfs0im"
-        },
-        {
-          "key": "Name",
-          "value": "tbqt11ul0jr723gfs0im"
-        },
-        {
-          "key": "SystemData",
-          "value": "{createdAt:2026-11-25T09:55:13.3889866Z}"
-        },
-        {
-          "key": "Type",
-          "value": "Microsoft.DBforMySQL/flexibleServers"
-        }
-      ],
-      "name": "test-rdbms-azure",
-      "publicAccess": true,
-      "resourceType": "rdbms",
-      "securityGroupIds": [
-        "test-rdbms-sg-azure"
-      ],
-      "status": "Deleting",
-      "storageSize": 100,
-      "storageType": "Premium_LRS",
-      "subnetIds": [
-        "subnet-1"
-      ],
-      "uid": "tbqt11ul0jr723gfs0im",
-      "vNetId": "test-rdbms-vnet-azure"
-    },
-    {
       "backupRetentionDays": 30,
       "backupTime": "AUTO",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T10:05:39Z",
+          "lastTransitionTime": "2026-12-15T10:31:20Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T10:05:39Z",
+          "lastTransitionTime": "2026-12-15T10:31:20Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -2113,8 +1468,8 @@
         "verified": true
       },
       "connectionName": "ibm-us-south",
-      "cspResourceId": "2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe",
-      "cspResourceName": "tbun4h3ej4rgndeesotl",
+      "cspResourceId": "0c12297e-c09e-40e8-bda8-1bdb56375d89",
+      "cspResourceName": "tbb6mvt2c7g83a4p29pj",
       "dbEngine": "mysql",
       "dbEngineVersion": "8.4",
       "dbInstanceSpec": "multitenant",
@@ -2122,29 +1477,29 @@
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
       "encryption": true,
-      "endpoint": "2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe.c7dvrhud08vgdqo60090.databases.appdomain.cloud:32473",
+      "endpoint": "0c12297e-c09e-40e8-bda8-1bdb56375d89.c7dvrhud08vgdqo60090.databases.appdomain.cloud:31511",
       "highAvailability": false,
       "id": "test-rdbms-ibm",
       "keyValueList": [
         {
           "key": "ID",
-          "value": "crn:v1:bluemix:public:databases-for-mysql:us-south:a/ab205347a7c3b57f09dabb32df178bcf:2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe::"
+          "value": "crn:v1:bluemix:public:databases-for-mysql:us-south:a/ab205347a7c3b57f09dabb32df178bcf:0c12297e-c09e-40e8-bda8-1bdb56375d89::"
         },
         {
           "key": "GUID",
-          "value": "2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe"
+          "value": "0c12297e-c09e-40e8-bda8-1bdb56375d89"
         },
         {
           "key": "URL",
-          "value": "/v2/resource_instances/2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe"
+          "value": "/v2/resource_instances/0c12297e-c09e-40e8-bda8-1bdb56375d89"
         },
         {
           "key": "CreatedAt",
-          "value": "2026-11-25T09:55:15.299Z"
+          "value": "2026-12-15T09:52:24.307Z"
         },
         {
           "key": "UpdatedAt",
-          "value": "2026-11-25T10:05:17.058Z"
+          "value": "2026-12-15T10:31:00.452Z"
         },
         {
           "key": "CreatedBy",
@@ -2152,7 +1507,7 @@
         },
         {
           "key": "Name",
-          "value": "tbun4h3ej4rgndeesotl"
+          "value": "tbb6mvt2c7g83a4p29pj"
         },
         {
           "key": "RegionID",
@@ -2192,7 +1547,7 @@
         },
         {
           "key": "CRN",
-          "value": "crn:v1:bluemix:public:databases-for-mysql:us-south:a/ab205347a7c3b57f09dabb32df178bcf:2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe::"
+          "value": "crn:v1:bluemix:public:databases-for-mysql:us-south:a/ab205347a7c3b57f09dabb32df178bcf:0c12297e-c09e-40e8-bda8-1bdb56375d89::"
         },
         {
           "key": "State",
@@ -2212,7 +1567,7 @@
         },
         {
           "key": "DashboardURL",
-          "value": "https://cloud.ibm.com/?instance_id=crn%3Av1%3Abluemix%3Apublic%3Adatabases-for-mysql%3Aus-south%3Aa%2Fab205347a7c3b57f09dabb32df178bcf%3A2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe%3A%3A\\u0026platform=ibm"
+          "value": "https://cloud.ibm.com/?instance_id=crn%3Av1%3Abluemix%3Apublic%3Adatabases-for-mysql%3Aus-south%3Aa%2Fab205347a7c3b57f09dabb32df178bcf%3A0c12297e-c09e-40e8-bda8-1bdb56375d89%3A%3A\\u0026platform=ibm"
         },
         {
           "key": "LastOperation",
@@ -2220,11 +1575,11 @@
         },
         {
           "key": "ResourceKeysURL",
-          "value": "/v2/resource_instances/2fe2e2f8-4d98-44a7-be74-b2092b2ff2fe/resource_keys"
+          "value": "/v2/resource_instances/0c12297e-c09e-40e8-bda8-1bdb56375d89/resource_keys"
         },
         {
           "key": "PlanHistory",
-          "value": "{resource_plan_id:databases-for-mysql-standard,start_date:2026-11-25T09:55:15.299Z,requestor_id:IBMid-692000RYMF}"
+          "value": "{resource_plan_id:databases-for-mysql-standard,start_date:2026-12-15T09:52:24.307Z,requestor_id:IBMid-692000RYMF}"
         },
         {
           "key": "Migrated",
@@ -2247,152 +1602,15 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbun4h3ej4rgndeesotl",
+      "uid": "tbb6mvt2c7g83a4p29pj",
       "vNetId": "test-rdbms-vnet-ibm"
-    },
-    {
-      "backupRetentionDays": 7,
-      "conditions": [
-        {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
-          "message": "RDBMS creation in progress",
-          "reason": "Creating",
-          "status": "False",
-          "type": "Ready"
-        },
-        {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
-          "reason": "Creating",
-          "status": "False",
-          "type": "Synced"
-        }
-      ],
-      "connectionConfig": {
-        "configName": "ncp-kr",
-        "credentialHolder": "admin",
-        "credentialName": "ncp",
-        "driverName": "ncp-driver-v1.0.so",
-        "providerName": "ncp",
-        "regionDetail": {
-          "description": "Korea 1",
-          "location": {
-            "display": "Seoul(Gasan) / Pyeongchon (South Korea)",
-            "latitude": 37.4754,
-            "longitude": 126.8831
-          },
-          "regionId": "KR",
-          "regionName": "kr",
-          "zones": [
-            "KR-1",
-            "KR-2"
-          ]
-        },
-        "regionRepresentative": true,
-        "regionZoneInfo": {
-          "assignedRegion": "KR",
-          "assignedZone": "KR-1"
-        },
-        "regionZoneInfoName": "ncp-kr",
-        "verified": true
-      },
-      "connectionName": "ncp-kr",
-      "dbEngine": "mysql",
-      "dbEngineVersion": "8.0.45",
-      "dbInstanceSpec": "SVR.VDBAS.AMD.HICPU.C002.M004.NET.SSD.B050.G003",
-      "deletionProtection": false,
-      "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "highAvailability": false,
-      "id": "test-rdbms-ncp",
-      "name": "test-rdbms-ncp",
-      "ncpDBACGToAllowAllInbound": true,
-      "publicAccess": false,
-      "resourceType": "rdbms",
-      "securityGroupIds": [
-        "test-rdbms-sg-ncp"
-      ],
-      "status": "Creating",
-      "storageSize": 0,
-      "subnetIds": [
-        "subnet-1"
-      ],
-      "uid": "tbpth30tovigfplksoib",
-      "vNetId": "test-rdbms-vnet-ncp"
-    },
-    {
-      "backupRetentionDays": 7,
-      "conditions": [
-        {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
-          "message": "RDBMS creation in progress",
-          "reason": "Creating",
-          "status": "False",
-          "type": "Ready"
-        },
-        {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
-          "reason": "Creating",
-          "status": "False",
-          "type": "Synced"
-        }
-      ],
-      "connectionConfig": {
-        "configName": "nhn-kr1",
-        "credentialHolder": "admin",
-        "credentialName": "nhn",
-        "driverName": "nhn-driver-v1.0.so",
-        "providerName": "nhn",
-        "regionDetail": {
-          "description": "Pangyo (South Korea)",
-          "location": {
-            "display": "Pangyo (South Korea)",
-            "latitude": 37.390889,
-            "longitude": 127.096792
-          },
-          "regionId": "KR1",
-          "regionName": "kr1",
-          "zones": [
-            "kr-pub-a",
-            "kr-pub-b"
-          ]
-        },
-        "regionRepresentative": true,
-        "regionZoneInfo": {
-          "assignedRegion": "KR1",
-          "assignedZone": "kr-pub-a"
-        },
-        "regionZoneInfoName": "nhn-kr1",
-        "verified": true
-      },
-      "connectionName": "nhn-kr1",
-      "dbEngine": "mysql",
-      "dbEngineVersion": "MYSQL_V8046",
-      "dbInstanceSpec": "m2.c2m4",
-      "deletionProtection": false,
-      "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "highAvailability": false,
-      "id": "test-rdbms-nhn",
-      "name": "test-rdbms-nhn",
-      "nhnDBSGToAllowAllInbound": true,
-      "publicAccess": true,
-      "resourceType": "rdbms",
-      "securityGroupIds": [
-        "test-rdbms-sg-nhn"
-      ],
-      "status": "Creating",
-      "storageSize": 100,
-      "storageType": "General SSD",
-      "subnetIds": [
-        "subnet-1"
-      ],
-      "uid": "tbsn6ljiu7npo3re8iqr",
-      "vNetId": "test-rdbms-vnet-nhn"
     }
   ]
 }
 ```
 
 ### 11. Beetle POST Create Logical Database [✅ SUCCESS]
-- **Duration:** 4.342s
+- **Duration:** 9.541s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ibm/database`
 ```json
 // Request Body
@@ -2411,7 +1629,7 @@
 ```
 
 ### 12. Beetle GET List Logical Databases [✅ SUCCESS]
-- **Duration:** 7.537s
+- **Duration:** 20.9s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ibm/database`
 ```json
 // Response Body
@@ -2430,7 +1648,7 @@
 ```
 
 ### 13. Beetle GET Secure Transport Info [✅ SUCCESS]
-- **Duration:** 8.559s
+- **Duration:** 18.345s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ibm/secure-transport`
 ```json
 // Response Body
@@ -2453,7 +1671,7 @@
 ```
 
 ### 14. Data I/O Test (External Remote) [✅ SUCCESS]
-- **Duration:** 909ms
+- **Duration:** 1.436s
 ```json
 // Response Body
 {
@@ -2462,7 +1680,7 @@
 ```
 
 ### 15. Data I/O Test (Internal VPC VM) [✅ SUCCESS]
-- **Duration:** 4m6.948s
+- **Duration:** 4m19.964s
 ```json
 // Response Body
 {
@@ -2471,16 +1689,16 @@
 ```
 
 ### 16. Beetle DELETE Logical Database [✅ SUCCESS]
-- **Duration:** 31.515s
+- **Duration:** 41.247s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ibm/database/sampledb`
 
 ### 17. Beetle DELETE RDBMS Instance [✅ SUCCESS]
-- **Duration:** 24.028s
+- **Duration:** 24.879s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-ibm?option=force`
 
 ### 18. Tumblebug DELETE /resources/securityGroup [✅ SUCCESS]
-- **Duration:** 2.604s
+- **Duration:** 5.065s
 
 ### 19. Tumblebug DELETE /resources/vNet [✅ SUCCESS]
-- **Duration:** 7.314s
+- **Duration:** 27.105s
 
