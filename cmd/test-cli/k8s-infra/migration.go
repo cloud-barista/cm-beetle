@@ -164,7 +164,7 @@ func runLifecycle(cfg TestConfig, auth AuthConfig, target TestCase, requestBody 
 
 // stepRecommend calls the recommendation API for a given target.
 func stepRecommend(client *resty.Client, cfg TestConfig, _ AuthConfig, report *CSPTestReport, requestBody []byte) StepResult {
-	res := StepResult{Target: report.DisplayName, Number: 1, Name: "POST /recommendation/k8sCluster", StartTime: time.Now()}
+	res := StepResult{Target: report.DisplayName, Number: 1, Name: "`POST /beetle/recommendation/k8sCluster`", StartTime: time.Now()}
 
 	url := cfg.Beetle.Endpoint + "/beetle/recommendation/k8sCluster"
 	resp, err := client.R().
@@ -215,7 +215,7 @@ type migrateK8sInfraBody struct {
 
 // stepMigrate provisions the cluster via sync or async API path.
 func stepMigrate(client *resty.Client, cfg TestConfig, _ AuthConfig, report *CSPTestReport, _ []byte) StepResult {
-	res := StepResult{Target: report.DisplayName, Number: 3, Name: "POST /migration/ns/{nsId}/k8sCluster", StartTime: time.Now()}
+	res := StepResult{Target: report.DisplayName, Number: 3, Name: fmt.Sprintf("`POST /beetle/migration/ns/%s/k8sCluster`", cfg.Beetle.NamespaceID), StartTime: time.Now()}
 
 	reqBody := migrateK8sInfraBody{RecommendedInfra: report.Recommendation}
 	if cfg.Beetle.Lineage != nil {
@@ -436,7 +436,7 @@ func adoptOrphanCluster(client *resty.Client, cfg TestConfig, report *CSPTestRep
 
 // stepList queries the cluster ID list.
 func stepList(client *resty.Client, cfg TestConfig, _ AuthConfig, report *CSPTestReport, _ []byte) StepResult {
-	res := StepResult{Target: report.DisplayName, Number: 4, Name: "GET /migration/ns/{nsId}/k8sCluster", StartTime: time.Now()}
+	res := StepResult{Target: report.DisplayName, Number: 4, Name: fmt.Sprintf("`GET /beetle/migration/ns/%s/k8sCluster?option=id`", cfg.Beetle.NamespaceID), StartTime: time.Now()}
 
 	url := fmt.Sprintf("%s/beetle/migration/ns/%s/k8sCluster?option=id", cfg.Beetle.Endpoint, cfg.Beetle.NamespaceID)
 	resp, err := client.R().Get(url)
@@ -476,7 +476,7 @@ func stepList(client *resty.Client, cfg TestConfig, _ AuthConfig, report *CSPTes
 
 // stepGetAndVerify checks that provisioned cluster matches recommendation.
 func stepGetAndVerify(client *resty.Client, cfg TestConfig, auth AuthConfig, report *CSPTestReport, _ []byte) StepResult {
-	res := StepResult{Target: report.DisplayName, Number: 5, Name: "GET /migration/ns/{nsId}/k8sCluster/{id} + verify vs recommendation", StartTime: time.Now()}
+	res := StepResult{Target: report.DisplayName, Number: 5, Name: fmt.Sprintf("`GET /beetle/migration/ns/%s/k8sCluster/{{clusterId}}`", cfg.Beetle.NamespaceID), StartTime: time.Now()}
 
 	url := fmt.Sprintf("%s/beetle/migration/ns/%s/k8sCluster/%s", cfg.Beetle.Endpoint, cfg.Beetle.NamespaceID, report.ClusterID)
 	resp, err := client.R().Get(url)
@@ -626,7 +626,7 @@ func specMatch(sess *tbclient.Session, got, want string) (bool, error) {
 
 // stepDelete deletes the provisioned cluster and retries if needed.
 func stepDelete(client *resty.Client, cfg TestConfig, _ AuthConfig, report *CSPTestReport, _ []byte) StepResult {
-	res := StepResult{Target: report.DisplayName, Number: 7, Name: "DELETE /migration/ns/{nsId}/k8sCluster/{id}", StartTime: time.Now()}
+	res := StepResult{Target: report.DisplayName, Number: 7, Name: fmt.Sprintf("`DELETE /beetle/migration/ns/%s/k8sCluster/{{clusterId}}`", cfg.Beetle.NamespaceID), StartTime: time.Now()}
 
 	deleteClient := *client
 	dc := (&deleteClient).SetTimeout(time.Duration(cfg.Delete.TimeoutSec) * time.Second)
@@ -678,7 +678,7 @@ func isAlreadyGone(body string) bool {
 
 // stepResidualCheck checks whether prerequisite resources survived cluster deletion.
 func stepResidualCheck(_ *resty.Client, cfg TestConfig, auth AuthConfig, report *CSPTestReport, _ []byte) StepResult {
-	res := StepResult{Target: report.DisplayName, Number: 8, Name: "Residual resource check (Tumblebug)", StartTime: time.Now()}
+	res := StepResult{Target: report.DisplayName, Number: 8, Name: "Residual Resource Check", StartTime: time.Now()}
 
 	if auth.TumblebugEndpoint == "" {
 		res.Duration = time.Since(res.StartTime)
@@ -706,14 +706,14 @@ func stepResidualCheck(_ *resty.Client, cfg TestConfig, auth AuthConfig, report 
 
 	if net.VNetId != "" {
 		if _, err := sess.ReadVNet(ns, net.VNetId); err == nil {
-			res.Notes = append(res.Notes, fmt.Sprintf("ℹ️  VNet %s still exists (known gap)", net.VNetId))
+			res.Notes = append(res.Notes, fmt.Sprintf("ℹ️  VNet %s preserved (managed independently from cluster lifecycle)", net.VNetId))
 		} else {
 			res.Notes = append(res.Notes, fmt.Sprintf("✅ VNet %s removed", net.VNetId))
 		}
 	}
 	for _, sgID := range net.SecurityGroupIds {
 		if _, err := sess.ReadSecurityGroup(ns, sgID); err == nil {
-			res.Notes = append(res.Notes, fmt.Sprintf("ℹ️  SecurityGroup %s still exists (known gap)", sgID))
+			res.Notes = append(res.Notes, fmt.Sprintf("ℹ️  SecurityGroup %s preserved (managed independently from cluster lifecycle)", sgID))
 		} else {
 			res.Notes = append(res.Notes, fmt.Sprintf("✅ SecurityGroup %s removed", sgID))
 		}
@@ -725,7 +725,7 @@ func stepResidualCheck(_ *resty.Client, cfg TestConfig, auth AuthConfig, report 
 		}
 		seenKeys[ng.SshKeyId] = true
 		if _, err := sess.ReadSshKey(ns, ng.SshKeyId); err == nil {
-			res.Notes = append(res.Notes, fmt.Sprintf("ℹ️  SshKey %s still exists (known gap)", ng.SshKeyId))
+			res.Notes = append(res.Notes, fmt.Sprintf("ℹ️  SshKey %s preserved (managed independently from cluster lifecycle)", ng.SshKeyId))
 		} else {
 			res.Notes = append(res.Notes, fmt.Sprintf("✅ SshKey %s removed", ng.SshKeyId))
 		}

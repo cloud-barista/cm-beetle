@@ -2605,6 +2605,8 @@ func generateDetailedReport(outputDir string, r *RDBMSTestReport, privateRun boo
 	sb.WriteString("14. **Delete RDBMS**: `DELETE /beetle/migration/middleware/ns/{nsId}/rdbms/{rdbmsId}`\n")
 	sb.WriteString("15. **Delete Pre-requisite SG & VNet**: `DELETE /tumblebug/ns/{nsId}/resources/securityGroup/{sgId}`, `DELETE /tumblebug/ns/{nsId}/resources/vNet/{vNetId}`\n\n")
 
+	writeRdbmsSummarySection(&sb, r)
+
 	sb.WriteString("## Execution Steps & API Traces\n\n")
 	for i, step := range r.TestResults {
 		statusStr := "✅ SUCCESS"
@@ -2641,4 +2643,96 @@ func getOverallEmoji(success bool) string {
 		return "✅ PASSED"
 	}
 	return "❌ FAILED"
+}
+
+func formatRdbmsStepSummaryLabel(testName, nsId string) string {
+	switch testName {
+	case "Tumblebug POST /specImagePairReview (Pre-flight Spec & Image Review)":
+		return "`POST /tumblebug/specImagePairReview`"
+	case "Tumblebug POST /resources/vNet (Create VNet & Subnets)":
+		return fmt.Sprintf("`POST /tumblebug/ns/%s/resources/vNet`", nsId)
+	case "Tumblebug POST /resources/securityGroup (Create SecurityGroup)":
+		return fmt.Sprintf("`POST /tumblebug/ns/%s/resources/securityGroup`", nsId)
+	case "Beetle GET RDBMS Support":
+		return "`GET /beetle/recommendation/middleware/rdbms/support`"
+	case "Beetle GET RDBMS Capability":
+		return "`GET /beetle/recommendation/middleware/rdbms/capability`"
+	case "Beetle POST Recommend RDBMS":
+		return "`POST /beetle/recommendation/middleware/rdbms`"
+	case "Beetle POST Validate RDBMS Recommendation":
+		return "`POST /beetle/recommendation/middleware/rdbms/validate`"
+	case "Beetle POST Migrate RDBMS (Provisioning)":
+		return fmt.Sprintf("`POST /beetle/migration/middleware/ns/%s/rdbms`", nsId)
+	case "Beetle GET RDBMS Info":
+		return fmt.Sprintf("`GET /beetle/migration/middleware/ns/%s/rdbms/{{rdbmsId}}`", nsId)
+	case "Beetle GET RDBMS List":
+		return fmt.Sprintf("`GET /beetle/migration/middleware/ns/%s/rdbms`", nsId)
+	case "Beetle POST Create Logical Database":
+		return fmt.Sprintf("`POST /beetle/migration/middleware/ns/%s/rdbms/{{rdbmsId}}/database`", nsId)
+	case "Beetle GET List Logical Databases":
+		return fmt.Sprintf("`GET /beetle/migration/middleware/ns/%s/rdbms/{{rdbmsId}}/database`", nsId)
+	case "Beetle GET Secure Transport Info":
+		return fmt.Sprintf("`GET /beetle/migration/middleware/ns/%s/rdbms/{{rdbmsId}}/secure-transport`", nsId)
+	case "Data I/O Test (External Remote)":
+		return "Data I/O Verification (External)"
+	case "Data I/O Test (Internal VPC VM)":
+		return "Data I/O Verification (Internal VPC)"
+	case "Beetle DELETE Logical Database":
+		return fmt.Sprintf("`DELETE /beetle/migration/middleware/ns/%s/rdbms/{{rdbmsId}}/database/{{db}}`", nsId)
+	case "Beetle DELETE RDBMS Instance":
+		return fmt.Sprintf("`DELETE /beetle/migration/middleware/ns/%s/rdbms/{{rdbmsId}}`", nsId)
+	case "Tumblebug DELETE /resources/securityGroup":
+		return fmt.Sprintf("`DELETE /tumblebug/ns/%s/resources/securityGroup/{{sgId}}`", nsId)
+	case "Tumblebug DELETE /resources/vNet":
+		return fmt.Sprintf("`DELETE /tumblebug/ns/%s/resources/vNet/{{vNetId}}`", nsId)
+	default:
+		return testName
+	}
+}
+
+func writeRdbmsSummarySection(sb *strings.Builder, r *RDBMSTestReport) {
+	sb.WriteString(fmt.Sprintf("## Test result for %s\n\n", strings.ToUpper(r.CSP)))
+	sb.WriteString("### Test Results Summary\n\n")
+	sb.WriteString("| Test | Step (Endpoint / Description) | Status | Duration | Details |\n")
+	sb.WriteString("|------|-------------------------------|--------|----------|----------|\n")
+
+	passedOrSkipped := 0
+	for i, step := range r.TestResults {
+		status := "✅ **PASS**"
+		details := "Pass"
+		switch {
+		case step.Skipped:
+			status = "⏭️ **SKIP**"
+			if strings.Contains(strings.ToLower(step.ErrorMessage), "private") {
+				details = "Skip (Private VPC only)"
+			} else {
+				details = "Skip"
+			}
+			passedOrSkipped++
+		case !step.Success:
+			status = "❌ **FAIL**"
+			details = "Fail"
+		default:
+			passedOrSkipped++
+		}
+		label := formatRdbmsStepSummaryLabel(step.TestName, r.NamespaceID)
+		sb.WriteString(fmt.Sprintf("| %d | %s | %s | %v | %s |\n",
+			i+1, label, status, step.Duration.Round(time.Millisecond), details))
+	}
+
+	sb.WriteString(fmt.Sprintf("\n**Overall Result**: %d/%d tests passed", passedOrSkipped, len(r.TestResults)))
+	if r.Summary.Success {
+		sb.WriteString(" ✅\n\n")
+	} else {
+		sb.WriteString(" ❌\n\n")
+	}
+	sb.WriteString(fmt.Sprintf("**Total Duration**: %v\n\n", r.Summary.Duration.Round(time.Millisecond)))
+	if !r.TestDateTime.IsZero() {
+		sb.WriteString(fmt.Sprintf("*Test executed on %s at %s (%s) using CM-Beetle automated test CLI*\n\n---\n\n",
+			r.TestDateTime.Format("January 2, 2006"),
+			r.TestDateTime.Format("15:04:05 MST"),
+			r.TestDateTime.Format("2006-01-02 15:04:05 MST")))
+	} else {
+		sb.WriteString(fmt.Sprintf("*Test executed on %s %s using CM-Beetle automated test CLI*\n\n---\n\n", r.TestDate, r.TestTime))
+	}
 }

@@ -17,7 +17,7 @@ func stepValidate(client *resty.Client, cfg TestConfig, auth AuthConfig, report 
 	res := StepResult{
 		Target:    report.DisplayName,
 		Number:    2,
-		Name:      "POST /beetle/validation/ns/{nsId}/k8sCluster (Pre-flight validation)",
+		Name:      fmt.Sprintf("`POST /beetle/validation/ns/%s/k8sCluster`", cfg.Beetle.NamespaceID),
 		StartTime: time.Now(),
 	}
 

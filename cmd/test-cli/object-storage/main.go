@@ -933,7 +933,7 @@ func generateMarkdownContent(report *OSTestReport) string {
 		sb.WriteString(" ❌\n\n")
 	}
 
-	sb.WriteString(fmt.Sprintf("**Total Duration**: %v\n\n", report.Summary.Duration))
+	sb.WriteString(fmt.Sprintf("**Total Duration**: %v\n\n", report.Summary.Duration.Round(time.Millisecond)))
 	sb.WriteString(fmt.Sprintf("*Test executed on %s at %s (%s) using CM-Beetle automated test CLI*\n\n",
 		report.TestDate,
 		report.TestTime,
