@@ -2,9 +2,9 @@
 
 - **Test Case:** Azure KoreaCentral MySQL Test
 - **Access Mode:** Public (publicAccess=true)
-- **Date & Time:** 2026-11-25 18:54:32
+- **Date & Time:** 2026-12-15 18:51:23
 - **Namespace:** `default`
-- **Total Duration:** 12m47.75s
+- **Total Duration:** 11m35.97s
 - **Overall Status:** ✅ PASSED
 
 ## Environment and Scenario
@@ -13,7 +13,7 @@
 - **Target CSP:** AZURE
 - **Target Region:** `koreacentral`
 - **Namespace:** `default`
-- **Test Date:** 2026-11-25 18:54:32
+- **Test Date:** 2026-12-15 18:51:23
 
 ### Scenario & Tested APIs
 1. **Pre-flight Spec & Image Review**: `POST /tumblebug/specImagePairReview`
@@ -32,10 +32,44 @@
 14. **Delete RDBMS**: `DELETE /beetle/migration/middleware/ns/{nsId}/rdbms/{rdbmsId}`
 15. **Delete Pre-requisite SG & VNet**: `DELETE /tumblebug/ns/{nsId}/resources/securityGroup/{sgId}`, `DELETE /tumblebug/ns/{nsId}/resources/vNet/{vNetId}`
 
+## Test result for AZURE
+
+### Test Results Summary
+
+| Test | Step (Endpoint / Description) | Status | Duration | Details |
+|------|-------------------------------|--------|----------|----------|
+| 1 | `POST /tumblebug/specImagePairReview` | ✅ **PASS** | 7.135s | Pass |
+| 2 | `POST /tumblebug/ns/default/resources/vNet` | ✅ **PASS** | 11.433s | Pass |
+| 3 | `POST /tumblebug/ns/default/resources/securityGroup` | ✅ **PASS** | 3.235s | Pass |
+| 4 | `GET /beetle/recommendation/middleware/rdbms/support` | ✅ **PASS** | 6ms | Pass |
+| 5 | `GET /beetle/recommendation/middleware/rdbms/capability` | ✅ **PASS** | 5.367s | Pass |
+| 6 | `POST /beetle/recommendation/middleware/rdbms` | ✅ **PASS** | 9ms | Pass |
+| 7 | `POST /beetle/recommendation/middleware/rdbms/validate` | ✅ **PASS** | 26ms | Pass |
+| 8 | `POST /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 4m23.801s | Pass |
+| 9 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 219ms | Pass |
+| 10 | `GET /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 29ms | Pass |
+| 11 | `POST /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 17.227s | Pass |
+| 12 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 1.089s | Pass |
+| 13 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/secure-transport` | ✅ **PASS** | 1.052s | Pass |
+| 14 | Data I/O Verification (External) | ✅ **PASS** | 307ms | Pass |
+| 15 | Data I/O Verification (Internal VPC) | ✅ **PASS** | 4m46.462s | Pass |
+| 16 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database/{{db}}` | ✅ **PASS** | 34.768s | Pass |
+| 17 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 37.252s | Pass |
+| 18 | `DELETE /tumblebug/ns/default/resources/securityGroup/{{sgId}}` | ✅ **PASS** | 3.657s | Pass |
+| 19 | `DELETE /tumblebug/ns/default/resources/vNet/{{vNetId}}` | ✅ **PASS** | 22.894s | Pass |
+
+**Overall Result**: 19/19 tests passed ✅
+
+**Total Duration**: 11m35.97s
+
+*Test executed on December 15, 2026 at 18:51:23 KST (2026-12-15 18:51:23 KST) using CM-Beetle automated test CLI*
+
+---
+
 ## Execution Steps & API Traces
 
 ### 1. Tumblebug POST /specImagePairReview (Pre-flight Spec & Image Review) [✅ SUCCESS]
-- **Duration:** 5.225s
+- **Duration:** 7.135s
 - **Request URL:** `http://localhost:1323/tumblebug/specImagePairReview`
 ```json
 // Request Body
@@ -52,7 +86,7 @@
     "cached": true,
     "instanceType": "Standard_B2als_v2",
     "provider": "azure",
-    "queriedAt": "2026-11-25T09:54:34.484276376Z",
+    "queriedAt": "2026-12-15T09:51:28.567475056Z",
     "quota": {
       "fitCount": 25,
       "limit": 50,
@@ -62,7 +96,7 @@
       "unit": "vCPU",
       "used": 0
     },
-    "refreshAfter": "2026-11-25T09:59:34.484276376Z",
+    "refreshAfter": "2026-12-15T09:56:28.567475056Z",
     "region": "koreacentral",
     "source": "azure:CheckSpecAvailability",
     "status": "Available",
@@ -91,7 +125,7 @@
     "commandHistory": null,
     "connectionName": "azure-australiacentral",
     "creationDate": "",
-    "cspImageName": "Canonical:ubuntu-24_04-lts:server:24.04.202611170",
+    "cspImageName": "Canonical:ubuntu-24_04-lts:server:24.04.202612110",
     "description": "Server LTS",
     "details": [
       {
@@ -163,7 +197,7 @@
   },
   "imageId": "Canonical:ubuntu-24_04-lts:server:24.04.202610210",
   "imageValidation": {
-    "cspResourceId": "Canonical:ubuntu-24_04-lts:server:24.04.202611170",
+    "cspResourceId": "Canonical:ubuntu-24_04-lts:server:24.04.202612110",
     "isAvailable": true,
     "resourceId": "Canonical:ubuntu-24_04-lts:server:24.04.202610210",
     "resourceName": "Canonical:ubuntu-24_04-lts:server:24.04.202610210",
@@ -175,7 +209,7 @@
   "regionName": "koreacentral",
   "specDetails": {
     "architecture": "x86_64",
-    "availabilityCheckedAt": "2026-11-25T09:54:34.484276376Z",
+    "availabilityCheckedAt": "2026-12-15T09:51:28.567475056Z",
     "availabilityQuota": {
       "fitCount": 25,
       "limit": 50,
@@ -185,7 +219,7 @@
       "unit": "vCPU",
       "used": 0
     },
-    "availabilityRefreshAfter": "2026-11-25T09:59:34.484276376Z",
+    "availabilityRefreshAfter": "2026-12-15T09:56:28.567475056Z",
     "availabilityStatus": "Available",
     "availableZones": [
       "1",
@@ -404,7 +438,7 @@
 ```
 
 ### 2. Tumblebug POST /resources/vNet (Create VNet & Subnets) [✅ SUCCESS]
-- **Duration:** 11.784s
+- **Duration:** 11.433s
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/vNet`
 ```json
 // Request Body
@@ -429,19 +463,19 @@
   "cidrBlock": "10.1.0.0/16",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T09:54:47Z",
+      "lastTransitionTime": "2026-12-15T09:51:42Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T09:54:47Z",
+      "lastTransitionTime": "2026-12-15T09:51:42Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
     },
     {
-      "lastTransitionTime": "2026-11-25T09:54:47Z",
+      "lastTransitionTime": "2026-12-15T09:51:42Z",
       "reason": "AllReady",
       "status": "True",
       "type": "ChildrenReady"
@@ -477,15 +511,15 @@
     "verified": true
   },
   "connectionName": "azure-koreacentral",
-  "cspResourceId": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbob9pv4a0t0r36rukkk",
-  "cspResourceName": "tbob9pv4a0t0r36rukkk",
+  "cspResourceId": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbq54ho9af7aj2766d0j",
+  "cspResourceName": "tbq54ho9af7aj2766d0j",
   "description": "Pre-requisite VNet for CM-Beetle RDBMS test",
   "id": "test-rdbms-vnet-azure",
   "isAutoGenerated": false,
   "keyValueList": [
     {
       "key": "ID",
-      "value": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbob9pv4a0t0r36rukkk"
+      "value": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbq54ho9af7aj2766d0j"
     },
     {
       "key": "Location",
@@ -493,15 +527,15 @@
     },
     {
       "key": "Properties",
-      "value": "{addressSpace:{addressPrefixes:[10.1.0.0/16]},enableDdosProtection:false,privateEndpointVNetPolicies:Disabled,provisioningState:Succeeded,resourceGuid:07b4f7de-b0b5-401e-8163-3a664149c260,subnets:[{etag:W/\\d72c9434-a01a-4040-a52f-cd357b00e2d3\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbob9pv4a0t0r36rukkk/subnets/tba98ditvus0csab9vbk,name:tba98ditvus0csab9vbk,properties:{addressPrefix:10.1.1.0/24,delegations:[],privateEndpointNetworkPolicies:Disabled,privateLinkServiceNetworkPolicies:Enabled,provisioningState:Succeeded,serviceEndpoints:[{locations:[koreacentral,koreasouth],provisioningState:Succeeded,service:Microsoft.Storage}]},type:Microsoft.Network/virtualNetworks/subnets}],virtualNetworkPeerings:[]}"
+      "value": "{addressSpace:{addressPrefixes:[10.1.0.0/16]},enableDdosProtection:false,privateEndpointVNetPolicies:Disabled,provisioningState:Succeeded,resourceGuid:b4305e26-cbe0-49d6-b9d1-9f6157d72ec0,subnets:[{etag:W/\\4813fb74-0a0b-4034-93ce-079feff85b77\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbq54ho9af7aj2766d0j/subnets/tbj15ge1lv5udasel000,name:tbj15ge1lv5udasel000,properties:{addressPrefix:10.1.1.0/24,delegations:[],privateEndpointNetworkPolicies:Disabled,privateLinkServiceNetworkPolicies:Enabled,provisioningState:Succeeded,serviceEndpoints:[{locations:[koreacentral,koreasouth],provisioningState:Succeeded,service:Microsoft.Storage}]},type:Microsoft.Network/virtualNetworks/subnets}],virtualNetworkPeerings:[]}"
     },
     {
       "key": "Etag",
-      "value": "W/\\d72c9434-a01a-4040-a52f-cd357b00e2d3\\"
+      "value": "W/\\4813fb74-0a0b-4034-93ce-079feff85b77\\"
     },
     {
       "key": "Name",
-      "value": "tbob9pv4a0t0r36rukkk"
+      "value": "tbq54ho9af7aj2766d0j"
     },
     {
       "key": "Type",
@@ -515,13 +549,13 @@
     {
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:54:47Z",
+          "lastTransitionTime": "2026-12-15T09:51:42Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:54:47Z",
+          "lastTransitionTime": "2026-12-15T09:51:42Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -557,21 +591,21 @@
         "verified": true
       },
       "connectionName": "azure-koreacentral",
-      "cspResourceId": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbob9pv4a0t0r36rukkk/subnets/tba98ditvus0csab9vbk",
-      "cspResourceName": "tba98ditvus0csab9vbk",
-      "cspVNetId": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbob9pv4a0t0r36rukkk",
-      "cspVNetName": "tbob9pv4a0t0r36rukkk",
+      "cspResourceId": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbq54ho9af7aj2766d0j/subnets/tbj15ge1lv5udasel000",
+      "cspResourceName": "tbj15ge1lv5udasel000",
+      "cspVNetId": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbq54ho9af7aj2766d0j",
+      "cspVNetName": "tbq54ho9af7aj2766d0j",
       "description": "",
       "id": "subnet-1",
       "ipv4_CIDR": "10.1.1.0/24",
       "keyValueList": [
         {
           "key": "ID",
-          "value": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbob9pv4a0t0r36rukkk/subnets/tba98ditvus0csab9vbk"
+          "value": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/virtualNetworks/tbq54ho9af7aj2766d0j/subnets/tbj15ge1lv5udasel000"
         },
         {
           "key": "Name",
-          "value": "tba98ditvus0csab9vbk"
+          "value": "tbj15ge1lv5udasel000"
         },
         {
           "key": "Properties",
@@ -583,22 +617,22 @@
         },
         {
           "key": "Etag",
-          "value": "W/\\d72c9434-a01a-4040-a52f-cd357b00e2d3\\"
+          "value": "W/\\4813fb74-0a0b-4034-93ce-079feff85b77\\"
         }
       ],
       "name": "subnet-1",
       "resourceType": "subnet",
       "status": "Available",
-      "uid": "tba98ditvus0csab9vbk"
+      "uid": "tbj15ge1lv5udasel000"
     }
   ],
   "systemLabel": "",
-  "uid": "tbob9pv4a0t0r36rukkk"
+  "uid": "tbq54ho9af7aj2766d0j"
 }
 ```
 
 ### 3. Tumblebug POST /resources/securityGroup (Create SecurityGroup) [✅ SUCCESS]
-- **Duration:** 3.224s
+- **Duration:** 3.235s
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/securityGroup`
 ```json
 // Request Body
@@ -657,8 +691,8 @@
     "verified": true
   },
   "connectionName": "azure-koreacentral",
-  "cspResourceId": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig",
-  "cspResourceName": "tbbrvi8emks31hq0cjig",
+  "cspResourceId": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd",
+  "cspResourceName": "tbjr7f9jnac5tr215lgd",
   "description": "Pre-requisite SecurityGroup for CM-Beetle RDBMS test",
   "firewallRules": [
     {
@@ -685,7 +719,7 @@
   "keyValueList": [
     {
       "key": "ID",
-      "value": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig"
+      "value": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd"
     },
     {
       "key": "Location",
@@ -693,15 +727,15 @@
     },
     {
       "key": "Properties",
-      "value": "{defaultSecurityRules:[{etag:W/\\61699a49-94eb-4290-a33f-98b3490a0064\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig/defaultSecurityRules/AllowVnetInBound,name:AllowVnetInBound,properties:{access:Allow,description:Allow inbound traffic from all VMs in VNET,destinationAddressPrefix:VirtualNetwork,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Inbound,priority:65000,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:VirtualNetwork,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules},{etag:W/\\61699a49-94eb-4290-a33f-98b3490a0064\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig/defaultSecurityRules/AllowAzureLoadBalancerInBound,name:AllowAzureLoadBalancerInBound,properties:{access:Allow,description:Allow inbound traffic from azure load balancer,destinationAddressPrefix:*,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Inbound,priority:65001,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:AzureLoadBalancer,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules},{etag:W/\\61699a49-94eb-4290-a33f-98b3490a0064\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig/defaultSecurityRules/DenyAllInBound,name:DenyAllInBound,properties:{access:Deny,description:Deny all inbound traffic,destinationAddressPrefix:*,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Inbound,priority:65500,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:*,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules},{etag:W/\\61699a49-94eb-4290-a33f-98b3490a0064\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig/defaultSecurityRules/AllowVnetOutBound,name:AllowVnetOutBound,properties:{access:Allow,description:Allow outbound traffic from all VMs to all VMs in VNET,destinationAddressPrefix:VirtualNetwork,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Outbound,priority:65000,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:VirtualNetwork,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules},{etag:W/\\61699a49-94eb-4290-a33f-98b3490a0064\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig/defaultSecurityRules/AllowInternetOutBound,name:AllowInternetOutBound,properties:{access:Allow,description:Allow outbound traffic from all VMs to Internet,destinationAddressPrefix:Internet,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Outbound,priority:65001,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:*,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules},{etag:W/\\61699a49-94eb-4290-a33f-98b3490a0064\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig/defaultSecurityRules/DenyAllOutBound,name:DenyAllOutBound,properties:{access:Deny,description:Deny all outbound traffic,destinationAddressPrefix:*,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Outbound,priority:65500,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:*,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules}],provisioningState:Succeeded,resourceGuid:43febf8b-6e0d-441d-b4cf-ea166cb885ea,securityRules:[{etag:W/\\61699a49-94eb-4290-a33f-98b3490a0064\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig/securityRules/inbound-rules-3759-3306-3306-TCP,name:inbound-rules-3759-3306-3306-TCP,properties:{access:Allow,destinationAddressPrefix:*,destinationAddressPrefixes:[],destinationPortRange:3306,destinationPortRanges:[],direction:Inbound,priority:100,protocol:Tcp,provisioningState:Succeeded,sourceAddressPrefix:0.0.0.0/0,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/securityRules},{etag:W/\\61699a49-94eb-4290-a33f-98b3490a0064\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig/securityRules/inbound-rules-60895-22-22-TCP,name:inbound-rules-60895-22-22-TCP,properties:{access:Allow,destinationAddressPrefix:*,destinationAddressPrefixes:[],destinationPortRange:22,destinationPortRanges:[],direction:Inbound,priority:101,protocol:Tcp,provisioningState:Succeeded,sourceAddressPrefix:0.0.0.0/0,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/securityRules},{etag:W/\\61699a49-94eb-4290-a33f-98b3490a0064\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig/securityRules/deny-outbound,name:deny-outbound,properties:{access:Deny,destinationAddressPrefix:0.0.0.0/0,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Outbound,priority:4096,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:*,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/securityRules},{etag:W/\\61699a49-94eb-4290-a33f-98b3490a0064\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbbrvi8emks31hq0cjig/securityRules/allow-outbound,name:allow-outbound,properties:{access:Allow,destinationAddressPrefix:0.0.0.0/0,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Outbound,priority:101,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:*,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/securityRules}]}"
+      "value": "{defaultSecurityRules:[{etag:W/\\ba2ae998-1639-4d22-82f0-24f9578c7956\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd/defaultSecurityRules/AllowVnetInBound,name:AllowVnetInBound,properties:{access:Allow,description:Allow inbound traffic from all VMs in VNET,destinationAddressPrefix:VirtualNetwork,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Inbound,priority:65000,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:VirtualNetwork,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules},{etag:W/\\ba2ae998-1639-4d22-82f0-24f9578c7956\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd/defaultSecurityRules/AllowAzureLoadBalancerInBound,name:AllowAzureLoadBalancerInBound,properties:{access:Allow,description:Allow inbound traffic from azure load balancer,destinationAddressPrefix:*,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Inbound,priority:65001,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:AzureLoadBalancer,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules},{etag:W/\\ba2ae998-1639-4d22-82f0-24f9578c7956\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd/defaultSecurityRules/DenyAllInBound,name:DenyAllInBound,properties:{access:Deny,description:Deny all inbound traffic,destinationAddressPrefix:*,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Inbound,priority:65500,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:*,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules},{etag:W/\\ba2ae998-1639-4d22-82f0-24f9578c7956\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd/defaultSecurityRules/AllowVnetOutBound,name:AllowVnetOutBound,properties:{access:Allow,description:Allow outbound traffic from all VMs to all VMs in VNET,destinationAddressPrefix:VirtualNetwork,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Outbound,priority:65000,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:VirtualNetwork,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules},{etag:W/\\ba2ae998-1639-4d22-82f0-24f9578c7956\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd/defaultSecurityRules/AllowInternetOutBound,name:AllowInternetOutBound,properties:{access:Allow,description:Allow outbound traffic from all VMs to Internet,destinationAddressPrefix:Internet,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Outbound,priority:65001,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:*,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules},{etag:W/\\ba2ae998-1639-4d22-82f0-24f9578c7956\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd/defaultSecurityRules/DenyAllOutBound,name:DenyAllOutBound,properties:{access:Deny,description:Deny all outbound traffic,destinationAddressPrefix:*,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Outbound,priority:65500,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:*,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/defaultSecurityRules}],provisioningState:Succeeded,resourceGuid:ca404f6a-1a53-4fde-8002-253af87e5297,securityRules:[{etag:W/\\ba2ae998-1639-4d22-82f0-24f9578c7956\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd/securityRules/inbound-rules-79292-3306-3306-TCP,name:inbound-rules-79292-3306-3306-TCP,properties:{access:Allow,destinationAddressPrefix:*,destinationAddressPrefixes:[],destinationPortRange:3306,destinationPortRanges:[],direction:Inbound,priority:100,protocol:Tcp,provisioningState:Succeeded,sourceAddressPrefix:0.0.0.0/0,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/securityRules},{etag:W/\\ba2ae998-1639-4d22-82f0-24f9578c7956\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd/securityRules/inbound-rules-32988-22-22-TCP,name:inbound-rules-32988-22-22-TCP,properties:{access:Allow,destinationAddressPrefix:*,destinationAddressPrefixes:[],destinationPortRange:22,destinationPortRanges:[],direction:Inbound,priority:101,protocol:Tcp,provisioningState:Succeeded,sourceAddressPrefix:0.0.0.0/0,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/securityRules},{etag:W/\\ba2ae998-1639-4d22-82f0-24f9578c7956\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd/securityRules/deny-outbound,name:deny-outbound,properties:{access:Deny,destinationAddressPrefix:0.0.0.0/0,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Outbound,priority:4096,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:*,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/securityRules},{etag:W/\\ba2ae998-1639-4d22-82f0-24f9578c7956\\,id:/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.Network/networkSecurityGroups/tbjr7f9jnac5tr215lgd/securityRules/allow-outbound,name:allow-outbound,properties:{access:Allow,destinationAddressPrefix:0.0.0.0/0,destinationAddressPrefixes:[],destinationPortRange:*,destinationPortRanges:[],direction:Outbound,priority:101,protocol:*,provisioningState:Succeeded,sourceAddressPrefix:*,sourceAddressPrefixes:[],sourcePortRange:*,sourcePortRanges:[]},type:Microsoft.Network/networkSecurityGroups/securityRules}]}"
     },
     {
       "key": "Etag",
-      "value": "W/\\61699a49-94eb-4290-a33f-98b3490a0064\\"
+      "value": "W/\\ba2ae998-1639-4d22-82f0-24f9578c7956\\"
     },
     {
       "key": "Name",
-      "value": "tbbrvi8emks31hq0cjig"
+      "value": "tbjr7f9jnac5tr215lgd"
     },
     {
       "key": "Type",
@@ -711,13 +745,13 @@
   "name": "test-rdbms-sg-azure",
   "resourceType": "securityGroup",
   "systemLabel": "",
-  "uid": "tbbrvi8emks31hq0cjig",
+  "uid": "tbjr7f9jnac5tr215lgd",
   "vNetId": "test-rdbms-vnet-azure"
 }
 ```
 
 ### 4. Beetle GET RDBMS Support [✅ SUCCESS]
-- **Duration:** 9ms
+- **Duration:** 6ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/support?providerName=azure`
 ```json
 // Response Body
@@ -739,7 +773,7 @@
 ```
 
 ### 5. Beetle GET RDBMS Capability [✅ SUCCESS]
-- **Duration:** 5.628s
+- **Duration:** 5.367s
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/capability?connectionName=azure-koreacentral&dbEngine=mysql`
 ```json
 // Response Body
@@ -1722,7 +1756,7 @@
 ```
 
 ### 6. Beetle POST Recommend RDBMS [✅ SUCCESS]
-- **Duration:** 5ms
+- **Duration:** 9ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms`
 ```json
 // Request Body
@@ -1830,7 +1864,7 @@
 ```
 
 ### 7. Beetle POST Validate RDBMS Recommendation [✅ SUCCESS]
-- **Duration:** 20ms
+- **Duration:** 26ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/validate?nsId=default`
 ```json
 // Request Body
@@ -1881,7 +1915,7 @@
 ```
 
 ### 8. Beetle POST Migrate RDBMS (Provisioning) [✅ SUCCESS]
-- **Duration:** 5m21.59s
+- **Duration:** 4m23.801s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms?nameSeed=test`
 ```json
 // Request Body
@@ -1936,7 +1970,7 @@
 ```
 
 ### 9. Beetle GET RDBMS Info [✅ SUCCESS]
-- **Duration:** 230ms
+- **Duration:** 219ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-azure`
 ```json
 // Response Body
@@ -1945,13 +1979,13 @@
   "backupTime": "AUTO",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T09:59:42Z",
+      "lastTransitionTime": "2026-12-15T09:55:56Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T09:59:42Z",
+      "lastTransitionTime": "2026-12-15T09:55:56Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
@@ -1987,15 +2021,15 @@
     "verified": true
   },
   "connectionName": "azure-koreacentral",
-  "cspResourceId": "tbqt11ul0jr723gfs0im",
-  "cspResourceName": "tbqt11ul0jr723gfs0im",
+  "cspResourceId": "tbh0usj8i1ood9t6g5hb",
+  "cspResourceName": "tbh0usj8i1ood9t6g5hb",
   "dbEngine": "mysql",
   "dbEngineVersion": "8.0.21",
   "dbInstanceSpec": "Standard_B2s",
   "dbInstanceType": "Burstable",
   "deletionProtection": false,
   "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-  "endpoint": "tbqt11ul0jr723gfs0im.mysql.database.azure.com:3306",
+  "endpoint": "tbh0usj8i1ood9t6g5hb.mysql.database.azure.com:3306",
   "highAvailability": false,
   "id": "test-rdbms-azure",
   "keyValueList": [
@@ -2005,7 +2039,7 @@
     },
     {
       "key": "Properties",
-      "value": "{administratorLogin:dbadmin,availabilityZone:1,backup:{backupRetentionDays:7,earliestRestoreDate:2026-11-25T10:05:13.3889866Z,geoRedundantBackup:Disabled},fullyQualifiedDomainName:tbqt11ul0jr723gfs0im.mysql.database.azure.com,highAvailability:{mode:Disabled,standbyAvailabilityZone:,state:NotEnabled},maintenanceWindow:{customWindow:Disabled,dayOfWeek:0,startHour:0,startMinute:0},network:{publicNetworkAccess:Enabled},replicaCapacity:10,replicationRole:None,state:Ready,storage:{autoGrow:Enabled,iops:600,storageSizeGB:100,storageSku:Premium_LRS},version:8.0.21}"
+      "value": "{administratorLogin:dbadmin,availabilityZone:1,backup:{backupRetentionDays:7,earliestRestoreDate:2026-12-15T10:02:07.6013062Z,geoRedundantBackup:Disabled},fullyQualifiedDomainName:tbh0usj8i1ood9t6g5hb.mysql.database.azure.com,highAvailability:{mode:Disabled,standbyAvailabilityZone:,state:NotEnabled},maintenanceWindow:{customWindow:Disabled,dayOfWeek:0,startHour:0,startMinute:0},network:{publicNetworkAccess:Enabled},replicaCapacity:10,replicationRole:None,state:Ready,storage:{autoGrow:Enabled,iops:600,storageSizeGB:100,storageSku:Premium_LRS},version:8.0.21}"
     },
     {
       "key": "SKU",
@@ -2013,15 +2047,15 @@
     },
     {
       "key": "ID",
-      "value": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.DBforMySQL/flexibleServers/tbqt11ul0jr723gfs0im"
+      "value": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.DBforMySQL/flexibleServers/tbh0usj8i1ood9t6g5hb"
     },
     {
       "key": "Name",
-      "value": "tbqt11ul0jr723gfs0im"
+      "value": "tbh0usj8i1ood9t6g5hb"
     },
     {
       "key": "SystemData",
-      "value": "{createdAt:2026-11-25T09:55:13.3889866Z}"
+      "value": "{createdAt:2026-12-15T09:52:07.6013062Z}"
     },
     {
       "key": "Type",
@@ -2040,13 +2074,13 @@
   "subnetIds": [
     "subnet-1"
   ],
-  "uid": "tbqt11ul0jr723gfs0im",
+  "uid": "tbh0usj8i1ood9t6g5hb",
   "vNetId": "test-rdbms-vnet-azure"
 }
 ```
 
 ### 10. Beetle GET RDBMS List [✅ SUCCESS]
-- **Duration:** 61ms
+- **Duration:** 29ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms`
 ```json
 // Response Body
@@ -2056,14 +2090,14 @@
       "backupRetentionDays": 7,
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:59:03Z",
+          "lastTransitionTime": "2026-12-15T09:56:07Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:59:03Z",
+          "lastTransitionTime": "2026-12-15T09:56:07Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -2117,22 +2151,22 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbc066ftkd9ijporkvrq",
+      "uid": "tb30dlp7a0netjcb39eo",
       "vNetId": "test-rdbms-vnet-alibaba"
     },
     {
       "backupRetentionDays": 7,
-      "backupTime": "16:23-16:53",
+      "backupTime": "16:48-17:18",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:55:24Z",
+          "lastTransitionTime": "2026-12-15T09:52:19Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:55:24Z",
+          "lastTransitionTime": "2026-12-15T09:52:19Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -2169,15 +2203,15 @@
         "verified": true
       },
       "connectionName": "aws-ap-northeast-2",
-      "cspResourceId": "tbvtoteol9rtlis035nc",
-      "cspResourceName": "tbvtoteol9rtlis035nc",
+      "cspResourceId": "tbsumb3hpilljgbf3lbp",
+      "cspResourceName": "tbsumb3hpilljgbf3lbp",
       "dbEngine": "mysql",
       "dbEngineVersion": "8.0.46-rds.20260908",
       "dbInstanceSpec": "db.t3.medium",
       "dbInstanceType": "Primary",
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "tbvtoteol9rtlis035nc.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com:3306",
+      "endpoint": "tbsumb3hpilljgbf3lbp.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com:3306",
       "highAvailability": false,
       "id": "test-rdbms-aws",
       "iops": "3000",
@@ -2196,7 +2230,7 @@
         },
         {
           "key": "AvailabilityZone",
-          "value": "ap-northeast-2c"
+          "value": "ap-northeast-2a"
         },
         {
           "key": "BackupRetentionPeriod",
@@ -2216,7 +2250,7 @@
         },
         {
           "key": "DBInstanceArn",
-          "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tbvtoteol9rtlis035nc"
+          "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tbsumb3hpilljgbf3lbp"
         },
         {
           "key": "DBInstanceClass",
@@ -2224,7 +2258,7 @@
         },
         {
           "key": "DBInstanceIdentifier",
-          "value": "tbvtoteol9rtlis035nc"
+          "value": "tbsumb3hpilljgbf3lbp"
         },
         {
           "key": "DBInstanceStatus",
@@ -2236,7 +2270,7 @@
         },
         {
           "key": "DBSubnetGroup",
-          "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tbvtoteol9rtlis035nc,DBSubnetGroupName:cb-spider-tbvtoteol9rtlis035nc,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0cc10b17b6ec493e1,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-0d95aacbfb1b0dbeb,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-014472542cc87bfa5}"
+          "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tbsumb3hpilljgbf3lbp,DBSubnetGroupName:cb-spider-tbsumb3hpilljgbf3lbp,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0bae6a8bbf13f1bb1,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-04323f566f5271b57,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-0bc096870e9f2ec7d}"
         },
         {
           "key": "DbInstancePort",
@@ -2244,7 +2278,7 @@
         },
         {
           "key": "DbiResourceId",
-          "value": "db-YIQ2PUCPDSN5UZ6AP34UZKPPJI"
+          "value": "db-M4AUDKDL7EKVLAXAEOXZFPLZC4"
         },
         {
           "key": "DeletionProtection",
@@ -2252,7 +2286,7 @@
         },
         {
           "key": "Endpoint",
-          "value": "{Address:tbvtoteol9rtlis035nc.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com,HostedZoneId:ZLA2NUCOLGUUR,Port:3306}"
+          "value": "{Address:tbsumb3hpilljgbf3lbp.chrkjg2ktom1.ap-northeast-2.rds.amazonaws.com,HostedZoneId:ZLA2NUCOLGUUR,Port:3306}"
         },
         {
           "key": "Engine",
@@ -2268,7 +2302,7 @@
         },
         {
           "key": "InstanceCreateTime",
-          "value": "2026-11-25T09:58:58.611Z"
+          "value": "2026-12-15T09:55:54.961Z"
         },
         {
           "key": "Iops",
@@ -2304,11 +2338,11 @@
         },
         {
           "key": "PreferredBackupWindow",
-          "value": "16:23-16:53"
+          "value": "16:48-17:18"
         },
         {
           "key": "PreferredMaintenanceWindow",
-          "value": "mon:14:06-mon:14:36"
+          "value": "tue:18:41-tue:19:11"
         },
         {
           "key": "PubliclyAccessible",
@@ -2324,11 +2358,11 @@
         },
         {
           "key": "TagList",
-          "value": "{Key:Name,Value:tbvtoteol9rtlis035nc}"
+          "value": "{Key:Name,Value:tbsumb3hpilljgbf3lbp}"
         },
         {
           "key": "VpcSecurityGroups",
-          "value": "{Status:active,VpcSecurityGroupId:sg-00fbbe9cd2de98ea2}"
+          "value": "{Status:active,VpcSecurityGroupId:sg-0ea4b58865e3062d4}"
         }
       ],
       "name": "test-rdbms-aws",
@@ -2347,10 +2381,10 @@
       "tagList": [
         {
           "key": "Name",
-          "value": "tbvtoteol9rtlis035nc"
+          "value": "tbsumb3hpilljgbf3lbp"
         }
       ],
-      "uid": "tbvtoteol9rtlis035nc",
+      "uid": "tbsumb3hpilljgbf3lbp",
       "vNetId": "test-rdbms-vnet-aws"
     },
     {
@@ -2358,13 +2392,13 @@
       "backupTime": "AUTO",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:59:42Z",
+          "lastTransitionTime": "2026-12-15T09:55:56Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:59:42Z",
+          "lastTransitionTime": "2026-12-15T09:55:56Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -2400,15 +2434,15 @@
         "verified": true
       },
       "connectionName": "azure-koreacentral",
-      "cspResourceId": "tbqt11ul0jr723gfs0im",
-      "cspResourceName": "tbqt11ul0jr723gfs0im",
+      "cspResourceId": "tbh0usj8i1ood9t6g5hb",
+      "cspResourceName": "tbh0usj8i1ood9t6g5hb",
       "dbEngine": "mysql",
       "dbEngineVersion": "8.0.21",
       "dbInstanceSpec": "Standard_B2s",
       "dbInstanceType": "Burstable",
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "tbqt11ul0jr723gfs0im.mysql.database.azure.com:3306",
+      "endpoint": "tbh0usj8i1ood9t6g5hb.mysql.database.azure.com:3306",
       "highAvailability": false,
       "id": "test-rdbms-azure",
       "keyValueList": [
@@ -2418,7 +2452,7 @@
         },
         {
           "key": "Properties",
-          "value": "{administratorLogin:dbadmin,availabilityZone:1,backup:{backupRetentionDays:7,earliestRestoreDate:2026-11-25T10:05:13.3889866Z,geoRedundantBackup:Disabled},fullyQualifiedDomainName:tbqt11ul0jr723gfs0im.mysql.database.azure.com,highAvailability:{mode:Disabled,standbyAvailabilityZone:,state:NotEnabled},maintenanceWindow:{customWindow:Disabled,dayOfWeek:0,startHour:0,startMinute:0},network:{publicNetworkAccess:Enabled},replicaCapacity:10,replicationRole:None,state:Ready,storage:{autoGrow:Enabled,iops:600,storageSizeGB:100,storageSku:Premium_LRS},version:8.0.21}"
+          "value": "{administratorLogin:dbadmin,availabilityZone:1,backup:{backupRetentionDays:7,earliestRestoreDate:2026-12-15T10:02:07.6013062Z,geoRedundantBackup:Disabled},fullyQualifiedDomainName:tbh0usj8i1ood9t6g5hb.mysql.database.azure.com,highAvailability:{mode:Disabled,standbyAvailabilityZone:,state:NotEnabled},maintenanceWindow:{customWindow:Disabled,dayOfWeek:0,startHour:0,startMinute:0},network:{publicNetworkAccess:Enabled},replicaCapacity:10,replicationRole:None,state:Ready,storage:{autoGrow:Enabled,iops:600,storageSizeGB:100,storageSku:Premium_LRS},version:8.0.21}"
         },
         {
           "key": "SKU",
@@ -2426,15 +2460,15 @@
         },
         {
           "key": "ID",
-          "value": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.DBforMySQL/flexibleServers/tbqt11ul0jr723gfs0im"
+          "value": "/subscriptions/AZURE_SUBSCRIPTION_ID/resourceGroups/koreacentral/providers/Microsoft.DBforMySQL/flexibleServers/tbh0usj8i1ood9t6g5hb"
         },
         {
           "key": "Name",
-          "value": "tbqt11ul0jr723gfs0im"
+          "value": "tbh0usj8i1ood9t6g5hb"
         },
         {
           "key": "SystemData",
-          "value": "{createdAt:2026-11-25T09:55:13.3889866Z}"
+          "value": "{createdAt:2026-12-15T09:52:07.6013062Z}"
         },
         {
           "key": "Type",
@@ -2453,21 +2487,21 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbqt11ul0jr723gfs0im",
+      "uid": "tbh0usj8i1ood9t6g5hb",
       "vNetId": "test-rdbms-vnet-azure"
     },
     {
       "backupRetentionDays": 7,
-      "backupTime": "16:00",
+      "backupTime": "03:00",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:58:37Z",
+          "lastTransitionTime": "2026-12-15T09:55:28Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:58:37Z",
+          "lastTransitionTime": "2026-12-15T09:55:28Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -2504,8 +2538,8 @@
         "verified": true
       },
       "connectionName": "gcp-us-central1",
-      "cspResourceId": "tbc0aj584ko18830vb1j",
-      "cspResourceName": "tbc0aj584ko18830vb1j",
+      "cspResourceId": "tbe9c19kluip1fv5a3k6",
+      "cspResourceName": "tbe9c19kluip1fv5a3k6",
       "dbEngine": "mysql",
       "dbEngineVersion": "8.0",
       "dbInstanceSpec": "db-n1-standard-2",
@@ -2513,7 +2547,7 @@
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
       "encryption": true,
-      "endpoint": "136.80.5.81:3306",
+      "endpoint": "34.56.6.243:3306",
       "highAvailability": false,
       "id": "test-rdbms-gcp",
       "keyValueList": [
@@ -2523,11 +2557,11 @@
         },
         {
           "key": "ConnectionName",
-          "value": "ykkim-etri:us-central1:tbc0aj584ko18830vb1j"
+          "value": "ykkim-etri:us-central1:tbe9c19kluip1fv5a3k6"
         },
         {
           "key": "CreateTime",
-          "value": "2026-11-25T09:55:37.790Z"
+          "value": "2026-12-15T09:52:36.585Z"
         },
         {
           "key": "CurrentDiskSize",
@@ -2543,11 +2577,11 @@
         },
         {
           "key": "Etag",
-          "value": "74c240921252e7aa3276e6b5dc8adb3ebefa361edcf0d4a331a9eee4d0012ea1"
+          "value": "4ae708072f85d7aeed91f661f150301326e1a04ff10ac9b13e18510492cec5e9"
         },
         {
           "key": "GceZone",
-          "value": "us-central1-c"
+          "value": "us-central1-b"
         },
         {
           "key": "GeminiConfig",
@@ -2563,7 +2597,7 @@
         },
         {
           "key": "IpAddresses",
-          "value": "{ipAddress:136.80.5.81,type:PRIMARY}"
+          "value": "{ipAddress:34.56.6.243,type:PRIMARY}"
         },
         {
           "key": "Kind",
@@ -2571,7 +2605,7 @@
         },
         {
           "key": "MaintenanceVersion",
-          "value": "MYSQL_8_0_46.R20261013.02_15"
+          "value": "MYSQL_8_0_46.R20261126.03_06"
         },
         {
           "key": "MaxDiskSize",
@@ -2579,7 +2613,7 @@
         },
         {
           "key": "Name",
-          "value": "tbc0aj584ko18830vb1j"
+          "value": "tbe9c19kluip1fv5a3k6"
         },
         {
           "key": "NodeCount",
@@ -2595,7 +2629,7 @@
         },
         {
           "key": "SatisfiesPzi",
-          "value": "true"
+          "value": "false"
         },
         {
           "key": "SatisfiesPzs",
@@ -2603,11 +2637,11 @@
         },
         {
           "key": "SelfLink",
-          "value": "https://sqladmin.googleapis.com/sql/v1beta4/projects/GCP_PROJECT_ID/instances/tbc0aj584ko18830vb1j"
+          "value": "https://sqladmin.googleapis.com/sql/v1beta4/projects/GCP_PROJECT_ID/instances/tbe9c19kluip1fv5a3k6"
         },
         {
           "key": "ServerCaCert",
-          "value": "{cert:-----BEGIN CERTIFICATE-----\\nMIIDcTCCAlmgAwIBAgIBADANBgkqhkiG9w0BAQsFADBwMS0wKwYDVQQuEyRhODg2\\nMWU3Ni0xYjRmLTRlZmItYmM4My0zOTZiYmZlZGEwNWIxHDAaBgNVBAMTE0Nsb3Vk\\nIFNRTCBTZXJ2ZXIgQ0ExFDASBgNVBAoTC0dvb2dsZSwgSW5jMQswCQYDVQQGEwJV\\nUzAeFw0yNjExMjUwOTU1MjZaFw0zNjExMjIwOTU2MjZaMHAxLTArBgNVBC4TJGE4\\nODYxZTc2LTFiNGYtNGVmYi1iYzgzLTM5NmJiZmVkYTA1YjEcMBoGA1UEAxMTQ2xv\\ndWQgU1FMIFNlcnZlciBDQTEUMBIGA1UEChMLR29vZ2xlLCBJbmMxCzAJBgNVBAYT\\nAlVTMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAilpdp2ZUIpAlxNob\\nmpLtJjEGEMvs0V77gI+27HmvrWkNOT3ppFhxLEnvsqdzKbVzSvD3ptPYm7zqiAoX\\nthlJ0LFmSUVw5ViP6EiTtywMiG0QNbt7UUSvU849j96MYN3h2wTJZgKm0co26Vxw\\ndZ2W4TK8WKOD5BF9vCGSkJVkpF1xPzOFl231DYm0KLrBRM4rMThSwB3ICifQiUso\\nlnIgiLZtdcEd1dXm1E8SMaAva6S7J3nd1SKpypnaCr4B3STY5wUEu8OXhDvYfzId\\nlRfEH5r0xptyIZjAR6ZrfcAUhTtOHSvSakaf9aSwzZnjEaYiO6dSHx0UhwH+gIxF\\n4jWwvQIDAQABoxYwFDASBgNVHRMBAf8ECDAGAQH/AgEAMA0GCSqGSIb3DQEBCwUA\\nA4IBAQByQWdUNDPEyiGz5HCpboeKwSmCrYxuM5JzORuaj6yJY3G7TPKnYb4ltM+6\\nU5d99PArl09QgNt6RNWyVdqp+/QycPwadArcS5G+1z/Md6yfp6/KlMD1cuxtxxsS\\nl4vGbaTAwUT5ldwQ3HfyZFnQfWyMTr7f4fwsrJkyjTPetPIqYHQgg63qbyucFiut\\nT+XkL+oQU41uSH9SHZ9iqJwTK+UFYi3d0cu2ex9ouf8YDihNn60sLKZiwHkYM5aj\\n0919+nHI2xXAwZi9+Qjo8VL5qxJK4U2tUUAu06NRnWTc+khUOI9qy3D5YjglqmV1\\nMb5SVhJd+pwMe1BK/zMlEOpk2Z3D\\n-----END CERTIFICATE-----,certSerialNumber:0,commonName:C=US,O=Google\\\\, Inc,CN=Cloud SQL Server CA,dnQualifier=a8861e76-1b4f-4efb-bc83-396bbfeda05b,createTime:2026-11-25T09:55:26.377Z,expirationTime:2036-11-22T09:56:26.377Z,instance:tbc0aj584ko18830vb1j,kind:sql#sslCert,sha1Fingerprint:6a34e29353b85234b2b6769082c46082deded54a}"
+          "value": "{cert:-----BEGIN CERTIFICATE-----\\nMIIDcTCCAlmgAwIBAgIBADANBgkqhkiG9w0BAQsFADBwMS0wKwYDVQQuEyQxMDY1\\nNTk1MS0yNTBkLTQ5OWMtYTEyYS1jMzc3MjBkNzA4ZmYxHDAaBgNVBAMTE0Nsb3Vk\\nIFNRTCBTZXJ2ZXIgQ0ExFDASBgNVBAoTC0dvb2dsZSwgSW5jMQswCQYDVQQGEwJV\\nUzAeFw0yNjEyMTUwOTUyMTlaFw0zNjEyMTIwOTUzMTlaMHAxLTArBgNVBC4TJDEw\\nNjU1OTUxLTI1MGQtNDk5Yy1hMTJhLWMzNzcyMGQ3MDhmZjEcMBoGA1UEAxMTQ2xv\\ndWQgU1FMIFNlcnZlciBDQTEUMBIGA1UEChMLR29vZ2xlLCBJbmMxCzAJBgNVBAYT\\nAlVTMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzkrotF+BGyTWfdy7\\nuI3wvXZaajlhqE2Z4w5znil8XFUF3ZJGdG5fyT+rwv+KUX4jFa2p79eO5szDqrlz\\nG6t6v7ViG+q2eEYDUo1F47dvdvODqYWyk7W+fwzIQJw4WG5vaRVAcZ+8y/QtqJvV\\nViaQoX4O+iB/HHWWUBPUoZ9YZqJKnrWSajm94P289W6gQhNmBAax2VXYmARI0eHI\\nkbr1inw6CiUdVEoZbg6vqq7nu0okmxBxv9CtoUzpp89OvsOmTLCq0uH58CHKVOeD\\nggaqzFEa0OY6BDMVys6jLSSmlxUKPeXMHLk8WJOBzuDN/0G27jRIBpHncxCEiGQa\\n2yl3XQIDAQABoxYwFDASBgNVHRMBAf8ECDAGAQH/AgEAMA0GCSqGSIb3DQEBCwUA\\nA4IBAQDOIwJZFcaFC7VBUHtaLXx3KzOJoiUpg+Lroa77Zun1oW37Ad2I3q8vkcKK\\nYNqXAZyou8P7REQkL+qTAVdubQtSWCxluQyw+820Re6L5ZeXEU3orAhPv2FDm7pq\\n5O7JdSz8JH0+To9bqJliKsDZPz6sgZ3RAkTqvpJC21sjAs2rwRkRz91uP6HI+Od1\\n3oqmoKsVi/AVJMTNsecdzrAGhAwS2ddEcIsEfjUeZGK5BU9P1zXu7vcA1a6FBKDC\\nmH0ZPY3riZpoqdIz3u4lnkYlQz85OUEpL6kOtFM3/QrDJrRxsoEMGqeFYJ/PZHaE\\nTZjoqXHBF/nJvmteVlddq10OXuzf\\n-----END CERTIFICATE-----,certSerialNumber:0,commonName:C=US,O=Google\\\\, Inc,CN=Cloud SQL Server CA,dnQualifier=10655951-250d-499c-a12a-c37720d708ff,createTime:2026-12-15T09:52:19.447Z,expirationTime:2036-12-12T09:53:19.447Z,instance:tbe9c19kluip1fv5a3k6,kind:sql#sslCert,sha1Fingerprint:5178f60048d0c422be33101b250a816a95e353f0}"
         },
         {
           "key": "ServiceAccountEmailAddress",
@@ -2615,7 +2649,7 @@
         },
         {
           "key": "Settings",
-          "value": "{activationPolicy:ALWAYS,availabilityType:ZONAL,backupConfiguration:{backupRetentionSettings:{retainedBackups:7,retentionUnit:COUNT},backupTier:STANDARD,enabled:true,kind:sql#backupConfiguration,startTime:16:00,transactionLogRetentionDays:7,transactionalLogStorageState:TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED},connectorEnforcement:NOT_REQUIRED,dataDiskSizeGb:100,dataDiskType:PD_SSD,edition:ENTERPRISE,enableDataplexIntegration:true,ipConfiguration:{authorizedNetworks:[{kind:sql#aclEntry,name:AllowAll,value:0.0.0.0/0}],ipv4Enabled:true,serverCaMode:GOOGLE_MANAGED_INTERNAL_CA,serverCertificateRotationMode:SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED,sslMode:ALLOW_UNENCRYPTED_AND_ENCRYPTED},kind:sql#settings,locationPreference:{kind:sql#locationPreference,zone:us-central1-c},pricingPlan:PER_USE,replicationLagMaxSeconds:31536000,replicationType:SYNCHRONOUS,settingsVersion:1,storageAutoResize:true,tier:db-n1-standard-2}"
+          "value": "{activationPolicy:ALWAYS,availabilityType:ZONAL,backupConfiguration:{backupRetentionSettings:{retainedBackups:7,retentionUnit:COUNT},backupTier:STANDARD,enabled:true,kind:sql#backupConfiguration,startTime:03:00,transactionLogRetentionDays:7,transactionalLogStorageState:TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED},connectorEnforcement:NOT_REQUIRED,dataDiskSizeGb:100,dataDiskType:PD_SSD,edition:ENTERPRISE,enableDataplexIntegration:true,ipConfiguration:{authorizedNetworks:[{kind:sql#aclEntry,name:AllowAll,value:0.0.0.0/0}],ipv4Enabled:true,serverCaMode:GOOGLE_MANAGED_INTERNAL_CA,serverCertificateRotationMode:SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED,sslMode:ALLOW_UNENCRYPTED_AND_ENCRYPTED},kind:sql#settings,locationPreference:{kind:sql#locationPreference,zone:us-central1-b},pricingPlan:PER_USE,replicationLagMaxSeconds:31536000,replicationType:SYNCHRONOUS,settingsVersion:1,storageAutoResize:true,tier:db-n1-standard-2}"
         },
         {
           "key": "SqlNetworkArchitecture",
@@ -2646,20 +2680,20 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbc0aj584ko18830vb1j",
+      "uid": "tbe9c19kluip1fv5a3k6",
       "vNetId": "test-rdbms-vnet-gcp"
     },
     {
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:55:07Z",
+          "lastTransitionTime": "2026-12-15T09:52:15Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:55:07Z",
+          "lastTransitionTime": "2026-12-15T09:52:15Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -2713,21 +2747,21 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbun4h3ej4rgndeesotl",
+      "uid": "tbb6mvt2c7g83a4p29pj",
       "vNetId": "test-rdbms-vnet-ibm"
     },
     {
       "backupRetentionDays": 7,
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
+          "lastTransitionTime": "2026-12-15T09:52:07Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
+          "lastTransitionTime": "2026-12-15T09:52:07Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -2781,21 +2815,21 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbpth30tovigfplksoib",
+      "uid": "tbod6dqb027lelrbrp3l",
       "vNetId": "test-rdbms-vnet-ncp"
     },
     {
       "backupRetentionDays": 7,
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
+          "lastTransitionTime": "2026-12-15T09:52:09Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
+          "lastTransitionTime": "2026-12-15T09:52:09Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -2850,23 +2884,23 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbsn6ljiu7npo3re8iqr",
+      "uid": "tb5sdr26oo96eah3skpn",
       "vNetId": "test-rdbms-vnet-nhn"
     },
     {
       "backupRetentionDays": 7,
-      "backupTime": "00:00-12:00",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:59:46Z",
-          "reason": "Available",
-          "status": "True",
+          "lastTransitionTime": "2026-12-15T09:52:02Z",
+          "message": "RDBMS creation in progress",
+          "reason": "Creating",
+          "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:59:46Z",
-          "reason": "Available",
-          "status": "True",
+          "lastTransitionTime": "2026-12-15T09:52:02Z",
+          "reason": "Creating",
+          "status": "False",
           "type": "Synced"
         }
       ],
@@ -2899,188 +2933,26 @@
         "verified": true
       },
       "connectionName": "tencent-ap-seoul",
-      "cspResourceId": "cdb-q1mk2sbg",
-      "cspResourceName": "tbjgc7odeet6a3manird",
       "dbEngine": "mysql",
       "dbEngineVersion": "8.0",
       "dbInstanceSpec": "4000",
-      "dbInstanceType": "NA",
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "endpoint": "kr-cdb-q1mk2sbg.sql.tencentcdb.com:24489",
       "highAvailability": false,
       "id": "test-rdbms-tencent",
-      "keyValueList": [
-        {
-          "key": "WanStatus",
-          "value": "1"
-        },
-        {
-          "key": "Zone",
-          "value": "ap-seoul-1"
-        },
-        {
-          "key": "InitFlag",
-          "value": "1"
-        },
-        {
-          "key": "Memory",
-          "value": "4000"
-        },
-        {
-          "key": "Status",
-          "value": "1"
-        },
-        {
-          "key": "VpcId",
-          "value": "9730283"
-        },
-        {
-          "key": "InstanceId",
-          "value": "cdb-q1mk2sbg"
-        },
-        {
-          "key": "Volume",
-          "value": "100"
-        },
-        {
-          "key": "AutoRenew",
-          "value": "0"
-        },
-        {
-          "key": "ProtectMode",
-          "value": "0"
-        },
-        {
-          "key": "SubnetId",
-          "value": "820587"
-        },
-        {
-          "key": "InstanceType",
-          "value": "1"
-        },
-        {
-          "key": "ProjectId",
-          "value": "0"
-        },
-        {
-          "key": "Region",
-          "value": "ap-seoul"
-        },
-        {
-          "key": "DeadlineTime",
-          "value": "0000-00-00 00:00:00"
-        },
-        {
-          "key": "DeployMode",
-          "value": "0"
-        },
-        {
-          "key": "TaskStatus",
-          "value": "0"
-        },
-        {
-          "key": "DeviceType",
-          "value": "CLOUD_NATIVE_CLUSTER"
-        },
-        {
-          "key": "EngineVersion",
-          "value": "8.0"
-        },
-        {
-          "key": "InstanceName",
-          "value": "tbjgc7odeet6a3manird"
-        },
-        {
-          "key": "WanDomain",
-          "value": "kr-cdb-q1mk2sbg.sql.tencentcdb.com"
-        },
-        {
-          "key": "WanPort",
-          "value": "24489"
-        },
-        {
-          "key": "PayType",
-          "value": "1"
-        },
-        {
-          "key": "CreateTime",
-          "value": "2026-11-25 17:55:12"
-        },
-        {
-          "key": "Vip",
-          "value": "10.4.1.13"
-        },
-        {
-          "key": "Vport",
-          "value": "3306"
-        },
-        {
-          "key": "CdbError",
-          "value": "0"
-        },
-        {
-          "key": "UniqVpcId",
-          "value": "vpc-7yqgk5bc"
-        },
-        {
-          "key": "UniqSubnetId",
-          "value": "subnet-f4cf8dsh"
-        },
-        {
-          "key": "Cpu",
-          "value": "2"
-        },
-        {
-          "key": "Qps",
-          "value": "4400"
-        },
-        {
-          "key": "ZoneId",
-          "value": "180001"
-        },
-        {
-          "key": "InstanceNodes",
-          "value": "2"
-        },
-        {
-          "key": "EngineType",
-          "value": "InnoDB"
-        },
-        {
-          "key": "MaxDelayTime",
-          "value": "0"
-        },
-        {
-          "key": "DiskType",
-          "value": "CLOUD_HSSD"
-        },
-        {
-          "key": "ExpandCpu",
-          "value": "0"
-        },
-        {
-          "key": "DeviceBandwidth",
-          "value": "0"
-        },
-        {
-          "key": "DestroyProtect",
-          "value": "off"
-        }
-      ],
       "name": "test-rdbms-tencent",
       "publicAccess": true,
       "resourceType": "rdbms",
       "securityGroupIds": [
         "test-rdbms-sg-tencent"
       ],
-      "status": "Available",
+      "status": "Creating",
       "storageSize": 100,
       "storageType": "CLOUD_HSSD",
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbjgc7odeet6a3manird",
+      "uid": "tb7ungimauu6bki9c6j9",
       "vNetId": "test-rdbms-vnet-tencent"
     }
   ]
@@ -3088,7 +2960,7 @@
 ```
 
 ### 11. Beetle POST Create Logical Database [✅ SUCCESS]
-- **Duration:** 19.23s
+- **Duration:** 17.227s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-azure/database`
 ```json
 // Request Body
@@ -3107,7 +2979,7 @@
 ```
 
 ### 12. Beetle GET List Logical Databases [✅ SUCCESS]
-- **Duration:** 1.537s
+- **Duration:** 1.089s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-azure/database`
 ```json
 // Response Body
@@ -3124,7 +2996,7 @@
 ```
 
 ### 13. Beetle GET Secure Transport Info [✅ SUCCESS]
-- **Duration:** 1.315s
+- **Duration:** 1.052s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-azure/secure-transport`
 ```json
 // Response Body
@@ -3147,7 +3019,7 @@
 ```
 
 ### 14. Data I/O Test (External Remote) [✅ SUCCESS]
-- **Duration:** 355ms
+- **Duration:** 307ms
 ```json
 // Response Body
 {
@@ -3156,7 +3028,7 @@
 ```
 
 ### 15. Data I/O Test (Internal VPC VM) [✅ SUCCESS]
-- **Duration:** 5m6.032s
+- **Duration:** 4m46.462s
 ```json
 // Response Body
 {
@@ -3165,16 +3037,16 @@
 ```
 
 ### 16. Beetle DELETE Logical Database [✅ SUCCESS]
-- **Duration:** 33.246s
+- **Duration:** 34.768s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-azure/database/sampledb`
 
 ### 17. Beetle DELETE RDBMS Instance [✅ SUCCESS]
-- **Duration:** 35.884s
+- **Duration:** 37.252s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-azure?option=force`
 
 ### 18. Tumblebug DELETE /resources/securityGroup [✅ SUCCESS]
-- **Duration:** 1.549s
+- **Duration:** 3.657s
 
 ### 19. Tumblebug DELETE /resources/vNet [✅ SUCCESS]
-- **Duration:** 20.827s
+- **Duration:** 22.894s
 

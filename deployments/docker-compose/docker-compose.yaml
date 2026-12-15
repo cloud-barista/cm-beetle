@@ -11,7 +11,7 @@ x-default-healthcheck: &default-healthcheck
 services:
   # cm-beetle
   cm-beetle:
-    # image: cloudbaristaorg/cm-beetle:0.6.6
+    # image: cloudbaristaorg/cm-beetle:0.6.7
     container_name: cm-beetle
     build:
       context: ${PROJECT_ROOT}
@@ -92,7 +92,7 @@ services:
 
   # CB-Tumblebug
   cb-tumblebug:
-    image: cloudbaristaorg/cb-tumblebug:0.14.0
+    image: cloudbaristaorg/cb-tumblebug:0.14.1
     container_name: cb-tumblebug
     # build:
     #   context: ${PROJECT_ROOT}/../cb-tumblebug
@@ -241,7 +241,7 @@ services:
 
   # CB-Spider
   cb-spider:
-    image: cloudbaristaorg/cb-spider:0.14.0
+    image: cloudbaristaorg/cb-spider:0.14.1
     container_name: cb-spider
     # build:
     #   context: ${PROJECT_ROOT}/../cb-spider
@@ -336,7 +336,7 @@ services:
   # TB-MCP (Tumblebug Model Context Protocol Server)
   # This provides MCP interface for CB-Tumblebug to work with AI assistants like Claude
   # cb-tumblebug-mcp-server:
-  #   # image: cloudbaristaorg/cb-tumblebug-mcp-server:0.14.0
+  #   # image: cloudbaristaorg/cb-tumblebug-mcp-server:0.14.1
   #   build:
   #     context: ${PROJECT_ROOT}/../cb-tumblebug/src/interface/mcp
   #     dockerfile: Dockerfile

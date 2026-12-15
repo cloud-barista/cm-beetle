@@ -50,7 +50,34 @@ type k8sClusterPrereqs struct {
 	sgIds    []string
 }
 
-// rollback deletes the tracked resources in reverse creation order (SGs → SshKey → VNet).
+func deleteWithRetry(ctx context.Context, kind, id string, fn func() error) {
+	const maxAttempts = 5
+	const retryInterval = 10 * time.Second
+	var lastErr error
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		if ctx.Err() != nil {
+			log.Warn().Err(ctx.Err()).Str("kind", kind).Str("id", id).Msg("Rollback: context canceled during retry")
+			return
+		}
+		err := fn()
+		if err == nil || isNotFoundErr(err) {
+			log.Info().Str("kind", kind).Str("id", id).Int("attempt", attempt).Msg("Rollback: resource deleted")
+			return
+		}
+		lastErr = err
+		if attempt < maxAttempts {
+			log.Warn().Err(err).Str("kind", kind).Str("id", id).Int("attempt", attempt).Msg("Rollback: delete failed, retrying")
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(retryInterval):
+			}
+		}
+	}
+	log.Warn().Err(lastErr).Str("kind", kind).Str("id", id).Msg("Rollback: failed to delete resource after retries")
+}
+
+// rollback deletes the tracked resources in reverse creation order (SGs -> SshKey -> VNet).
 // Errors during rollback are logged as warnings but do not prevent subsequent deletions.
 func (p *k8sClusterPrereqs) rollback(ctx context.Context) {
 	// Detach parent cancellation while preserving reqId so cleanup succeeds within 5 minutes.
@@ -61,25 +88,24 @@ func (p *k8sClusterPrereqs) rollback(ctx context.Context) {
 	defer cancel()
 
 	for i := len(p.sgIds) - 1; i >= 0; i-- {
-		if _, err := tbclient.NewSession().SetContext(rollbackCtx).DeleteSecurityGroup(p.nsId, p.sgIds[i]); err != nil {
-			log.Warn().Err(err).Str("sgId", p.sgIds[i]).Msg("Rollback: failed to delete SecurityGroup")
-		} else {
-			log.Info().Str("sgId", p.sgIds[i]).Msg("Rollback: SecurityGroup deleted")
-		}
+		sgID := p.sgIds[i]
+		deleteWithRetry(rollbackCtx, "SecurityGroup", sgID, func() error {
+			_, err := tbclient.NewSession().SetContext(rollbackCtx).DeleteSecurityGroup(p.nsId, sgID)
+			return err
+		})
 	}
 	if p.sshKeyId != "" {
-		if _, err := tbclient.NewSession().SetContext(rollbackCtx).DeleteSshKey(p.nsId, p.sshKeyId); err != nil {
+		if _, err := tbclient.NewSession().SetContext(rollbackCtx).DeleteSshKey(p.nsId, p.sshKeyId); err != nil && !isNotFoundErr(err) {
 			log.Warn().Err(err).Str("sshKeyId", p.sshKeyId).Msg("Rollback: failed to delete SshKey")
 		} else {
 			log.Info().Str("sshKeyId", p.sshKeyId).Msg("Rollback: SshKey deleted")
 		}
 	}
 	if p.vNetId != "" {
-		if _, err := tbclient.NewSession().SetContext(rollbackCtx).DeleteVNet(p.nsId, p.vNetId, "withSubnets"); err != nil {
-			log.Warn().Err(err).Str("vNetId", p.vNetId).Msg("Rollback: failed to delete VNet")
-		} else {
-			log.Info().Str("vNetId", p.vNetId).Msg("Rollback: VNet deleted")
-		}
+		deleteWithRetry(rollbackCtx, "VNet", p.vNetId, func() error {
+			_, err := tbclient.NewSession().SetContext(rollbackCtx).DeleteVNet(p.nsId, p.vNetId, "withSubnets")
+			return err
+		})
 	}
 }
 

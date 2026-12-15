@@ -2,9 +2,9 @@
 
 - **Test Case:** GCP US-Central1 MySQL Test
 - **Access Mode:** Public (publicAccess=true)
-- **Date & Time:** 2026-11-25 18:54:32
+- **Date & Time:** 2026-12-15 18:51:23
 - **Namespace:** `default`
-- **Total Duration:** 13m37.977s
+- **Total Duration:** 13m29.423s
 - **Overall Status:** ✅ PASSED
 
 ## Environment and Scenario
@@ -13,7 +13,7 @@
 - **Target CSP:** GCP
 - **Target Region:** `us-central1`
 - **Namespace:** `default`
-- **Test Date:** 2026-11-25 18:54:32
+- **Test Date:** 2026-12-15 18:51:23
 
 ### Scenario & Tested APIs
 1. **Pre-flight Spec & Image Review**: `POST /tumblebug/specImagePairReview`
@@ -32,10 +32,44 @@
 14. **Delete RDBMS**: `DELETE /beetle/migration/middleware/ns/{nsId}/rdbms/{rdbmsId}`
 15. **Delete Pre-requisite SG & VNet**: `DELETE /tumblebug/ns/{nsId}/resources/securityGroup/{sgId}`, `DELETE /tumblebug/ns/{nsId}/resources/vNet/{vNetId}`
 
+## Test result for GCP
+
+### Test Results Summary
+
+| Test | Step (Endpoint / Description) | Status | Duration | Details |
+|------|-------------------------------|--------|----------|----------|
+| 1 | `POST /tumblebug/specImagePairReview` | ✅ **PASS** | 6.627s | Pass |
+| 2 | `POST /tumblebug/ns/default/resources/vNet` | ✅ **PASS** | 29.287s | Pass |
+| 3 | `POST /tumblebug/ns/default/resources/securityGroup` | ✅ **PASS** | 35.251s | Pass |
+| 4 | `GET /beetle/recommendation/middleware/rdbms/support` | ✅ **PASS** | 32ms | Pass |
+| 5 | `GET /beetle/recommendation/middleware/rdbms/capability` | ✅ **PASS** | 908ms | Pass |
+| 6 | `POST /beetle/recommendation/middleware/rdbms` | ✅ **PASS** | 3ms | Pass |
+| 7 | `POST /beetle/recommendation/middleware/rdbms/validate` | ✅ **PASS** | 18ms | Pass |
+| 8 | `POST /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 2m55.094s | Pass |
+| 9 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 14ms | Pass |
+| 10 | `GET /beetle/migration/middleware/ns/default/rdbms` | ✅ **PASS** | 23ms | Pass |
+| 11 | `POST /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 1.524s | Pass |
+| 12 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database` | ✅ **PASS** | 1.513s | Pass |
+| 13 | `GET /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/secure-transport` | ✅ **PASS** | 3.028s | Pass |
+| 14 | Data I/O Verification (External) | ✅ **PASS** | 1.811s | Pass |
+| 15 | Data I/O Verification (Internal VPC) | ✅ **PASS** | 4m16.489s | Pass |
+| 16 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}/database/{{db}}` | ✅ **PASS** | 6.87s | Pass |
+| 17 | `DELETE /beetle/migration/middleware/ns/default/rdbms/{{rdbmsId}}` | ✅ **PASS** | 2m26.338s | Pass |
+| 18 | `DELETE /tumblebug/ns/default/resources/securityGroup/{{sgId}}` | ✅ **PASS** | 24.85s | Pass |
+| 19 | `DELETE /tumblebug/ns/default/resources/vNet/{{vNetId}}` | ✅ **PASS** | 1m59.742s | Pass |
+
+**Overall Result**: 19/19 tests passed ✅
+
+**Total Duration**: 13m29.423s
+
+*Test executed on December 15, 2026 at 18:51:23 KST (2026-12-15 18:51:23 KST) using CM-Beetle automated test CLI*
+
+---
+
 ## Execution Steps & API Traces
 
 ### 1. Tumblebug POST /specImagePairReview (Pre-flight Spec & Image Review) [✅ SUCCESS]
-- **Duration:** 5.676s
+- **Duration:** 6.627s
 - **Request URL:** `http://localhost:1323/tumblebug/specImagePairReview`
 ```json
 // Request Body
@@ -52,7 +86,7 @@
     "cached": true,
     "instanceType": "e2-medium",
     "provider": "gcp",
-    "queriedAt": "2026-11-25T09:54:35.761460299Z",
+    "queriedAt": "2026-12-15T09:51:28.92630592Z",
     "quota": {
       "fitCount": 2500,
       "limit": 5000,
@@ -62,7 +96,7 @@
       "unit": "vCPU",
       "used": 0
     },
-    "refreshAfter": "2026-11-25T09:59:35.761460299Z",
+    "refreshAfter": "2026-12-15T09:56:28.92630592Z",
     "region": "us-central1",
     "source": "gcp:machineTypes.list",
     "status": "Available",
@@ -228,7 +262,7 @@
   "regionName": "us-central1",
   "specDetails": {
     "architecture": "x86_64",
-    "availabilityCheckedAt": "2026-11-25T09:54:35.761460299Z",
+    "availabilityCheckedAt": "2026-12-15T09:51:28.92630592Z",
     "availabilityQuota": {
       "fitCount": 2500,
       "limit": 5000,
@@ -238,7 +272,7 @@
       "unit": "vCPU",
       "used": 0
     },
-    "availabilityRefreshAfter": "2026-11-25T09:59:35.761460299Z",
+    "availabilityRefreshAfter": "2026-12-15T09:56:28.92630592Z",
     "availabilityStatus": "Available",
     "availableZones": [
       "us-central1-a",
@@ -343,7 +377,7 @@
 ```
 
 ### 2. Tumblebug POST /resources/vNet (Create VNet & Subnets) [✅ SUCCESS]
-- **Duration:** 29.027s
+- **Duration:** 29.287s
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/vNet`
 ```json
 // Request Body
@@ -368,19 +402,19 @@
   "cidrBlock": "10.2.0.0/16",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T09:55:05Z",
+      "lastTransitionTime": "2026-12-15T09:51:59Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T09:55:05Z",
+      "lastTransitionTime": "2026-12-15T09:51:59Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
     },
     {
-      "lastTransitionTime": "2026-11-25T09:55:05Z",
+      "lastTransitionTime": "2026-12-15T09:51:59Z",
       "reason": "AllReady",
       "status": "True",
       "type": "ChildrenReady"
@@ -417,8 +451,8 @@
     "verified": true
   },
   "connectionName": "gcp-us-central1",
-  "cspResourceId": "tb4qst4uuhaubd2ppqnm",
-  "cspResourceName": "tb4qst4uuhaubd2ppqnm",
+  "cspResourceId": "tb26lrhb67oca62j3g0b",
+  "cspResourceName": "tb26lrhb67oca62j3g0b",
   "description": "Pre-requisite VNet for CM-Beetle RDBMS test",
   "id": "test-rdbms-vnet-gcp",
   "isAutoGenerated": false,
@@ -429,7 +463,7 @@
     },
     {
       "key": "CreationTimestamp",
-      "value": "2026-11-25T01:54:37.542-08:00"
+      "value": "2026-12-15T01:51:31.410-08:00"
     },
     {
       "key": "EnableUlaInternalIpv6",
@@ -437,7 +471,7 @@
     },
     {
       "key": "Id",
-      "value": "8082287843120713394"
+      "value": "5106555546342568780"
     },
     {
       "key": "Kind",
@@ -449,7 +483,7 @@
     },
     {
       "key": "Name",
-      "value": "tb4qst4uuhaubd2ppqnm"
+      "value": "tb26lrhb67oca62j3g0b"
     },
     {
       "key": "NetworkFirewallPolicyEnforcementOrder",
@@ -461,15 +495,15 @@
     },
     {
       "key": "SelfLink",
-      "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb4qst4uuhaubd2ppqnm"
+      "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb26lrhb67oca62j3g0b"
     },
     {
       "key": "SelfLinkWithId",
-      "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/8082287843120713394"
+      "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/5106555546342568780"
     },
     {
       "key": "Subnetworks",
-      "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/regions/us-central1/subnetworks/tbfu536bn06le2h1kp2a"
+      "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/regions/us-central1/subnetworks/tb33jt6s7iv0k9gvklv8"
     }
   ],
   "name": "test-rdbms-vnet-gcp",
@@ -479,13 +513,13 @@
     {
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:55:05Z",
+          "lastTransitionTime": "2026-12-15T09:51:59Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:55:05Z",
+          "lastTransitionTime": "2026-12-15T09:51:59Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -522,10 +556,10 @@
         "verified": true
       },
       "connectionName": "gcp-us-central1",
-      "cspResourceId": "tbfu536bn06le2h1kp2a",
-      "cspResourceName": "tbfu536bn06le2h1kp2a",
-      "cspVNetId": "tb4qst4uuhaubd2ppqnm",
-      "cspVNetName": "tb4qst4uuhaubd2ppqnm",
+      "cspResourceId": "tb33jt6s7iv0k9gvklv8",
+      "cspResourceName": "tb33jt6s7iv0k9gvklv8",
+      "cspVNetId": "tb26lrhb67oca62j3g0b",
+      "cspVNetName": "tb26lrhb67oca62j3g0b",
       "description": "",
       "id": "subnet-1",
       "ipv4_CIDR": "10.2.1.0/24",
@@ -536,7 +570,7 @@
         },
         {
           "key": "CreationTimestamp",
-          "value": "2026-11-25T01:54:52.824-08:00"
+          "value": "2026-12-15T01:51:48.407-08:00"
         },
         {
           "key": "EnableFlowLogs",
@@ -544,7 +578,7 @@
         },
         {
           "key": "Fingerprint",
-          "value": "gFIYo2BkHbo="
+          "value": "bbOgbMvYA_A="
         },
         {
           "key": "GatewayAddress",
@@ -552,7 +586,7 @@
         },
         {
           "key": "Id",
-          "value": "5670863409511075459"
+          "value": "635731286854251355"
         },
         {
           "key": "IpCidrRange",
@@ -564,11 +598,11 @@
         },
         {
           "key": "Name",
-          "value": "tbfu536bn06le2h1kp2a"
+          "value": "tb33jt6s7iv0k9gvklv8"
         },
         {
           "key": "Network",
-          "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb4qst4uuhaubd2ppqnm"
+          "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb26lrhb67oca62j3g0b"
         },
         {
           "key": "PrivateIpGoogleAccess",
@@ -588,7 +622,7 @@
         },
         {
           "key": "SelfLink",
-          "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/regions/us-central1/subnetworks/tbfu536bn06le2h1kp2a"
+          "value": "https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/regions/us-central1/subnetworks/tb33jt6s7iv0k9gvklv8"
         },
         {
           "key": "StackType",
@@ -600,23 +634,23 @@
         },
         {
           "key": "subnet",
-          "value": "tbfu536bn06le2h1kp2a"
+          "value": "tb33jt6s7iv0k9gvklv8"
         }
       ],
       "name": "subnet-1",
       "resourceType": "subnet",
       "status": "Available",
-      "uid": "tbfu536bn06le2h1kp2a",
+      "uid": "tb33jt6s7iv0k9gvklv8",
       "zone": "us-central1-a"
     }
   ],
   "systemLabel": "",
-  "uid": "tb4qst4uuhaubd2ppqnm"
+  "uid": "tb26lrhb67oca62j3g0b"
 }
 ```
 
 ### 3. Tumblebug POST /resources/securityGroup (Create SecurityGroup) [✅ SUCCESS]
-- **Duration:** 34.045s
+- **Duration:** 35.251s
 - **Request URL:** `http://localhost:1323/tumblebug/ns/default/resources/securityGroup`
 ```json
 // Request Body
@@ -676,8 +710,8 @@
     "verified": true
   },
   "connectionName": "gcp-us-central1",
-  "cspResourceId": "tba5eldufhj9aclqa678",
-  "cspResourceName": "tba5eldufhj9aclqa678",
+  "cspResourceId": "tbsrinpsjhm6m75qavmj",
+  "cspResourceName": "tbsrinpsjhm6m75qavmj",
   "description": "Pre-requisite SecurityGroup for CM-Beetle RDBMS test",
   "firewallRules": [
     {
@@ -704,19 +738,19 @@
   "keyValueList": [
     {
       "key": "Items",
-      "value": "{allowed:[{IPProtocol:tcp,ports:[3306]}],creationTimestamp:2026-11-25T01:55:22.058-08:00,direction:INGRESS,id:8447724517025582694,kind:compute#firewall,logConfig:{},name:tba5eldufhj9aclqa678-i-001,network:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb4qst4uuhaubd2ppqnm,priority:1000,selfLink:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/firewalls/tba5eldufhj9aclqa678-i-001,sourceRanges:[0.0.0.0/0],targetTags:[tba5eldufhj9aclqa678]}; {allowed:[{IPProtocol:tcp,ports:[22]}],creationTimestamp:2026-11-25T01:55:28.979-08:00,direction:INGRESS,id:2117051222185414271,kind:compute#firewall,logConfig:{},name:tba5eldufhj9aclqa678-i-002,network:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb4qst4uuhaubd2ppqnm,priority:1000,selfLink:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/firewalls/tba5eldufhj9aclqa678-i-002,sourceRanges:[0.0.0.0/0],targetTags:[tba5eldufhj9aclqa678]}; {creationTimestamp:2026-11-25T01:55:05.675-08:00,denied:[{IPProtocol:all}],destinationRanges:[0.0.0.0/0],direction:EGRESS,id:766536366986825366,kind:compute#firewall,logConfig:{},name:tba5eldufhj9aclqa678-o-001,network:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb4qst4uuhaubd2ppqnm,priority:65535,selfLink:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/firewalls/tba5eldufhj9aclqa678-o-001,targetTags:[tba5eldufhj9aclqa678]}; {allowed:[{IPProtocol:all}],creationTimestamp:2026-11-25T01:55:13.946-08:00,destinationRanges:[0.0.0.0/0],direction:EGRESS,id:4778390873512283758,kind:compute#firewall,logConfig:{},name:tba5eldufhj9aclqa678-o-002,network:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb4qst4uuhaubd2ppqnm,priority:1000,selfLink:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/firewalls/tba5eldufhj9aclqa678-o-002,targetTags:[tba5eldufhj9aclqa678]}"
+      "value": "{allowed:[{IPProtocol:tcp,ports:[3306]}],creationTimestamp:2026-12-15T01:52:18.054-08:00,direction:INGRESS,id:4639799090686505790,kind:compute#firewall,logConfig:{},name:tbsrinpsjhm6m75qavmj-i-001,network:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb26lrhb67oca62j3g0b,priority:1000,selfLink:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/firewalls/tbsrinpsjhm6m75qavmj-i-001,sourceRanges:[0.0.0.0/0],targetTags:[tbsrinpsjhm6m75qavmj]}; {allowed:[{IPProtocol:tcp,ports:[22]}],creationTimestamp:2026-12-15T01:52:26.244-08:00,direction:INGRESS,id:5212621219711202101,kind:compute#firewall,logConfig:{},name:tbsrinpsjhm6m75qavmj-i-002,network:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb26lrhb67oca62j3g0b,priority:1000,selfLink:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/firewalls/tbsrinpsjhm6m75qavmj-i-002,sourceRanges:[0.0.0.0/0],targetTags:[tbsrinpsjhm6m75qavmj]}; {creationTimestamp:2026-12-15T01:52:01.341-08:00,denied:[{IPProtocol:all}],destinationRanges:[0.0.0.0/0],direction:EGRESS,id:7136864515048387374,kind:compute#firewall,logConfig:{},name:tbsrinpsjhm6m75qavmj-o-001,network:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb26lrhb67oca62j3g0b,priority:65535,selfLink:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/firewalls/tbsrinpsjhm6m75qavmj-o-001,targetTags:[tbsrinpsjhm6m75qavmj]}; {allowed:[{IPProtocol:all}],creationTimestamp:2026-12-15T01:52:08.221-08:00,destinationRanges:[0.0.0.0/0],direction:EGRESS,id:4889761260986217255,kind:compute#firewall,logConfig:{},name:tbsrinpsjhm6m75qavmj-o-002,network:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/networks/tb26lrhb67oca62j3g0b,priority:1000,selfLink:https://www.googleapis.com/compute/v1/projects/GCP_PROJECT_ID/global/firewalls/tbsrinpsjhm6m75qavmj-o-002,targetTags:[tbsrinpsjhm6m75qavmj]}"
     }
   ],
   "name": "test-rdbms-sg-gcp",
   "resourceType": "securityGroup",
   "systemLabel": "",
-  "uid": "tba5eldufhj9aclqa678",
+  "uid": "tbsrinpsjhm6m75qavmj",
   "vNetId": "test-rdbms-vnet-gcp"
 }
 ```
 
 ### 4. Beetle GET RDBMS Support [✅ SUCCESS]
-- **Duration:** 6ms
+- **Duration:** 32ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/support?providerName=gcp`
 ```json
 // Response Body
@@ -737,7 +771,7 @@
 ```
 
 ### 5. Beetle GET RDBMS Capability [✅ SUCCESS]
-- **Duration:** 981ms
+- **Duration:** 908ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/capability?connectionName=gcp-us-central1&dbEngine=mysql`
 ```json
 // Response Body
@@ -1261,7 +1295,7 @@
 ```
 
 ### 6. Beetle POST Recommend RDBMS [✅ SUCCESS]
-- **Duration:** 13ms
+- **Duration:** 3ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms`
 ```json
 // Request Body
@@ -1367,7 +1401,7 @@
 ```
 
 ### 7. Beetle POST Validate RDBMS Recommendation [✅ SUCCESS]
-- **Duration:** 34ms
+- **Duration:** 18ms
 - **Request URL:** `http://localhost:8056/beetle/recommendation/middleware/rdbms/validate?nsId=default`
 ```json
 // Request Body
@@ -1420,7 +1454,7 @@
 ```
 
 ### 8. Beetle POST Migrate RDBMS (Provisioning) [✅ SUCCESS]
-- **Duration:** 3m12.456s
+- **Duration:** 2m55.094s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms?nameSeed=test`
 ```json
 // Request Body
@@ -1473,22 +1507,22 @@
 ```
 
 ### 9. Beetle GET RDBMS Info [✅ SUCCESS]
-- **Duration:** 17ms
+- **Duration:** 14ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-gcp`
 ```json
 // Response Body
 {
   "backupRetentionDays": 7,
-  "backupTime": "16:00",
+  "backupTime": "03:00",
   "conditions": [
     {
-      "lastTransitionTime": "2026-11-25T09:58:37Z",
+      "lastTransitionTime": "2026-12-15T09:55:28Z",
       "reason": "Available",
       "status": "True",
       "type": "Ready"
     },
     {
-      "lastTransitionTime": "2026-11-25T09:58:37Z",
+      "lastTransitionTime": "2026-12-15T09:55:28Z",
       "reason": "Available",
       "status": "True",
       "type": "Synced"
@@ -1525,8 +1559,8 @@
     "verified": true
   },
   "connectionName": "gcp-us-central1",
-  "cspResourceId": "tbc0aj584ko18830vb1j",
-  "cspResourceName": "tbc0aj584ko18830vb1j",
+  "cspResourceId": "tbe9c19kluip1fv5a3k6",
+  "cspResourceName": "tbe9c19kluip1fv5a3k6",
   "dbEngine": "mysql",
   "dbEngineVersion": "8.0",
   "dbInstanceSpec": "db-n1-standard-2",
@@ -1534,7 +1568,7 @@
   "deletionProtection": false,
   "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
   "encryption": true,
-  "endpoint": "136.80.5.81:3306",
+  "endpoint": "34.56.6.243:3306",
   "highAvailability": false,
   "id": "test-rdbms-gcp",
   "keyValueList": [
@@ -1544,11 +1578,11 @@
     },
     {
       "key": "ConnectionName",
-      "value": "ykkim-etri:us-central1:tbc0aj584ko18830vb1j"
+      "value": "ykkim-etri:us-central1:tbe9c19kluip1fv5a3k6"
     },
     {
       "key": "CreateTime",
-      "value": "2026-11-25T09:55:37.790Z"
+      "value": "2026-12-15T09:52:36.585Z"
     },
     {
       "key": "CurrentDiskSize",
@@ -1564,11 +1598,11 @@
     },
     {
       "key": "Etag",
-      "value": "74c240921252e7aa3276e6b5dc8adb3ebefa361edcf0d4a331a9eee4d0012ea1"
+      "value": "4ae708072f85d7aeed91f661f150301326e1a04ff10ac9b13e18510492cec5e9"
     },
     {
       "key": "GceZone",
-      "value": "us-central1-c"
+      "value": "us-central1-b"
     },
     {
       "key": "GeminiConfig",
@@ -1584,7 +1618,7 @@
     },
     {
       "key": "IpAddresses",
-      "value": "{ipAddress:136.80.5.81,type:PRIMARY}"
+      "value": "{ipAddress:34.56.6.243,type:PRIMARY}"
     },
     {
       "key": "Kind",
@@ -1592,7 +1626,7 @@
     },
     {
       "key": "MaintenanceVersion",
-      "value": "MYSQL_8_0_46.R20261013.02_15"
+      "value": "MYSQL_8_0_46.R20261126.03_06"
     },
     {
       "key": "MaxDiskSize",
@@ -1600,7 +1634,7 @@
     },
     {
       "key": "Name",
-      "value": "tbc0aj584ko18830vb1j"
+      "value": "tbe9c19kluip1fv5a3k6"
     },
     {
       "key": "NodeCount",
@@ -1616,7 +1650,7 @@
     },
     {
       "key": "SatisfiesPzi",
-      "value": "true"
+      "value": "false"
     },
     {
       "key": "SatisfiesPzs",
@@ -1624,11 +1658,11 @@
     },
     {
       "key": "SelfLink",
-      "value": "https://sqladmin.googleapis.com/sql/v1beta4/projects/GCP_PROJECT_ID/instances/tbc0aj584ko18830vb1j"
+      "value": "https://sqladmin.googleapis.com/sql/v1beta4/projects/GCP_PROJECT_ID/instances/tbe9c19kluip1fv5a3k6"
     },
     {
       "key": "ServerCaCert",
-      "value": "{cert:-----BEGIN CERTIFICATE-----\\nMIIDcTCCAlmgAwIBAgIBADANBgkqhkiG9w0BAQsFADBwMS0wKwYDVQQuEyRhODg2\\nMWU3Ni0xYjRmLTRlZmItYmM4My0zOTZiYmZlZGEwNWIxHDAaBgNVBAMTE0Nsb3Vk\\nIFNRTCBTZXJ2ZXIgQ0ExFDASBgNVBAoTC0dvb2dsZSwgSW5jMQswCQYDVQQGEwJV\\nUzAeFw0yNjExMjUwOTU1MjZaFw0zNjExMjIwOTU2MjZaMHAxLTArBgNVBC4TJGE4\\nODYxZTc2LTFiNGYtNGVmYi1iYzgzLTM5NmJiZmVkYTA1YjEcMBoGA1UEAxMTQ2xv\\ndWQgU1FMIFNlcnZlciBDQTEUMBIGA1UEChMLR29vZ2xlLCBJbmMxCzAJBgNVBAYT\\nAlVTMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAilpdp2ZUIpAlxNob\\nmpLtJjEGEMvs0V77gI+27HmvrWkNOT3ppFhxLEnvsqdzKbVzSvD3ptPYm7zqiAoX\\nthlJ0LFmSUVw5ViP6EiTtywMiG0QNbt7UUSvU849j96MYN3h2wTJZgKm0co26Vxw\\ndZ2W4TK8WKOD5BF9vCGSkJVkpF1xPzOFl231DYm0KLrBRM4rMThSwB3ICifQiUso\\nlnIgiLZtdcEd1dXm1E8SMaAva6S7J3nd1SKpypnaCr4B3STY5wUEu8OXhDvYfzId\\nlRfEH5r0xptyIZjAR6ZrfcAUhTtOHSvSakaf9aSwzZnjEaYiO6dSHx0UhwH+gIxF\\n4jWwvQIDAQABoxYwFDASBgNVHRMBAf8ECDAGAQH/AgEAMA0GCSqGSIb3DQEBCwUA\\nA4IBAQByQWdUNDPEyiGz5HCpboeKwSmCrYxuM5JzORuaj6yJY3G7TPKnYb4ltM+6\\nU5d99PArl09QgNt6RNWyVdqp+/QycPwadArcS5G+1z/Md6yfp6/KlMD1cuxtxxsS\\nl4vGbaTAwUT5ldwQ3HfyZFnQfWyMTr7f4fwsrJkyjTPetPIqYHQgg63qbyucFiut\\nT+XkL+oQU41uSH9SHZ9iqJwTK+UFYi3d0cu2ex9ouf8YDihNn60sLKZiwHkYM5aj\\n0919+nHI2xXAwZi9+Qjo8VL5qxJK4U2tUUAu06NRnWTc+khUOI9qy3D5YjglqmV1\\nMb5SVhJd+pwMe1BK/zMlEOpk2Z3D\\n-----END CERTIFICATE-----,certSerialNumber:0,commonName:C=US,O=Google\\\\, Inc,CN=Cloud SQL Server CA,dnQualifier=a8861e76-1b4f-4efb-bc83-396bbfeda05b,createTime:2026-11-25T09:55:26.377Z,expirationTime:2036-11-22T09:56:26.377Z,instance:tbc0aj584ko18830vb1j,kind:sql#sslCert,sha1Fingerprint:6a34e29353b85234b2b6769082c46082deded54a}"
+      "value": "{cert:-----BEGIN CERTIFICATE-----\\nMIIDcTCCAlmgAwIBAgIBADANBgkqhkiG9w0BAQsFADBwMS0wKwYDVQQuEyQxMDY1\\nNTk1MS0yNTBkLTQ5OWMtYTEyYS1jMzc3MjBkNzA4ZmYxHDAaBgNVBAMTE0Nsb3Vk\\nIFNRTCBTZXJ2ZXIgQ0ExFDASBgNVBAoTC0dvb2dsZSwgSW5jMQswCQYDVQQGEwJV\\nUzAeFw0yNjEyMTUwOTUyMTlaFw0zNjEyMTIwOTUzMTlaMHAxLTArBgNVBC4TJDEw\\nNjU1OTUxLTI1MGQtNDk5Yy1hMTJhLWMzNzcyMGQ3MDhmZjEcMBoGA1UEAxMTQ2xv\\ndWQgU1FMIFNlcnZlciBDQTEUMBIGA1UEChMLR29vZ2xlLCBJbmMxCzAJBgNVBAYT\\nAlVTMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzkrotF+BGyTWfdy7\\nuI3wvXZaajlhqE2Z4w5znil8XFUF3ZJGdG5fyT+rwv+KUX4jFa2p79eO5szDqrlz\\nG6t6v7ViG+q2eEYDUo1F47dvdvODqYWyk7W+fwzIQJw4WG5vaRVAcZ+8y/QtqJvV\\nViaQoX4O+iB/HHWWUBPUoZ9YZqJKnrWSajm94P289W6gQhNmBAax2VXYmARI0eHI\\nkbr1inw6CiUdVEoZbg6vqq7nu0okmxBxv9CtoUzpp89OvsOmTLCq0uH58CHKVOeD\\nggaqzFEa0OY6BDMVys6jLSSmlxUKPeXMHLk8WJOBzuDN/0G27jRIBpHncxCEiGQa\\n2yl3XQIDAQABoxYwFDASBgNVHRMBAf8ECDAGAQH/AgEAMA0GCSqGSIb3DQEBCwUA\\nA4IBAQDOIwJZFcaFC7VBUHtaLXx3KzOJoiUpg+Lroa77Zun1oW37Ad2I3q8vkcKK\\nYNqXAZyou8P7REQkL+qTAVdubQtSWCxluQyw+820Re6L5ZeXEU3orAhPv2FDm7pq\\n5O7JdSz8JH0+To9bqJliKsDZPz6sgZ3RAkTqvpJC21sjAs2rwRkRz91uP6HI+Od1\\n3oqmoKsVi/AVJMTNsecdzrAGhAwS2ddEcIsEfjUeZGK5BU9P1zXu7vcA1a6FBKDC\\nmH0ZPY3riZpoqdIz3u4lnkYlQz85OUEpL6kOtFM3/QrDJrRxsoEMGqeFYJ/PZHaE\\nTZjoqXHBF/nJvmteVlddq10OXuzf\\n-----END CERTIFICATE-----,certSerialNumber:0,commonName:C=US,O=Google\\\\, Inc,CN=Cloud SQL Server CA,dnQualifier=10655951-250d-499c-a12a-c37720d708ff,createTime:2026-12-15T09:52:19.447Z,expirationTime:2036-12-12T09:53:19.447Z,instance:tbe9c19kluip1fv5a3k6,kind:sql#sslCert,sha1Fingerprint:5178f60048d0c422be33101b250a816a95e353f0}"
     },
     {
       "key": "ServiceAccountEmailAddress",
@@ -1636,7 +1670,7 @@
     },
     {
       "key": "Settings",
-      "value": "{activationPolicy:ALWAYS,availabilityType:ZONAL,backupConfiguration:{backupRetentionSettings:{retainedBackups:7,retentionUnit:COUNT},backupTier:STANDARD,enabled:true,kind:sql#backupConfiguration,startTime:16:00,transactionLogRetentionDays:7,transactionalLogStorageState:TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED},connectorEnforcement:NOT_REQUIRED,dataDiskSizeGb:100,dataDiskType:PD_SSD,edition:ENTERPRISE,enableDataplexIntegration:true,ipConfiguration:{authorizedNetworks:[{kind:sql#aclEntry,name:AllowAll,value:0.0.0.0/0}],ipv4Enabled:true,serverCaMode:GOOGLE_MANAGED_INTERNAL_CA,serverCertificateRotationMode:SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED,sslMode:ALLOW_UNENCRYPTED_AND_ENCRYPTED},kind:sql#settings,locationPreference:{kind:sql#locationPreference,zone:us-central1-c},pricingPlan:PER_USE,replicationLagMaxSeconds:31536000,replicationType:SYNCHRONOUS,settingsVersion:1,storageAutoResize:true,tier:db-n1-standard-2}"
+      "value": "{activationPolicy:ALWAYS,availabilityType:ZONAL,backupConfiguration:{backupRetentionSettings:{retainedBackups:7,retentionUnit:COUNT},backupTier:STANDARD,enabled:true,kind:sql#backupConfiguration,startTime:03:00,transactionLogRetentionDays:7,transactionalLogStorageState:TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED},connectorEnforcement:NOT_REQUIRED,dataDiskSizeGb:100,dataDiskType:PD_SSD,edition:ENTERPRISE,enableDataplexIntegration:true,ipConfiguration:{authorizedNetworks:[{kind:sql#aclEntry,name:AllowAll,value:0.0.0.0/0}],ipv4Enabled:true,serverCaMode:GOOGLE_MANAGED_INTERNAL_CA,serverCertificateRotationMode:SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED,sslMode:ALLOW_UNENCRYPTED_AND_ENCRYPTED},kind:sql#settings,locationPreference:{kind:sql#locationPreference,zone:us-central1-b},pricingPlan:PER_USE,replicationLagMaxSeconds:31536000,replicationType:SYNCHRONOUS,settingsVersion:1,storageAutoResize:true,tier:db-n1-standard-2}"
     },
     {
       "key": "SqlNetworkArchitecture",
@@ -1667,13 +1701,13 @@
   "subnetIds": [
     "subnet-1"
   ],
-  "uid": "tbc0aj584ko18830vb1j",
+  "uid": "tbe9c19kluip1fv5a3k6",
   "vNetId": "test-rdbms-vnet-gcp"
 }
 ```
 
 ### 10. Beetle GET RDBMS List [✅ SUCCESS]
-- **Duration:** 27ms
+- **Duration:** 23ms
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms`
 ```json
 // Response Body
@@ -1681,17 +1715,17 @@
   "rdbms": [
     {
       "backupRetentionDays": 7,
-      "backupTime": "16:23-16:53",
+      "backupTime": "16:48-17:18",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:55:24Z",
+          "lastTransitionTime": "2026-12-15T09:52:19Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:55:24Z",
+          "lastTransitionTime": "2026-12-15T09:52:19Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -1728,8 +1762,8 @@
         "verified": true
       },
       "connectionName": "aws-ap-northeast-2",
-      "cspResourceId": "tbvtoteol9rtlis035nc",
-      "cspResourceName": "tbvtoteol9rtlis035nc",
+      "cspResourceId": "tbsumb3hpilljgbf3lbp",
+      "cspResourceName": "tbsumb3hpilljgbf3lbp",
       "dbEngine": "mysql",
       "dbEngineVersion": "8.0.46-rds.20260908",
       "dbInstanceSpec": "db.t3.medium",
@@ -1754,7 +1788,7 @@
         },
         {
           "key": "AvailabilityZone",
-          "value": "ap-northeast-2c"
+          "value": "ap-northeast-2a"
         },
         {
           "key": "BackupRetentionPeriod",
@@ -1774,7 +1808,7 @@
         },
         {
           "key": "DBInstanceArn",
-          "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tbvtoteol9rtlis035nc"
+          "value": "arn:aws:rds:ap-northeast-2:635484366616:db:tbsumb3hpilljgbf3lbp"
         },
         {
           "key": "DBInstanceClass",
@@ -1782,7 +1816,7 @@
         },
         {
           "key": "DBInstanceIdentifier",
-          "value": "tbvtoteol9rtlis035nc"
+          "value": "tbsumb3hpilljgbf3lbp"
         },
         {
           "key": "DBInstanceStatus",
@@ -1794,7 +1828,7 @@
         },
         {
           "key": "DBSubnetGroup",
-          "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tbvtoteol9rtlis035nc,DBSubnetGroupName:cb-spider-tbvtoteol9rtlis035nc,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0cc10b17b6ec493e1,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-0d95aacbfb1b0dbeb,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-014472542cc87bfa5}"
+          "value": "{DBSubnetGroupArn:null,DBSubnetGroupDescription:CB-Spider RDBMS subnet group for cb-spider-tbsumb3hpilljgbf3lbp,DBSubnetGroupName:cb-spider-tbsumb3hpilljgbf3lbp,SubnetGroupStatus:Complete,Subnets:[{SubnetAvailabilityZone:{Name:ap-northeast-2a},SubnetIdentifier:subnet-0bae6a8bbf13f1bb1,SubnetOutpost:{Arn:null},SubnetStatus:Active},{SubnetAvailabilityZone:{Name:ap-northeast-2c},SubnetIdentifier:subnet-04323f566f5271b57,SubnetOutpost:{Arn:null},SubnetStatus:Active}],VpcId:vpc-0bc096870e9f2ec7d}"
         },
         {
           "key": "DbInstancePort",
@@ -1802,7 +1836,7 @@
         },
         {
           "key": "DbiResourceId",
-          "value": "db-YIQ2PUCPDSN5UZ6AP34UZKPPJI"
+          "value": "db-M4AUDKDL7EKVLAXAEOXZFPLZC4"
         },
         {
           "key": "DeletionProtection",
@@ -1846,7 +1880,7 @@
         },
         {
           "key": "PendingModifiedValues",
-          "value": "{AllocatedStorage:null,BackupRetentionPeriod:null,CACertificateIdentifier:null,DBInstanceClass:null,DBInstanceIdentifier:null,DBSubnetGroupName:null,EngineVersion:null,IAMDatabaseAuthenticationEnabled:null,Iops:null,LicenseModel:null,MasterUserPassword:****,MultiAZ:null,PendingCloudwatchLogsExports:null,Port:null,ProcessorFeatures:null,StorageType:null}"
+          "value": "{AllocatedStorage:null,BackupRetentionPeriod:null,CACertificateIdentifier:null,DBInstanceClass:null,DBInstanceIdentifier:null,DBSubnetGroupName:null,EngineVersion:null,IAMDatabaseAuthenticationEnabled:null,Iops:null,LicenseModel:null,MasterUserPassword:null,MultiAZ:null,PendingCloudwatchLogsExports:null,Port:null,ProcessorFeatures:null,StorageType:null}"
         },
         {
           "key": "PerformanceInsightsEnabled",
@@ -1854,11 +1888,11 @@
         },
         {
           "key": "PreferredBackupWindow",
-          "value": "16:23-16:53"
+          "value": "16:48-17:18"
         },
         {
           "key": "PreferredMaintenanceWindow",
-          "value": "mon:14:06-mon:14:36"
+          "value": "tue:18:41-tue:19:11"
         },
         {
           "key": "PubliclyAccessible",
@@ -1874,11 +1908,11 @@
         },
         {
           "key": "TagList",
-          "value": "{Key:Name,Value:tbvtoteol9rtlis035nc}"
+          "value": "{Key:Name,Value:tbsumb3hpilljgbf3lbp}"
         },
         {
           "key": "VpcSecurityGroups",
-          "value": "{Status:active,VpcSecurityGroupId:sg-00fbbe9cd2de98ea2}"
+          "value": "{Status:active,VpcSecurityGroupId:sg-0ea4b58865e3062d4}"
         }
       ],
       "name": "test-rdbms-aws",
@@ -1897,24 +1931,24 @@
       "tagList": [
         {
           "key": "Name",
-          "value": "tbvtoteol9rtlis035nc"
+          "value": "tbsumb3hpilljgbf3lbp"
         }
       ],
-      "uid": "tbvtoteol9rtlis035nc",
+      "uid": "tbsumb3hpilljgbf3lbp",
       "vNetId": "test-rdbms-vnet-aws"
     },
     {
       "backupRetentionDays": 7,
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:54:56Z",
+          "lastTransitionTime": "2026-12-15T09:51:50Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:54:56Z",
+          "lastTransitionTime": "2026-12-15T09:51:50Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -1968,21 +2002,21 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbqt11ul0jr723gfs0im",
+      "uid": "tbh0usj8i1ood9t6g5hb",
       "vNetId": "test-rdbms-vnet-azure"
     },
     {
       "backupRetentionDays": 7,
-      "backupTime": "16:00",
+      "backupTime": "03:00",
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:58:37Z",
+          "lastTransitionTime": "2026-12-15T09:55:28Z",
           "reason": "Available",
           "status": "True",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:58:37Z",
+          "lastTransitionTime": "2026-12-15T09:55:28Z",
           "reason": "Available",
           "status": "True",
           "type": "Synced"
@@ -2019,8 +2053,8 @@
         "verified": true
       },
       "connectionName": "gcp-us-central1",
-      "cspResourceId": "tbc0aj584ko18830vb1j",
-      "cspResourceName": "tbc0aj584ko18830vb1j",
+      "cspResourceId": "tbe9c19kluip1fv5a3k6",
+      "cspResourceName": "tbe9c19kluip1fv5a3k6",
       "dbEngine": "mysql",
       "dbEngineVersion": "8.0",
       "dbInstanceSpec": "db-n1-standard-2",
@@ -2028,7 +2062,7 @@
       "deletionProtection": false,
       "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
       "encryption": true,
-      "endpoint": "136.80.5.81:3306",
+      "endpoint": "34.56.6.243:3306",
       "highAvailability": false,
       "id": "test-rdbms-gcp",
       "keyValueList": [
@@ -2038,11 +2072,11 @@
         },
         {
           "key": "ConnectionName",
-          "value": "ykkim-etri:us-central1:tbc0aj584ko18830vb1j"
+          "value": "ykkim-etri:us-central1:tbe9c19kluip1fv5a3k6"
         },
         {
           "key": "CreateTime",
-          "value": "2026-11-25T09:55:37.790Z"
+          "value": "2026-12-15T09:52:36.585Z"
         },
         {
           "key": "CurrentDiskSize",
@@ -2058,11 +2092,11 @@
         },
         {
           "key": "Etag",
-          "value": "74c240921252e7aa3276e6b5dc8adb3ebefa361edcf0d4a331a9eee4d0012ea1"
+          "value": "4ae708072f85d7aeed91f661f150301326e1a04ff10ac9b13e18510492cec5e9"
         },
         {
           "key": "GceZone",
-          "value": "us-central1-c"
+          "value": "us-central1-b"
         },
         {
           "key": "GeminiConfig",
@@ -2078,7 +2112,7 @@
         },
         {
           "key": "IpAddresses",
-          "value": "{ipAddress:136.80.5.81,type:PRIMARY}"
+          "value": "{ipAddress:34.56.6.243,type:PRIMARY}"
         },
         {
           "key": "Kind",
@@ -2086,7 +2120,7 @@
         },
         {
           "key": "MaintenanceVersion",
-          "value": "MYSQL_8_0_46.R20261013.02_15"
+          "value": "MYSQL_8_0_46.R20261126.03_06"
         },
         {
           "key": "MaxDiskSize",
@@ -2094,7 +2128,7 @@
         },
         {
           "key": "Name",
-          "value": "tbc0aj584ko18830vb1j"
+          "value": "tbe9c19kluip1fv5a3k6"
         },
         {
           "key": "NodeCount",
@@ -2110,7 +2144,7 @@
         },
         {
           "key": "SatisfiesPzi",
-          "value": "true"
+          "value": "false"
         },
         {
           "key": "SatisfiesPzs",
@@ -2118,11 +2152,11 @@
         },
         {
           "key": "SelfLink",
-          "value": "https://sqladmin.googleapis.com/sql/v1beta4/projects/GCP_PROJECT_ID/instances/tbc0aj584ko18830vb1j"
+          "value": "https://sqladmin.googleapis.com/sql/v1beta4/projects/GCP_PROJECT_ID/instances/tbe9c19kluip1fv5a3k6"
         },
         {
           "key": "ServerCaCert",
-          "value": "{cert:-----BEGIN CERTIFICATE-----\\nMIIDcTCCAlmgAwIBAgIBADANBgkqhkiG9w0BAQsFADBwMS0wKwYDVQQuEyRhODg2\\nMWU3Ni0xYjRmLTRlZmItYmM4My0zOTZiYmZlZGEwNWIxHDAaBgNVBAMTE0Nsb3Vk\\nIFNRTCBTZXJ2ZXIgQ0ExFDASBgNVBAoTC0dvb2dsZSwgSW5jMQswCQYDVQQGEwJV\\nUzAeFw0yNjExMjUwOTU1MjZaFw0zNjExMjIwOTU2MjZaMHAxLTArBgNVBC4TJGE4\\nODYxZTc2LTFiNGYtNGVmYi1iYzgzLTM5NmJiZmVkYTA1YjEcMBoGA1UEAxMTQ2xv\\ndWQgU1FMIFNlcnZlciBDQTEUMBIGA1UEChMLR29vZ2xlLCBJbmMxCzAJBgNVBAYT\\nAlVTMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAilpdp2ZUIpAlxNob\\nmpLtJjEGEMvs0V77gI+27HmvrWkNOT3ppFhxLEnvsqdzKbVzSvD3ptPYm7zqiAoX\\nthlJ0LFmSUVw5ViP6EiTtywMiG0QNbt7UUSvU849j96MYN3h2wTJZgKm0co26Vxw\\ndZ2W4TK8WKOD5BF9vCGSkJVkpF1xPzOFl231DYm0KLrBRM4rMThSwB3ICifQiUso\\nlnIgiLZtdcEd1dXm1E8SMaAva6S7J3nd1SKpypnaCr4B3STY5wUEu8OXhDvYfzId\\nlRfEH5r0xptyIZjAR6ZrfcAUhTtOHSvSakaf9aSwzZnjEaYiO6dSHx0UhwH+gIxF\\n4jWwvQIDAQABoxYwFDASBgNVHRMBAf8ECDAGAQH/AgEAMA0GCSqGSIb3DQEBCwUA\\nA4IBAQByQWdUNDPEyiGz5HCpboeKwSmCrYxuM5JzORuaj6yJY3G7TPKnYb4ltM+6\\nU5d99PArl09QgNt6RNWyVdqp+/QycPwadArcS5G+1z/Md6yfp6/KlMD1cuxtxxsS\\nl4vGbaTAwUT5ldwQ3HfyZFnQfWyMTr7f4fwsrJkyjTPetPIqYHQgg63qbyucFiut\\nT+XkL+oQU41uSH9SHZ9iqJwTK+UFYi3d0cu2ex9ouf8YDihNn60sLKZiwHkYM5aj\\n0919+nHI2xXAwZi9+Qjo8VL5qxJK4U2tUUAu06NRnWTc+khUOI9qy3D5YjglqmV1\\nMb5SVhJd+pwMe1BK/zMlEOpk2Z3D\\n-----END CERTIFICATE-----,certSerialNumber:0,commonName:C=US,O=Google\\\\, Inc,CN=Cloud SQL Server CA,dnQualifier=a8861e76-1b4f-4efb-bc83-396bbfeda05b,createTime:2026-11-25T09:55:26.377Z,expirationTime:2036-11-22T09:56:26.377Z,instance:tbc0aj584ko18830vb1j,kind:sql#sslCert,sha1Fingerprint:6a34e29353b85234b2b6769082c46082deded54a}"
+          "value": "{cert:-----BEGIN CERTIFICATE-----\\nMIIDcTCCAlmgAwIBAgIBADANBgkqhkiG9w0BAQsFADBwMS0wKwYDVQQuEyQxMDY1\\nNTk1MS0yNTBkLTQ5OWMtYTEyYS1jMzc3MjBkNzA4ZmYxHDAaBgNVBAMTE0Nsb3Vk\\nIFNRTCBTZXJ2ZXIgQ0ExFDASBgNVBAoTC0dvb2dsZSwgSW5jMQswCQYDVQQGEwJV\\nUzAeFw0yNjEyMTUwOTUyMTlaFw0zNjEyMTIwOTUzMTlaMHAxLTArBgNVBC4TJDEw\\nNjU1OTUxLTI1MGQtNDk5Yy1hMTJhLWMzNzcyMGQ3MDhmZjEcMBoGA1UEAxMTQ2xv\\ndWQgU1FMIFNlcnZlciBDQTEUMBIGA1UEChMLR29vZ2xlLCBJbmMxCzAJBgNVBAYT\\nAlVTMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzkrotF+BGyTWfdy7\\nuI3wvXZaajlhqE2Z4w5znil8XFUF3ZJGdG5fyT+rwv+KUX4jFa2p79eO5szDqrlz\\nG6t6v7ViG+q2eEYDUo1F47dvdvODqYWyk7W+fwzIQJw4WG5vaRVAcZ+8y/QtqJvV\\nViaQoX4O+iB/HHWWUBPUoZ9YZqJKnrWSajm94P289W6gQhNmBAax2VXYmARI0eHI\\nkbr1inw6CiUdVEoZbg6vqq7nu0okmxBxv9CtoUzpp89OvsOmTLCq0uH58CHKVOeD\\nggaqzFEa0OY6BDMVys6jLSSmlxUKPeXMHLk8WJOBzuDN/0G27jRIBpHncxCEiGQa\\n2yl3XQIDAQABoxYwFDASBgNVHRMBAf8ECDAGAQH/AgEAMA0GCSqGSIb3DQEBCwUA\\nA4IBAQDOIwJZFcaFC7VBUHtaLXx3KzOJoiUpg+Lroa77Zun1oW37Ad2I3q8vkcKK\\nYNqXAZyou8P7REQkL+qTAVdubQtSWCxluQyw+820Re6L5ZeXEU3orAhPv2FDm7pq\\n5O7JdSz8JH0+To9bqJliKsDZPz6sgZ3RAkTqvpJC21sjAs2rwRkRz91uP6HI+Od1\\n3oqmoKsVi/AVJMTNsecdzrAGhAwS2ddEcIsEfjUeZGK5BU9P1zXu7vcA1a6FBKDC\\nmH0ZPY3riZpoqdIz3u4lnkYlQz85OUEpL6kOtFM3/QrDJrRxsoEMGqeFYJ/PZHaE\\nTZjoqXHBF/nJvmteVlddq10OXuzf\\n-----END CERTIFICATE-----,certSerialNumber:0,commonName:C=US,O=Google\\\\, Inc,CN=Cloud SQL Server CA,dnQualifier=10655951-250d-499c-a12a-c37720d708ff,createTime:2026-12-15T09:52:19.447Z,expirationTime:2036-12-12T09:53:19.447Z,instance:tbe9c19kluip1fv5a3k6,kind:sql#sslCert,sha1Fingerprint:5178f60048d0c422be33101b250a816a95e353f0}"
         },
         {
           "key": "ServiceAccountEmailAddress",
@@ -2130,7 +2164,7 @@
         },
         {
           "key": "Settings",
-          "value": "{activationPolicy:ALWAYS,availabilityType:ZONAL,backupConfiguration:{backupRetentionSettings:{retainedBackups:7,retentionUnit:COUNT},backupTier:STANDARD,enabled:true,kind:sql#backupConfiguration,startTime:16:00,transactionLogRetentionDays:7,transactionalLogStorageState:TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED},connectorEnforcement:NOT_REQUIRED,dataDiskSizeGb:100,dataDiskType:PD_SSD,edition:ENTERPRISE,enableDataplexIntegration:true,ipConfiguration:{authorizedNetworks:[{kind:sql#aclEntry,name:AllowAll,value:0.0.0.0/0}],ipv4Enabled:true,serverCaMode:GOOGLE_MANAGED_INTERNAL_CA,serverCertificateRotationMode:SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED,sslMode:ALLOW_UNENCRYPTED_AND_ENCRYPTED},kind:sql#settings,locationPreference:{kind:sql#locationPreference,zone:us-central1-c},pricingPlan:PER_USE,replicationLagMaxSeconds:31536000,replicationType:SYNCHRONOUS,settingsVersion:1,storageAutoResize:true,tier:db-n1-standard-2}"
+          "value": "{activationPolicy:ALWAYS,availabilityType:ZONAL,backupConfiguration:{backupRetentionSettings:{retainedBackups:7,retentionUnit:COUNT},backupTier:STANDARD,enabled:true,kind:sql#backupConfiguration,startTime:03:00,transactionLogRetentionDays:7,transactionalLogStorageState:TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED},connectorEnforcement:NOT_REQUIRED,dataDiskSizeGb:100,dataDiskType:PD_SSD,edition:ENTERPRISE,enableDataplexIntegration:true,ipConfiguration:{authorizedNetworks:[{kind:sql#aclEntry,name:AllowAll,value:0.0.0.0/0}],ipv4Enabled:true,serverCaMode:GOOGLE_MANAGED_INTERNAL_CA,serverCertificateRotationMode:SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED,sslMode:ALLOW_UNENCRYPTED_AND_ENCRYPTED},kind:sql#settings,locationPreference:{kind:sql#locationPreference,zone:us-central1-b},pricingPlan:PER_USE,replicationLagMaxSeconds:31536000,replicationType:SYNCHRONOUS,settingsVersion:1,storageAutoResize:true,tier:db-n1-standard-2}"
         },
         {
           "key": "SqlNetworkArchitecture",
@@ -2161,20 +2195,20 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbc0aj584ko18830vb1j",
+      "uid": "tbe9c19kluip1fv5a3k6",
       "vNetId": "test-rdbms-vnet-gcp"
     },
     {
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:55:07Z",
+          "lastTransitionTime": "2026-12-15T09:52:15Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:55:07Z",
+          "lastTransitionTime": "2026-12-15T09:52:15Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -2228,21 +2262,21 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbun4h3ej4rgndeesotl",
+      "uid": "tbb6mvt2c7g83a4p29pj",
       "vNetId": "test-rdbms-vnet-ibm"
     },
     {
       "backupRetentionDays": 7,
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
+          "lastTransitionTime": "2026-12-15T09:52:07Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
+          "lastTransitionTime": "2026-12-15T09:52:07Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -2296,21 +2330,21 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbpth30tovigfplksoib",
+      "uid": "tbod6dqb027lelrbrp3l",
       "vNetId": "test-rdbms-vnet-ncp"
     },
     {
       "backupRetentionDays": 7,
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
+          "lastTransitionTime": "2026-12-15T09:52:09Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:55:13Z",
+          "lastTransitionTime": "2026-12-15T09:52:09Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -2365,88 +2399,21 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbsn6ljiu7npo3re8iqr",
+      "uid": "tb5sdr26oo96eah3skpn",
       "vNetId": "test-rdbms-vnet-nhn"
     },
     {
       "backupRetentionDays": 7,
       "conditions": [
         {
-          "lastTransitionTime": "2026-11-25T09:54:55Z",
+          "lastTransitionTime": "2026-12-15T09:52:02Z",
           "message": "RDBMS creation in progress",
           "reason": "Creating",
           "status": "False",
           "type": "Ready"
         },
         {
-          "lastTransitionTime": "2026-11-25T09:54:55Z",
-          "reason": "Creating",
-          "status": "False",
-          "type": "Synced"
-        }
-      ],
-      "connectionConfig": {
-        "configName": "openstack-regionone",
-        "credentialHolder": "admin",
-        "credentialName": "openstack",
-        "driverName": "openstack-driver-v1.0.so",
-        "providerName": "openstack",
-        "regionDetail": {
-          "description": "Korea Daejeon (Internal)",
-          "location": {
-            "display": "South Korea (Daejeon)",
-            "latitude": 36.3804,
-            "longitude": 127.365
-          },
-          "regionId": "RegionOne",
-          "regionName": "regionone",
-          "zones": [
-            "nova"
-          ]
-        },
-        "regionRepresentative": true,
-        "regionZoneInfo": {
-          "assignedRegion": "RegionOne",
-          "assignedZone": "nova"
-        },
-        "regionZoneInfoName": "openstack-regionone",
-        "verified": true
-      },
-      "connectionName": "openstack-regionone",
-      "dbEngine": "mysql",
-      "dbEngineVersion": "8.4",
-      "dbInstanceSpec": "m1.medium",
-      "deletionProtection": false,
-      "description": "Migrated by CM-Beetle from source instance Source MySQL 01",
-      "highAvailability": false,
-      "id": "test-rdbms-openstack",
-      "name": "test-rdbms-openstack",
-      "publicAccess": true,
-      "resourceType": "rdbms",
-      "securityGroupIds": [
-        "test-rdbms-sg-openstack"
-      ],
-      "status": "Creating",
-      "storageSize": 100,
-      "storageType": "RBD",
-      "subnetIds": [
-        "subnet-1"
-      ],
-      "uid": "tbvg10m2pcf9d7qe09hr",
-      "vNetId": "test-rdbms-vnet-openstack"
-    },
-    {
-      "backupRetentionDays": 7,
-      "conditions": [
-        {
-          "lastTransitionTime": "2026-11-25T09:55:01Z",
-          "message": "RDBMS creation in progress",
-          "reason": "Creating",
-          "status": "False",
-          "type": "Ready"
-        },
-        {
-          "lastTransitionTime": "2026-11-25T09:55:01Z",
+          "lastTransitionTime": "2026-12-15T09:52:02Z",
           "reason": "Creating",
           "status": "False",
           "type": "Synced"
@@ -2500,7 +2467,7 @@
       "subnetIds": [
         "subnet-1"
       ],
-      "uid": "tbjgc7odeet6a3manird",
+      "uid": "tb7ungimauu6bki9c6j9",
       "vNetId": "test-rdbms-vnet-tencent"
     }
   ]
@@ -2508,7 +2475,7 @@
 ```
 
 ### 11. Beetle POST Create Logical Database [✅ SUCCESS]
-- **Duration:** 1.762s
+- **Duration:** 1.524s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-gcp/database`
 ```json
 // Request Body
@@ -2527,7 +2494,7 @@
 ```
 
 ### 12. Beetle GET List Logical Databases [✅ SUCCESS]
-- **Duration:** 1.709s
+- **Duration:** 1.513s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-gcp/database`
 ```json
 // Response Body
@@ -2544,17 +2511,17 @@
 ```
 
 ### 13. Beetle GET Secure Transport Info [✅ SUCCESS]
-- **Duration:** 2.863s
+- **Duration:** 3.028s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-gcp/secure-transport`
 ```json
 // Response Body
 {
   "caCertificate": {
     "isSelfSigned": false,
-    "issuer": "CN=Cloud SQL Server CA,O=Google\\, Inc,C=US,2.5.4.46=#132461383836316537362d316234662d346566622d626338332d333936626266656461303562",
-    "notAfter": "2036-11-22T09:56:26Z",
-    "pem": "-----BEGIN CERTIFICATE-----\nMIIDkDCCAnigAwIBAgIEet79ajANBgkqhkiG9w0BAQsFADBwMS0wKwYDVQQuEyRh\nODg2MWU3Ni0xYjRmLTRlZmItYmM4My0zOTZiYmZlZGEwNWIxHDAaBgNVBAMTE0Ns\nb3VkIFNRTCBTZXJ2ZXIgQ0ExFDASBgNVBAoTC0dvb2dsZSwgSW5jMQswCQYDVQQG\nEwJVUzAeFw0yNjExMjUwOTU1MjZaFw0zNjExMjIwOTU2MjZaME0xKDAmBgNVBAMT\nH3lra2ltLWV0cmk6dGJjMGFqNTg0a28xODgzMHZiMWoxFDASBgNVBAoTC0dvb2ds\nZSwgSW5jMQswCQYDVQQGEwJVUzCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoC\nggEBALSS77ZmVL+cLBFsRK/5bYgzxxzJdk+F5dEezTXlvosri2NTtl7N56V7Ppkf\npkrM7YqHWomqHXtHnILsH7MJWpq79GA/1D//Eo3b+qUSVZhhfQzy3rXHppCXvyOZ\nuGUNqInOFqCn0kwnqhfcPmCf4zshTi5a4vY59VjJHMffqsDnijIvsa4N/AsQylhV\npVrOhBT8VAXDC/rtD8wZv3LBx7S0q4JVBAAHK0njOdhpwgZ0vAc7pKwjAOcTEu5W\ngJPXI4e7RwKpnKJNdo2aIo/Svsxs2FPaA4f3Zjt2m021A9GV3qBvqv6YY+Lqddri\niD/k/Uc8ovQI2nrlD5PLfDWFOpkCAwEAAaNVMFMwCQYDVR0TBAIwADBGBgNVHREE\nPzA9gjsxLTFkYWQxYTdlLWJkY2MtNGNkYy1iM2EyLTU3MWRhZDdjYTMzNi51cy1j\nZW50cmFsMS5zcWwuZ29vZzANBgkqhkiG9w0BAQsFAAOCAQEAetj+C0VkYHs9nEhQ\nZTMm89oeM25N7dpFaDS7DtqcoZv+GSdCRvMyqyCIm1GANUNfqKduQUE0fNn1UGbu\nsiFS/HaTS4Af2tKZOFzaBeoowOP5RnL7gQ5NDjaE4VHbcTpc4QBfTbdOvLPmW+mw\nXHYL+oO+Q5vpOarQ1HYSts4KJ+/Kk3u2KqD2fXuplWp9/LDHCIY8pJJUSVNy+IvG\nNfmcUtAyIuYvWlmmx/AsY6TT3rByJ2EaALHh+eVRQA+RABR86XvJkMkTl9JHUpD5\nBl7kt6QNiP0FnHvl6pmtOdtYqRkHZXQU6RAL/8k/0VHb/0rV3MqFPTkrQu0SHgIt\nY9tG+A==\n-----END CERTIFICATE-----\n",
-    "subject": "CN=ykkim-etri:tbc0aj584ko18830vb1j,O=Google\\, Inc,C=US"
+    "issuer": "CN=Cloud SQL Server CA,O=Google\\, Inc,C=US,2.5.4.46=#132431303635353935312d323530642d343939632d613132612d633337373230643730386666",
+    "notAfter": "2036-12-12T09:53:19Z",
+    "pem": "-----BEGIN CERTIFICATE-----\nMIIDkDCCAnigAwIBAgIER8oQizANBgkqhkiG9w0BAQsFADBwMS0wKwYDVQQuEyQx\nMDY1NTk1MS0yNTBkLTQ5OWMtYTEyYS1jMzc3MjBkNzA4ZmYxHDAaBgNVBAMTE0Ns\nb3VkIFNRTCBTZXJ2ZXIgQ0ExFDASBgNVBAoTC0dvb2dsZSwgSW5jMQswCQYDVQQG\nEwJVUzAeFw0yNjEyMTUwOTUyMTlaFw0zNjEyMTIwOTUzMTlaME0xKDAmBgNVBAMT\nH3lra2ltLWV0cmk6dGJlOWMxOWtsdWlwMWZ2NWEzazYxFDASBgNVBAoTC0dvb2ds\nZSwgSW5jMQswCQYDVQQGEwJVUzCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoC\nggEBAKp5JrJmPeL183S2z8afaYhAmf1NqmbmPUzvQGP/qHmJIb07WNyiMt58gB84\nWBVfL6/Mva6cjRvqW12bXDUaFU+9wvFqfqiIR1DaU/eiKUXbFsZC9xL3CFdsd2R5\nvEi8PPjypcTmVJnkBwI9+N6jD0IAHIZNNn7exckzElC5ni+MNUZuGX39y/VHv7mu\nwEHcO4qtd5aH8qg8mL/o4Sng4PRcvm/qTWM11QOW24qPxkYCuN2Yj0Ptg1pJEcW/\nu296AxrJWLc0TJwXDDXG2geflEn9C5x55868DKRJllA9var2zEc2/hbptUSIMY8G\ns8MiY4JMrMOTf1MWhqWu15zZMxcCAwEAAaNVMFMwCQYDVR0TBAIwADBGBgNVHREE\nPzA9gjsxLWY2MDYzODc4LTY0MGItNDU4MS1iNTY0LTYwNWMyNmUxNTIyZC51cy1j\nZW50cmFsMS5zcWwuZ29vZzANBgkqhkiG9w0BAQsFAAOCAQEAUnNsszHEff6gkOqO\n60Qwu1MYpYx8pyoCtNnfIHDhHO/MIFxd4/hFb62z6Ptoc7So7SYNV62n9/rh/lCg\nNQ/77nklUxLlUrmD8CkV4eO2sjNYpBHUYeCBRiyXQPyMXqXmbJPwmQsFn/EzKm+b\nZdJtLtM5NciGdDdrTjdb+Fb8Jz8AwexI9bUPlagR4NquPKXbcDtbkJpPj3mBfZ1r\nmt4LWVxCDo7YcibTukG3D71euEQUlW+PhpTDRggH7id9/65drKFy+ur0k9TPnAlx\n3VLhjtYAXsNyAcgts7Rrq6b0bgdf89Dfutyai9Z65yNvYq2EnThk5VqKAzNYsmIe\nOsZLtw==\n-----END CERTIFICATE-----\n",
+    "subject": "CN=ykkim-etri:tbe9c19kluip1fv5a3k6,O=Google\\, Inc,C=US"
   },
   "enforced": false,
   "engine": "mysql",
@@ -2567,7 +2534,7 @@
 ```
 
 ### 14. Data I/O Test (External Remote) [✅ SUCCESS]
-- **Duration:** 1.423s
+- **Duration:** 1.811s
 ```json
 // Response Body
 {
@@ -2576,7 +2543,7 @@
 ```
 
 ### 15. Data I/O Test (Internal VPC VM) [✅ SUCCESS]
-- **Duration:** 4m18.835s
+- **Duration:** 4m16.489s
 ```json
 // Response Body
 {
@@ -2585,16 +2552,16 @@
 ```
 
 ### 16. Beetle DELETE Logical Database [✅ SUCCESS]
-- **Duration:** 8.13s
+- **Duration:** 6.87s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-gcp/database/sampledb`
 
 ### 17. Beetle DELETE RDBMS Instance [✅ SUCCESS]
-- **Duration:** 2m11.681s
+- **Duration:** 2m26.338s
 - **Request URL:** `http://localhost:8056/beetle/migration/middleware/ns/default/rdbms/test-rdbms-gcp?option=force`
 
 ### 18. Tumblebug DELETE /resources/securityGroup [✅ SUCCESS]
-- **Duration:** 24.294s
+- **Duration:** 24.85s
 
 ### 19. Tumblebug DELETE /resources/vNet [✅ SUCCESS]
-- **Duration:** 2m4.999s
+- **Duration:** 1m59.742s
 
