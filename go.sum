@@ -89,6 +89,8 @@ github.com/cloud-barista/cb-log v0.9.0 h1:pti3gxl85NyqaEiQDF8Dba4zniOy9+6XMy7Jzv
 github.com/cloud-barista/cb-log v0.9.0/go.mod h1:nGgfTFMPwl1MpCO3FBjexUkNdOYA0BNJoyM9Pd0lMms=
 github.com/cloud-barista/cb-tumblebug v0.14.0 h1:nLq28T2/fa7kS+ARWzv92zrWISyn+aw4aBZ95065THc=
 github.com/cloud-barista/cb-tumblebug v0.14.0/go.mod h1:/kMlpdUwAAjUW0Z/Ur/roR2a4X1+zkjkjIxcANkK1N8=
+github.com/cloud-barista/cb-tumblebug v0.14.1 h1:tS/lHz04w0Gs3KEH0N0ZiaXdVHZt/1vB/Y2l67c1INo=
+github.com/cloud-barista/cb-tumblebug v0.14.1/go.mod h1:/kMlpdUwAAjUW0Z/Ur/roR2a4X1+zkjkjIxcANkK1N8=
 github.com/cloud-barista/cm-beetle/imdl v0.1.22 h1:zZ5iMVN7OBLHatHq54WRIlskZymJ99DK0LioYQ8GN5g=
 github.com/cloud-barista/cm-beetle/imdl v0.1.22/go.mod h1:RfpzPB67XRW5TDGs5f4Cv/W/zJ3c+eU8eV291oj+ns0=
 github.com/cloud-barista/cm-beetle/transx v0.1.5 h1:Fc81izzMEG0ox7wklK3epaxOhDHxbw8M/Zb35zXQZpk=
