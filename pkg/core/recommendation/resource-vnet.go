@@ -17,6 +17,8 @@ const (
 	DefaultTargetVNetCidr = "10.0.0.0/16"
 	// DefaultTargetSubnetCidr is the default target Subnet CIDR block recommended when source network info is absent
 	DefaultTargetSubnetCidr = "10.0.1.0/24"
+	// DefaultSubnetPrefixLen is the fallback prefix length used when a source interface reports a /31 or /32 host mask
+	DefaultSubnetPrefixLen = 24
 )
 
 // buildDefaultVNet creates a standard default target virtual network (10.0.0.0/16, subnet 10.0.1.0/24).
@@ -147,7 +149,43 @@ func buildRecommendedVNet(csp, region, privateNetName string, cidrs []string, es
 		return nil, nil
 	}
 
-	supernet, err := netutil.CalculateSupernet(cidrs)
+	// Pass 1: Normalize host masks and adjust subnets to CSP minimum size before supernet calculation
+	adjustedSubnets := make([]string, 0, len(cidrs))
+	seen := make(map[string]struct{}, len(cidrs))
+	minSubnetPrefix := 32
+
+	for _, cidr := range cidrs {
+		normalizedCidr, err := normalizeSourceCidr(cidr)
+		if err != nil {
+			log.Warn().Err(err).Msgf("failed to parse CIDR block %s", cidr)
+			continue
+		}
+
+		preAdjustedSubnet, err := AdjustSubnetCidrForCsp(csp, "", normalizedCidr)
+		if err != nil {
+			log.Warn().Err(err).Msgf("failed to adjust subnet CIDR %s for %s; skipping", normalizedCidr, csp)
+			continue
+		}
+
+		if _, exists := seen[preAdjustedSubnet]; exists {
+			continue
+		}
+		seen[preAdjustedSubnet] = struct{}{}
+		adjustedSubnets = append(adjustedSubnets, preAdjustedSubnet)
+
+		if _, subNet, err := net.ParseCIDR(preAdjustedSubnet); err == nil {
+			if subPrefix, _ := subNet.Mask.Size(); subPrefix < minSubnetPrefix {
+				minSubnetPrefix = subPrefix
+			}
+		}
+	}
+
+	if len(adjustedSubnets) == 0 {
+		return nil, fmt.Errorf("no valid subnets could be recommended for %s in %s", privateNetName, csp)
+	}
+
+	// Pass 2: Calculate supernet from CSP-adjusted subnets and ensure VNet is strictly wider
+	supernet, err := netutil.CalculateSupernet(adjustedSubnets)
 	if err != nil {
 		return nil, fmt.Errorf("failed to calculate supernet for %s: %w", privateNetName, err)
 	}
@@ -157,24 +195,31 @@ func buildRecommendedVNet(csp, region, privateNetName string, cidrs []string, es
 		return nil, fmt.Errorf("failed to adjust vNet CIDR for %s (%s): %w", csp, privateNetName, err)
 	}
 
-	tempSubnets := make([]cloudmodel.SubnetReq, 0, len(cidrs))
-	for _, cidr := range cidrs {
-		networkAddr, err := toNetworkAddress(cidr)
-		if err != nil {
-			log.Warn().Err(err).Msgf("failed to parse CIDR block %s", cidr)
-			continue
+	adjustedVNetCidr, widenNote, err := ensureVNetWiderThanPrefix(csp, adjustedVNetCidr, minSubnetPrefix)
+	if err != nil {
+		return nil, fmt.Errorf("failed to ensure vNet CIDR %s is wider than subnets for %s: %w", adjustedVNetCidr, csp, err)
+	}
+	if widenNote != "" {
+		if note != "" {
+			note = note + "; " + widenNote
+		} else {
+			note = widenNote
 		}
+	}
 
-		adjustedSubnet, err := AdjustSubnetCidrForCsp(csp, adjustedVNetCidr, networkAddr)
+	// Pass 3: Verify each subnet fits inside the final VNet CIDR
+	tempSubnets := make([]cloudmodel.SubnetReq, 0, len(adjustedSubnets))
+	for _, subCidr := range adjustedSubnets {
+		verifiedSubnet, err := AdjustSubnetCidrForCsp(csp, adjustedVNetCidr, subCidr)
 		if err != nil {
-			log.Warn().Err(err).Msgf("failed to adjust subnet CIDR %s for %s; skipping", networkAddr, csp)
+			log.Warn().Err(err).Msgf("failed to verify subnet CIDR %s inside VNet %s for %s; skipping", subCidr, adjustedVNetCidr, csp)
 			continue
 		}
 
 		tempSubnets = append(tempSubnets, cloudmodel.SubnetReq{
 			Name:        "INSERT_YOUR_SUBNET_NAME",
 			Description: "subnet from source computing infra",
-			IPv4_CIDR:   adjustedSubnet,
+			IPv4_CIDR:   verifiedSubnet,
 		})
 	}
 
@@ -214,7 +259,7 @@ func deriveSourceNetworksFromDefaultGateways(srcInfra onpremmodel.OnpremInfra) (
 					if nic.Name == gateway.InterfaceName {
 
 						// 3. Get "prefix length" from the network interface
-						if nic.IPv4CidrBlocks == nil && len(nic.IPv4CidrBlocks) == 0 {
+						if len(nic.IPv4CidrBlocks) == 0 {
 							log.Warn().Msgf("no IPv4 CIDR blocks found in the network interface %s of the node %s", nic.Name, node.MachineId)
 							continue
 						}
@@ -227,6 +272,11 @@ func deriveSourceNetworksFromDefaultGateways(srcInfra onpremmodel.OnpremInfra) (
 						}
 
 						prefixLen, _ := ipNet.Mask.Size()
+						// Expand host-level prefixes (/31, /32) to a standard /24 subnet
+						if prefixLen >= 31 {
+							log.Info().Msgf("Normalized host prefix /%d from interface %s (%s) to /%d", prefixLen, nic.Name, cidrBlock, DefaultSubnetPrefixLen)
+							prefixLen = DefaultSubnetPrefixLen
+						}
 
 						// 4. Derive the CIDR block from the gateway IP and prefix length
 						gatewayCIDR := fmt.Sprintf("%s/%d", gateway.IP, prefixLen)
@@ -314,10 +364,20 @@ func estimateSupernet(startCIDR string, numNetworks int) (string, error) {
 	return "", fmt.Errorf("could not find a common supernet")
 }
 
-func toNetworkAddress(cidr string) (string, error) {
-	_, subnet, err := net.ParseCIDR(cidr)
+// normalizeSourceCidr converts a CIDR to its network address and expands /31 or /32 host masks to /24.
+func normalizeSourceCidr(cidr string) (string, error) {
+	ip, ipNet, err := net.ParseCIDR(cidr)
 	if err != nil {
 		return "", fmt.Errorf("failed to parse CIDR block %s: %v", cidr, err)
 	}
-	return subnet.String(), nil
+
+	prefixLen, bits := ipNet.Mask.Size()
+	if prefixLen >= 31 {
+		mask := net.CIDRMask(DefaultSubnetPrefixLen, bits)
+		normalized := (&net.IPNet{IP: ip.Mask(mask), Mask: mask}).String()
+		log.Info().Msgf("Normalized host prefix CIDR %s to %s", cidr, normalized)
+		return normalized, nil
+	}
+
+	return ipNet.String(), nil
 }

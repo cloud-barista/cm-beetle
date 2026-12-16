@@ -1,6 +1,6 @@
 # Target Cloud Infrastructure Summary
 
-**Generated At:** 2026-11-25 09:20:42
+**Generated At:** 2026-12-16 06:33:21
 
 **Namespace:** mig01
 
@@ -28,8 +28,8 @@
 
 | Name | vCPUs | Memory (GiB) | GPU | Architecture | Disk Type | Cost/Hour (USD) | VMs Using This Spec |
 |------|-------|--------------|-----|--------------|-----------|-----------------|---------------------|
-| n2-highcpu-2 | 2 | 2.0 | - | x86_64 |  | $0.0921 | 1 |
 | n4-standard-4 | 4 | 16.0 | - | x86_64 |  | $0.2330 | 2 |
+| n2-highcpu-2 | 2 | 2.0 | - | x86_64 |  | $0.0921 | 1 |
 
 ### VM Images
 
@@ -41,9 +41,9 @@
 
 | VM Name | CSP VM ID | Status | Spec (vCPU, Memory GiB) | Image | Misc |
 |---------|-----------|--------|-------------------------|-------|------|
-| my03-ng-influxdb-back-1 | tbjg90vgd6kbujirukfr | Running | 4 vCPU, 16.0 GiB | Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21 (Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21) | **VNet:** my03-mig-vnet-01<br>**Subnet:** my03-mig-subnet-01<br>**Public IP:** 34.64.48.98<br>**Private IP:** 10.0.1.4<br>**SGs:** my03-mig-sg-01<br>**SSH:** my03-mig-sshkey-01 |
-| my03-ng-influxdb-back-2 | tb1lee0l2cp9nso74pq6 | Running | 4 vCPU, 16.0 GiB | Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21 (Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21) | **VNet:** my03-mig-vnet-01<br>**Subnet:** my03-mig-subnet-01<br>**Public IP:** 34.158.205.11<br>**Private IP:** 10.0.1.2<br>**SGs:** my03-mig-sg-01<br>**SSH:** my03-mig-sshkey-01 |
-| my03-ng-ip-10-0-1-30-62161624-1 | tbr066qbkvoha4fjthgs | Running | 2 vCPU, 2.0 GiB | Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21 (Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21) | **VNet:** my03-mig-vnet-01<br>**Subnet:** my03-mig-subnet-01<br>**Public IP:** 34.22.89.144<br>**Private IP:** 10.0.1.3<br>**SGs:** my03-mig-sg-02<br>**SSH:** my03-mig-sshkey-01 |
+| my03-ng-influxdb-back-1 | tbortuc6jlmiqnktcn3p | Running | 4 vCPU, 16.0 GiB | Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21 (Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21) | **VNet:** my03-mig-vnet-01<br>**Subnet:** my03-mig-subnet-01<br>**Public IP:** 34.47.87.244<br>**Private IP:** 10.0.1.4<br>**SGs:** my03-mig-sg-01<br>**SSH:** my03-mig-sshkey-01 |
+| my03-ng-influxdb-back-2 | tbgor8cl2408k0a1agb9 | Running | 4 vCPU, 16.0 GiB | Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21 (Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21) | **VNet:** my03-mig-vnet-01<br>**Subnet:** my03-mig-subnet-01<br>**Public IP:** 34.22.85.129<br>**Private IP:** 10.0.1.3<br>**SGs:** my03-mig-sg-01<br>**SSH:** my03-mig-sshkey-01 |
+| my03-ng-ip-10-0-1-30-62161624-1 | tbjgtp5c5mndacpkqh7a | Running | 2 vCPU, 2.0 GiB | Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21 (Canonical, Ubuntu, 22.04 LTS, amd64 jammy image built on 2026-10-21) | **VNet:** my03-mig-vnet-01<br>**Subnet:** my03-mig-subnet-01<br>**Public IP:** 34.64.71.188<br>**Private IP:** 10.0.1.2<br>**SGs:** my03-mig-sg-02<br>**SSH:** my03-mig-sshkey-01 |
 
 
 ## Network Resources
@@ -55,7 +55,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my03-mig-vnet-01 |
-| **CSP VNet ID** | tb5dn9aum2qip3phdv8n |
+| **CSP VNet ID** | tbojugb3b7v790sfql9s |
 | **CIDR Block** | 10.0.0.0/21 |
 | **Connection** | gcp-asia-northeast3 |
 | **Subnet Count** | 1 |
@@ -64,7 +64,7 @@
 
 | Name | CSP Subnet ID | CIDR Block | Zone |
 |------|---------------|------------|------|
-| my03-mig-subnet-01 | tbgi6cba5avpr77flia4 | 10.0.1.0/24 |  |
+| my03-mig-subnet-01 | tbru7u1f1k3ck3d63cmt | 10.0.1.0/24 |  |
 
 ### Network Load Balancers (NLB)
 
@@ -73,11 +73,11 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my03-ng-influxdb-back |
-| **CSP NLB Name** | tbiu3c4ki47g9gl6fr82 |
-| **CSP NLB ID** | tbiu3c4ki47g9gl6fr82 |
+| **CSP NLB Name** | tbbu0tsog5rcollfm18r |
+| **CSP NLB ID** | tbbu0tsog5rcollfm18r |
 | **Type / Scope** |  / REGION |
 | **Connection** | gcp-asia-northeast3 |
-| **Listener** | TCP:8086 (IP: 34.50.41.226) |
+| **Listener** | TCP:8086 (IP: 34.64.77.164) |
 | **Target Group** | TCP:8086 (Node Group: my03-ng-influxdb-back, 2 nodes) |
 | **Health Checker** | HTTP:8086 (Interval: 10s, Timeout: 10s, Threshold: 3) |
 
@@ -85,8 +85,8 @@
 
 | Node Name | CSP VM ID | Private IP | Public IP | Status |
 |-----------|-----------|------------|-----------|--------|
-| my03-ng-influxdb-back-1 | tbjg90vgd6kbujirukfr | 10.0.1.4 | 34.64.48.98 | Running |
-| my03-ng-influxdb-back-2 | tb1lee0l2cp9nso74pq6 | 10.0.1.2 | 34.158.205.11 | Running |
+| my03-ng-influxdb-back-1 | tbortuc6jlmiqnktcn3p | 10.0.1.4 | 34.47.87.244 | Running |
+| my03-ng-influxdb-back-2 | tbgor8cl2408k0a1agb9 | 10.0.1.3 | 34.22.85.129 | Running |
 
 
 ## Security Resources
@@ -95,7 +95,7 @@
 
 | Name | CSP SSH Key ID | Username | Fingerprint |
 |------|----------------|----------|-------------|
-| my03-mig-sshkey-01 | tbdnf6sndttnf336lgim |  |  |
+| my03-mig-sshkey-01 | tblbfe5j65sam2b4gie7 |  |  |
 
 ### Security Groups
 
@@ -104,7 +104,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my03-mig-sg-01 |
-| **CSP Security Group ID** | tb9uu0hejtsjn923sfvd |
+| **CSP Security Group ID** | tbb5l1l2cge38prqd0eq |
 | **VNet** | my03-mig-vnet-01 |
 | **Rule Count** | 6 rules |
 
@@ -124,7 +124,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my03-mig-sg-02 |
-| **CSP Security Group ID** | tbplq2umhkn1upbkpp57 |
+| **CSP Security Group ID** | tbhvktje5qqhgoq7654u |
 | **VNet** | my03-mig-vnet-01 |
 | **Rule Count** | 4 rules |
 

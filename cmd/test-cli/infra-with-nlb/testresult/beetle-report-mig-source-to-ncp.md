@@ -2,7 +2,7 @@
 
 This report provides a comprehensive summary of the infrastructure migration from on-premise to cloud environment, including detailed information about migrated resources, costs, and configurations.
 
-*Report generated: 2026-11-25 09:24:03*
+*Report generated: 2026-12-16 06:36:55*
 
 ---
 
@@ -53,9 +53,9 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Migrated VM | Source Server |
 |-----|-------------|---------------|
-| 1 | **VM Name:** my08-ng-influxdb-back-1<br>**VM ID:** 147164275<br>**Label(sourceMachineId):** ec2d32b5-98fb-5a96-7913-d3db1ec18932 | **Hostname:** ip-10-0-1-221<br>**Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932 |
-| 2 | **VM Name:** my08-ng-influxdb-back-2<br>**VM ID:** 147164269<br>**Label(sourceMachineId):** ec288dd0-c6fa-8a49-2f60-bc898311febf | **Hostname:** ip-10-0-1-138<br>**Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf |
-| 3 | **VM Name:** my08-ng-ip-10-0-1-30-62161624-1<br>**VM ID:** 147164272<br>**Label(sourceMachineId):** ec268ed7-821e-9d73-e79f-961262161624 | **Hostname:** ip-10-0-1-30<br>**Machine ID:** ec268ed7-821e-9d73-e79f-961262161624 |
+| 1 | **VM Name:** my08-ng-influxdb-back-1<br>**VM ID:** 147645410<br>**Label(sourceMachineId):** ec2d32b5-98fb-5a96-7913-d3db1ec18932 | **Hostname:** ip-10-0-1-221<br>**Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932 |
+| 2 | **VM Name:** my08-ng-influxdb-back-2<br>**VM ID:** 147645404<br>**Label(sourceMachineId):** ec288dd0-c6fa-8a49-2f60-bc898311febf | **Hostname:** ip-10-0-1-138<br>**Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf |
+| 3 | **VM Name:** my08-ng-ip-10-0-1-30-62161624-1<br>**VM ID:** 147645407<br>**Label(sourceMachineId):** ec268ed7-821e-9d73-e79f-961262161624 | **Hostname:** ip-10-0-1-30<br>**Machine ID:** ec268ed7-821e-9d73-e79f-961262161624 |
 
 ---
 
@@ -89,7 +89,7 @@ Summary of key infrastructure resources created or configured in the target clou
 
 ### Security Group: my08-mig-sg-01
 
-**CSP ID:** 423537 | **VNet:** my08-mig-vnet-01 | **Rules:** 10
+**CSP ID:** 433374 | **VNet:** my08-mig-vnet-01 | **Rules:** 10
 
 **Assigned VMs:**
 
@@ -104,18 +104,18 @@ Summary of key infrastructure resources created or configured in the target clou
 |-----|-----------|----------|------|------|----------------------|------|
 | 1 | inbound | TCP | 8086 | 0.0.0.0/0 | - | Created by system |
 | 2 | inbound | TCP | 9999 | 0.0.0.0/0 | - | Created by system |
-| 3 | inbound | ICMP |  | 0.0.0.0/0 | - | Created by system |
-| 4 | inbound | UDP | 1-65535 | 0.0.0.0/0 | - | Created by system |
-| 5 | inbound | TCP | 1-65535 | 0.0.0.0/0 | - | Created by system |
-| 6 | inbound | TCP | 8086 | 10.0.0.0/16 | inbound tcp 8086 from 10.0.0.0/16 | Migrated from source |
-| 7 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
+| 3 | inbound | TCP | 8086 | 10.0.0.0/16 | inbound tcp 8086 from 10.0.0.0/16 | Migrated from source |
+| 4 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
+| 5 | inbound | ICMP |  | 0.0.0.0/0 | - | Created by system |
+| 6 | inbound | UDP | 1-65535 | 0.0.0.0/0 | - | Created by system |
+| 7 | inbound | TCP | 1-65535 | 0.0.0.0/0 | - | Created by system |
 | 8 | outbound | ICMP |  | 0.0.0.0/0 | - | Created by system |
 | 9 | outbound | UDP | 1-65535 | 0.0.0.0/0 | - | Created by system |
 | 10 | outbound | TCP | 1-65535 | 0.0.0.0/0 | - | Created by system |
 
 ### Security Group: my08-mig-sg-02
 
-**CSP ID:** 423538 | **VNet:** my08-mig-vnet-01 | **Rules:** 8
+**CSP ID:** 433377 | **VNet:** my08-mig-vnet-01 | **Rules:** 8
 
 **Assigned VMs:**
 
@@ -145,13 +145,13 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | VPC(VNet) | CIDR Block |
 |-----|-----------|------------|
-| 1 | **Name:** my08-mig-vnet-01<br>**ID:** 153788 | 10.0.0.0/21 |
+| 1 | **Name:** my08-mig-vnet-01<br>**ID:** 155783 | 10.0.0.0/21 |
 
 ### Subnets
 
 | No. | Subnet | CIDR Block | Associated VPC(VNet) |
 |-----|--------|------------|----------------------|
-| 1 | **Name:** my08-mig-subnet-01<br>**ID:** 336709 | 10.0.1.0/24 | my08-mig-vnet-01 |
+| 1 | **Name:** my08-mig-subnet-01<br>**ID:** 340753 | 10.0.1.0/24 | my08-mig-vnet-01 |
 
 ### Source Network Information
 
@@ -219,9 +219,9 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | Property | Source (On-Premise) | Target (Cloud NLB) | Note |
 |----------|---------------------|--------------------|------|
-| **Load Balancer / Name** | haproxy (Host: ip-10-0-1-30) | my08-ng-influxdb-back (CSP ID: tb4eeq1ff30hug6d5pqv) | Replaced by managed NLB |
+| **Load Balancer / Name** | haproxy (Host: ip-10-0-1-30) | my08-ng-influxdb-back (CSP ID: tbe1bhasrsd0vbj8sehp) | Replaced by managed NLB |
 | **Type / Scope** | Software LB | PUBLIC / REGION | Cloud-native NLB |
-| **Frontend Listener** | *:9999 (TCP) | TCP:9999 | IP: 211.233.218.78 |
+| **Frontend Listener** | *:9999 (TCP) | TCP:9999 | IP: 101.79.31.181 |
 | **Backend / Target Group** | influxdb_back (TCP:8086, roundrobin) | my08-ng-influxdb-back (TCP:8086, 2 nodes) | Target Group attached to NodeGroup |
 | **Health Check** | Enabled (Interval: 10s, Timeout: 10s, Threshold: 3) | TCP:8086 (Interval: 10s, Timeout: 0s, Threshold: 3) | Preserved |
 
@@ -229,8 +229,8 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Source Backend Server | Source Endpoint | Target Node | Target CSP VM ID | Target Private IP | Target Public IP | Target Port | Status |
 |-----|-----------------------|-----------------|-------------|------------------|-------------------|------------------|-------------|--------|
-| 1 | influx1 (ip-10-0-1-221) | 10.0.1.221:8086 | my08-ng-influxdb-back-1 | 147164275 | 10.0.1.8 | 223.130.150.80 | 8086 | Running |
-| 2 | influx2 (ip-10-0-1-138) | 10.0.1.138:8086 | my08-ng-influxdb-back-2 | 147164269 | 10.0.1.6 | 175.45.195.206 | 8086 | Running |
+| 1 | influx1 (ip-10-0-1-221) | 10.0.1.221:8086 | my08-ng-influxdb-back-1 | 147645410 | 10.0.1.8 | 101.79.30.173 | 8086 | Running |
+| 2 | influx2 (ip-10-0-1-138) | 10.0.1.138:8086 | my08-ng-influxdb-back-2 | 147645404 | 10.0.1.6 | 101.79.25.99 | 8086 | Running |
 
 **Migration Notes:**
 - On-premise haproxy on ip-10-0-1-30 (migrated to my08-ng-ip-10-0-1-30-62161624-1) is replaced by cloud-managed NLB.
@@ -245,7 +245,7 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | SSH Key Name | CSP Key ID | Fingerprint | Usage |
 |-----|--------------|------------|-------------|-------|
-| 1 | my08-mig-sshkey-01 | tbmo1vkhfnoa7ta0p33p | 2a:8f:c2:e3:53:12:d9:33:23:0b:fc:24:37:da:ff:85 | Used by all 3 VMs |
+| 1 | my08-mig-sshkey-01 | tbu1jtnsutenhc9jfcbg | cf:2f:c6:8f:35:28:d1:85:77:49:e1:d1:05:3a:2f:a0 | Used by all 3 VMs |
 
 ---
 

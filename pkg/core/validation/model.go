@@ -53,6 +53,8 @@ const (
 	CodeInvalidRootDiskSize      = "INVALID_ROOT_DISK_SIZE"
 	CodeSubnetZoneUnavailable    = "SUBNET_ZONE_UNAVAILABLE"
 	CodeRegionalSubnetZonePinned = "REGIONAL_SUBNET_ZONE_PINNED"
+	CodeInvalidCidrBlock         = "INVALID_CIDR_BLOCK"
+	CodeReservedCidrOverlap      = "RESERVED_CIDR_OVERLAP"
 )
 
 // ValidationIssue is a single problem found while validating a target model.
