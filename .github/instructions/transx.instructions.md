@@ -1,5 +1,6 @@
 ---
 applyTo: "transx/**"
+description: Independent Go module boundary constraints for the transx library.
 ---
 
 # `transx` Library Instructions
@@ -9,9 +10,9 @@ It is a self-contained Go module with its own `go.mod`.
 
 ## Key Constraints
 
-- **Independent Module:** Treat this as a separate library.
-- **No Upstream Dependencies:** Do NOT import packages from `cm-beetle/pkg/...` or `cm-beetle/cmd/...`.
-- **Dependency Management:** Add dependencies to `transx/go.mod`, not the root `go.mod`.
+- **Independent Module**: Treat this as a separate library.
+- **No Upstream Dependencies**: Do NOT import packages from `cm-beetle/pkg/...` or `cm-beetle/cmd/...`.
+- **Dependency Management**: Add dependencies to `transx/go.mod`, not the root `go.mod`.
 
 ## Functionality
 

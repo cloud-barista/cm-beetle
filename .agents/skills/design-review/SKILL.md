@@ -1,11 +1,11 @@
 ---
 name: design-review
-description: "Pre-implementation architecture and PR design review against CM-Beetle Go, imdl, transx, and API standards (clarifying questions, red-team audit, and option trade-off matrix)."
+description: "Pre-implementation planning, architecture, and PR design review against CM-Beetle Go, imdl, transx, and API standards (clarifying questions, red-team audit, trade-off matrix)."
 ---
 
 # Design Review for CM-Beetle
 
-Review non-trivial feature proposals, architectural changes, or PR diffs before implementation against CM-Beetle engineering rules in `.agents/rules/go-development.md`, `.github/instructions/go.instructions.md`, and `.github/copilot-instructions.md`.
+Review non-trivial feature proposals, architectural changes, or PR diffs before implementation against CM-Beetle engineering rules in `AGENTS.md`, `.agents/rules/go.md`, `.github/instructions/go.instructions.md`, and `.claude/rules/go.md`.
 
 ## When to Use
 
@@ -29,8 +29,8 @@ If requirements are already clear, skip directly to Step 2.
 Evaluate the proposed design strictly against these criteria. List at most **5 real issues** ordered by severity (High, Medium, Low). Do not invent filler issues, and label any unverified premise as `[Assumption]`.
 
 1. **Simplicity and Scope (`Simple > Complex`, `Design for Today`)**: Flag premature abstractions, speculative hooks, or wrapper layers not justified by current requirements.
-2. **Deterministic Error Handling (`No Fallback`)**: Flag silent defaults, catch-all fallbacks, or swallowed errors that mask invalid inputs or upstream CB-Tumblebug failures.
-3. **Package Boundaries (`SRP`, `No Circular Dependencies`)**: Check unidirectional flow across `pkg/api/rest/`, `pkg/core/`, `pkg/client/tumblebug/`, `pkg/modelconv/`, `imdl/`, `transx/`, and `analyzer/`.
+2. **Deterministic Error Handling (`No Fallback`)**: Flag silent defaults, catch-all fallbacks, swallowed errors (`_ = err`), or `fmt.Println` instead of `zerolog`.
+3. **Package Boundaries (`SRP`, `No Circular Dependencies`)**: Check unidirectional flow across `pkg/api/rest/` (no business logic in `controller/` handlers), `pkg/core/`, `pkg/client/tumblebug/`, `pkg/modelconv/`, `imdl/`, `transx/`, and `analyzer/`.
 4. **API, Model, and Submodule Impact**: Check `api/swagger.yaml` and `ui/swagger-beetle.yaml` sync impact, user-centric error messages (`model.SimpleErrorResponse`), and breaking changes (`!`) on `imdl` or `transx` modules.
 5. **Failure and Recovery Behavior**: Check partial migration failures, retry safety/idempotency, and context cancellation/timeouts on external CSP or CB-Tumblebug calls.
 
