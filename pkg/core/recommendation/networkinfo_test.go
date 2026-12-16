@@ -15,8 +15,11 @@ package recommendation
 
 import (
 	"net"
+	"slices"
 	"strings"
 	"testing"
+
+	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
 )
 
 func TestGetCspNetworkConfig(t *testing.T) {
@@ -201,5 +204,243 @@ func TestBuildRecommendedVNet_ClampedSupernetNote(t *testing.T) {
 	// Description must contain Clamped Note
 	if !strings.Contains(vnet.Description, "Note: Clamped") {
 		t.Errorf("expected vnet Description to contain 'Note: Clamped', got %q", vnet.Description)
+	}
+}
+
+func TestDeriveSourceNetworksFromDefaultGateways_HostPrefix(t *testing.T) {
+	testCases := []struct {
+		name     string
+		srcInfra onpremmodel.OnpremInfra
+		want     []string
+	}{
+		{
+			name: "single GCP node with /32 interface",
+			srcInfra: onpremmodel.OnpremInfra{
+				Network: onpremmodel.NetworkProperty{
+					IPv4Networks: onpremmodel.NetworkDetail{
+						DefaultGateways: []onpremmodel.GatewayProperty{
+							{InterfaceName: "ens4", IP: "10.0.1.1", MachineId: "machine-01"},
+						},
+					},
+				},
+				Nodes: []onpremmodel.NodeProperty{
+					{
+						MachineId: "machine-01",
+						Interfaces: []onpremmodel.NetworkInterfaceProperty{
+							{Name: "ens4", IPv4CidrBlocks: []string{"10.0.1.4/32"}},
+						},
+					},
+				},
+			},
+			want: []string{"10.0.1.1/24"},
+		},
+		{
+			name: "five GCP nodes with /32 interfaces and shared gateway",
+			srcInfra: onpremmodel.OnpremInfra{
+				Network: onpremmodel.NetworkProperty{
+					IPv4Networks: onpremmodel.NetworkDetail{
+						DefaultGateways: []onpremmodel.GatewayProperty{
+							{InterfaceName: "ens4", IP: "10.0.1.1", MachineId: "machine-01"},
+							{InterfaceName: "ens4", IP: "10.0.1.1", MachineId: "machine-02"},
+							{InterfaceName: "ens4", IP: "10.0.1.1", MachineId: "machine-03"},
+							{InterfaceName: "ens4", IP: "10.0.1.1", MachineId: "machine-04"},
+							{InterfaceName: "ens4", IP: "10.0.1.1", MachineId: "machine-05"},
+						},
+					},
+				},
+				Nodes: []onpremmodel.NodeProperty{
+					{MachineId: "machine-01", Interfaces: []onpremmodel.NetworkInterfaceProperty{{Name: "ens4", IPv4CidrBlocks: []string{"10.0.1.2/32"}}}},
+					{MachineId: "machine-02", Interfaces: []onpremmodel.NetworkInterfaceProperty{{Name: "ens4", IPv4CidrBlocks: []string{"10.0.1.3/32"}}}},
+					{MachineId: "machine-03", Interfaces: []onpremmodel.NetworkInterfaceProperty{{Name: "ens4", IPv4CidrBlocks: []string{"10.0.1.4/32"}}}},
+					{MachineId: "machine-04", Interfaces: []onpremmodel.NetworkInterfaceProperty{{Name: "ens4", IPv4CidrBlocks: []string{"10.0.1.5/32"}}}},
+					{MachineId: "machine-05", Interfaces: []onpremmodel.NetworkInterfaceProperty{{Name: "ens4", IPv4CidrBlocks: []string{"10.0.1.6/32"}}}},
+				},
+			},
+			want: []string{"10.0.1.1/24"},
+		},
+		{
+			name: "point-to-point /31 interface normalized to /24",
+			srcInfra: onpremmodel.OnpremInfra{
+				Network: onpremmodel.NetworkProperty{
+					IPv4Networks: onpremmodel.NetworkDetail{
+						DefaultGateways: []onpremmodel.GatewayProperty{
+							{InterfaceName: "eth0", IP: "10.0.2.1", MachineId: "machine-01"},
+						},
+					},
+				},
+				Nodes: []onpremmodel.NodeProperty{
+					{
+						MachineId: "machine-01",
+						Interfaces: []onpremmodel.NetworkInterfaceProperty{
+							{Name: "eth0", IPv4CidrBlocks: []string{"10.0.2.0/31"}},
+						},
+					},
+				},
+			},
+			want: []string{"10.0.2.1/24"},
+		},
+		{
+			name: "standard /24 and /28 interfaces preserve original prefix",
+			srcInfra: onpremmodel.OnpremInfra{
+				Network: onpremmodel.NetworkProperty{
+					IPv4Networks: onpremmodel.NetworkDetail{
+						DefaultGateways: []onpremmodel.GatewayProperty{
+							{InterfaceName: "eth0", IP: "10.0.1.1", MachineId: "machine-01"},
+							{InterfaceName: "eth0", IP: "10.0.2.1", MachineId: "machine-02"},
+						},
+					},
+				},
+				Nodes: []onpremmodel.NodeProperty{
+					{MachineId: "machine-01", Interfaces: []onpremmodel.NetworkInterfaceProperty{{Name: "eth0", IPv4CidrBlocks: []string{"10.0.1.10/24"}}}},
+					{MachineId: "machine-02", Interfaces: []onpremmodel.NetworkInterfaceProperty{{Name: "eth0", IPv4CidrBlocks: []string{"10.0.2.2/28"}}}},
+				},
+			},
+			want: []string{"10.0.1.1/24", "10.0.2.1/28"},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := deriveSourceNetworksFromDefaultGateways(tc.srcInfra)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			slices.Sort(got)
+			slices.Sort(tc.want)
+			if !slices.Equal(got, tc.want) {
+				t.Errorf("deriveSourceNetworksFromDefaultGateways() = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestBuildRecommendedVNet_HostPrefixAllCSPs(t *testing.T) {
+	csps := []string{"ncp", "aws", "azure", "gcp", "alibaba", "ibm", "nhn", "tencent"}
+
+	for _, csp := range csps {
+		t.Run(csp, func(t *testing.T) {
+			vnet, err := buildRecommendedVNet(csp, "test-region", "10.0.0.0/8", []string{"10.0.1.1/32"}, 4)
+			if err != nil {
+				t.Fatalf("buildRecommendedVNet(%s) unexpected error: %v", csp, err)
+			}
+			if vnet == nil {
+				t.Fatalf("buildRecommendedVNet(%s) returned nil", csp)
+			}
+			if vnet.CidrBlock != "10.0.0.0/21" {
+				t.Errorf("buildRecommendedVNet(%s) VNet = %s, want 10.0.0.0/21", csp, vnet.CidrBlock)
+			}
+			if len(vnet.SubnetInfoList) != 1 {
+				t.Fatalf("buildRecommendedVNet(%s) got %d subnets, want 1", csp, len(vnet.SubnetInfoList))
+			}
+			if vnet.SubnetInfoList[0].IPv4_CIDR != "10.0.1.0/24" {
+				t.Errorf("buildRecommendedVNet(%s) Subnet = %s, want 10.0.1.0/24", csp, vnet.SubnetInfoList[0].IPv4_CIDR)
+			}
+
+			_, vNetNet, _ := net.ParseCIDR(vnet.CidrBlock)
+			_, subNet, _ := net.ParseCIDR(vnet.SubnetInfoList[0].IPv4_CIDR)
+			vNetPrefix, _ := vNetNet.Mask.Size()
+			subPrefix, _ := subNet.Mask.Size()
+			if vNetPrefix >= subPrefix {
+				t.Errorf("buildRecommendedVNet(%s) VNet prefix /%d must be strictly less than Subnet prefix /%d", csp, vNetPrefix, subPrefix)
+			}
+			if !vNetNet.Contains(subNet.IP) {
+				t.Errorf("buildRecommendedVNet(%s) Subnet %s is not contained in VNet %s", csp, subNet.String(), vNetNet.String())
+			}
+		})
+	}
+}
+
+func TestBuildRecommendedVNet_NarrowSubnetsStrictlyInsideVNet(t *testing.T) {
+	testCases := []struct {
+		name        string
+		csp         string
+		cidrs       []string
+		numNetworks int
+	}{
+		{"ncp /30", "ncp", []string{"10.0.1.0/30"}, 4},
+		{"ncp /29", "ncp", []string{"10.0.1.0/29"}, 4},
+		{"ncp /28", "ncp", []string{"10.0.1.0/28"}, 4},
+		{"ncp /28 single network widens VNet", "ncp", []string{"10.0.1.0/28"}, 1},
+		{"aws /30", "aws", []string{"10.0.1.0/30"}, 4},
+		{"azure /30", "azure", []string{"10.0.1.0/30"}, 4},
+		{"gcp /30", "gcp", []string{"10.0.1.0/30"}, 4},
+		{"nhn /28", "nhn", []string{"10.0.1.0/28"}, 4},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			vnet, err := buildRecommendedVNet(tc.csp, "test-region", "10.0.0.0/8", tc.cidrs, tc.numNetworks)
+			if err != nil {
+				t.Fatalf("buildRecommendedVNet(%s) unexpected error: %v", tc.csp, err)
+			}
+			if vnet == nil || len(vnet.SubnetInfoList) == 0 {
+				t.Fatalf("buildRecommendedVNet(%s) returned empty VNet or subnets", tc.csp)
+			}
+
+			cfg, ok := GetCspNetworkConfig(tc.csp)
+			if !ok {
+				t.Fatalf("GetCspNetworkConfig(%s) not found", tc.csp)
+			}
+
+			_, vNetNet, err := net.ParseCIDR(vnet.CidrBlock)
+			if err != nil {
+				t.Fatalf("invalid VNet CIDR %s: %v", vnet.CidrBlock, err)
+			}
+			vNetPrefix, _ := vNetNet.Mask.Size()
+			if cfg.VNet != nil {
+				if vNetPrefix < cfg.VNet.PrefixLength.Min || vNetPrefix > cfg.VNet.PrefixLength.Max {
+					t.Errorf("VNet %s prefix /%d outside CSP [%d, %d]", vnet.CidrBlock, vNetPrefix, cfg.VNet.PrefixLength.Min, cfg.VNet.PrefixLength.Max)
+				}
+			}
+
+			for _, sub := range vnet.SubnetInfoList {
+				_, subNet, err := net.ParseCIDR(sub.IPv4_CIDR)
+				if err != nil {
+					t.Fatalf("invalid Subnet CIDR %s: %v", sub.IPv4_CIDR, err)
+				}
+				subPrefix, _ := subNet.Mask.Size()
+				if cfg.Subnet != nil {
+					if subPrefix < cfg.Subnet.PrefixLength.Min || subPrefix > cfg.Subnet.PrefixLength.Max {
+						t.Errorf("Subnet %s prefix /%d outside CSP [%d, %d]", sub.IPv4_CIDR, subPrefix, cfg.Subnet.PrefixLength.Min, cfg.Subnet.PrefixLength.Max)
+					}
+				}
+				if vNetPrefix >= subPrefix {
+					t.Errorf("VNet %s (/%d) must be strictly wider than Subnet %s (/%d)", vnet.CidrBlock, vNetPrefix, sub.IPv4_CIDR, subPrefix)
+				}
+				if !vNetNet.Contains(subNet.IP) {
+					t.Errorf("Subnet %s is not contained in VNet %s", sub.IPv4_CIDR, vnet.CidrBlock)
+				}
+			}
+		})
+	}
+}
+
+func TestBuildRecommendedVNet_DeduplicatesCollapsedSubnets(t *testing.T) {
+	testCases := []struct {
+		name  string
+		cidrs []string
+	}{
+		{"multiple /32 hosts in same /24", []string{"10.0.1.2/32", "10.0.1.4/32", "10.0.1.6/32"}},
+		{"multiple /29 subnets in same /28", []string{"10.0.1.2/29", "10.0.1.10/29"}},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			vnet, err := buildRecommendedVNet("ncp", "KR", "10.0.0.0/8", tc.cidrs, 4)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if len(vnet.SubnetInfoList) != 1 {
+				t.Errorf("got %d subnets, want 1 deduplicated subnet", len(vnet.SubnetInfoList))
+			}
+
+			_, vNetNet, _ := net.ParseCIDR(vnet.CidrBlock)
+			_, subNet, _ := net.ParseCIDR(vnet.SubnetInfoList[0].IPv4_CIDR)
+			vNetPrefix, _ := vNetNet.Mask.Size()
+			subPrefix, _ := subNet.Mask.Size()
+			if vNetPrefix >= subPrefix {
+				t.Errorf("VNet %s must be strictly wider than Subnet %s", vnet.CidrBlock, vnet.SubnetInfoList[0].IPv4_CIDR)
+			}
+		})
 	}
 }

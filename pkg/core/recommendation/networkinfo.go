@@ -184,6 +184,47 @@ func AdjustVNetCidrForCsp(cspName string, rawSupernet string, estimateNetworks i
 	return adjustedVNet, note, nil
 }
 
+// ensureVNetWiderThanPrefix expands a VNet CIDR when its prefix is not strictly wider than minSubnetPrefix.
+func ensureVNetWiderThanPrefix(cspName string, vnetCidr string, minSubnetPrefix int) (string, string, error) {
+	ip, vNetNet, err := net.ParseCIDR(vnetCidr)
+	if err != nil {
+		return "", "", fmt.Errorf("invalid VNet CIDR %s: %w", vnetCidr, err)
+	}
+
+	vNetPrefix, bits := vNetNet.Mask.Size()
+	if vNetPrefix < minSubnetPrefix {
+		return vnetCidr, "", nil
+	}
+
+	cspCfg, ok := GetCspNetworkConfig(cspName)
+	if !ok {
+		return "", "", fmt.Errorf("unknown CSP %s for network configuration", cspName)
+	}
+
+	minVNetPrefix := 1
+	if cspCfg.VNet != nil && cspCfg.VNet.PrefixLength.Min > 0 {
+		minVNetPrefix = cspCfg.VNet.PrefixLength.Min
+	}
+
+	targetPrefix := minSubnetPrefix - 1
+	// Keep VNet clamped at CSP minimum prefix when widening would exceed CSP capacity
+	if targetPrefix < minVNetPrefix {
+		return vnetCidr, "", nil
+	}
+
+	mask := net.CIDRMask(targetPrefix, bits)
+	widenedVNet := (&net.IPNet{IP: ip.Mask(mask), Mask: mask}).String()
+
+	if err := validateAvailableCidrBlocks(cspName, cspCfg, widenedVNet); err != nil {
+		return "", "", err
+	}
+
+	checkReservedCidrOverlap(cspName, cspCfg, widenedVNet, "VNet")
+
+	note := fmt.Sprintf("Note: Expanded VNet to /%d to strictly contain /%d subnet", targetPrefix, minSubnetPrefix)
+	return widenedVNet, note, nil
+}
+
 // AdjustSubnetCidrForCsp validates and adjusts a subnet CIDR to conform to CSP subnet constraints.
 func AdjustSubnetCidrForCsp(cspName string, vnetCidr string, rawSubnetCidr string) (string, error) {
 	subIP, subNet, err := net.ParseCIDR(rawSubnetCidr)
