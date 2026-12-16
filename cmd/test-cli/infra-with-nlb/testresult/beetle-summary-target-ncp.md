@@ -1,6 +1,6 @@
 # Target Cloud Infrastructure Summary
 
-**Generated At:** 2026-11-25 09:23:58
+**Generated At:** 2026-12-16 06:36:51
 
 **Namespace:** mig01
 
@@ -41,9 +41,9 @@
 
 | VM Name | CSP VM ID | Status | Spec (vCPU, Memory GiB) | Image | Misc |
 |---------|-----------|--------|-------------------------|-------|------|
-| my08-ng-influxdb-back-1 | 147164275 | Running | 4 vCPU, 16.0 GiB | ubuntu-22.04-base (Hypervisor:KVM) (ubuntu-22.04-base (Hypervisor:KVM)) | **VNet:** my08-mig-vnet-01<br>**Subnet:** my08-mig-subnet-01<br>**Public IP:** 223.130.150.80<br>**Private IP:** 10.0.1.8<br>**SGs:** my08-mig-sg-01<br>**SSH:** my08-mig-sshkey-01 |
-| my08-ng-influxdb-back-2 | 147164269 | Running | 4 vCPU, 16.0 GiB | ubuntu-22.04-base (Hypervisor:KVM) (ubuntu-22.04-base (Hypervisor:KVM)) | **VNet:** my08-mig-vnet-01<br>**Subnet:** my08-mig-subnet-01<br>**Public IP:** 175.45.195.206<br>**Private IP:** 10.0.1.6<br>**SGs:** my08-mig-sg-01<br>**SSH:** my08-mig-sshkey-01 |
-| my08-ng-ip-10-0-1-30-62161624-1 | 147164272 | Running | 2 vCPU, 4.0 GiB | ubuntu-22.04-base (Hypervisor:KVM) (ubuntu-22.04-base (Hypervisor:KVM)) | **VNet:** my08-mig-vnet-01<br>**Subnet:** my08-mig-subnet-01<br>**Public IP:** 223.130.159.128<br>**Private IP:** 10.0.1.7<br>**SGs:** my08-mig-sg-02<br>**SSH:** my08-mig-sshkey-01 |
+| my08-ng-influxdb-back-1 | 147645410 | Running | 4 vCPU, 16.0 GiB | ubuntu-22.04-base (Hypervisor:KVM) (ubuntu-22.04-base (Hypervisor:KVM)) | **VNet:** my08-mig-vnet-01<br>**Subnet:** my08-mig-subnet-01<br>**Public IP:** 101.79.30.173<br>**Private IP:** 10.0.1.8<br>**SGs:** my08-mig-sg-01<br>**SSH:** my08-mig-sshkey-01 |
+| my08-ng-influxdb-back-2 | 147645404 | Running | 4 vCPU, 16.0 GiB | ubuntu-22.04-base (Hypervisor:KVM) (ubuntu-22.04-base (Hypervisor:KVM)) | **VNet:** my08-mig-vnet-01<br>**Subnet:** my08-mig-subnet-01<br>**Public IP:** 101.79.25.99<br>**Private IP:** 10.0.1.6<br>**SGs:** my08-mig-sg-01<br>**SSH:** my08-mig-sshkey-01 |
+| my08-ng-ip-10-0-1-30-62161624-1 | 147645407 | Running | 2 vCPU, 4.0 GiB | ubuntu-22.04-base (Hypervisor:KVM) (ubuntu-22.04-base (Hypervisor:KVM)) | **VNet:** my08-mig-vnet-01<br>**Subnet:** my08-mig-subnet-01<br>**Public IP:** 49.50.129.37<br>**Private IP:** 10.0.1.7<br>**SGs:** my08-mig-sg-02<br>**SSH:** my08-mig-sshkey-01 |
 
 
 ## Network Resources
@@ -55,7 +55,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my08-mig-vnet-01 |
-| **CSP VNet ID** | 153788 |
+| **CSP VNet ID** | 155783 |
 | **CIDR Block** | 10.0.0.0/21 |
 | **Connection** | ncp-kr |
 | **Subnet Count** | 1 |
@@ -64,7 +64,7 @@
 
 | Name | CSP Subnet ID | CIDR Block | Zone |
 |------|---------------|------------|------|
-| my08-mig-subnet-01 | 336709 | 10.0.1.0/24 | KR-1 |
+| my08-mig-subnet-01 | 340753 | 10.0.1.0/24 | KR-1 |
 
 ### Network Load Balancers (NLB)
 
@@ -73,11 +73,11 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my08-ng-influxdb-back |
-| **CSP NLB Name** | tb4eeq1ff30hug6d5pqv |
-| **CSP NLB ID** | 147164402 |
+| **CSP NLB Name** | tbe1bhasrsd0vbj8sehp |
+| **CSP NLB ID** | 147645473 |
 | **Type / Scope** | PUBLIC / REGION |
 | **Connection** | ncp-kr |
-| **Listener** | TCP:9999 (IP: 211.233.218.78) |
+| **Listener** | TCP:9999 (IP: 101.79.31.181) |
 | **Target Group** | TCP:8086 (Node Group: my08-ng-influxdb-back, 2 nodes) |
 | **Health Checker** | TCP:8086 (Interval: 10s, Timeout: 0s, Threshold: 3) |
 
@@ -85,8 +85,8 @@
 
 | Node Name | CSP VM ID | Private IP | Public IP | Status |
 |-----------|-----------|------------|-----------|--------|
-| my08-ng-influxdb-back-1 | 147164275 | 10.0.1.8 | 223.130.150.80 | Running |
-| my08-ng-influxdb-back-2 | 147164269 | 10.0.1.6 | 175.45.195.206 | Running |
+| my08-ng-influxdb-back-1 | 147645410 | 10.0.1.8 | 101.79.30.173 | Running |
+| my08-ng-influxdb-back-2 | 147645404 | 10.0.1.6 | 101.79.25.99 | Running |
 
 
 ## Security Resources
@@ -95,7 +95,7 @@
 
 | Name | CSP SSH Key ID | Username | Fingerprint |
 |------|----------------|----------|-------------|
-| my08-mig-sshkey-01 | tbmo1vkhfnoa7ta0p33p | cb-user | 2a:8f:c2:e3:53:12:d9:33:23:0b:fc:24:37:da:ff:85 |
+| my08-mig-sshkey-01 | tbu1jtnsutenhc9jfcbg | cb-user | cf:2f:c6:8f:35:28:d1:85:77:49:e1:d1:05:3a:2f:a0 |
 
 ### Security Groups
 
@@ -104,7 +104,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my08-mig-sg-01 |
-| **CSP Security Group ID** | 423537 |
+| **CSP Security Group ID** | 433374 |
 | **VNet** | my08-mig-vnet-01 |
 | **Rule Count** | 10 rules |
 
@@ -114,11 +114,11 @@
 |-----------|----------|------------|------|
 | inbound | TCP | 8086 | 0.0.0.0/0 |
 | inbound | TCP | 9999 | 0.0.0.0/0 |
+| inbound | TCP | 8086 | 10.0.0.0/16 |
+| inbound | TCP | 22 | 0.0.0.0/0 |
 | inbound | ICMP |  | 0.0.0.0/0 |
 | inbound | UDP | 1-65535 | 0.0.0.0/0 |
 | inbound | TCP | 1-65535 | 0.0.0.0/0 |
-| inbound | TCP | 8086 | 10.0.0.0/16 |
-| inbound | TCP | 22 | 0.0.0.0/0 |
 | outbound | ICMP |  | 0.0.0.0/0 |
 | outbound | UDP | 1-65535 | 0.0.0.0/0 |
 | outbound | TCP | 1-65535 | 0.0.0.0/0 |
@@ -128,7 +128,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my08-mig-sg-02 |
-| **CSP Security Group ID** | 423538 |
+| **CSP Security Group ID** | 433377 |
 | **VNet** | my08-mig-vnet-01 |
 | **Rule Count** | 8 rules |
 

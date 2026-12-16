@@ -1,6 +1,6 @@
 # Target Cloud Infrastructure Summary
 
-**Generated At:** 2026-11-25 09:19:41
+**Generated At:** 2026-12-16 06:33:42
 
 **Namespace:** mig01
 
@@ -41,9 +41,9 @@
 
 | VM Name | CSP VM ID | Status | Spec (vCPU, Memory GiB) | Image | Misc |
 |---------|-----------|--------|-------------------------|-------|------|
-| my01-ng-influxdb-back-1 | i-0bbb8c166a68d3f41 | Running | 4 vCPU, 16.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021) | **VNet:** my01-mig-vnet-01<br>**Subnet:** my01-mig-subnet-01<br>**Public IP:** 3.38.252.17<br>**Private IP:** 10.0.1.123<br>**SGs:** my01-mig-sg-01<br>**SSH:** my01-mig-sshkey-01 |
-| my01-ng-influxdb-back-2 | i-0f6efd5a8c05d59e1 | Running | 4 vCPU, 16.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021) | **VNet:** my01-mig-vnet-01<br>**Subnet:** my01-mig-subnet-01<br>**Public IP:** 52.79.141.27<br>**Private IP:** 10.0.1.193<br>**SGs:** my01-mig-sg-01<br>**SSH:** my01-mig-sshkey-01 |
-| my01-ng-ip-10-0-1-30-62161624-1 | i-07196fca4d742d8ca | Running | 2 vCPU, 2.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021) | **VNet:** my01-mig-vnet-01<br>**Subnet:** my01-mig-subnet-01<br>**Public IP:** 15.165.15.17<br>**Private IP:** 10.0.1.194<br>**SGs:** my01-mig-sg-02<br>**SSH:** my01-mig-sshkey-01 |
+| my01-ng-influxdb-back-1 | i-017537da20a6d657a | Running | 4 vCPU, 16.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021) | **VNet:** my01-mig-vnet-01<br>**Subnet:** my01-mig-subnet-01<br>**Public IP:** 13.125.230.229<br>**Private IP:** 10.0.1.96<br>**SGs:** my01-mig-sg-01<br>**SSH:** my01-mig-sshkey-01 |
+| my01-ng-influxdb-back-2 | i-0e2c1217a1575547b | Running | 4 vCPU, 16.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021) | **VNet:** my01-mig-vnet-01<br>**Subnet:** my01-mig-subnet-01<br>**Public IP:** 13.209.13.1<br>**Private IP:** 10.0.1.110<br>**SGs:** my01-mig-sg-01<br>**SSH:** my01-mig-sshkey-01 |
+| my01-ng-ip-10-0-1-30-62161624-1 | i-0da62569b510c7506 | Running | 2 vCPU, 2.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021) | **VNet:** my01-mig-vnet-01<br>**Subnet:** my01-mig-subnet-01<br>**Public IP:** 13.124.4.250<br>**Private IP:** 10.0.1.140<br>**SGs:** my01-mig-sg-02<br>**SSH:** my01-mig-sshkey-01 |
 
 
 ## Network Resources
@@ -55,7 +55,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my01-mig-vnet-01 |
-| **CSP VNet ID** | vpc-09aa8042d1c874768 |
+| **CSP VNet ID** | vpc-07891487efec95447 |
 | **CIDR Block** | 10.0.0.0/21 |
 | **Connection** | aws-ap-northeast-2 |
 | **Subnet Count** | 1 |
@@ -64,7 +64,7 @@
 
 | Name | CSP Subnet ID | CIDR Block | Zone |
 |------|---------------|------------|------|
-| my01-mig-subnet-01 | subnet-063b3e54670c7a6f5 | 10.0.1.0/24 | ap-northeast-2a |
+| my01-mig-subnet-01 | subnet-08dff35a80bae4023 | 10.0.1.0/24 | ap-northeast-2a |
 
 ### Network Load Balancers (NLB)
 
@@ -73,11 +73,11 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my01-ng-influxdb-back |
-| **CSP NLB Name** | tbflau73msv0h73tfh71 |
-| **CSP NLB ID** | arn:aws:elasticloadbalancing:ap-northeast-2:635484366616:loadbalancer/net/tbflau73msv0h73tfh71/cd5319d52fc061de |
+| **CSP NLB Name** | tbnld39esvkq761oq7q7 |
+| **CSP NLB ID** | arn:aws:elasticloadbalancing:ap-northeast-2:635484366616:loadbalancer/net/tbnld39esvkq761oq7q7/6e88ffbeb2aa2230 |
 | **Type / Scope** | PUBLIC / REGION |
 | **Connection** | aws-ap-northeast-2 |
-| **Listener** | TCP:9999 (DNS: tbflau73msv0h73tfh71-cd5319d52fc061de.elb.ap-northeast-2.amazonaws.com) |
+| **Listener** | TCP:9999 (DNS: tbnld39esvkq761oq7q7-6e88ffbeb2aa2230.elb.ap-northeast-2.amazonaws.com) |
 | **Target Group** | TCP:8086 (Node Group: my01-ng-influxdb-back, 2 nodes) |
 | **Health Checker** | TCP:8086 (Interval: 10s, Timeout: 10s, Threshold: 3) |
 
@@ -85,8 +85,8 @@
 
 | Node Name | CSP VM ID | Private IP | Public IP | Status |
 |-----------|-----------|------------|-----------|--------|
-| my01-ng-influxdb-back-1 | i-0bbb8c166a68d3f41 | 10.0.1.123 | 3.38.252.17 | Running |
-| my01-ng-influxdb-back-2 | i-0f6efd5a8c05d59e1 | 10.0.1.193 | 52.79.141.27 | Running |
+| my01-ng-influxdb-back-1 | i-017537da20a6d657a | 10.0.1.96 | 13.125.230.229 | Running |
+| my01-ng-influxdb-back-2 | i-0e2c1217a1575547b | 10.0.1.110 | 13.209.13.1 | Running |
 
 
 ## Security Resources
@@ -95,7 +95,7 @@
 
 | Name | CSP SSH Key ID | Username | Fingerprint |
 |------|----------------|----------|-------------|
-| my01-mig-sshkey-01 | tb0tqsk2ejcg4plsgf7r |  | 5c:d1:dc:58:54:a1:aa:ed:e2:66:41:59:4b:c6:e7:b4:a3:99:86:2a |
+| my01-mig-sshkey-01 | tbaffmcog97d5l0in6pq |  | b3:64:70:35:30:9b:34:a1:fb:d5:7f:1f:94:b0:22:b4:66:f3:0f:a1 |
 
 ### Security Groups
 
@@ -104,7 +104,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my01-mig-sg-01 |
-| **CSP Security Group ID** | sg-04c56c75d85c525e4 |
+| **CSP Security Group ID** | sg-0f954b6ab64645841 |
 | **VNet** | my01-mig-vnet-01 |
 | **Rule Count** | 6 rules |
 
@@ -124,7 +124,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my01-mig-sg-02 |
-| **CSP Security Group ID** | sg-0c81f2afb6f7d9926 |
+| **CSP Security Group ID** | sg-090d7a226b404e3a8 |
 | **VNet** | my01-mig-vnet-01 |
 | **Rule Count** | 4 rules |
 

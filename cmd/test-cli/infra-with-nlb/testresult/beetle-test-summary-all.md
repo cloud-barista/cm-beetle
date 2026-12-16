@@ -5,14 +5,14 @@
 
 ## Execution details
 
-- **Test Date**: November 25, 2026
-- **Start Time**: 18:14:08 KST
-- **End Time**: 18:34:11 KST
-- **Total Execution Duration**: 21m13s
-- **CM-Beetle Version**: v0.6.5+ (83361e8)
-- **imdl Version**: v0.1.22+ (83361e8)
-- **CB-Tumblebug Version**: v0.14.0
-- **CB-Spider Version**: v0.14.0
+- **Test Date**: December 16, 2026
+- **Start Time**: 15:26:39 KST
+- **End Time**: 15:47:22 KST
+- **Total Execution Duration**: 21m17s
+- **CM-Beetle Version**: v0.6.7+ (21af1f0)
+- **imdl Version**: v0.1.22+ (21af1f0)
+- **CB-Tumblebug Version**: v0.14.1
+- **CB-Spider Version**: v0.14.1
 - **CB-MapUI Version**: v0.14.0
 
 ## High-level test status
@@ -31,12 +31,12 @@
 
 | Provider-Region | Status | Duration | Steps Passed | Details |
 |-----------------|--------|----------|--------------|---------|
-| **AWS-Seoul** | ✅ **PASS** | 7m8s | 15 / 15 | [View Report](beetle-test-results-aws.md) |
-| **Alibaba-Seoul** | ✅ **PASS** | 5m3s | 15 / 15 | [View Report](beetle-test-results-alibaba.md) |
-| **Azure-Busan** | ✅ **PASS** | 10m53s | 15 / 15 | [View Report](beetle-test-results-azure.md) |
-| **GCP-Seoul** | ✅ **PASS** | 12m46s | 15 / 15 | [View Report](beetle-test-results-gcp.md) |
-| **IBMCloud-Sydney** | ✅ **PASS** | 18m38s | 15 / 15 | [View Report](beetle-test-results-ibm.md) |
-| **NCP-Seoul** | ✅ **PASS** | 9m37s | 15 / 15 | [View Report](beetle-test-results-ncp.md) |
-| **NHNCloud-Pangyo** | ✅ **PASS** | 14m27s | 15 / 15 | [View Report](beetle-test-results-nhn.md) |
-| **Tencent-Seoul** | ✅ **PASS** | 6m25s | 15 / 15 | [View Report](beetle-test-results-tencent.md) |
+| **AWS-Seoul** | ✅ **PASS** | 8m32s | 15 / 15 | [View Report](beetle-test-results-aws.md) |
+| **Alibaba-Seoul** | ✅ **PASS** | 5m9s | 15 / 15 | [View Report](beetle-test-results-alibaba.md) |
+| **Azure-Busan** | ✅ **PASS** | 13m11s | 15 / 15 | [View Report](beetle-test-results-azure.md) |
+| **GCP-Seoul** | ✅ **PASS** | 11m30s | 15 / 15 | [View Report](beetle-test-results-gcp.md) |
+| **IBMCloud-Sydney** | ✅ **PASS** | 18m42s | 15 / 15 | [View Report](beetle-test-results-ibm.md) |
+| **NCP-Seoul** | ✅ **PASS** | 9m47s | 15 / 15 | [View Report](beetle-test-results-ncp.md) |
+| **NHNCloud-Pangyo** | ✅ **PASS** | 14m33s | 15 / 15 | [View Report](beetle-test-results-nhn.md) |
+| **Tencent-Seoul** | ✅ **PASS** | 7m37s | 15 / 15 | [View Report](beetle-test-results-tencent.md) |
 
