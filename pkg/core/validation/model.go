@@ -59,6 +59,8 @@ const (
 	CodeDataDiskMultiNodeConflict = "DATA_DISK_MULTI_NODE_CONFLICT"
 	CodeSubnetZoneUnavailable     = "SUBNET_ZONE_UNAVAILABLE"
 	CodeRegionalSubnetZonePinned  = "REGIONAL_SUBNET_ZONE_PINNED"
+	CodeInvalidCidrBlock          = "INVALID_CIDR_BLOCK"
+	CodeReservedCidrOverlap       = "RESERVED_CIDR_OVERLAP"
 )
 
 // ValidationIssue is a single problem found while validating a target model.

@@ -7,28 +7,28 @@
 
 ### Environment
 
-- CM-Beetle: v0.6.5+ (83361e8)
-- imdl: v0.1.22+ (83361e8)
-- CB-Tumblebug: v0.14.0
-- CB-Spider: v0.14.0
+- CM-Beetle: v0.6.7+ (21af1f0)
+- imdl: v0.1.22+ (21af1f0)
+- CB-Tumblebug: v0.14.1
+- CB-Spider: v0.14.1
 - CB-MapUI: v0.14.0
 - Target CSP: AZURE
 - Target Region: koreasouth
 - CM-Beetle URL: http://localhost:8056
 - Namespace: mig01
 - Test CLI: Custom automated testing tool
-- Test Date: November 25, 2026
-- Test Time: 18:14:41 KST
-- Test Execution: 2026-11-25 18:14:41 KST
+- Test Date: December 16, 2026
+- Test Time: 15:27:13 KST
+- Test Execution: 2026-12-16 15:27:13 KST
 
 ### Scenario
 
 1. Recommend target model for computing infra with NLB via Beetle
 1. Validate the target model for computing infra via Beetle
 1. Migrate the computing infra as defined in the target model via Beetle
-1. List all MCIs via Beetle
-1. List MCI IDs via Beetle
-1. Get specific MCI details via Beetle
+1. List all Infrastructures via Beetle
+1. List Infra IDs via Beetle
+1. Get specific Infra details via Beetle
 1. Remote Command Accessibility Check
 1. Migrate NLBs to the cloud infra via Beetle
 1. Get a list of migrated NLBs via Beetle
@@ -48,27 +48,27 @@
 
 | Test | Step (Endpoint / Description) | Status | Duration | Details |
 |------|-------------------------------|--------|----------|----------|
-| 1 | `POST /beetle/recommendation/infraWithNlb` | ✅ **PASS** | 2.634s | Pass |
-| 2 | `POST /beetle/validation/ns/mig01/infra` | ✅ **PASS** | 444ms | Pass |
-| 3 | `POST /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 1m25.228s | Pass |
-| 4 | `GET /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 80ms | Pass |
-| 5 | `GET /beetle/migration/ns/mig01/infra?option=id` | ✅ **PASS** | 8ms | Pass |
-| 6 | `GET /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 52ms | Pass |
-| 7 | Remote Command Accessibility Check | ✅ **PASS** | 1.1s | Pass |
-| 8 | `POST /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb` | ✅ **PASS** | 8.216s | Pass |
-| 9 | `GET /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb` | ✅ **PASS** | 18ms | Pass |
-| 10 | `GET /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb/{{nlbId}}` | ✅ **PASS** | 17ms | Pass |
-| 11 | NLB Load Balancing Verification | ✅ **PASS** | 5m56.303s | Pass |
-| 12 | `GET /beetle/summary/target/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 5.476s | Pass |
-| 13 | `POST /beetle/report/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 5.226s | Pass |
-| 14 | `DELETE /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb/{{nlbId}}` | ✅ **PASS** | 39.084s | Pass |
-| 15 | `DELETE /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 1m39.67s | Pass |
+| 1 | `POST /beetle/recommendation/infraWithNlb` | ✅ **PASS** | 3.348s | Pass |
+| 2 | `POST /beetle/validation/ns/mig01/infra` | ✅ **PASS** | 421ms | Pass |
+| 3 | `POST /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 1m21.84s | Pass |
+| 4 | `GET /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 57ms | Pass |
+| 5 | `GET /beetle/migration/ns/mig01/infra?option=id` | ✅ **PASS** | 4ms | Pass |
+| 6 | `GET /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 33ms | Pass |
+| 7 | Remote Command Accessibility Check | ✅ **PASS** | 2.412s | Pass |
+| 8 | `POST /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb` | ✅ **PASS** | 10.275s | Pass |
+| 9 | `GET /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb` | ✅ **PASS** | 14ms | Pass |
+| 10 | `GET /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb/{{nlbId}}` | ✅ **PASS** | 15ms | Pass |
+| 11 | NLB Load Balancing Verification | ✅ **PASS** | 8m8.648s | Pass |
+| 12 | `GET /beetle/summary/target/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 5.549s | Pass |
+| 13 | `POST /beetle/report/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 5.205s | Pass |
+| 14 | `DELETE /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb/{{nlbId}}` | ✅ **PASS** | 41.446s | Pass |
+| 15 | `DELETE /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 1m41.67s | Pass |
 
 **Overall Result**: 15/15 tests passed ✅
 
-**Total Duration**: 10m53.928023114s
+**Total Duration**: 13m11.283s
 
-*Test executed on November 25, 2026 at 18:14:41 KST (2026-11-25 18:14:41 KST) using CM-Beetle automated test CLI*
+*Test executed on December 16, 2026 at 15:27:13 KST (2026-12-16 15:27:13 KST) using CM-Beetle automated test CLI*
 
 ---
 
@@ -543,7 +543,7 @@
             "connectionName": "azure-koreasouth",
             "specId": "azure+koreasouth+standard_d4_v4",
             "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
             "vNetId": "mig-vnet-01",
             "subnetId": "mig-subnet-01",
             "securityGroupIds": [
@@ -563,7 +563,7 @@
             "connectionName": "azure-koreasouth",
             "specId": "azure+koreasouth+standard_f2s_v2",
             "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
             "vNetId": "mig-vnet-01",
             "subnetId": "mig-subnet-01",
             "securityGroupIds": [
@@ -1194,7 +1194,7 @@
             "connectionName": "azure-koreasouth",
             "specId": "azure+koreasouth+standard_d4_v5",
             "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
             "vNetId": "mig-vnet-01",
             "subnetId": "mig-subnet-01",
             "securityGroupIds": [
@@ -1214,7 +1214,7 @@
             "connectionName": "azure-koreasouth",
             "specId": "azure+koreasouth+standard_d2_v5",
             "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
             "vNetId": "mig-vnet-01",
             "subnetId": "mig-subnet-01",
             "securityGroupIds": [
@@ -1848,7 +1848,7 @@
         "connectionName": "azure-koreasouth",
         "specId": "azure+koreasouth+standard_d4_v4",
         "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
         "vNetId": "my02-mig-vnet-01",
         "subnetId": "my02-mig-subnet-01",
         "securityGroupIds": [
@@ -1868,7 +1868,7 @@
         "connectionName": "azure-koreasouth",
         "specId": "azure+koreasouth+standard_f2s_v2",
         "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
         "vNetId": "my02-mig-vnet-01",
         "subnetId": "my02-mig-subnet-01",
         "securityGroupIds": [
@@ -2523,7 +2523,7 @@
 {
   "resourceType": "infra",
   "id": "my02-infra101",
-  "uid": "tb3t1dqr76ce6f3l49ug",
+  "uid": "tbke4cdg8q6hrgdic4jg",
   "name": "my02-infra101",
   "status": "Running:3 (R:3/3)",
   "statusCount": {
@@ -2545,14 +2545,14 @@
   "targetAction": "None",
   "configureCloudAdaptiveNetwork": "",
   "label": {
-    "cm-migrated-at": "2026-11-25T09:15:11Z",
+    "cm-migrated-at": "2026-12-16T06:27:45Z",
     "sys.description": "NLB-aware recommended infrastructure for cloud migration",
     "sys.id": "my02-infra101",
     "sys.labelType": "infra",
     "sys.manager": "cb-tumblebug",
     "sys.name": "my02-infra101",
     "sys.namespace": "mig01",
-    "sys.uid": "tb3t1dqr76ce6f3l49ug"
+    "sys.uid": "tbke4cdg8q6hrgdic4jg"
   },
   "systemLabel": "",
   "systemMessage": null,
@@ -2561,9 +2561,9 @@
     {
       "resourceType": "node",
       "id": "my02-ng-influxdb-back-1",
-      "uid": "tb2mefhc7qac6sg6gmoh",
-      "cspResourceName": "tb2mefhc7qac6sg6gmoh",
-      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb2mefhc7qac6sg6gmoh",
+      "uid": "tbdtnqne3m28ev1faoj0",
+      "cspResourceName": "tbdtnqne3m28ev1faoj0",
+      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbdtnqne3m28ev1faoj0",
       "name": "my02-ng-influxdb-back-1",
       "nodeGroupId": "my02-ng-influxdb-back",
       "location": {
@@ -2576,19 +2576,19 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:16:03",
+      "createdTime": "2026-12-16 06:28:38",
       "label": {
         "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
-        "createdBy": "tb2mefhc7qac6sg6gmoh",
-        "keypair": "tbbm9d00plcuabc5g4jg",
+        "createdBy": "tbdtnqne3m28ev1faoj0",
+        "keypair": "tbf1vr9pvncu7aujj5fq",
         "nlbBackend": "influxdb_back",
-        "publicip": "tb2mefhc7qac6sg6gmoh-91708-PublicIP"
+        "publicip": "tbdtnqne3m28ev1faoj0-59541-PublicIP"
       },
       "description": "Recommended VM for NLB backend influxdb_back (2 nodes) | Match Rate: CPU=100.0% Memory=100.0% Image=83.3%",
       "region": {
         "region": "koreasouth"
       },
-      "publicIP": "52.147.125.128",
+      "publicIP": "20.214.7.165",
       "sshPort": 22,
       "publicDNS": "",
       "privateIP": "10.0.1.6",
@@ -2631,31 +2631,31 @@
         "costPerHour": 0.221
       },
       "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
       "image": {
         "resourceType": "image",
-        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
         "osType": "Ubuntu 22.04",
         "osArchitecture": "x86_64",
         "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
       },
       "vNetId": "my02-mig-vnet-01",
-      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9",
+      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
       "subnetId": "my02-mig-subnet-01",
-      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9/subnets/tbeh520erobu2h1n1nfm",
-      "networkInterface": "tb2mefhc7qac6sg6gmoh-61943-VNic",
+      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+      "networkInterface": "tbdtnqne3m28ev1faoj0-26253-VNic",
       "securityGroupIds": [
         "my02-mig-sg-01"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my02-mig-sshkey-01",
-      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbbm9d00plcuabc5g4jg",
+      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBJ66k1oYuwBtYA5NOE/x6ieyZkjOF/fzk5ySLbd9GfcC/PJnflIiuyOBELFTzQtzN8k+Z6Sqwyad2RitrdzH+Xw=",
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIoOSYxdMFKA7/bMAQ/c+9ix+N/UqutzXBt3bntgXfG3sLvjpi9oiQoTQoD+YdBc3V3pZYGRcQs4ezfGZ07L9kE=",
         "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:9AeffaLS0Nj2SNqwUICjEFi7i04E4T3ap6yI3NXJYow",
-        "firstUsedAt": "2026-11-25T09:16:07Z"
+        "fingerprint": "SHA256:V8hQcFnFOMxsRGa9EBMeK87SX+eEz/9hjZWSDv2Ox2E",
+        "firstUsedAt": "2026-12-16T06:28:41Z"
       },
       "commandStatus": [
         {
@@ -2663,24 +2663,24 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:03Z",
-          "completedTime": "2026-11-25T09:16:09Z",
-          "elapsedTime": 6,
+          "startedTime": "2026-12-16T06:28:39Z",
+          "completedTime": "2026-12-16T06:28:44Z",
+          "elapsedTime": 5,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "ps-my02-infra101-tb7q121q173qpuoqlvva",
+          "xRequestId": "ps-my02-infra101-tb7v5l825f8faf03td1b",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:11Z",
-          "completedTime": "2026-11-25T09:16:12Z",
-          "elapsedTime": 1,
+          "startedTime": "2026-12-16T06:28:44Z",
+          "completedTime": "2026-12-16T06:28:46Z",
+          "elapsedTime": 2,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tb2mefhc7qac6sg6gmoh 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbdtnqne3m28ev1faoj0 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -2688,9 +2688,9 @@
     {
       "resourceType": "node",
       "id": "my02-ng-influxdb-back-2",
-      "uid": "tb6lhvd6gifs72gf64ok",
-      "cspResourceName": "tb6lhvd6gifs72gf64ok",
-      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb6lhvd6gifs72gf64ok",
+      "uid": "tbmtpce7ks3iqb9c8fsv",
+      "cspResourceName": "tbmtpce7ks3iqb9c8fsv",
+      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbmtpce7ks3iqb9c8fsv",
       "name": "my02-ng-influxdb-back-2",
       "nodeGroupId": "my02-ng-influxdb-back",
       "location": {
@@ -2703,19 +2703,19 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:16:03",
+      "createdTime": "2026-12-16 06:28:38",
       "label": {
         "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
-        "createdBy": "tb6lhvd6gifs72gf64ok",
-        "keypair": "tbbm9d00plcuabc5g4jg",
+        "createdBy": "tbmtpce7ks3iqb9c8fsv",
+        "keypair": "tbf1vr9pvncu7aujj5fq",
         "nlbBackend": "influxdb_back",
-        "publicip": "tb6lhvd6gifs72gf64ok-39512-PublicIP"
+        "publicip": "tbmtpce7ks3iqb9c8fsv-86593-PublicIP"
       },
       "description": "Recommended VM for NLB backend influxdb_back (2 nodes) | Match Rate: CPU=100.0% Memory=100.0% Image=83.3%",
       "region": {
         "region": "koreasouth"
       },
-      "publicIP": "74.227.129.35",
+      "publicIP": "20.214.7.128",
       "sshPort": 22,
       "publicDNS": "",
       "privateIP": "10.0.1.4",
@@ -2758,31 +2758,31 @@
         "costPerHour": 0.221
       },
       "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
       "image": {
         "resourceType": "image",
-        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
         "osType": "Ubuntu 22.04",
         "osArchitecture": "x86_64",
         "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
       },
       "vNetId": "my02-mig-vnet-01",
-      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9",
+      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
       "subnetId": "my02-mig-subnet-01",
-      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9/subnets/tbeh520erobu2h1n1nfm",
-      "networkInterface": "tb6lhvd6gifs72gf64ok-32847-VNic",
+      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+      "networkInterface": "tbmtpce7ks3iqb9c8fsv-55509-VNic",
       "securityGroupIds": [
         "my02-mig-sg-01"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my02-mig-sshkey-01",
-      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbbm9d00plcuabc5g4jg",
+      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBMRFzcn/w5rroLqFcUp0u5fnG2nZSHGUDEzCBNRmmFtQySyMPoQjhIXdh4WP9ordWlEmwgX/8rwHyOuWuGlbBlI=",
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBBrZ9bdU032Mx48tabwn14c7v1fiLZCIgXExqIsA/mtErWxD8YJAimBcm5EYJvmwd+Cz6Ih6Msyjv50IcjNPkL8=",
         "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:j/BfQxwdAH7y6IarUawWD7py8RYnF3uvhw4bxtAz9Rw",
-        "firstUsedAt": "2026-11-25T09:16:07Z"
+        "fingerprint": "SHA256:2qbwlIrkfbnGcvshIpyoaqImhXOdVON0HdDrNDbNvWI",
+        "firstUsedAt": "2026-12-16T06:28:39Z"
       },
       "commandStatus": [
         {
@@ -2790,24 +2790,24 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:03Z",
-          "completedTime": "2026-11-25T09:16:10Z",
-          "elapsedTime": 7,
+          "startedTime": "2026-12-16T06:28:39Z",
+          "completedTime": "2026-12-16T06:28:44Z",
+          "elapsedTime": 5,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "ps-my02-infra101-tb7q121q173qpuoqlvva",
+          "xRequestId": "ps-my02-infra101-tb7v5l825f8faf03td1b",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:11Z",
-          "completedTime": "2026-11-25T09:16:13Z",
+          "startedTime": "2026-12-16T06:28:44Z",
+          "completedTime": "2026-12-16T06:28:46Z",
           "elapsedTime": 2,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tb6lhvd6gifs72gf64ok 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbmtpce7ks3iqb9c8fsv 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -2815,9 +2815,9 @@
     {
       "resourceType": "node",
       "id": "my02-ng-ip-10-0-1-30-62161624-1",
-      "uid": "tbd32ihs5kcb30u4ok9r",
-      "cspResourceName": "tbd32ihs5kcb30u4ok9r",
-      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbd32ihs5kcb30u4ok9r",
+      "uid": "tbhkns40jr1c9ltfc5al",
+      "cspResourceName": "tbhkns40jr1c9ltfc5al",
+      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbhkns40jr1c9ltfc5al",
       "name": "my02-ng-ip-10-0-1-30-62161624-1",
       "nodeGroupId": "my02-ng-ip-10-0-1-30-62161624",
       "location": {
@@ -2830,18 +2830,18 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:16:03",
+      "createdTime": "2026-12-16 06:28:38",
       "label": {
         "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624",
-        "createdBy": "tbd32ihs5kcb30u4ok9r",
-        "keypair": "tbbm9d00plcuabc5g4jg",
-        "publicip": "tbd32ihs5kcb30u4ok9r-53594-PublicIP"
+        "createdBy": "tbhkns40jr1c9ltfc5al",
+        "keypair": "tbf1vr9pvncu7aujj5fq",
+        "publicip": "tbhkns40jr1c9ltfc5al-70426-PublicIP"
       },
       "description": "Recommended VM 01 for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=50.0% Image=83.3%",
       "region": {
         "region": "koreasouth"
       },
-      "publicIP": "74.227.128.223",
+      "publicIP": "52.147.121.240",
       "sshPort": 22,
       "publicDNS": "",
       "privateIP": "10.0.1.5",
@@ -2884,31 +2884,31 @@
         "costPerHour": 0.0961
       },
       "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
       "image": {
         "resourceType": "image",
-        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
         "osType": "Ubuntu 22.04",
         "osArchitecture": "x86_64",
         "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
       },
       "vNetId": "my02-mig-vnet-01",
-      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9",
+      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
       "subnetId": "my02-mig-subnet-01",
-      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9/subnets/tbeh520erobu2h1n1nfm",
-      "networkInterface": "tbd32ihs5kcb30u4ok9r-15740-VNic",
+      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+      "networkInterface": "tbhkns40jr1c9ltfc5al-14542-VNic",
       "securityGroupIds": [
         "my02-mig-sg-02"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my02-mig-sshkey-01",
-      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbbm9d00plcuabc5g4jg",
+      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHI+eba+Z/Dhzv6Jm8MotVrH8Kx1nA1pM1RNUFZqkym1Mz372/ksu/DU8NcqcUPNw3/JdHZLSC8GTlwjQHeXZCI=",
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIVCDMInXGJrWq8GayJBFICz3Mk1fAA41Pfuy/82hw+qRdDz+MzeDUdOqTovUietHOAqp/fgmJdPf78v9w+qQ8s=",
         "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:RVYMe+sr8Bqh2p9XkxhkP47Be/vb/LbfCGmnjWUblf4",
-        "firstUsedAt": "2026-11-25T09:16:04Z"
+        "fingerprint": "SHA256:G1bcbwHNwf0faIbMjwA9Im/vFfKmN0hvSXsBrjasjsE",
+        "firstUsedAt": "2026-12-16T06:28:41Z"
       },
       "commandStatus": [
         {
@@ -2916,24 +2916,24 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:03Z",
-          "completedTime": "2026-11-25T09:16:11Z",
-          "elapsedTime": 8,
+          "startedTime": "2026-12-16T06:28:39Z",
+          "completedTime": "2026-12-16T06:28:44Z",
+          "elapsedTime": 5,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "ps-my02-infra101-tb7q121q173qpuoqlvva",
+          "xRequestId": "ps-my02-infra101-tb7v5l825f8faf03td1b",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:11Z",
-          "completedTime": "2026-11-25T09:16:14Z",
-          "elapsedTime": 3,
+          "startedTime": "2026-12-16T06:28:44Z",
+          "completedTime": "2026-12-16T06:28:46Z",
+          "elapsedTime": 2,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tbd32ihs5kcb30u4ok9r 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbhkns40jr1c9ltfc5al 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -2989,13 +2989,28 @@
         "results": [
           {
             "infraId": "my02-infra101",
-            "nodeId": "my02-ng-influxdb-back-1",
-            "nodeIp": "52.147.125.128",
+            "nodeId": "my02-ng-ip-10-0-1-30-62161624-1",
+            "nodeIp": "52.147.121.240",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux tb2mefhc7qac6sg6gmoh 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux tbhkns40jr1c9ltfc5al 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+            },
+            "stderr": {
+              "0": ""
+            },
+            "error": ""
+          },
+          {
+            "infraId": "my02-infra101",
+            "nodeId": "my02-ng-influxdb-back-1",
+            "nodeIp": "20.214.7.165",
+            "command": {
+              "0": "uname -a"
+            },
+            "stdout": {
+              "0": "Linux tbdtnqne3m28ev1faoj0 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -3005,27 +3020,12 @@
           {
             "infraId": "my02-infra101",
             "nodeId": "my02-ng-influxdb-back-2",
-            "nodeIp": "74.227.129.35",
+            "nodeIp": "20.214.7.128",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux tb6lhvd6gifs72gf64ok 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
-            },
-            "stderr": {
-              "0": ""
-            },
-            "error": ""
-          },
-          {
-            "infraId": "my02-infra101",
-            "nodeId": "my02-ng-ip-10-0-1-30-62161624-1",
-            "nodeIp": "74.227.128.223",
-            "command": {
-              "0": "uname -a"
-            },
-            "stdout": {
-              "0": "Linux tbd32ihs5kcb30u4ok9r 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux tbmtpce7ks3iqb9c8fsv 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -3037,7 +3037,7 @@
     }
   ],
   "postScriptStatus": "Completed",
-  "postScriptRequestId": "ps-my02-infra101-tb7q121q173qpuoqlvva"
+  "postScriptRequestId": "ps-my02-infra101-tb7v5l825f8faf03td1b"
 }
 ```
 
@@ -3067,7 +3067,7 @@
     {
       "resourceType": "infra",
       "id": "my01-infra101",
-      "uid": "tbohd5haepfsekdac2ko",
+      "uid": "tbtj2rdfa2gl89g88rnn",
       "name": "my01-infra101",
       "status": "Running:3 (R:3/3)",
       "statusCount": {
@@ -3089,25 +3089,27 @@
       "targetAction": "None",
       "configureCloudAdaptiveNetwork": "",
       "label": {
-        "cm-migrated-at": "2026-11-25T09:14:38Z",
+        "cm-migrated-at": "2026-12-16T06:27:07Z",
         "sys.description": "NLB-aware recommended infrastructure for cloud migration",
         "sys.id": "my01-infra101",
         "sys.labelType": "infra",
         "sys.manager": "cb-tumblebug",
         "sys.name": "my01-infra101",
         "sys.namespace": "mig01",
-        "sys.uid": "tbohd5haepfsekdac2ko"
+        "sys.uid": "tbtj2rdfa2gl89g88rnn"
       },
       "systemLabel": "",
-      "systemMessage": null,
+      "systemMessage": [
+        "post-deployment phase 1 (all nodes) failed on 1/3 node(s) (see postScriptResults)"
+      ],
       "description": "NLB-aware recommended infrastructure for cloud migration",
       "node": [
         {
           "resourceType": "node",
           "id": "my01-ng-influxdb-back-1",
-          "uid": "tb9kb21aeetl91i0qfdj",
-          "cspResourceName": "tb9kb21aeetl91i0qfdj",
-          "cspResourceId": "i-0bbb8c166a68d3f41",
+          "uid": "tbvvno0sv02s212fhplg",
+          "cspResourceName": "tbvvno0sv02s212fhplg",
+          "cspResourceId": "i-017537da20a6d657a",
           "name": "my01-ng-influxdb-back-1",
           "nodeGroupId": "my01-ng-influxdb-back",
           "location": {
@@ -3120,15 +3122,15 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:14:55",
+          "createdTime": "2026-12-16 06:27:27",
           "label": {
-            "Name": "tb9kb21aeetl91i0qfdj",
+            "Name": "tbvvno0sv02s212fhplg",
             "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
             "nlbBackend": "influxdb_back",
             "sys.connectionName": "aws-ap-northeast-2",
-            "sys.createdTime": "2026-11-25 09:14:55",
-            "sys.cspResourceId": "i-0bbb8c166a68d3f41",
-            "sys.cspResourceName": "tb9kb21aeetl91i0qfdj",
+            "sys.createdTime": "2026-12-16 06:27:27",
+            "sys.cspResourceId": "i-017537da20a6d657a",
+            "sys.cspResourceName": "tbvvno0sv02s212fhplg",
             "sys.id": "my01-ng-influxdb-back-1",
             "sys.infraId": "my01-infra101",
             "sys.labelType": "node",
@@ -3137,7 +3139,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my01-ng-influxdb-back",
             "sys.subnetId": "my01-mig-subnet-01",
-            "sys.uid": "tb9kb21aeetl91i0qfdj",
+            "sys.uid": "tbvvno0sv02s212fhplg",
             "sys.vNetId": "my01-mig-vnet-01"
           },
           "description": "",
@@ -3145,11 +3147,11 @@
             "region": "ap-northeast-2",
             "zone": "ap-northeast-2a"
           },
-          "publicIP": "3.38.252.17",
+          "publicIP": "13.125.230.229",
           "sshPort": 22,
           "publicDNS": "",
-          "privateIP": "10.0.1.123",
-          "privateDNS": "ip-10-0-1-123.ap-northeast-2.compute.internal",
+          "privateIP": "10.0.1.96",
+          "privateDNS": "ip-10-0-1-96.ap-northeast-2.compute.internal",
           "rootDiskType": "gp2",
           "rootDiskSize": 30,
           "rootDeviceName": "",
@@ -3202,23 +3204,23 @@
             "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
           },
           "vNetId": "my01-mig-vnet-01",
-          "cspVNetId": "vpc-09aa8042d1c874768",
+          "cspVNetId": "vpc-07891487efec95447",
           "subnetId": "my01-mig-subnet-01",
-          "cspSubnetId": "subnet-063b3e54670c7a6f5",
-          "networkInterface": "eni-0f4c6e1a23c3cae52",
+          "cspSubnetId": "subnet-08dff35a80bae4023",
+          "networkInterface": "eni-05dd20bfa22ff790e",
           "securityGroupIds": [
             "my01-mig-sg-01"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my01-mig-sshkey-01",
-          "cspSshKeyId": "tb0tqsk2ejcg4plsgf7r"
+          "cspSshKeyId": "tbaffmcog97d5l0in6pq"
         },
         {
           "resourceType": "node",
           "id": "my01-ng-influxdb-back-2",
-          "uid": "tbn8mcdp8a5j8e8918um",
-          "cspResourceName": "tbn8mcdp8a5j8e8918um",
-          "cspResourceId": "i-0f6efd5a8c05d59e1",
+          "uid": "tbfe2an1ltep43n18hrq",
+          "cspResourceName": "tbfe2an1ltep43n18hrq",
+          "cspResourceId": "i-0e2c1217a1575547b",
           "name": "my01-ng-influxdb-back-2",
           "nodeGroupId": "my01-ng-influxdb-back",
           "location": {
@@ -3231,15 +3233,15 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:14:59",
+          "createdTime": "2026-12-16 06:27:29",
           "label": {
-            "Name": "tbn8mcdp8a5j8e8918um",
+            "Name": "tbfe2an1ltep43n18hrq",
             "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
             "nlbBackend": "influxdb_back",
             "sys.connectionName": "aws-ap-northeast-2",
-            "sys.createdTime": "2026-11-25 09:14:59",
-            "sys.cspResourceId": "i-0f6efd5a8c05d59e1",
-            "sys.cspResourceName": "tbn8mcdp8a5j8e8918um",
+            "sys.createdTime": "2026-12-16 06:27:29",
+            "sys.cspResourceId": "i-0e2c1217a1575547b",
+            "sys.cspResourceName": "tbfe2an1ltep43n18hrq",
             "sys.id": "my01-ng-influxdb-back-2",
             "sys.infraId": "my01-infra101",
             "sys.labelType": "node",
@@ -3248,7 +3250,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my01-ng-influxdb-back",
             "sys.subnetId": "my01-mig-subnet-01",
-            "sys.uid": "tbn8mcdp8a5j8e8918um",
+            "sys.uid": "tbfe2an1ltep43n18hrq",
             "sys.vNetId": "my01-mig-vnet-01"
           },
           "description": "",
@@ -3256,11 +3258,11 @@
             "region": "ap-northeast-2",
             "zone": "ap-northeast-2a"
           },
-          "publicIP": "52.79.141.27",
+          "publicIP": "13.209.13.1",
           "sshPort": 22,
           "publicDNS": "",
-          "privateIP": "10.0.1.193",
-          "privateDNS": "ip-10-0-1-193.ap-northeast-2.compute.internal",
+          "privateIP": "10.0.1.110",
+          "privateDNS": "ip-10-0-1-110.ap-northeast-2.compute.internal",
           "rootDiskType": "gp2",
           "rootDiskSize": 30,
           "rootDeviceName": "",
@@ -3313,23 +3315,23 @@
             "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
           },
           "vNetId": "my01-mig-vnet-01",
-          "cspVNetId": "vpc-09aa8042d1c874768",
+          "cspVNetId": "vpc-07891487efec95447",
           "subnetId": "my01-mig-subnet-01",
-          "cspSubnetId": "subnet-063b3e54670c7a6f5",
-          "networkInterface": "eni-0cfff99b6b9719dd8",
+          "cspSubnetId": "subnet-08dff35a80bae4023",
+          "networkInterface": "eni-09b24861714ffdb6d",
           "securityGroupIds": [
             "my01-mig-sg-01"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my01-mig-sshkey-01",
-          "cspSshKeyId": "tb0tqsk2ejcg4plsgf7r"
+          "cspSshKeyId": "tbaffmcog97d5l0in6pq"
         },
         {
           "resourceType": "node",
           "id": "my01-ng-ip-10-0-1-30-62161624-1",
-          "uid": "tbqfgi5tbnlnpkk7ec6e",
-          "cspResourceName": "tbqfgi5tbnlnpkk7ec6e",
-          "cspResourceId": "i-07196fca4d742d8ca",
+          "uid": "tbjk0ifa3d88hbknbmbd",
+          "cspResourceName": "tbjk0ifa3d88hbknbmbd",
+          "cspResourceId": "i-0da62569b510c7506",
           "name": "my01-ng-ip-10-0-1-30-62161624-1",
           "nodeGroupId": "my01-ng-ip-10-0-1-30-62161624",
           "location": {
@@ -3342,14 +3344,14 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:14:56",
+          "createdTime": "2026-12-16 06:27:27",
           "label": {
-            "Name": "tbqfgi5tbnlnpkk7ec6e",
+            "Name": "tbjk0ifa3d88hbknbmbd",
             "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624",
             "sys.connectionName": "aws-ap-northeast-2",
-            "sys.createdTime": "2026-11-25 09:14:56",
-            "sys.cspResourceId": "i-07196fca4d742d8ca",
-            "sys.cspResourceName": "tbqfgi5tbnlnpkk7ec6e",
+            "sys.createdTime": "2026-12-16 06:27:27",
+            "sys.cspResourceId": "i-0da62569b510c7506",
+            "sys.cspResourceName": "tbjk0ifa3d88hbknbmbd",
             "sys.id": "my01-ng-ip-10-0-1-30-62161624-1",
             "sys.infraId": "my01-infra101",
             "sys.labelType": "node",
@@ -3358,7 +3360,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my01-ng-ip-10-0-1-30-62161624",
             "sys.subnetId": "my01-mig-subnet-01",
-            "sys.uid": "tbqfgi5tbnlnpkk7ec6e",
+            "sys.uid": "tbjk0ifa3d88hbknbmbd",
             "sys.vNetId": "my01-mig-vnet-01"
           },
           "description": "",
@@ -3366,11 +3368,11 @@
             "region": "ap-northeast-2",
             "zone": "ap-northeast-2a"
           },
-          "publicIP": "15.165.15.17",
+          "publicIP": "13.124.4.250",
           "sshPort": 22,
           "publicDNS": "",
-          "privateIP": "10.0.1.194",
-          "privateDNS": "ip-10-0-1-194.ap-northeast-2.compute.internal",
+          "privateIP": "10.0.1.140",
+          "privateDNS": "ip-10-0-1-140.ap-northeast-2.compute.internal",
           "rootDiskType": "gp2",
           "rootDiskSize": 10,
           "rootDeviceName": "",
@@ -3423,16 +3425,16 @@
             "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
           },
           "vNetId": "my01-mig-vnet-01",
-          "cspVNetId": "vpc-09aa8042d1c874768",
+          "cspVNetId": "vpc-07891487efec95447",
           "subnetId": "my01-mig-subnet-01",
-          "cspSubnetId": "subnet-063b3e54670c7a6f5",
-          "networkInterface": "eni-02dd0387f7ddfee69",
+          "cspSubnetId": "subnet-08dff35a80bae4023",
+          "networkInterface": "eni-03e71e7a3e3a1f6c5",
           "securityGroupIds": [
             "my01-mig-sg-02"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my01-mig-sshkey-01",
-          "cspSshKeyId": "tb0tqsk2ejcg4plsgf7r"
+          "cspSshKeyId": "tbaffmcog97d5l0in6pq"
         }
       ],
       "newNodeList": null
@@ -3440,7 +3442,7 @@
     {
       "resourceType": "infra",
       "id": "my02-infra101",
-      "uid": "tb3t1dqr76ce6f3l49ug",
+      "uid": "tbke4cdg8q6hrgdic4jg",
       "name": "my02-infra101",
       "status": "Running:3 (R:3/3)",
       "statusCount": {
@@ -3462,14 +3464,14 @@
       "targetAction": "None",
       "configureCloudAdaptiveNetwork": "",
       "label": {
-        "cm-migrated-at": "2026-11-25T09:15:11Z",
+        "cm-migrated-at": "2026-12-16T06:27:45Z",
         "sys.description": "NLB-aware recommended infrastructure for cloud migration",
         "sys.id": "my02-infra101",
         "sys.labelType": "infra",
         "sys.manager": "cb-tumblebug",
         "sys.name": "my02-infra101",
         "sys.namespace": "mig01",
-        "sys.uid": "tb3t1dqr76ce6f3l49ug"
+        "sys.uid": "tbke4cdg8q6hrgdic4jg"
       },
       "systemLabel": "",
       "systemMessage": null,
@@ -3478,9 +3480,9 @@
         {
           "resourceType": "node",
           "id": "my02-ng-influxdb-back-1",
-          "uid": "tb2mefhc7qac6sg6gmoh",
-          "cspResourceName": "tb2mefhc7qac6sg6gmoh",
-          "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb2mefhc7qac6sg6gmoh",
+          "uid": "tbdtnqne3m28ev1faoj0",
+          "cspResourceName": "tbdtnqne3m28ev1faoj0",
+          "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbdtnqne3m28ev1faoj0",
           "name": "my02-ng-influxdb-back-1",
           "nodeGroupId": "my02-ng-influxdb-back",
           "location": {
@@ -3493,17 +3495,17 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:16:03",
+          "createdTime": "2026-12-16 06:28:38",
           "label": {
             "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
-            "createdBy": "tb2mefhc7qac6sg6gmoh",
-            "keypair": "tbbm9d00plcuabc5g4jg",
+            "createdBy": "tbdtnqne3m28ev1faoj0",
+            "keypair": "tbf1vr9pvncu7aujj5fq",
             "nlbBackend": "influxdb_back",
-            "publicip": "tb2mefhc7qac6sg6gmoh-91708-PublicIP",
+            "publicip": "tbdtnqne3m28ev1faoj0-59541-PublicIP",
             "sys.connectionName": "azure-koreasouth",
-            "sys.createdTime": "2026-11-25 09:16:03",
-            "sys.cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb2mefhc7qac6sg6gmoh",
-            "sys.cspResourceName": "tb2mefhc7qac6sg6gmoh",
+            "sys.createdTime": "2026-12-16 06:28:38",
+            "sys.cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbdtnqne3m28ev1faoj0",
+            "sys.cspResourceName": "tbdtnqne3m28ev1faoj0",
             "sys.id": "my02-ng-influxdb-back-1",
             "sys.infraId": "my02-infra101",
             "sys.labelType": "node",
@@ -3512,14 +3514,14 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my02-ng-influxdb-back",
             "sys.subnetId": "my02-mig-subnet-01",
-            "sys.uid": "tb2mefhc7qac6sg6gmoh",
+            "sys.uid": "tbdtnqne3m28ev1faoj0",
             "sys.vNetId": "my02-mig-vnet-01"
           },
           "description": "",
           "region": {
             "region": "koreasouth"
           },
-          "publicIP": "52.147.125.128",
+          "publicIP": "20.214.7.165",
           "sshPort": 22,
           "publicDNS": "",
           "privateIP": "10.0.1.6",
@@ -3562,7 +3564,7 @@
             "costPerHour": 0.221
           },
           "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
           "image": {
             "resourceType": "image",
             "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
@@ -3571,23 +3573,23 @@
             "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
           },
           "vNetId": "my02-mig-vnet-01",
-          "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9",
+          "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
           "subnetId": "my02-mig-subnet-01",
-          "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9/subnets/tbeh520erobu2h1n1nfm",
-          "networkInterface": "tb2mefhc7qac6sg6gmoh-61943-VNic",
+          "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+          "networkInterface": "tbdtnqne3m28ev1faoj0-26253-VNic",
           "securityGroupIds": [
             "my02-mig-sg-01"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my02-mig-sshkey-01",
-          "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbbm9d00plcuabc5g4jg"
+          "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq"
         },
         {
           "resourceType": "node",
           "id": "my02-ng-influxdb-back-2",
-          "uid": "tb6lhvd6gifs72gf64ok",
-          "cspResourceName": "tb6lhvd6gifs72gf64ok",
-          "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb6lhvd6gifs72gf64ok",
+          "uid": "tbmtpce7ks3iqb9c8fsv",
+          "cspResourceName": "tbmtpce7ks3iqb9c8fsv",
+          "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbmtpce7ks3iqb9c8fsv",
           "name": "my02-ng-influxdb-back-2",
           "nodeGroupId": "my02-ng-influxdb-back",
           "location": {
@@ -3600,17 +3602,17 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:16:03",
+          "createdTime": "2026-12-16 06:28:38",
           "label": {
             "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
-            "createdBy": "tb6lhvd6gifs72gf64ok",
-            "keypair": "tbbm9d00plcuabc5g4jg",
+            "createdBy": "tbmtpce7ks3iqb9c8fsv",
+            "keypair": "tbf1vr9pvncu7aujj5fq",
             "nlbBackend": "influxdb_back",
-            "publicip": "tb6lhvd6gifs72gf64ok-39512-PublicIP",
+            "publicip": "tbmtpce7ks3iqb9c8fsv-86593-PublicIP",
             "sys.connectionName": "azure-koreasouth",
-            "sys.createdTime": "2026-11-25 09:16:03",
-            "sys.cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb6lhvd6gifs72gf64ok",
-            "sys.cspResourceName": "tb6lhvd6gifs72gf64ok",
+            "sys.createdTime": "2026-12-16 06:28:38",
+            "sys.cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbmtpce7ks3iqb9c8fsv",
+            "sys.cspResourceName": "tbmtpce7ks3iqb9c8fsv",
             "sys.id": "my02-ng-influxdb-back-2",
             "sys.infraId": "my02-infra101",
             "sys.labelType": "node",
@@ -3619,14 +3621,14 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my02-ng-influxdb-back",
             "sys.subnetId": "my02-mig-subnet-01",
-            "sys.uid": "tb6lhvd6gifs72gf64ok",
+            "sys.uid": "tbmtpce7ks3iqb9c8fsv",
             "sys.vNetId": "my02-mig-vnet-01"
           },
           "description": "",
           "region": {
             "region": "koreasouth"
           },
-          "publicIP": "74.227.129.35",
+          "publicIP": "20.214.7.128",
           "sshPort": 22,
           "publicDNS": "",
           "privateIP": "10.0.1.4",
@@ -3669,7 +3671,7 @@
             "costPerHour": 0.221
           },
           "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
           "image": {
             "resourceType": "image",
             "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
@@ -3678,23 +3680,23 @@
             "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
           },
           "vNetId": "my02-mig-vnet-01",
-          "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9",
+          "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
           "subnetId": "my02-mig-subnet-01",
-          "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9/subnets/tbeh520erobu2h1n1nfm",
-          "networkInterface": "tb6lhvd6gifs72gf64ok-32847-VNic",
+          "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+          "networkInterface": "tbmtpce7ks3iqb9c8fsv-55509-VNic",
           "securityGroupIds": [
             "my02-mig-sg-01"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my02-mig-sshkey-01",
-          "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbbm9d00plcuabc5g4jg"
+          "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq"
         },
         {
           "resourceType": "node",
           "id": "my02-ng-ip-10-0-1-30-62161624-1",
-          "uid": "tbd32ihs5kcb30u4ok9r",
-          "cspResourceName": "tbd32ihs5kcb30u4ok9r",
-          "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbd32ihs5kcb30u4ok9r",
+          "uid": "tbhkns40jr1c9ltfc5al",
+          "cspResourceName": "tbhkns40jr1c9ltfc5al",
+          "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbhkns40jr1c9ltfc5al",
           "name": "my02-ng-ip-10-0-1-30-62161624-1",
           "nodeGroupId": "my02-ng-ip-10-0-1-30-62161624",
           "location": {
@@ -3707,16 +3709,16 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:16:03",
+          "createdTime": "2026-12-16 06:28:38",
           "label": {
             "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624",
-            "createdBy": "tbd32ihs5kcb30u4ok9r",
-            "keypair": "tbbm9d00plcuabc5g4jg",
-            "publicip": "tbd32ihs5kcb30u4ok9r-53594-PublicIP",
+            "createdBy": "tbhkns40jr1c9ltfc5al",
+            "keypair": "tbf1vr9pvncu7aujj5fq",
+            "publicip": "tbhkns40jr1c9ltfc5al-70426-PublicIP",
             "sys.connectionName": "azure-koreasouth",
-            "sys.createdTime": "2026-11-25 09:16:03",
-            "sys.cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbd32ihs5kcb30u4ok9r",
-            "sys.cspResourceName": "tbd32ihs5kcb30u4ok9r",
+            "sys.createdTime": "2026-12-16 06:28:38",
+            "sys.cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbhkns40jr1c9ltfc5al",
+            "sys.cspResourceName": "tbhkns40jr1c9ltfc5al",
             "sys.id": "my02-ng-ip-10-0-1-30-62161624-1",
             "sys.infraId": "my02-infra101",
             "sys.labelType": "node",
@@ -3725,14 +3727,14 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my02-ng-ip-10-0-1-30-62161624",
             "sys.subnetId": "my02-mig-subnet-01",
-            "sys.uid": "tbd32ihs5kcb30u4ok9r",
+            "sys.uid": "tbhkns40jr1c9ltfc5al",
             "sys.vNetId": "my02-mig-vnet-01"
           },
           "description": "",
           "region": {
             "region": "koreasouth"
           },
-          "publicIP": "74.227.128.223",
+          "publicIP": "52.147.121.240",
           "sshPort": 22,
           "publicDNS": "",
           "privateIP": "10.0.1.5",
@@ -3775,7 +3777,7 @@
             "costPerHour": 0.0961
           },
           "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
           "image": {
             "resourceType": "image",
             "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
@@ -3784,16 +3786,16 @@
             "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
           },
           "vNetId": "my02-mig-vnet-01",
-          "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9",
+          "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
           "subnetId": "my02-mig-subnet-01",
-          "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9/subnets/tbeh520erobu2h1n1nfm",
-          "networkInterface": "tbd32ihs5kcb30u4ok9r-15740-VNic",
+          "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+          "networkInterface": "tbhkns40jr1c9ltfc5al-14542-VNic",
           "securityGroupIds": [
             "my02-mig-sg-02"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my02-mig-sshkey-01",
-          "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbbm9d00plcuabc5g4jg"
+          "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq"
         }
       ],
       "newNodeList": null
@@ -3801,7 +3803,7 @@
     {
       "resourceType": "infra",
       "id": "my04-infra101",
-      "uid": "tbeamcb9hb2d3rp8n5a3",
+      "uid": "tbe8nsjtgid49bh32l08",
       "name": "my04-infra101",
       "status": "Running:3 (R:3/3)",
       "statusCount": {
@@ -3830,9 +3832,9 @@
         {
           "resourceType": "node",
           "id": "my04-ng-influxdb-back-1",
-          "uid": "tbpthhohn7kjt5n614un",
-          "cspResourceName": "tbpthhohn7kjt5n614un",
-          "cspResourceId": "i-mj7f24f44ih73lbcha5e",
+          "uid": "tb2pafr09r011het009j",
+          "cspResourceName": "tb2pafr09r011het009j",
+          "cspResourceId": "i-mj79khwr2rq7kw7hyhvf",
           "name": "my04-ng-influxdb-back-1",
           "nodeGroupId": "my04-ng-influxdb-back",
           "location": {
@@ -3845,14 +3847,14 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:16:12",
+          "createdTime": "2026-12-16 06:28:48",
           "label": {
             "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
             "nlbBackend": "influxdb_back",
             "sys.connectionName": "alibaba-ap-northeast-2",
-            "sys.createdTime": "2026-11-25 09:16:12",
-            "sys.cspResourceId": "i-mj7f24f44ih73lbcha5e",
-            "sys.cspResourceName": "tbpthhohn7kjt5n614un",
+            "sys.createdTime": "2026-12-16 06:28:48",
+            "sys.cspResourceId": "i-mj79khwr2rq7kw7hyhvf",
+            "sys.cspResourceName": "tb2pafr09r011het009j",
             "sys.id": "my04-ng-influxdb-back-1",
             "sys.infraId": "my04-infra101",
             "sys.labelType": "node",
@@ -3861,7 +3863,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my04-ng-influxdb-back",
             "sys.subnetId": "my04-mig-subnet-01",
-            "sys.uid": "tbpthhohn7kjt5n614un",
+            "sys.uid": "tb2pafr09r011het009j",
             "sys.vNetId": "my04-mig-vnet-01"
           },
           "description": "",
@@ -3869,12 +3871,12 @@
             "region": "ap-northeast-2",
             "zone": "ap-northeast-2a"
           },
-          "publicIP": "8.213.148.200",
+          "publicIP": "8.220.244.120",
           "sshPort": 22,
           "publicDNS": "",
-          "privateIP": "10.0.1.3",
+          "privateIP": "10.0.1.2",
           "privateDNS": "",
-          "rootDiskType": "cloud_essd_entry",
+          "rootDiskType": "cloud_auto",
           "rootDiskSize": 40,
           "rootDeviceName": "",
           "connectionName": "alibaba-ap-northeast-2",
@@ -3915,7 +3917,7 @@
             "costPerHour": 0.1582
           },
           "imageId": "ubuntu_22_04_x64_20G_alibase_20260916.vhd",
-          "cspImageName": "ubuntu_22_04_x64_20G_alibase_20261016.vhd",
+          "cspImageName": "ubuntu_22_04_x64_20G_alibase_20261123.vhd",
           "image": {
             "resourceType": "image",
             "cspImageName": "ubuntu_22_04_x64_20G_alibase_20260916.vhd",
@@ -3924,23 +3926,23 @@
             "osDistribution": "Ubuntu  22.04 64 bit"
           },
           "vNetId": "my04-mig-vnet-01",
-          "cspVNetId": "vpc-mj7abluu7bv81vyj6k43j",
+          "cspVNetId": "vpc-mj7rjihqw91gpc9t9b92q",
           "subnetId": "my04-mig-subnet-01",
-          "cspSubnetId": "vsw-mj7ipqju3acsuca2qfa7e",
-          "networkInterface": "eni-mj7f24f44ih73lb9htrf",
+          "cspSubnetId": "vsw-mj77t6r6ut6chmk2y0kbz",
+          "networkInterface": "eni-mj79khwr2rq7kw7dbd7m",
           "securityGroupIds": [
             "my04-mig-sg-01"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my04-mig-sshkey-01",
-          "cspSshKeyId": "tbskggpajj56tq2usk2e"
+          "cspSshKeyId": "tb1isbmqcqgn8l9kltj2"
         },
         {
           "resourceType": "node",
           "id": "my04-ng-influxdb-back-2",
-          "uid": "tbbj2qfadajevs4b9t50",
-          "cspResourceName": "tbbj2qfadajevs4b9t50",
-          "cspResourceId": "i-mj7803i8w5ifq7vxuxuc",
+          "uid": "tb5b8re2t1l7tnmlhffa",
+          "cspResourceName": "tb5b8re2t1l7tnmlhffa",
+          "cspResourceId": "i-mj70ljym8fwynumzwl6m",
           "name": "my04-ng-influxdb-back-2",
           "nodeGroupId": "my04-ng-influxdb-back",
           "location": {
@@ -3953,14 +3955,14 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:16:11",
+          "createdTime": "2026-12-16 06:28:48",
           "label": {
             "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
             "nlbBackend": "influxdb_back",
             "sys.connectionName": "alibaba-ap-northeast-2",
-            "sys.createdTime": "2026-11-25 09:16:11",
-            "sys.cspResourceId": "i-mj7803i8w5ifq7vxuxuc",
-            "sys.cspResourceName": "tbbj2qfadajevs4b9t50",
+            "sys.createdTime": "2026-12-16 06:28:48",
+            "sys.cspResourceId": "i-mj70ljym8fwynumzwl6m",
+            "sys.cspResourceName": "tb5b8re2t1l7tnmlhffa",
             "sys.id": "my04-ng-influxdb-back-2",
             "sys.infraId": "my04-infra101",
             "sys.labelType": "node",
@@ -3969,7 +3971,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my04-ng-influxdb-back",
             "sys.subnetId": "my04-mig-subnet-01",
-            "sys.uid": "tbbj2qfadajevs4b9t50",
+            "sys.uid": "tb5b8re2t1l7tnmlhffa",
             "sys.vNetId": "my04-mig-vnet-01"
           },
           "description": "",
@@ -3977,12 +3979,12 @@
             "region": "ap-northeast-2",
             "zone": "ap-northeast-2a"
           },
-          "publicIP": "47.80.61.166",
+          "publicIP": "47.80.59.241",
           "sshPort": 22,
           "publicDNS": "",
-          "privateIP": "10.0.1.2",
+          "privateIP": "10.0.1.3",
           "privateDNS": "",
-          "rootDiskType": "cloud_essd_entry",
+          "rootDiskType": "cloud_auto",
           "rootDiskSize": 40,
           "rootDeviceName": "",
           "connectionName": "alibaba-ap-northeast-2",
@@ -4023,7 +4025,7 @@
             "costPerHour": 0.1582
           },
           "imageId": "ubuntu_22_04_x64_20G_alibase_20260916.vhd",
-          "cspImageName": "ubuntu_22_04_x64_20G_alibase_20261016.vhd",
+          "cspImageName": "ubuntu_22_04_x64_20G_alibase_20261123.vhd",
           "image": {
             "resourceType": "image",
             "cspImageName": "ubuntu_22_04_x64_20G_alibase_20260916.vhd",
@@ -4032,23 +4034,23 @@
             "osDistribution": "Ubuntu  22.04 64 bit"
           },
           "vNetId": "my04-mig-vnet-01",
-          "cspVNetId": "vpc-mj7abluu7bv81vyj6k43j",
+          "cspVNetId": "vpc-mj7rjihqw91gpc9t9b92q",
           "subnetId": "my04-mig-subnet-01",
-          "cspSubnetId": "vsw-mj7ipqju3acsuca2qfa7e",
-          "networkInterface": "eni-mj7803i8w5ifq7vyy4l2",
+          "cspSubnetId": "vsw-mj77t6r6ut6chmk2y0kbz",
+          "networkInterface": "eni-mj70ljym8fwynun0u79f",
           "securityGroupIds": [
             "my04-mig-sg-01"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my04-mig-sshkey-01",
-          "cspSshKeyId": "tbskggpajj56tq2usk2e"
+          "cspSshKeyId": "tb1isbmqcqgn8l9kltj2"
         },
         {
           "resourceType": "node",
           "id": "my04-ng-ip-10-0-1-30-62161624-1",
-          "uid": "tbrvt5o72aejgu84q2d9",
-          "cspResourceName": "tbrvt5o72aejgu84q2d9",
-          "cspResourceId": "i-mj7ja9zhp5zysim4twue",
+          "uid": "tbdgnjcghtn6u8fnhlv6",
+          "cspResourceName": "tbdgnjcghtn6u8fnhlv6",
+          "cspResourceId": "i-mj72erpjnmrswjm23ehu",
           "name": "my04-ng-ip-10-0-1-30-62161624-1",
           "nodeGroupId": "my04-ng-ip-10-0-1-30-62161624",
           "location": {
@@ -4061,13 +4063,13 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:16:11",
+          "createdTime": "2026-12-16 06:28:47",
           "label": {
             "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624",
             "sys.connectionName": "alibaba-ap-northeast-2",
-            "sys.createdTime": "2026-11-25 09:16:11",
-            "sys.cspResourceId": "i-mj7ja9zhp5zysim4twue",
-            "sys.cspResourceName": "tbrvt5o72aejgu84q2d9",
+            "sys.createdTime": "2026-12-16 06:28:47",
+            "sys.cspResourceId": "i-mj72erpjnmrswjm23ehu",
+            "sys.cspResourceName": "tbdgnjcghtn6u8fnhlv6",
             "sys.id": "my04-ng-ip-10-0-1-30-62161624-1",
             "sys.infraId": "my04-infra101",
             "sys.labelType": "node",
@@ -4076,7 +4078,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my04-ng-ip-10-0-1-30-62161624",
             "sys.subnetId": "my04-mig-subnet-01",
-            "sys.uid": "tbrvt5o72aejgu84q2d9",
+            "sys.uid": "tbdgnjcghtn6u8fnhlv6",
             "sys.vNetId": "my04-mig-vnet-01"
           },
           "description": "",
@@ -4084,7 +4086,7 @@
             "region": "ap-northeast-2",
             "zone": "ap-northeast-2a"
           },
-          "publicIP": "8.220.218.42",
+          "publicIP": "47.80.25.46",
           "sshPort": 22,
           "publicDNS": "",
           "privateIP": "10.0.1.1",
@@ -4130,7 +4132,7 @@
             "costPerHour": 0.0178
           },
           "imageId": "ubuntu_22_04_x64_20G_alibase_20260916.vhd",
-          "cspImageName": "ubuntu_22_04_x64_20G_alibase_20261016.vhd",
+          "cspImageName": "ubuntu_22_04_x64_20G_alibase_20261123.vhd",
           "image": {
             "resourceType": "image",
             "cspImageName": "ubuntu_22_04_x64_20G_alibase_20260916.vhd",
@@ -4139,16 +4141,16 @@
             "osDistribution": "Ubuntu  22.04 64 bit"
           },
           "vNetId": "my04-mig-vnet-01",
-          "cspVNetId": "vpc-mj7abluu7bv81vyj6k43j",
+          "cspVNetId": "vpc-mj7rjihqw91gpc9t9b92q",
           "subnetId": "my04-mig-subnet-01",
-          "cspSubnetId": "vsw-mj7ipqju3acsuca2qfa7e",
-          "networkInterface": "eni-mj7ja9zhp5zysim0y47s",
+          "cspSubnetId": "vsw-mj77t6r6ut6chmk2y0kbz",
+          "networkInterface": "eni-mj72erpjnmrswjm05hwe",
           "securityGroupIds": [
             "my04-mig-sg-02"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my04-mig-sshkey-01",
-          "cspSshKeyId": "tbskggpajj56tq2usk2e"
+          "cspSshKeyId": "tb1isbmqcqgn8l9kltj2"
         }
       ],
       "newNodeList": null
@@ -4189,7 +4191,7 @@
 {
   "resourceType": "infra",
   "id": "my02-infra101",
-  "uid": "tb3t1dqr76ce6f3l49ug",
+  "uid": "tbke4cdg8q6hrgdic4jg",
   "name": "my02-infra101",
   "status": "Running:3 (R:3/3)",
   "statusCount": {
@@ -4211,14 +4213,14 @@
   "targetAction": "None",
   "configureCloudAdaptiveNetwork": "",
   "label": {
-    "cm-migrated-at": "2026-11-25T09:15:11Z",
+    "cm-migrated-at": "2026-12-16T06:27:45Z",
     "sys.description": "NLB-aware recommended infrastructure for cloud migration",
     "sys.id": "my02-infra101",
     "sys.labelType": "infra",
     "sys.manager": "cb-tumblebug",
     "sys.name": "my02-infra101",
     "sys.namespace": "mig01",
-    "sys.uid": "tb3t1dqr76ce6f3l49ug"
+    "sys.uid": "tbke4cdg8q6hrgdic4jg"
   },
   "systemLabel": "",
   "systemMessage": null,
@@ -4227,9 +4229,9 @@
     {
       "resourceType": "node",
       "id": "my02-ng-influxdb-back-1",
-      "uid": "tb2mefhc7qac6sg6gmoh",
-      "cspResourceName": "tb2mefhc7qac6sg6gmoh",
-      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb2mefhc7qac6sg6gmoh",
+      "uid": "tbdtnqne3m28ev1faoj0",
+      "cspResourceName": "tbdtnqne3m28ev1faoj0",
+      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbdtnqne3m28ev1faoj0",
       "name": "my02-ng-influxdb-back-1",
       "nodeGroupId": "my02-ng-influxdb-back",
       "location": {
@@ -4242,19 +4244,19 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:16:03",
+      "createdTime": "2026-12-16 06:28:38",
       "label": {
         "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
-        "createdBy": "tb2mefhc7qac6sg6gmoh",
-        "keypair": "tbbm9d00plcuabc5g4jg",
+        "createdBy": "tbdtnqne3m28ev1faoj0",
+        "keypair": "tbf1vr9pvncu7aujj5fq",
         "nlbBackend": "influxdb_back",
-        "publicip": "tb2mefhc7qac6sg6gmoh-91708-PublicIP"
+        "publicip": "tbdtnqne3m28ev1faoj0-59541-PublicIP"
       },
       "description": "Recommended VM for NLB backend influxdb_back (2 nodes) | Match Rate: CPU=100.0% Memory=100.0% Image=83.3%",
       "region": {
         "region": "koreasouth"
       },
-      "publicIP": "52.147.125.128",
+      "publicIP": "20.214.7.165",
       "sshPort": 22,
       "publicDNS": "",
       "privateIP": "10.0.1.6",
@@ -4297,31 +4299,31 @@
         "costPerHour": 0.221
       },
       "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
       "image": {
         "resourceType": "image",
-        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
         "osType": "Ubuntu 22.04",
         "osArchitecture": "x86_64",
         "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
       },
       "vNetId": "my02-mig-vnet-01",
-      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9",
+      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
       "subnetId": "my02-mig-subnet-01",
-      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9/subnets/tbeh520erobu2h1n1nfm",
-      "networkInterface": "tb2mefhc7qac6sg6gmoh-61943-VNic",
+      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+      "networkInterface": "tbdtnqne3m28ev1faoj0-26253-VNic",
       "securityGroupIds": [
         "my02-mig-sg-01"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my02-mig-sshkey-01",
-      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbbm9d00plcuabc5g4jg",
+      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBJ66k1oYuwBtYA5NOE/x6ieyZkjOF/fzk5ySLbd9GfcC/PJnflIiuyOBELFTzQtzN8k+Z6Sqwyad2RitrdzH+Xw=",
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIoOSYxdMFKA7/bMAQ/c+9ix+N/UqutzXBt3bntgXfG3sLvjpi9oiQoTQoD+YdBc3V3pZYGRcQs4ezfGZ07L9kE=",
         "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:9AeffaLS0Nj2SNqwUICjEFi7i04E4T3ap6yI3NXJYow",
-        "firstUsedAt": "2026-11-25T09:16:07Z"
+        "fingerprint": "SHA256:V8hQcFnFOMxsRGa9EBMeK87SX+eEz/9hjZWSDv2Ox2E",
+        "firstUsedAt": "2026-12-16T06:28:41Z"
       },
       "commandStatus": [
         {
@@ -4329,24 +4331,24 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:03Z",
-          "completedTime": "2026-11-25T09:16:09Z",
-          "elapsedTime": 6,
+          "startedTime": "2026-12-16T06:28:39Z",
+          "completedTime": "2026-12-16T06:28:44Z",
+          "elapsedTime": 5,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "ps-my02-infra101-tb7q121q173qpuoqlvva",
+          "xRequestId": "ps-my02-infra101-tb7v5l825f8faf03td1b",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:11Z",
-          "completedTime": "2026-11-25T09:16:12Z",
-          "elapsedTime": 1,
+          "startedTime": "2026-12-16T06:28:44Z",
+          "completedTime": "2026-12-16T06:28:46Z",
+          "elapsedTime": 2,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tb2mefhc7qac6sg6gmoh 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbdtnqne3m28ev1faoj0 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -4354,9 +4356,9 @@
     {
       "resourceType": "node",
       "id": "my02-ng-influxdb-back-2",
-      "uid": "tb6lhvd6gifs72gf64ok",
-      "cspResourceName": "tb6lhvd6gifs72gf64ok",
-      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb6lhvd6gifs72gf64ok",
+      "uid": "tbmtpce7ks3iqb9c8fsv",
+      "cspResourceName": "tbmtpce7ks3iqb9c8fsv",
+      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbmtpce7ks3iqb9c8fsv",
       "name": "my02-ng-influxdb-back-2",
       "nodeGroupId": "my02-ng-influxdb-back",
       "location": {
@@ -4369,19 +4371,19 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:16:03",
+      "createdTime": "2026-12-16 06:28:38",
       "label": {
         "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
-        "createdBy": "tb6lhvd6gifs72gf64ok",
-        "keypair": "tbbm9d00plcuabc5g4jg",
+        "createdBy": "tbmtpce7ks3iqb9c8fsv",
+        "keypair": "tbf1vr9pvncu7aujj5fq",
         "nlbBackend": "influxdb_back",
-        "publicip": "tb6lhvd6gifs72gf64ok-39512-PublicIP"
+        "publicip": "tbmtpce7ks3iqb9c8fsv-86593-PublicIP"
       },
       "description": "Recommended VM for NLB backend influxdb_back (2 nodes) | Match Rate: CPU=100.0% Memory=100.0% Image=83.3%",
       "region": {
         "region": "koreasouth"
       },
-      "publicIP": "74.227.129.35",
+      "publicIP": "20.214.7.128",
       "sshPort": 22,
       "publicDNS": "",
       "privateIP": "10.0.1.4",
@@ -4424,31 +4426,31 @@
         "costPerHour": 0.221
       },
       "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
       "image": {
         "resourceType": "image",
-        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
         "osType": "Ubuntu 22.04",
         "osArchitecture": "x86_64",
         "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
       },
       "vNetId": "my02-mig-vnet-01",
-      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9",
+      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
       "subnetId": "my02-mig-subnet-01",
-      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9/subnets/tbeh520erobu2h1n1nfm",
-      "networkInterface": "tb6lhvd6gifs72gf64ok-32847-VNic",
+      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+      "networkInterface": "tbmtpce7ks3iqb9c8fsv-55509-VNic",
       "securityGroupIds": [
         "my02-mig-sg-01"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my02-mig-sshkey-01",
-      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbbm9d00plcuabc5g4jg",
+      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBMRFzcn/w5rroLqFcUp0u5fnG2nZSHGUDEzCBNRmmFtQySyMPoQjhIXdh4WP9ordWlEmwgX/8rwHyOuWuGlbBlI=",
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBBrZ9bdU032Mx48tabwn14c7v1fiLZCIgXExqIsA/mtErWxD8YJAimBcm5EYJvmwd+Cz6Ih6Msyjv50IcjNPkL8=",
         "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:j/BfQxwdAH7y6IarUawWD7py8RYnF3uvhw4bxtAz9Rw",
-        "firstUsedAt": "2026-11-25T09:16:07Z"
+        "fingerprint": "SHA256:2qbwlIrkfbnGcvshIpyoaqImhXOdVON0HdDrNDbNvWI",
+        "firstUsedAt": "2026-12-16T06:28:39Z"
       },
       "commandStatus": [
         {
@@ -4456,24 +4458,24 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:03Z",
-          "completedTime": "2026-11-25T09:16:10Z",
-          "elapsedTime": 7,
+          "startedTime": "2026-12-16T06:28:39Z",
+          "completedTime": "2026-12-16T06:28:44Z",
+          "elapsedTime": 5,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "ps-my02-infra101-tb7q121q173qpuoqlvva",
+          "xRequestId": "ps-my02-infra101-tb7v5l825f8faf03td1b",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:11Z",
-          "completedTime": "2026-11-25T09:16:13Z",
+          "startedTime": "2026-12-16T06:28:44Z",
+          "completedTime": "2026-12-16T06:28:46Z",
           "elapsedTime": 2,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tb6lhvd6gifs72gf64ok 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbmtpce7ks3iqb9c8fsv 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -4481,9 +4483,9 @@
     {
       "resourceType": "node",
       "id": "my02-ng-ip-10-0-1-30-62161624-1",
-      "uid": "tbd32ihs5kcb30u4ok9r",
-      "cspResourceName": "tbd32ihs5kcb30u4ok9r",
-      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbd32ihs5kcb30u4ok9r",
+      "uid": "tbhkns40jr1c9ltfc5al",
+      "cspResourceName": "tbhkns40jr1c9ltfc5al",
+      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbhkns40jr1c9ltfc5al",
       "name": "my02-ng-ip-10-0-1-30-62161624-1",
       "nodeGroupId": "my02-ng-ip-10-0-1-30-62161624",
       "location": {
@@ -4496,18 +4498,18 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:16:03",
+      "createdTime": "2026-12-16 06:28:38",
       "label": {
         "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624",
-        "createdBy": "tbd32ihs5kcb30u4ok9r",
-        "keypair": "tbbm9d00plcuabc5g4jg",
-        "publicip": "tbd32ihs5kcb30u4ok9r-53594-PublicIP"
+        "createdBy": "tbhkns40jr1c9ltfc5al",
+        "keypair": "tbf1vr9pvncu7aujj5fq",
+        "publicip": "tbhkns40jr1c9ltfc5al-70426-PublicIP"
       },
       "description": "Recommended VM 01 for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=50.0% Image=83.3%",
       "region": {
         "region": "koreasouth"
       },
-      "publicIP": "74.227.128.223",
+      "publicIP": "52.147.121.240",
       "sshPort": 22,
       "publicDNS": "",
       "privateIP": "10.0.1.5",
@@ -4550,31 +4552,31 @@
         "costPerHour": 0.0961
       },
       "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
-      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+      "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
       "image": {
         "resourceType": "image",
-        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202611110",
+        "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
         "osType": "Ubuntu 22.04",
         "osArchitecture": "x86_64",
         "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
       },
       "vNetId": "my02-mig-vnet-01",
-      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9",
+      "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
       "subnetId": "my02-mig-subnet-01",
-      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9/subnets/tbeh520erobu2h1n1nfm",
-      "networkInterface": "tbd32ihs5kcb30u4ok9r-15740-VNic",
+      "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+      "networkInterface": "tbhkns40jr1c9ltfc5al-14542-VNic",
       "securityGroupIds": [
         "my02-mig-sg-02"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my02-mig-sshkey-01",
-      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbbm9d00plcuabc5g4jg",
+      "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHI+eba+Z/Dhzv6Jm8MotVrH8Kx1nA1pM1RNUFZqkym1Mz372/ksu/DU8NcqcUPNw3/JdHZLSC8GTlwjQHeXZCI=",
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIVCDMInXGJrWq8GayJBFICz3Mk1fAA41Pfuy/82hw+qRdDz+MzeDUdOqTovUietHOAqp/fgmJdPf78v9w+qQ8s=",
         "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:RVYMe+sr8Bqh2p9XkxhkP47Be/vb/LbfCGmnjWUblf4",
-        "firstUsedAt": "2026-11-25T09:16:04Z"
+        "fingerprint": "SHA256:G1bcbwHNwf0faIbMjwA9Im/vFfKmN0hvSXsBrjasjsE",
+        "firstUsedAt": "2026-12-16T06:28:41Z"
       },
       "commandStatus": [
         {
@@ -4582,24 +4584,24 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:03Z",
-          "completedTime": "2026-11-25T09:16:11Z",
-          "elapsedTime": 8,
+          "startedTime": "2026-12-16T06:28:39Z",
+          "completedTime": "2026-12-16T06:28:44Z",
+          "elapsedTime": 5,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "ps-my02-infra101-tb7q121q173qpuoqlvva",
+          "xRequestId": "ps-my02-infra101-tb7v5l825f8faf03td1b",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:16:11Z",
-          "completedTime": "2026-11-25T09:16:14Z",
-          "elapsedTime": 3,
+          "startedTime": "2026-12-16T06:28:44Z",
+          "completedTime": "2026-12-16T06:28:46Z",
+          "elapsedTime": 2,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tbd32ihs5kcb30u4ok9r 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbhkns40jr1c9ltfc5al 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -4655,13 +4657,28 @@
         "results": [
           {
             "infraId": "my02-infra101",
-            "nodeId": "my02-ng-influxdb-back-1",
-            "nodeIp": "52.147.125.128",
+            "nodeId": "my02-ng-ip-10-0-1-30-62161624-1",
+            "nodeIp": "52.147.121.240",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux tb2mefhc7qac6sg6gmoh 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux tbhkns40jr1c9ltfc5al 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+            },
+            "stderr": {
+              "0": ""
+            },
+            "error": ""
+          },
+          {
+            "infraId": "my02-infra101",
+            "nodeId": "my02-ng-influxdb-back-1",
+            "nodeIp": "20.214.7.165",
+            "command": {
+              "0": "uname -a"
+            },
+            "stdout": {
+              "0": "Linux tbdtnqne3m28ev1faoj0 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -4671,27 +4688,12 @@
           {
             "infraId": "my02-infra101",
             "nodeId": "my02-ng-influxdb-back-2",
-            "nodeIp": "74.227.129.35",
+            "nodeIp": "20.214.7.128",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux tb6lhvd6gifs72gf64ok 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
-            },
-            "stderr": {
-              "0": ""
-            },
-            "error": ""
-          },
-          {
-            "infraId": "my02-infra101",
-            "nodeId": "my02-ng-ip-10-0-1-30-62161624-1",
-            "nodeIp": "74.227.128.223",
-            "command": {
-              "0": "uname -a"
-            },
-            "stdout": {
-              "0": "Linux tbd32ihs5kcb30u4ok9r 6.8.0-1073-azure #82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux tbmtpce7ks3iqb9c8fsv 6.8.0-1077-azure #86~22.04.1-Ubuntu SMP Thu Dec  3 01:05:53 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -4703,7 +4705,7 @@
     }
   ],
   "postScriptStatus": "Completed",
-  "postScriptRequestId": "ps-my02-infra101-tb7q121q173qpuoqlvva"
+  "postScriptRequestId": "ps-my02-infra101-tb7v5l825f8faf03td1b"
 }
 ```
 
@@ -4747,8 +4749,8 @@
     {
       "resourceType": "",
       "id": "my02-ng-influxdb-back",
-      "cspResourceName": "tbbjvscnut4iq5kjrmj4",
-      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4",
+      "cspResourceName": "tbihppdhol88f2dl38ps",
+      "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps",
       "name": "my02-ng-influxdb-back",
       "connectionName": "azure-koreasouth",
       "connectionConfig": {
@@ -4780,7 +4782,7 @@
       "scope": "REGION",
       "listener": {
         "protocol": "TCP",
-        "ip": "20.200.190.98",
+        "ip": "74.227.129.235",
         "port": "9999",
         "keyValueList": [
           {
@@ -4793,11 +4795,11 @@
           },
           {
             "key": "BackendAddressPool",
-            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
           },
           {
             "key": "BackendAddressPools",
-            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
           },
           {
             "key": "BackendPort",
@@ -4821,7 +4823,7 @@
           },
           {
             "key": "FrontendIPConfiguration",
-            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404}"
+            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712}"
           },
           {
             "key": "IdleTimeoutInMinutes",
@@ -4833,7 +4835,7 @@
           },
           {
             "key": "Probe",
-            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695}"
+            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360}"
           },
           {
             "key": "ProvisioningState",
@@ -4860,11 +4862,11 @@
           },
           {
             "key": "BackendAddressPool",
-            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
           },
           {
             "key": "BackendAddressPools",
-            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
           },
           {
             "key": "BackendPort",
@@ -4888,7 +4890,7 @@
           },
           {
             "key": "FrontendIPConfiguration",
-            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404}"
+            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712}"
           },
           {
             "key": "IdleTimeoutInMinutes",
@@ -4900,7 +4902,7 @@
           },
           {
             "key": "Probe",
-            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695}"
+            "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360}"
           },
           {
             "key": "ProvisioningState",
@@ -4915,13 +4917,13 @@
         "threshold": 3,
         "timeout": -1
       },
-      "createdTime": "2026-11-25T09:16:44Z",
+      "createdTime": "2026-12-16T06:29:20Z",
       "description": "Migrated from HAProxy backend: influxdb_back",
       "status": "",
       "keyValueList": [
         {
           "key": "ID",
-          "value": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4"
+          "value": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps"
         },
         {
           "key": "Location",
@@ -4929,7 +4931,7 @@
         },
         {
           "key": "Properties",
-          "value": "{backendAddressPools:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965,name:backend-25965,properties:{loadBalancerBackendAddresses:[{name:backend-2596510.0.1.6,properties:{ipAddress:10.0.1.6,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9}}},{name:backend-2596510.0.1.4,properties:{ipAddress:10.0.1.4,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9}}}],loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666}],provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/backendAddressPools}],frontendIPConfigurations:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404,name:frontEndIp-363404,properties:{loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666}],privateIPAllocationMethod:Dynamic,provisioningState:Succeeded,publicIPAddress:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/publicIPAddresses/tbbjvscnut4iq5kjrmj4}},type:Microsoft.Network/loadBalancers/frontendIPConfigurations}],inboundNatPools:[],inboundNatRules:[],loadBalancingRules:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666,name:lbrule-667666,properties:{backendAddressPool:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965},backendAddressPools:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}],backendPort:8086,disableOutboundSnat:false,enableConnectionTracking:false,enableFloatingIP:false,enableTcpReset:false,frontendIPConfiguration:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404},frontendPort:9999,idleTimeoutInMinutes:4,loadDistribution:Default,probe:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695},protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/loadBalancingRules}],outboundRules:[],probes:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695,name:probe-602695,properties:{intervalInSeconds:10,loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666}],noHealthyBackendsBehavior:AllProbedDown,numberOfProbes:3,port:8086,probeThreshold:1,protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/probes}],provisioningState:Succeeded,resourceGuid:a74d37b4-5311-4b31-8ae9-0825972de969}"
+          "value": "{backendAddressPools:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020,name:backend-511020,properties:{loadBalancerBackendAddresses:[{name:backend-51102010.0.1.6,properties:{ipAddress:10.0.1.6,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03}}},{name:backend-51102010.0.1.4,properties:{ipAddress:10.0.1.4,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03}}}],loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832}],provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/backendAddressPools}],frontendIPConfigurations:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712,name:frontEndIp-381712,properties:{loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832}],privateIPAllocationMethod:Dynamic,provisioningState:Succeeded,publicIPAddress:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/publicIPAddresses/tbihppdhol88f2dl38ps}},type:Microsoft.Network/loadBalancers/frontendIPConfigurations}],inboundNatPools:[],inboundNatRules:[],loadBalancingRules:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832,name:lbrule-935832,properties:{backendAddressPool:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020},backendAddressPools:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}],backendPort:8086,disableOutboundSnat:false,enableConnectionTracking:false,enableFloatingIP:false,enableTcpReset:false,frontendIPConfiguration:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712},frontendPort:9999,idleTimeoutInMinutes:4,loadDistribution:Default,probe:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360},protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/loadBalancingRules}],outboundRules:[],probes:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360,name:probe-445360,properties:{intervalInSeconds:10,loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832}],noHealthyBackendsBehavior:AllProbedDown,numberOfProbes:3,port:8086,probeThreshold:1,protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/probes}],provisioningState:Succeeded,resourceGuid:598e41c4-8122-4292-9c82-f1e01c215c46}"
         },
         {
           "key": "SKU",
@@ -4937,15 +4939,15 @@
         },
         {
           "key": "Tags",
-          "value": "{createdAt:1795598204}"
+          "value": "{createdAt:1797402560}"
         },
         {
           "key": "Etag",
-          "value": "W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\"
+          "value": "W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\"
         },
         {
           "key": "Name",
-          "value": "tbbjvscnut4iq5kjrmj4"
+          "value": "tbihppdhol88f2dl38ps"
         },
         {
           "key": "Type",
@@ -4985,8 +4987,8 @@
   {
     "resourceType": "",
     "id": "my02-ng-influxdb-back",
-    "cspResourceName": "tbbjvscnut4iq5kjrmj4",
-    "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4",
+    "cspResourceName": "tbihppdhol88f2dl38ps",
+    "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps",
     "name": "my02-ng-influxdb-back",
     "connectionName": "azure-koreasouth",
     "connectionConfig": {
@@ -5018,7 +5020,7 @@
     "scope": "REGION",
     "listener": {
       "protocol": "TCP",
-      "ip": "20.200.190.98",
+      "ip": "74.227.129.235",
       "port": "9999",
       "keyValueList": [
         {
@@ -5031,11 +5033,11 @@
         },
         {
           "key": "BackendAddressPool",
-          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
         },
         {
           "key": "BackendAddressPools",
-          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
         },
         {
           "key": "BackendPort",
@@ -5059,7 +5061,7 @@
         },
         {
           "key": "FrontendIPConfiguration",
-          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404}"
+          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712}"
         },
         {
           "key": "IdleTimeoutInMinutes",
@@ -5071,7 +5073,7 @@
         },
         {
           "key": "Probe",
-          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695}"
+          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360}"
         },
         {
           "key": "ProvisioningState",
@@ -5098,11 +5100,11 @@
         },
         {
           "key": "BackendAddressPool",
-          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
         },
         {
           "key": "BackendAddressPools",
-          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
         },
         {
           "key": "BackendPort",
@@ -5126,7 +5128,7 @@
         },
         {
           "key": "FrontendIPConfiguration",
-          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404}"
+          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712}"
         },
         {
           "key": "IdleTimeoutInMinutes",
@@ -5138,7 +5140,7 @@
         },
         {
           "key": "Probe",
-          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695}"
+          "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360}"
         },
         {
           "key": "ProvisioningState",
@@ -5153,13 +5155,13 @@
       "threshold": 3,
       "timeout": -1
     },
-    "createdTime": "2026-11-25T09:16:44Z",
+    "createdTime": "2026-12-16T06:29:20Z",
     "description": "Migrated from HAProxy backend: influxdb_back",
     "status": "",
     "keyValueList": [
       {
         "key": "ID",
-        "value": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4"
+        "value": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps"
       },
       {
         "key": "Location",
@@ -5167,7 +5169,7 @@
       },
       {
         "key": "Properties",
-        "value": "{backendAddressPools:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965,name:backend-25965,properties:{loadBalancerBackendAddresses:[{name:backend-2596510.0.1.6,properties:{ipAddress:10.0.1.6,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9}}},{name:backend-2596510.0.1.4,properties:{ipAddress:10.0.1.4,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9}}}],loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666}],provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/backendAddressPools}],frontendIPConfigurations:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404,name:frontEndIp-363404,properties:{loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666}],privateIPAllocationMethod:Dynamic,provisioningState:Succeeded,publicIPAddress:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/publicIPAddresses/tbbjvscnut4iq5kjrmj4}},type:Microsoft.Network/loadBalancers/frontendIPConfigurations}],inboundNatPools:[],inboundNatRules:[],loadBalancingRules:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666,name:lbrule-667666,properties:{backendAddressPool:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965},backendAddressPools:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}],backendPort:8086,disableOutboundSnat:false,enableConnectionTracking:false,enableFloatingIP:false,enableTcpReset:false,frontendIPConfiguration:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404},frontendPort:9999,idleTimeoutInMinutes:4,loadDistribution:Default,probe:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695},protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/loadBalancingRules}],outboundRules:[],probes:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695,name:probe-602695,properties:{intervalInSeconds:10,loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666}],noHealthyBackendsBehavior:AllProbedDown,numberOfProbes:3,port:8086,probeThreshold:1,protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/probes}],provisioningState:Succeeded,resourceGuid:a74d37b4-5311-4b31-8ae9-0825972de969}"
+        "value": "{backendAddressPools:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020,name:backend-511020,properties:{loadBalancerBackendAddresses:[{name:backend-51102010.0.1.6,properties:{ipAddress:10.0.1.6,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03}}},{name:backend-51102010.0.1.4,properties:{ipAddress:10.0.1.4,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03}}}],loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832}],provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/backendAddressPools}],frontendIPConfigurations:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712,name:frontEndIp-381712,properties:{loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832}],privateIPAllocationMethod:Dynamic,provisioningState:Succeeded,publicIPAddress:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/publicIPAddresses/tbihppdhol88f2dl38ps}},type:Microsoft.Network/loadBalancers/frontendIPConfigurations}],inboundNatPools:[],inboundNatRules:[],loadBalancingRules:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832,name:lbrule-935832,properties:{backendAddressPool:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020},backendAddressPools:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}],backendPort:8086,disableOutboundSnat:false,enableConnectionTracking:false,enableFloatingIP:false,enableTcpReset:false,frontendIPConfiguration:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712},frontendPort:9999,idleTimeoutInMinutes:4,loadDistribution:Default,probe:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360},protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/loadBalancingRules}],outboundRules:[],probes:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360,name:probe-445360,properties:{intervalInSeconds:10,loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832}],noHealthyBackendsBehavior:AllProbedDown,numberOfProbes:3,port:8086,probeThreshold:1,protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/probes}],provisioningState:Succeeded,resourceGuid:598e41c4-8122-4292-9c82-f1e01c215c46}"
       },
       {
         "key": "SKU",
@@ -5175,15 +5177,15 @@
       },
       {
         "key": "Tags",
-        "value": "{createdAt:1795598204}"
+        "value": "{createdAt:1797402560}"
       },
       {
         "key": "Etag",
-        "value": "W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\"
+        "value": "W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\"
       },
       {
         "key": "Name",
-        "value": "tbbjvscnut4iq5kjrmj4"
+        "value": "tbihppdhol88f2dl38ps"
       },
       {
         "key": "Type",
@@ -5221,8 +5223,8 @@
 {
   "resourceType": "",
   "id": "my02-ng-influxdb-back",
-  "cspResourceName": "tbbjvscnut4iq5kjrmj4",
-  "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4",
+  "cspResourceName": "tbihppdhol88f2dl38ps",
+  "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps",
   "name": "my02-ng-influxdb-back",
   "connectionName": "azure-koreasouth",
   "connectionConfig": {
@@ -5254,7 +5256,7 @@
   "scope": "REGION",
   "listener": {
     "protocol": "TCP",
-    "ip": "20.200.190.98",
+    "ip": "74.227.129.235",
     "port": "9999",
     "keyValueList": [
       {
@@ -5267,11 +5269,11 @@
       },
       {
         "key": "BackendAddressPool",
-        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
       },
       {
         "key": "BackendAddressPools",
-        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
       },
       {
         "key": "BackendPort",
@@ -5295,7 +5297,7 @@
       },
       {
         "key": "FrontendIPConfiguration",
-        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404}"
+        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712}"
       },
       {
         "key": "IdleTimeoutInMinutes",
@@ -5307,7 +5309,7 @@
       },
       {
         "key": "Probe",
-        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695}"
+        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360}"
       },
       {
         "key": "ProvisioningState",
@@ -5334,11 +5336,11 @@
       },
       {
         "key": "BackendAddressPool",
-        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
       },
       {
         "key": "BackendAddressPools",
-        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}"
+        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}"
       },
       {
         "key": "BackendPort",
@@ -5362,7 +5364,7 @@
       },
       {
         "key": "FrontendIPConfiguration",
-        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404}"
+        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712}"
       },
       {
         "key": "IdleTimeoutInMinutes",
@@ -5374,7 +5376,7 @@
       },
       {
         "key": "Probe",
-        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695}"
+        "value": "{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360}"
       },
       {
         "key": "ProvisioningState",
@@ -5389,13 +5391,13 @@
     "threshold": 3,
     "timeout": -1
   },
-  "createdTime": "2026-11-25T09:16:44Z",
+  "createdTime": "2026-12-16T06:29:20Z",
   "description": "Migrated from HAProxy backend: influxdb_back",
   "status": "",
   "keyValueList": [
     {
       "key": "ID",
-      "value": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4"
+      "value": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps"
     },
     {
       "key": "Location",
@@ -5403,7 +5405,7 @@
     },
     {
       "key": "Properties",
-      "value": "{backendAddressPools:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965,name:backend-25965,properties:{loadBalancerBackendAddresses:[{name:backend-2596510.0.1.6,properties:{ipAddress:10.0.1.6,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9}}},{name:backend-2596510.0.1.4,properties:{ipAddress:10.0.1.4,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9}}}],loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666}],provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/backendAddressPools}],frontendIPConfigurations:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404,name:frontEndIp-363404,properties:{loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666}],privateIPAllocationMethod:Dynamic,provisioningState:Succeeded,publicIPAddress:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/publicIPAddresses/tbbjvscnut4iq5kjrmj4}},type:Microsoft.Network/loadBalancers/frontendIPConfigurations}],inboundNatPools:[],inboundNatRules:[],loadBalancingRules:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666,name:lbrule-667666,properties:{backendAddressPool:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965},backendAddressPools:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/backendAddressPools/backend-25965}],backendPort:8086,disableOutboundSnat:false,enableConnectionTracking:false,enableFloatingIP:false,enableTcpReset:false,frontendIPConfiguration:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/frontendIPConfigurations/frontEndIp-363404},frontendPort:9999,idleTimeoutInMinutes:4,loadDistribution:Default,probe:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695},protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/loadBalancingRules}],outboundRules:[],probes:[{etag:W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/probes/probe-602695,name:probe-602695,properties:{intervalInSeconds:10,loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4/loadBalancingRules/lbrule-667666}],noHealthyBackendsBehavior:AllProbedDown,numberOfProbes:3,port:8086,probeThreshold:1,protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/probes}],provisioningState:Succeeded,resourceGuid:a74d37b4-5311-4b31-8ae9-0825972de969}"
+      "value": "{backendAddressPools:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020,name:backend-511020,properties:{loadBalancerBackendAddresses:[{name:backend-51102010.0.1.6,properties:{ipAddress:10.0.1.6,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03}}},{name:backend-51102010.0.1.4,properties:{ipAddress:10.0.1.4,virtualNetwork:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03}}}],loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832}],provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/backendAddressPools}],frontendIPConfigurations:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712,name:frontEndIp-381712,properties:{loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832}],privateIPAllocationMethod:Dynamic,provisioningState:Succeeded,publicIPAddress:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/publicIPAddresses/tbihppdhol88f2dl38ps}},type:Microsoft.Network/loadBalancers/frontendIPConfigurations}],inboundNatPools:[],inboundNatRules:[],loadBalancingRules:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832,name:lbrule-935832,properties:{backendAddressPool:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020},backendAddressPools:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/backendAddressPools/backend-511020}],backendPort:8086,disableOutboundSnat:false,enableConnectionTracking:false,enableFloatingIP:false,enableTcpReset:false,frontendIPConfiguration:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/frontendIPConfigurations/frontEndIp-381712},frontendPort:9999,idleTimeoutInMinutes:4,loadDistribution:Default,probe:{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360},protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/loadBalancingRules}],outboundRules:[],probes:[{etag:W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\,id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/probes/probe-445360,name:probe-445360,properties:{intervalInSeconds:10,loadBalancingRules:[{id:/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps/loadBalancingRules/lbrule-935832}],noHealthyBackendsBehavior:AllProbedDown,numberOfProbes:3,port:8086,probeThreshold:1,protocol:Tcp,provisioningState:Succeeded},type:Microsoft.Network/loadBalancers/probes}],provisioningState:Succeeded,resourceGuid:598e41c4-8122-4292-9c82-f1e01c215c46}"
     },
     {
       "key": "SKU",
@@ -5411,15 +5413,15 @@
     },
     {
       "key": "Tags",
-      "value": "{createdAt:1795598204}"
+      "value": "{createdAt:1797402560}"
     },
     {
       "key": "Etag",
-      "value": "W/\\fdcd6318-a3d6-4a8b-a4f6-e02a197d43c5\\"
+      "value": "W/\\ae470c55-2b6f-4aa0-8bb9-cb23f77731e6\\"
     },
     {
       "key": "Name",
-      "value": "tbbjvscnut4iq5kjrmj4"
+      "value": "tbihppdhol88f2dl38ps"
     },
     {
       "key": "Type",
@@ -5466,7 +5468,7 @@
 
 # Target Cloud Infrastructure Summary
 
-**Generated At:** 2026-11-25 09:22:43
+**Generated At:** 2026-12-16 06:37:39
 
 **Namespace:** mig01
 
@@ -5507,9 +5509,9 @@
 
 | VM Name | CSP VM ID | Status | Spec (vCPU, Memory GiB) | Image | Misc |
 |---------|-----------|--------|-------------------------|-------|------|
-| my02-ng-influxdb-back-1 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb2mefhc7qac6sg6gmoh | Running | 4 vCPU, 16.0 GiB | Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220 (Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220) | **VNet:** my02-mig-vnet-01<br>**Subnet:** my02-mig-subnet-01<br>**Public IP:** 52.147.125.128<br>**Private IP:** 10.0.1.6<br>**SGs:** my02-mig-sg-01<br>**SSH:** my02-mig-sshkey-01 |
-| my02-ng-influxdb-back-2 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb6lhvd6gifs72gf64ok | Running | 4 vCPU, 16.0 GiB | Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220 (Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220) | **VNet:** my02-mig-vnet-01<br>**Subnet:** my02-mig-subnet-01<br>**Public IP:** 74.227.129.35<br>**Private IP:** 10.0.1.4<br>**SGs:** my02-mig-sg-01<br>**SSH:** my02-mig-sshkey-01 |
-| my02-ng-ip-10-0-1-30-62161624-1 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbd32ihs5kcb30u4ok9r | Running | 2 vCPU, 4.0 GiB | Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220 (Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220) | **VNet:** my02-mig-vnet-01<br>**Subnet:** my02-mig-subnet-01<br>**Public IP:** 74.227.128.223<br>**Private IP:** 10.0.1.5<br>**SGs:** my02-mig-sg-02<br>**SSH:** my02-mig-sshkey-01 |
+| my02-ng-influxdb-back-1 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbdtnqne3m28ev1faoj0 | Running | 4 vCPU, 16.0 GiB | Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220 (Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220) | **VNet:** my02-mig-vnet-01<br>**Subnet:** my02-mig-subnet-01<br>**Public IP:** 20.214.7.165<br>**Private IP:** 10.0.1.6<br>**SGs:** my02-mig-sg-01<br>**SSH:** my02-mig-sshkey-01 |
+| my02-ng-influxdb-back-2 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbmtpce7ks3iqb9c8fsv | Running | 4 vCPU, 16.0 GiB | Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220 (Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220) | **VNet:** my02-mig-vnet-01<br>**Subnet:** my02-mig-subnet-01<br>**Public IP:** 20.214.7.128<br>**Private IP:** 10.0.1.4<br>**SGs:** my02-mig-sg-01<br>**SSH:** my02-mig-sshkey-01 |
+| my02-ng-ip-10-0-1-30-62161624-1 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbhkns40jr1c9ltfc5al | Running | 2 vCPU, 4.0 GiB | Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220 (Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220) | **VNet:** my02-mig-vnet-01<br>**Subnet:** my02-mig-subnet-01<br>**Public IP:** 52.147.121.240<br>**Private IP:** 10.0.1.5<br>**SGs:** my02-mig-sg-02<br>**SSH:** my02-mig-sshkey-01 |
 
 
 ## Network Resources
@@ -5521,7 +5523,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my02-mig-vnet-01 |
-| **CSP VNet ID** | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9 |
+| **CSP VNet ID** | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03 |
 | **CIDR Block** | 10.0.0.0/21 |
 | **Connection** | azure-koreasouth |
 | **Subnet Count** | 1 |
@@ -5530,7 +5532,7 @@
 
 | Name | CSP Subnet ID | CIDR Block | Zone |
 |------|---------------|------------|------|
-| my02-mig-subnet-01 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9/subnets/tbeh520erobu2h1n1nfm | 10.0.1.0/24 |  |
+| my02-mig-subnet-01 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u | 10.0.1.0/24 |  |
 
 ### Network Load Balancers (NLB)
 
@@ -5539,11 +5541,11 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my02-ng-influxdb-back |
-| **CSP NLB Name** | tbbjvscnut4iq5kjrmj4 |
-| **CSP NLB ID** | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbbjvscnut4iq5kjrmj4 |
+| **CSP NLB Name** | tbihppdhol88f2dl38ps |
+| **CSP NLB ID** | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/loadBalancers/tbihppdhol88f2dl38ps |
 | **Type / Scope** | PUBLIC / REGION |
 | **Connection** | azure-koreasouth |
-| **Listener** | TCP:9999 (IP: 20.200.190.98) |
+| **Listener** | TCP:9999 (IP: 74.227.129.235) |
 | **Target Group** | TCP:8086 (Node Group: my02-ng-influxdb-back, 2 nodes) |
 | **Health Checker** | TCP:8086 (Interval: 10s, Timeout: CSP Default, Threshold: 3) |
 
@@ -5551,8 +5553,8 @@
 
 | Node Name | CSP VM ID | Private IP | Public IP | Status |
 |-----------|-----------|------------|-----------|--------|
-| my02-ng-influxdb-back-1 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb2mefhc7qac6sg6gmoh | 10.0.1.6 | 52.147.125.128 | Running |
-| my02-ng-influxdb-back-2 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb6lhvd6gifs72gf64ok | 10.0.1.4 | 74.227.129.35 | Running |
+| my02-ng-influxdb-back-1 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbdtnqne3m28ev1faoj0 | 10.0.1.6 | 20.214.7.165 | Running |
+| my02-ng-influxdb-back-2 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbmtpce7ks3iqb9c8fsv | 10.0.1.4 | 20.214.7.128 | Running |
 
 
 ## Security Resources
@@ -5561,7 +5563,7 @@
 
 | Name | CSP SSH Key ID | Username | Fingerprint |
 |------|----------------|----------|-------------|
-| my02-mig-sshkey-01 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/KOREASOUTH/providers/Microsoft.Compute/sshPublicKeys/tbbm9d00plcuabc5g4jg |  |  |
+| my02-mig-sshkey-01 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/KOREASOUTH/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq |  |  |
 
 ### Security Groups
 
@@ -5570,7 +5572,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my02-mig-sg-01 |
-| **CSP Security Group ID** | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/networkSecurityGroups/tb77r547caqdgeolc338 |
+| **CSP Security Group ID** | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/networkSecurityGroups/tbfmo2d5sk7sh8ohg0ds |
 | **VNet** | my02-mig-vnet-01 |
 | **Rule Count** | 6 rules |
 
@@ -5590,7 +5592,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my02-mig-sg-02 |
-| **CSP Security Group ID** | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/networkSecurityGroups/tbd34sc0anir1ka300ki |
+| **CSP Security Group ID** | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/networkSecurityGroups/tbv74v29qg55c39fa30l |
 | **VNet** | my02-mig-vnet-01 |
 | **Rule Count** | 4 rules |
 
@@ -5647,7 +5649,7 @@
 
 This report provides a comprehensive summary of the infrastructure migration from on-premise to cloud environment, including detailed information about migrated resources, costs, and configurations.
 
-*Report generated: 2026-11-25 09:22:48*
+*Report generated: 2026-12-16 06:37:44*
 
 ---
 
@@ -5682,7 +5684,7 @@ Summary of key infrastructure resources created or configured in the target clou
 | # | Resource Type | Count | Status | Details |
 |---|---------------|-------|--------|----------|
 | 1 | **Virtual Machine** | 3 | ✅ Created | 3 running, 3 total |
-| 2 | **VM Spec** | 2 | ✅ Selected | Standard_D4_v4, Standard_F2s_v2 |
+| 2 | **VM Spec** | 2 | ✅ Selected | Standard_F2s_v2, Standard_D4_v4 |
 | 3 | **VM OS Image** | 1 | ✅ Selected | Ubuntu 22.04 |
 | 4 | **VNet (VPC)** | 1 | ✅ Created | my02-mig-vnet-01, CIDR: 10.0.0.0/21 |
 | 5 | **Subnet** | 1 | ✅ Created | 10.0.1.0/24 (in my02-mig-vnet-01) |
@@ -5698,9 +5700,9 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Migrated VM | Source Server |
 |-----|-------------|---------------|
-| 1 | **VM Name:** my02-ng-influxdb-back-1<br>**VM ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb2mefhc7qac6sg6gmoh<br>**Label(sourceMachineId):** ec2d32b5-98fb-5a96-7913-d3db1ec18932 | **Hostname:** ip-10-0-1-221<br>**Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932 |
-| 2 | **VM Name:** my02-ng-influxdb-back-2<br>**VM ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb6lhvd6gifs72gf64ok<br>**Label(sourceMachineId):** ec288dd0-c6fa-8a49-2f60-bc898311febf | **Hostname:** ip-10-0-1-138<br>**Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf |
-| 3 | **VM Name:** my02-ng-ip-10-0-1-30-62161624-1<br>**VM ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbd32ihs5kcb30u4ok9r<br>**Label(sourceMachineId):** ec268ed7-821e-9d73-e79f-961262161624 | **Hostname:** ip-10-0-1-30<br>**Machine ID:** ec268ed7-821e-9d73-e79f-961262161624 |
+| 1 | **VM Name:** my02-ng-influxdb-back-1<br>**VM ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbdtnqne3m28ev1faoj0<br>**Label(sourceMachineId):** ec2d32b5-98fb-5a96-7913-d3db1ec18932 | **Hostname:** ip-10-0-1-221<br>**Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932 |
+| 2 | **VM Name:** my02-ng-influxdb-back-2<br>**VM ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbmtpce7ks3iqb9c8fsv<br>**Label(sourceMachineId):** ec288dd0-c6fa-8a49-2f60-bc898311febf | **Hostname:** ip-10-0-1-138<br>**Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf |
+| 3 | **VM Name:** my02-ng-ip-10-0-1-30-62161624-1<br>**VM ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbhkns40jr1c9ltfc5al<br>**Label(sourceMachineId):** ec268ed7-821e-9d73-e79f-961262161624 | **Hostname:** ip-10-0-1-30<br>**Machine ID:** ec268ed7-821e-9d73-e79f-961262161624 |
 
 ---
 
@@ -5734,7 +5736,7 @@ Summary of key infrastructure resources created or configured in the target clou
 
 ### Security Group: my02-mig-sg-01
 
-**CSP ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/networkSecurityGroups/tb77r547caqdgeolc338 | **VNet:** my02-mig-vnet-01 | **Rules:** 6
+**CSP ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/networkSecurityGroups/tbfmo2d5sk7sh8ohg0ds | **VNet:** my02-mig-vnet-01 | **Rules:** 6
 
 **Assigned VMs:**
 
@@ -5756,7 +5758,7 @@ Summary of key infrastructure resources created or configured in the target clou
 
 ### Security Group: my02-mig-sg-02
 
-**CSP ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/networkSecurityGroups/tbd34sc0anir1ka300ki | **VNet:** my02-mig-vnet-01 | **Rules:** 4
+**CSP ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/networkSecurityGroups/tbv74v29qg55c39fa30l | **VNet:** my02-mig-vnet-01 | **Rules:** 4
 
 **Assigned VMs:**
 
@@ -5782,13 +5784,13 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | VPC(VNet) | CIDR Block |
 |-----|-----------|------------|
-| 1 | **Name:** my02-mig-vnet-01<br>**ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9 | 10.0.0.0/21 |
+| 1 | **Name:** my02-mig-vnet-01<br>**ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03 | 10.0.0.0/21 |
 
 ### Subnets
 
 | No. | Subnet | CIDR Block | Associated VPC(VNet) |
 |-----|--------|------------|----------------------|
-| 1 | **Name:** my02-mig-subnet-01<br>**ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbn5tmrldklp5kklaje9/subnets/tbeh520erobu2h1n1nfm | 10.0.1.0/24 | my02-mig-vnet-01 |
+| 1 | **Name:** my02-mig-subnet-01<br>**ID:** /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u | 10.0.1.0/24 | my02-mig-vnet-01 |
 
 ### Source Network Information
 
@@ -5856,9 +5858,9 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | Property | Source (On-Premise) | Target (Cloud NLB) | Note |
 |----------|---------------------|--------------------|------|
-| **Load Balancer / Name** | haproxy (Host: ip-10-0-1-30) | my02-ng-influxdb-back (CSP ID: tbbjvscnut4iq5kjrmj4) | Replaced by managed NLB |
+| **Load Balancer / Name** | haproxy (Host: ip-10-0-1-30) | my02-ng-influxdb-back (CSP ID: tbihppdhol88f2dl38ps) | Replaced by managed NLB |
 | **Type / Scope** | Software LB | PUBLIC / REGION | Cloud-native NLB |
-| **Frontend Listener** | *:9999 (TCP) | TCP:9999 | IP: 20.200.190.98 |
+| **Frontend Listener** | *:9999 (TCP) | TCP:9999 | IP: 74.227.129.235 |
 | **Backend / Target Group** | influxdb_back (TCP:8086, roundrobin) | my02-ng-influxdb-back (TCP:8086, 2 nodes) | Target Group attached to NodeGroup |
 | **Health Check** | Enabled (Interval: 10s, Timeout: 10s, Threshold: 3) | TCP:8086 (Interval: 10s, Timeout: CSP Default, Threshold: 3) | Timeout uses CSP default |
 
@@ -5866,8 +5868,8 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Source Backend Server | Source Endpoint | Target Node | Target CSP VM ID | Target Private IP | Target Public IP | Target Port | Status |
 |-----|-----------------------|-----------------|-------------|------------------|-------------------|------------------|-------------|--------|
-| 1 | influx1 (ip-10-0-1-221) | 10.0.1.221:8086 | my02-ng-influxdb-back-1 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb2mefhc7qac6sg6gmoh | 10.0.1.6 | 52.147.125.128 | 8086 | Running |
-| 2 | influx2 (ip-10-0-1-138) | 10.0.1.138:8086 | my02-ng-influxdb-back-2 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tb6lhvd6gifs72gf64ok | 10.0.1.4 | 74.227.129.35 | 8086 | Running |
+| 1 | influx1 (ip-10-0-1-221) | 10.0.1.221:8086 | my02-ng-influxdb-back-1 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbdtnqne3m28ev1faoj0 | 10.0.1.6 | 20.214.7.165 | 8086 | Running |
+| 2 | influx2 (ip-10-0-1-138) | 10.0.1.138:8086 | my02-ng-influxdb-back-2 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbmtpce7ks3iqb9c8fsv | 10.0.1.4 | 20.214.7.128 | 8086 | Running |
 
 **Migration Notes:**
 - On-premise haproxy on ip-10-0-1-30 (migrated to my02-ng-ip-10-0-1-30-62161624-1) is replaced by cloud-managed NLB.
@@ -5883,7 +5885,7 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | SSH Key Name | CSP Key ID | Fingerprint | Usage |
 |-----|--------------|------------|-------------|-------|
-| 1 | my02-mig-sshkey-01 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/KOREASOUTH/providers/Microsoft.Compute/sshPublicKeys/tbbm9d00plcuabc5g4jg |  | Used by all 3 VMs |
+| 1 | my02-mig-sshkey-01 | /subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/KOREASOUTH/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq |  | Used by all 3 VMs |
 
 ---
 

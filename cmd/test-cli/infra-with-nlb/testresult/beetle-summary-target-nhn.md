@@ -1,6 +1,6 @@
 # Target Cloud Infrastructure Summary
 
-**Generated At:** 2026-11-25 09:28:42
+**Generated At:** 2026-12-16 06:41:47
 
 **Namespace:** mig01
 
@@ -41,9 +41,9 @@
 
 | VM Name | CSP VM ID | Status | Spec (vCPU, Memory GiB) | Image | Misc |
 |---------|-----------|--------|-------------------------|-------|------|
-| my09-ng-influxdb-back-1 | 1161a76a-b53f-4325-b20c-2d4507c069eb | Running | 4 vCPU, 16.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 133.186.153.17<br>**Private IP:** 10.0.1.19<br>**SGs:** my09-mig-sg-01<br>**SSH:** my09-mig-sshkey-01 |
-| my09-ng-influxdb-back-2 | d68821e9-9436-4815-9890-63d0f84c5beb | Running | 4 vCPU, 16.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 125.6.37.131<br>**Private IP:** 10.0.1.50<br>**SGs:** my09-mig-sg-01<br>**SSH:** my09-mig-sshkey-01 |
-| my09-ng-ip-10-0-1-30-62161624-1 | a06b8a06-eb5c-4842-96ff-752c8b4afa2e | Running | 2 vCPU, 2.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 125.6.36.178<br>**Private IP:** 10.0.1.63<br>**SGs:** my09-mig-sg-02<br>**SSH:** my09-mig-sshkey-01 |
+| my09-ng-influxdb-back-1 | 2ae641cb-4795-4404-b441-4b2dd6330dd8 | Running | 4 vCPU, 16.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 125.6.40.132<br>**Private IP:** 10.0.1.31<br>**SGs:** my09-mig-sg-01<br>**SSH:** my09-mig-sshkey-01 |
+| my09-ng-influxdb-back-2 | 8651a112-260b-45c1-85e0-370f66a8898f | Running | 4 vCPU, 16.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 133.186.218.220<br>**Private IP:** 10.0.1.65<br>**SGs:** my09-mig-sg-01<br>**SSH:** my09-mig-sshkey-01 |
+| my09-ng-ip-10-0-1-30-62161624-1 | be5511a7-d033-4285-869a-8568bbc1a09e | Running | 2 vCPU, 2.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 125.6.40.112<br>**Private IP:** 10.0.1.101<br>**SGs:** my09-mig-sg-02<br>**SSH:** my09-mig-sshkey-01 |
 
 
 ## Network Resources
@@ -55,7 +55,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my09-mig-vnet-01 |
-| **CSP VNet ID** | 3cf6f879-d1de-49d2-a60e-a08a87423b32 |
+| **CSP VNet ID** | 93983d82-3988-43c8-ab7b-c02e26df2e6a |
 | **CIDR Block** | 10.0.0.0/21 |
 | **Connection** | nhn-kr1 |
 | **Subnet Count** | 1 |
@@ -64,7 +64,7 @@
 
 | Name | CSP Subnet ID | CIDR Block | Zone |
 |------|---------------|------------|------|
-| my09-mig-subnet-01 | 8618fe2a-2640-4777-8c22-7f9e6adecef1 | 10.0.1.0/24 |  |
+| my09-mig-subnet-01 | 7a8d07e5-1f61-4560-8c3d-d545b071d025 | 10.0.1.0/24 |  |
 
 ### Network Load Balancers (NLB)
 
@@ -73,11 +73,11 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my09-ng-influxdb-back |
-| **CSP NLB Name** | tbfpvpl7ovve2g0acn9a |
-| **CSP NLB ID** | 55b474f6-1ec8-495c-a9a8-a4550305844d |
+| **CSP NLB Name** | tblrnsj45vqu567gf92k |
+| **CSP NLB ID** | 3f1d1e45-09f2-4553-8a49-fc4c8bae5225 |
 | **Type / Scope** | PUBLIC / REGION |
 | **Connection** | nhn-kr1 |
-| **Listener** | TCP:9999 (IP: 125.6.37.15) |
+| **Listener** | TCP:9999 (IP: 133.186.247.245) |
 | **Target Group** | TCP:8086 (Node Group: my09-ng-influxdb-back, 2 nodes) |
 | **Health Checker** | TCP:8086 (Interval: 10s, Timeout: 10s, Threshold: 3) |
 
@@ -85,8 +85,8 @@
 
 | Node Name | CSP VM ID | Private IP | Public IP | Status |
 |-----------|-----------|------------|-----------|--------|
-| my09-ng-influxdb-back-1 | 1161a76a-b53f-4325-b20c-2d4507c069eb | 10.0.1.19 | 133.186.153.17 | Running |
-| my09-ng-influxdb-back-2 | d68821e9-9436-4815-9890-63d0f84c5beb | 10.0.1.50 | 125.6.37.131 | Running |
+| my09-ng-influxdb-back-1 | 2ae641cb-4795-4404-b441-4b2dd6330dd8 | 10.0.1.31 | 125.6.40.132 | Running |
+| my09-ng-influxdb-back-2 | 8651a112-260b-45c1-85e0-370f66a8898f | 10.0.1.65 | 133.186.218.220 | Running |
 
 
 ## Security Resources
@@ -95,7 +95,7 @@
 
 | Name | CSP SSH Key ID | Username | Fingerprint |
 |------|----------------|----------|-------------|
-| my09-mig-sshkey-01 | tb3d1kt2cp0pjrblu83g | cb-user | 69:ab:70:c9:c6:f4:b1:8f:0b:d1:12:26:ac:a7:e4:6e |
+| my09-mig-sshkey-01 | tbugsoqei4u0frj4o050 | cb-user | 89:65:ea:79:87:f8:9a:88:39:d2:e6:9b:3b:e6:62:cf |
 
 ### Security Groups
 
@@ -104,7 +104,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my09-mig-sg-01 |
-| **CSP Security Group ID** | 126aeb07-4848-44e6-b4ce-314dfb7240ef |
+| **CSP Security Group ID** | d0c68244-c682-4813-a0d7-025886728d48 |
 | **VNet** | my09-mig-vnet-01 |
 | **Rule Count** | 8 rules |
 
@@ -112,21 +112,21 @@
 
 | Direction | Protocol | Port Range | CIDR |
 |-----------|----------|------------|------|
-| inbound | TCP | 8086 | 0.0.0.0/0 |
-| inbound | TCP | 8086 | 10.0.0.0/16 |
+| inbound | TCP | 8086 | 10.0.1.0/24 |
 | inbound | TCP | 22 | 0.0.0.0/0 |
+| inbound | ALL |  | 10.0.0.0/16 |
 | outbound | ALL |  | 0.0.0.0/0 |
 | inbound | TCP | 9999 | 0.0.0.0/0 |
-| inbound | ALL |  | 10.0.0.0/16 |
+| inbound | TCP | 8086 | 10.0.0.0/16 |
 | inbound | TCP | 8086 | 10.0.0.0/21 |
-| inbound | TCP | 8086 | 10.0.1.0/24 |
+| inbound | TCP | 8086 | 0.0.0.0/0 |
 
 #### Security Group: my09-mig-sg-02
 
 | Property | Value |
 |----------|-------|
 | **Name** | my09-mig-sg-02 |
-| **CSP Security Group ID** | 3b7c1ed5-dca7-4cdb-b18e-a766a72ade33 |
+| **CSP Security Group ID** | c6da5683-cced-48c7-9600-c4f1e45a51df |
 | **VNet** | my09-mig-vnet-01 |
 | **Rule Count** | 4 rules |
 
@@ -134,10 +134,10 @@
 
 | Direction | Protocol | Port Range | CIDR |
 |-----------|----------|------------|------|
-| inbound | TCP | 22 | 0.0.0.0/0 |
-| outbound | ALL |  | 0.0.0.0/0 |
 | inbound | ALL |  | 10.0.0.0/16 |
 | inbound | TCP | 9999 | 0.0.0.0/0 |
+| outbound | ALL |  | 0.0.0.0/0 |
+| inbound | TCP | 22 | 0.0.0.0/0 |
 
 
 ## Cost Estimation

@@ -34,6 +34,11 @@ err := result.Err() // non-nil summary error, or nil if Valid
   (`SUBNET_ZONE_UNAVAILABLE`, `severity: "error"`), and emits a non-blocking
   warning when a subnet pins a zone on regional-subnet CSPs `azure` or `gcp`
   (`REGIONAL_SUBNET_ZONE_PINNED`, `severity: "warning"`).
+- **VNet and subnet CIDR constraints**: validates CIDR syntax, CSP prefix
+  limits and permitted address blocks, strict subnet containment inside the
+  VNet, and non-overlapping subnets (`INVALID_CIDR_BLOCK`, `severity: "error"`),
+  with non-blocking warnings for CSP reserved CIDR overlaps
+  (`RESERVED_CIDR_OVERLAP`, `severity: "warning"`).
 - **Infra (MCI) name collision**: `targetInfra.name` must not already exist.
 
 ## Running the tests
