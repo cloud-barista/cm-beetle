@@ -73,12 +73,23 @@ func ValidateTargetInfra(ctx context.Context, nsId string, targetInfraModel *clo
 	}
 
 	// 2. Mode-specific required fields + resource existence/availability.
+	needsCreateVNet := !useExisting
 	if useExisting {
 		issues = append(issues, validateNodeGroupIdsPresent(targetInfraModel.TargetInfra.NodeGroups)...)
-		issues = append(issues, checkAvailabilityForExisting(ctx, nsId, targetInfraModel)...)
+		availIssues, needsVNet := checkAvailabilityForExisting(ctx, nsId, targetInfraModel)
+		issues = append(issues, availIssues...)
+		needsCreateVNet = needsVNet
 	} else {
 		issues = append(issues, validateFreshCreationNamesPresent(*targetInfraModel)...)
 		issues = append(issues, checkNotAlreadyExistsForFreshCreation(ctx, nsId, *targetInfraModel)...)
+	}
+
+	if needsCreateVNet {
+		modelCSP := extractProviderName(targetInfraModel.TargetCloud.Csp, targetInfraModel.TargetVNet.ConnectionName)
+		if modelCSP == "" && len(targetInfraModel.TargetInfra.NodeGroups) > 0 {
+			modelCSP = extractProviderName("", targetInfraModel.TargetInfra.NodeGroups[0].ConnectionName)
+		}
+		issues = append(issues, validateVNetCidrs(modelCSP, targetInfraModel.TargetVNet)...)
 	}
 
 	// 3. Spec/Image compatibility and subnet-zone alignment - required in both modes.
@@ -194,12 +205,16 @@ func validateNodeGroupIdsPresent(nodeGroups []cloudmodel.CreateNodeGroupReq) []V
 // creating anything: it is an error only when a required resource is missing
 // AND the accompanying creation data needed to fall back to creating it is
 // also missing or invalid.
-func checkAvailabilityForExisting(ctx context.Context, nsId string, target *cloudmodel.RecommendedInfra) []ValidationIssue {
+func checkAvailabilityForExisting(ctx context.Context, nsId string, target *cloudmodel.RecommendedInfra) ([]ValidationIssue, bool) {
 	var issues []ValidationIssue
+	needsCreateVNet := false
 
 	for _, netRequirement := range DeriveNetworkRequirements(target.TargetInfra.NodeGroups) {
-		if _, issue := CheckNetworkAvailability(ctx, nsId, netRequirement, target.TargetVNet); issue != nil {
+		needsCreate, issue := CheckNetworkAvailability(ctx, nsId, netRequirement, target.TargetVNet)
+		if issue != nil {
 			issues = append(issues, *issue)
+		} else if needsCreate {
+			needsCreateVNet = true
 		}
 	}
 	for _, sshKeyRequirement := range DeriveSshKeyRequirements(target.TargetInfra.NodeGroups) {
@@ -213,7 +228,7 @@ func checkAvailabilityForExisting(ctx context.Context, nsId string, target *clou
 		}
 	}
 
-	return issues
+	return issues, needsCreateVNet
 }
 
 // checkSpecImageCompatibility validates that a NodeGroup's spec and image are
