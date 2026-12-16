@@ -7,28 +7,28 @@
 
 ### Environment
 
-- CM-Beetle: v0.6.5+ (83361e8)
-- imdl: v0.1.22+ (83361e8)
-- CB-Tumblebug: v0.14.0
-- CB-Spider: v0.14.0
+- CM-Beetle: v0.6.7+ (21af1f0)
+- imdl: v0.1.22+ (21af1f0)
+- CB-Tumblebug: v0.14.1
+- CB-Spider: v0.14.1
 - CB-MapUI: v0.14.0
 - Target CSP: NHN
 - Target Region: kr1
 - CM-Beetle URL: http://localhost:8056
 - Namespace: mig01
 - Test CLI: Custom automated testing tool
-- Test Date: November 25, 2026
-- Test Time: 18:17:30 KST
-- Test Execution: 2026-11-25 18:17:30 KST
+- Test Date: December 16, 2026
+- Test Time: 15:30:08 KST
+- Test Execution: 2026-12-16 15:30:08 KST
 
 ### Scenario
 
 1. Recommend target model for computing infra with NLB via Beetle
 1. Validate the target model for computing infra via Beetle
 1. Migrate the computing infra as defined in the target model via Beetle
-1. List all MCIs via Beetle
-1. List MCI IDs via Beetle
-1. Get specific MCI details via Beetle
+1. List all Infrastructures via Beetle
+1. List Infra IDs via Beetle
+1. Get specific Infra details via Beetle
 1. Remote Command Accessibility Check
 1. Migrate NLBs to the cloud infra via Beetle
 1. Get a list of migrated NLBs via Beetle
@@ -48,27 +48,27 @@
 
 | Test | Step (Endpoint / Description) | Status | Duration | Details |
 |------|-------------------------------|--------|----------|----------|
-| 1 | `POST /beetle/recommendation/infraWithNlb` | ✅ **PASS** | 2.436s | Pass |
-| 2 | `POST /beetle/validation/ns/mig01/infra` | ✅ **PASS** | 536ms | Pass |
-| 3 | `POST /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 8m6.334s | Pass |
-| 4 | `GET /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 72ms | Pass |
-| 5 | `GET /beetle/migration/ns/mig01/infra?option=id` | ✅ **PASS** | 5ms | Pass |
-| 6 | `GET /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 55ms | Pass |
-| 7 | Remote Command Accessibility Check | ✅ **PASS** | 867ms | Pass |
-| 8 | `POST /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb` | ✅ **PASS** | 1m15.051s | Pass |
-| 9 | `GET /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb` | ✅ **PASS** | 12ms | Pass |
-| 10 | `GET /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb/{{nlbId}}` | ✅ **PASS** | 12ms | Pass |
-| 11 | NLB Load Balancing Verification | ✅ **PASS** | 1m27.926s | Pass |
-| 12 | `GET /beetle/summary/target/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 5.247s | Pass |
-| 13 | `POST /beetle/report/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 5.446s | Pass |
-| 14 | `DELETE /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb/{{nlbId}}` | ✅ **PASS** | 29.361s | Pass |
-| 15 | `DELETE /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 2m4.127s | Pass |
+| 1 | `POST /beetle/recommendation/infraWithNlb` | ✅ **PASS** | 2.032s | Pass |
+| 2 | `POST /beetle/validation/ns/mig01/infra` | ✅ **PASS** | 450ms | Pass |
+| 3 | `POST /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 7m46.062s | Pass |
+| 4 | `GET /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 80ms | Pass |
+| 5 | `GET /beetle/migration/ns/mig01/infra?option=id` | ✅ **PASS** | 27ms | Pass |
+| 6 | `GET /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 37ms | Pass |
+| 7 | Remote Command Accessibility Check | ✅ **PASS** | 1.165s | Pass |
+| 8 | `POST /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb` | ✅ **PASS** | 1m44.591s | Pass |
+| 9 | `GET /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb` | ✅ **PASS** | 13ms | Pass |
+| 10 | `GET /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb/{{nlbId}}` | ✅ **PASS** | 21ms | Pass |
+| 11 | NLB Load Balancing Verification | ✅ **PASS** | 1m28.903s | Pass |
+| 12 | `GET /beetle/summary/target/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 5.205s | Pass |
+| 13 | `POST /beetle/report/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 5.211s | Pass |
+| 14 | `DELETE /beetle/migration/middleware/ns/mig01/infra/{{infraId}}/nlb/{{nlbId}}` | ✅ **PASS** | 22.888s | Pass |
+| 15 | `DELETE /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 2m6.966s | Pass |
 
 **Overall Result**: 15/15 tests passed ✅
 
-**Total Duration**: 14m27.847905811s
+**Total Duration**: 14m33.956s
 
-*Test executed on November 25, 2026 at 18:17:30 KST (2026-11-25 18:17:30 KST) using CM-Beetle automated test CLI*
+*Test executed on December 16, 2026 at 15:30:08 KST (2026-12-16 15:30:08 KST) using CM-Beetle automated test CLI*
 
 ---
 
@@ -680,8 +680,8 @@
             }
           ],
           "availabilityStatus": "Available",
-          "availabilityCheckedAt": "2026-11-25T09:17:35.97589952Z",
-          "availabilityRefreshAfter": "2026-11-25T10:17:35.97589952Z"
+          "availabilityCheckedAt": "2026-12-16T06:30:13.811483784Z",
+          "availabilityRefreshAfter": "2026-12-16T07:30:13.811483784Z"
         },
         {
           "id": "nhn+kr1+c2.c2m2",
@@ -764,8 +764,8 @@
             }
           ],
           "availabilityStatus": "Available",
-          "availabilityCheckedAt": "2026-11-25T09:17:37.696674878Z",
-          "availabilityRefreshAfter": "2026-11-25T10:17:37.696674878Z"
+          "availabilityCheckedAt": "2026-12-16T06:30:15.276059957Z",
+          "availabilityRefreshAfter": "2026-12-16T07:30:15.276059957Z"
         }
       ],
       "targetOsImageList": [
@@ -888,12 +888,6 @@
           "description": "Recommended security group for NLB backend influxdb_back",
           "firewallRules": [
             {
-              "Ports": "22",
-              "Protocol": "tcp",
-              "Direction": "inbound",
-              "CIDR": "0.0.0.0/0"
-            },
-            {
               "Ports": "8086",
               "Protocol": "tcp",
               "Direction": "inbound",
@@ -904,6 +898,12 @@
               "Protocol": "ALL",
               "Direction": "inbound",
               "CIDR": "10.0.0.0/16"
+            },
+            {
+              "Ports": "22",
+              "Protocol": "tcp",
+              "Direction": "inbound",
+              "CIDR": "0.0.0.0/0"
             },
             {
               "Ports": "9999",
@@ -1156,8 +1156,8 @@
             }
           ],
           "availabilityStatus": "Available",
-          "availabilityCheckedAt": "2026-11-25T09:17:35.974960728Z",
-          "availabilityRefreshAfter": "2026-11-25T10:17:35.974960728Z"
+          "availabilityCheckedAt": "2026-12-16T06:30:13.81136282Z",
+          "availabilityRefreshAfter": "2026-12-16T07:30:13.81136282Z"
         },
         {
           "id": "nhn+kr1+m2.c2m4",
@@ -1240,8 +1240,8 @@
             }
           ],
           "availabilityStatus": "Available",
-          "availabilityCheckedAt": "2026-11-25T09:17:37.696737458Z",
-          "availabilityRefreshAfter": "2026-11-25T10:17:37.696737458Z"
+          "availabilityCheckedAt": "2026-12-16T06:30:15.276729832Z",
+          "availabilityRefreshAfter": "2026-12-16T07:30:15.276729832Z"
         }
       ],
       "targetOsImageList": [
@@ -1364,12 +1364,6 @@
           "description": "Recommended security group for NLB backend influxdb_back",
           "firewallRules": [
             {
-              "Ports": "22",
-              "Protocol": "tcp",
-              "Direction": "inbound",
-              "CIDR": "0.0.0.0/0"
-            },
-            {
               "Ports": "8086",
               "Protocol": "tcp",
               "Direction": "inbound",
@@ -1380,6 +1374,12 @@
               "Protocol": "ALL",
               "Direction": "inbound",
               "CIDR": "10.0.0.0/16"
+            },
+            {
+              "Ports": "22",
+              "Protocol": "tcp",
+              "Direction": "inbound",
+              "CIDR": "0.0.0.0/0"
             },
             {
               "Ports": "9999",
@@ -1652,8 +1652,8 @@
         }
       ],
       "availabilityStatus": "Available",
-      "availabilityCheckedAt": "2026-11-25T09:17:35.97589952Z",
-      "availabilityRefreshAfter": "2026-11-25T10:17:35.97589952Z"
+      "availabilityCheckedAt": "2026-12-16T06:30:13.811483784Z",
+      "availabilityRefreshAfter": "2026-12-16T07:30:13.811483784Z"
     },
     {
       "id": "nhn+kr1+c2.c2m2",
@@ -1736,8 +1736,8 @@
         }
       ],
       "availabilityStatus": "Available",
-      "availabilityCheckedAt": "2026-11-25T09:17:37.696674878Z",
-      "availabilityRefreshAfter": "2026-11-25T10:17:37.696674878Z"
+      "availabilityCheckedAt": "2026-12-16T06:30:15.276059957Z",
+      "availabilityRefreshAfter": "2026-12-16T07:30:15.276059957Z"
     }
   ],
   "targetOsImageList": [
@@ -1860,12 +1860,6 @@
       "description": "Recommended security group for NLB backend influxdb_back",
       "firewallRules": [
         {
-          "Ports": "22",
-          "Protocol": "tcp",
-          "Direction": "inbound",
-          "CIDR": "0.0.0.0/0"
-        },
-        {
           "Ports": "8086",
           "Protocol": "tcp",
           "Direction": "inbound",
@@ -1876,6 +1870,12 @@
           "Protocol": "ALL",
           "Direction": "inbound",
           "CIDR": "10.0.0.0/16"
+        },
+        {
+          "Ports": "22",
+          "Protocol": "tcp",
+          "Direction": "inbound",
+          "CIDR": "0.0.0.0/0"
         },
         {
           "Ports": "9999",
@@ -2015,7 +2015,7 @@
 {
   "resourceType": "infra",
   "id": "my09-infra101",
-  "uid": "tblq4eqit0en53dj5db4",
+  "uid": "tb8ffhofdj2jo938v7o0",
   "name": "my09-infra101",
   "status": "Running:3 (R:3/3)",
   "statusCount": {
@@ -2037,14 +2037,14 @@
   "targetAction": "None",
   "configureCloudAdaptiveNetwork": "",
   "label": {
-    "cm-migrated-at": "2026-11-25T09:18:38Z",
+    "cm-migrated-at": "2026-12-16T06:31:18Z",
     "sys.description": "NLB-aware recommended infrastructure for cloud migration",
     "sys.id": "my09-infra101",
     "sys.labelType": "infra",
     "sys.manager": "cb-tumblebug",
     "sys.name": "my09-infra101",
     "sys.namespace": "mig01",
-    "sys.uid": "tblq4eqit0en53dj5db4"
+    "sys.uid": "tb8ffhofdj2jo938v7o0"
   },
   "systemLabel": "",
   "systemMessage": null,
@@ -2053,9 +2053,9 @@
     {
       "resourceType": "node",
       "id": "my09-ng-influxdb-back-1",
-      "uid": "tbl514uefdglqljjbjua",
-      "cspResourceName": "tbl514uefdglqljjbjua",
-      "cspResourceId": "1161a76a-b53f-4325-b20c-2d4507c069eb",
+      "uid": "tbbooklijcek9pgjsims",
+      "cspResourceName": "tbbooklijcek9pgjsims",
+      "cspResourceId": "2ae641cb-4795-4404-b441-4b2dd6330dd8",
       "name": "my09-ng-influxdb-back-1",
       "nodeGroupId": "my09-ng-influxdb-back",
       "location": {
@@ -2068,7 +2068,7 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:25:15",
+      "createdTime": "2026-12-16 06:37:43",
       "label": {
         "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
         "nlbBackend": "influxdb_back"
@@ -2078,10 +2078,10 @@
         "region": "KR1",
         "zone": "kr-pub-a"
       },
-      "publicIP": "133.186.153.17",
+      "publicIP": "125.6.40.132",
       "sshPort": 22,
       "publicDNS": "",
-      "privateIP": "10.0.1.19",
+      "privateIP": "10.0.1.31",
       "privateDNS": "",
       "rootDiskType": "General_HDD",
       "rootDiskSize": 30,
@@ -2133,22 +2133,22 @@
         "osDistribution": "Ubuntu Server 22.04.5 LTS (2026.03.10)"
       },
       "vNetId": "my09-mig-vnet-01",
-      "cspVNetId": "3cf6f879-d1de-49d2-a60e-a08a87423b32",
+      "cspVNetId": "93983d82-3988-43c8-ab7b-c02e26df2e6a",
       "subnetId": "my09-mig-subnet-01",
-      "cspSubnetId": "8618fe2a-2640-4777-8c22-7f9e6adecef1",
-      "networkInterface": "8bd4211b-4e28-41ad-8235-3064ad2875a1",
+      "cspSubnetId": "7a8d07e5-1f61-4560-8c3d-d545b071d025",
+      "networkInterface": "4bb1541d-7c15-490c-8bbc-24acdc64bcce",
       "securityGroupIds": [
         "my09-mig-sg-01"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my09-mig-sshkey-01",
-      "cspSshKeyId": "tb3d1kt2cp0pjrblu83g",
+      "cspSshKeyId": "tbugsoqei4u0frj4o050",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
         "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGa1g0d+PoJkZEaFabCKVEPhhkamD5Ex+izqPW5kzonD7wps0FxMCb8qqR7WYKRh9c6laQgdJJx+UWxjvFmVEqc=",
         "keyType": "ecdsa-sha2-nistp256",
         "fingerprint": "SHA256:wYX5KgnVCWVtqg3wsST6Fk9FuB3D27rQy6e7Yt3jqmw",
-        "firstUsedAt": "2026-11-25T09:25:20Z"
+        "firstUsedAt": "2026-12-16T06:37:49Z"
       },
       "commandStatus": [
         {
@@ -2156,23 +2156,24 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:15Z",
-          "completedTime": "2026-11-25T09:25:21Z",
-          "elapsedTime": 6,
+          "startedTime": "2026-12-16T06:37:46Z",
+          "completedTime": "2026-12-16T06:37:50Z",
+          "elapsedTime": 4,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "ps-my09-infra101-tbcige1hg3ut5159fb9d",
+          "xRequestId": "ps-my09-infra101-tbabmvq2qt3vmoa2ppv7",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:22Z",
-          "completedTime": "2026-11-25T09:25:22Z",
+          "startedTime": "2026-12-16T06:37:52Z",
+          "completedTime": "2026-12-16T06:37:53Z",
+          "elapsedTime": 1,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tbl514uefdglqljjbjua 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbbooklijcek9pgjsims 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -2180,9 +2181,9 @@
     {
       "resourceType": "node",
       "id": "my09-ng-influxdb-back-2",
-      "uid": "tbapjacflov280qo67i6",
-      "cspResourceName": "tbapjacflov280qo67i6",
-      "cspResourceId": "d68821e9-9436-4815-9890-63d0f84c5beb",
+      "uid": "tbdqpookps1a1phm6hqp",
+      "cspResourceName": "tbdqpookps1a1phm6hqp",
+      "cspResourceId": "8651a112-260b-45c1-85e0-370f66a8898f",
       "name": "my09-ng-influxdb-back-2",
       "nodeGroupId": "my09-ng-influxdb-back",
       "location": {
@@ -2195,7 +2196,7 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:25:08",
+      "createdTime": "2026-12-16 06:37:30",
       "label": {
         "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
         "nlbBackend": "influxdb_back"
@@ -2205,10 +2206,10 @@
         "region": "KR1",
         "zone": "kr-pub-a"
       },
-      "publicIP": "125.6.37.131",
+      "publicIP": "133.186.218.220",
       "sshPort": 22,
       "publicDNS": "",
-      "privateIP": "10.0.1.50",
+      "privateIP": "10.0.1.65",
       "privateDNS": "",
       "rootDiskType": "General_HDD",
       "rootDiskSize": 30,
@@ -2260,22 +2261,22 @@
         "osDistribution": "Ubuntu Server 22.04.5 LTS (2026.03.10)"
       },
       "vNetId": "my09-mig-vnet-01",
-      "cspVNetId": "3cf6f879-d1de-49d2-a60e-a08a87423b32",
+      "cspVNetId": "93983d82-3988-43c8-ab7b-c02e26df2e6a",
       "subnetId": "my09-mig-subnet-01",
-      "cspSubnetId": "8618fe2a-2640-4777-8c22-7f9e6adecef1",
-      "networkInterface": "4be5ad23-e23b-49d6-844b-9d37ee4f3017",
+      "cspSubnetId": "7a8d07e5-1f61-4560-8c3d-d545b071d025",
+      "networkInterface": "523a77ef-d5a7-40a0-8909-b0bd734a1c9d",
       "securityGroupIds": [
         "my09-mig-sg-01"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my09-mig-sshkey-01",
-      "cspSshKeyId": "tb3d1kt2cp0pjrblu83g",
+      "cspSshKeyId": "tbugsoqei4u0frj4o050",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
         "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGa1g0d+PoJkZEaFabCKVEPhhkamD5Ex+izqPW5kzonD7wps0FxMCb8qqR7WYKRh9c6laQgdJJx+UWxjvFmVEqc=",
         "keyType": "ecdsa-sha2-nistp256",
         "fingerprint": "SHA256:wYX5KgnVCWVtqg3wsST6Fk9FuB3D27rQy6e7Yt3jqmw",
-        "firstUsedAt": "2026-11-25T09:25:19Z"
+        "firstUsedAt": "2026-12-16T06:37:46Z"
       },
       "commandStatus": [
         {
@@ -2283,24 +2284,24 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:15Z",
-          "completedTime": "2026-11-25T09:25:22Z",
-          "elapsedTime": 7,
+          "startedTime": "2026-12-16T06:37:46Z",
+          "completedTime": "2026-12-16T06:37:52Z",
+          "elapsedTime": 6,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "ps-my09-infra101-tbcige1hg3ut5159fb9d",
+          "xRequestId": "ps-my09-infra101-tbabmvq2qt3vmoa2ppv7",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:22Z",
-          "completedTime": "2026-11-25T09:25:23Z",
-          "elapsedTime": 1,
+          "startedTime": "2026-12-16T06:37:52Z",
+          "completedTime": "2026-12-16T06:37:54Z",
+          "elapsedTime": 2,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tbapjacflov280qo67i6 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbdqpookps1a1phm6hqp 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -2308,9 +2309,9 @@
     {
       "resourceType": "node",
       "id": "my09-ng-ip-10-0-1-30-62161624-1",
-      "uid": "tbvu2ueg9vml0gan1d54",
-      "cspResourceName": "tbvu2ueg9vml0gan1d54",
-      "cspResourceId": "a06b8a06-eb5c-4842-96ff-752c8b4afa2e",
+      "uid": "tbiurfi2tjifn83si4rt",
+      "cspResourceName": "tbiurfi2tjifn83si4rt",
+      "cspResourceId": "be5511a7-d033-4285-869a-8568bbc1a09e",
       "name": "my09-ng-ip-10-0-1-30-62161624-1",
       "nodeGroupId": "my09-ng-ip-10-0-1-30-62161624",
       "location": {
@@ -2323,7 +2324,7 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:25:13",
+      "createdTime": "2026-12-16 06:37:46",
       "label": {
         "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624"
       },
@@ -2332,10 +2333,10 @@
         "region": "KR1",
         "zone": "kr-pub-a"
       },
-      "publicIP": "125.6.36.178",
+      "publicIP": "125.6.40.112",
       "sshPort": 22,
       "publicDNS": "",
-      "privateIP": "10.0.1.63",
+      "privateIP": "10.0.1.101",
       "privateDNS": "",
       "rootDiskType": "General_HDD",
       "rootDiskSize": 20,
@@ -2387,22 +2388,22 @@
         "osDistribution": "Ubuntu Server 22.04.5 LTS (2026.03.10)"
       },
       "vNetId": "my09-mig-vnet-01",
-      "cspVNetId": "3cf6f879-d1de-49d2-a60e-a08a87423b32",
+      "cspVNetId": "93983d82-3988-43c8-ab7b-c02e26df2e6a",
       "subnetId": "my09-mig-subnet-01",
-      "cspSubnetId": "8618fe2a-2640-4777-8c22-7f9e6adecef1",
-      "networkInterface": "12918d1e-1b05-485a-813a-90439ce580e8",
+      "cspSubnetId": "7a8d07e5-1f61-4560-8c3d-d545b071d025",
+      "networkInterface": "6fc0ff50-ec11-4566-bfcb-023a937b4af7",
       "securityGroupIds": [
         "my09-mig-sg-02"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my09-mig-sshkey-01",
-      "cspSshKeyId": "tb3d1kt2cp0pjrblu83g",
+      "cspSshKeyId": "tbugsoqei4u0frj4o050",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
         "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGa1g0d+PoJkZEaFabCKVEPhhkamD5Ex+izqPW5kzonD7wps0FxMCb8qqR7WYKRh9c6laQgdJJx+UWxjvFmVEqc=",
         "keyType": "ecdsa-sha2-nistp256",
         "fingerprint": "SHA256:wYX5KgnVCWVtqg3wsST6Fk9FuB3D27rQy6e7Yt3jqmw",
-        "firstUsedAt": "2026-11-25T09:25:20Z"
+        "firstUsedAt": "2026-12-16T06:37:49Z"
       },
       "commandStatus": [
         {
@@ -2410,8 +2411,8 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:15Z",
-          "completedTime": "2026-11-25T09:25:21Z",
+          "startedTime": "2026-12-16T06:37:46Z",
+          "completedTime": "2026-12-16T06:37:52Z",
           "elapsedTime": 6,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
@@ -2419,14 +2420,15 @@
         },
         {
           "index": 2,
-          "xRequestId": "ps-my09-infra101-tbcige1hg3ut5159fb9d",
+          "xRequestId": "ps-my09-infra101-tbabmvq2qt3vmoa2ppv7",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:22Z",
-          "completedTime": "2026-11-25T09:25:22Z",
+          "startedTime": "2026-12-16T06:37:52Z",
+          "completedTime": "2026-12-16T06:37:53Z",
+          "elapsedTime": 1,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tbvu2ueg9vml0gan1d54 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbiurfi2tjifn83si4rt 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -2482,13 +2484,13 @@
         "results": [
           {
             "infraId": "my09-infra101",
-            "nodeId": "my09-ng-ip-10-0-1-30-62161624-1",
-            "nodeIp": "125.6.36.178",
+            "nodeId": "my09-ng-influxdb-back-1",
+            "nodeIp": "125.6.40.132",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux tbvu2ueg9vml0gan1d54 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux tbbooklijcek9pgjsims 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -2497,13 +2499,13 @@
           },
           {
             "infraId": "my09-infra101",
-            "nodeId": "my09-ng-influxdb-back-1",
-            "nodeIp": "133.186.153.17",
+            "nodeId": "my09-ng-ip-10-0-1-30-62161624-1",
+            "nodeIp": "125.6.40.112",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux tbl514uefdglqljjbjua 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux tbiurfi2tjifn83si4rt 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -2513,12 +2515,12 @@
           {
             "infraId": "my09-infra101",
             "nodeId": "my09-ng-influxdb-back-2",
-            "nodeIp": "125.6.37.131",
+            "nodeIp": "133.186.218.220",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux tbapjacflov280qo67i6 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux tbdqpookps1a1phm6hqp 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -2530,7 +2532,7 @@
     }
   ],
   "postScriptStatus": "Completed",
-  "postScriptRequestId": "ps-my09-infra101-tbcige1hg3ut5159fb9d"
+  "postScriptRequestId": "ps-my09-infra101-tbabmvq2qt3vmoa2ppv7"
 }
 ```
 
@@ -2547,7 +2549,7 @@
 #### 4.2 API Response Information
 
 - **Status**: ✅ **SUCCESS**
-- **Count**: 3
+- **Count**: 4
 
 **Response Body**:
 
@@ -2559,8 +2561,369 @@
   "infra": [
     {
       "resourceType": "infra",
+      "id": "my02-infra101",
+      "uid": "tbke4cdg8q6hrgdic4jg",
+      "name": "my02-infra101",
+      "status": "Running:3 (R:3/3)",
+      "statusCount": {
+        "countTotal": 3,
+        "countCreating": 0,
+        "countRunning": 3,
+        "countFailed": 0,
+        "countSuspended": 0,
+        "countRebooting": 0,
+        "countTerminated": 0,
+        "countSuspending": 0,
+        "countResuming": 0,
+        "countTerminating": 0,
+        "countRegistering": 0,
+        "countReconciling": 0,
+        "countUndefined": 0
+      },
+      "targetStatus": "None",
+      "targetAction": "None",
+      "configureCloudAdaptiveNetwork": "",
+      "label": {
+        "cm-migrated-at": "2026-12-16T06:27:45Z",
+        "sys.description": "NLB-aware recommended infrastructure for cloud migration",
+        "sys.id": "my02-infra101",
+        "sys.labelType": "infra",
+        "sys.manager": "cb-tumblebug",
+        "sys.name": "my02-infra101",
+        "sys.namespace": "mig01",
+        "sys.uid": "tbke4cdg8q6hrgdic4jg"
+      },
+      "systemLabel": "",
+      "systemMessage": null,
+      "description": "NLB-aware recommended infrastructure for cloud migration",
+      "node": [
+        {
+          "resourceType": "node",
+          "id": "my02-ng-influxdb-back-1",
+          "uid": "tbdtnqne3m28ev1faoj0",
+          "cspResourceName": "tbdtnqne3m28ev1faoj0",
+          "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbdtnqne3m28ev1faoj0",
+          "name": "my02-ng-influxdb-back-1",
+          "nodeGroupId": "my02-ng-influxdb-back",
+          "location": {
+            "display": "Korea South",
+            "latitude": 35.1796,
+            "longitude": 129.0756
+          },
+          "status": "Running",
+          "targetStatus": "None",
+          "targetAction": "None",
+          "networkAgentStatus": "",
+          "systemMessage": "Running==Running",
+          "createdTime": "2026-12-16 06:28:38",
+          "label": {
+            "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
+            "createdBy": "tbdtnqne3m28ev1faoj0",
+            "keypair": "tbf1vr9pvncu7aujj5fq",
+            "nlbBackend": "influxdb_back",
+            "publicip": "tbdtnqne3m28ev1faoj0-59541-PublicIP",
+            "sys.connectionName": "azure-koreasouth",
+            "sys.createdTime": "2026-12-16 06:28:38",
+            "sys.cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbdtnqne3m28ev1faoj0",
+            "sys.cspResourceName": "tbdtnqne3m28ev1faoj0",
+            "sys.id": "my02-ng-influxdb-back-1",
+            "sys.infraId": "my02-infra101",
+            "sys.labelType": "node",
+            "sys.manager": "cb-tumblebug",
+            "sys.name": "my02-ng-influxdb-back-1",
+            "sys.namespace": "mig01",
+            "sys.nodeGroupId": "my02-ng-influxdb-back",
+            "sys.subnetId": "my02-mig-subnet-01",
+            "sys.uid": "tbdtnqne3m28ev1faoj0",
+            "sys.vNetId": "my02-mig-vnet-01"
+          },
+          "description": "",
+          "region": {
+            "region": "koreasouth"
+          },
+          "publicIP": "20.214.7.165",
+          "sshPort": 22,
+          "publicDNS": "",
+          "privateIP": "10.0.1.6",
+          "privateDNS": "",
+          "rootDiskType": "StandardHDD",
+          "rootDiskSize": 30,
+          "rootDeviceName": "",
+          "connectionName": "azure-koreasouth",
+          "connectionConfig": {
+            "configName": "azure-koreasouth",
+            "providerName": "azure",
+            "driverName": "azure-driver-v1.0.so",
+            "credentialName": "azure",
+            "credentialHolder": "admin",
+            "regionZoneInfoName": "azure-koreasouth",
+            "regionZoneInfo": {
+              "assignedRegion": "koreasouth",
+              "assignedZone": ""
+            },
+            "regionDetail": {
+              "regionId": "koreasouth",
+              "regionName": "koreasouth",
+              "description": "Korea South",
+              "location": {
+                "display": "Korea South",
+                "latitude": 35.1796,
+                "longitude": 129.0756
+              },
+              "zones": []
+            },
+            "regionRepresentative": true,
+            "verified": true
+          },
+          "specId": "azure+koreasouth+standard_d4_v4",
+          "cspSpecName": "Standard_D4_v4",
+          "spec": {
+            "cspSpecName": "Standard_D4_v4",
+            "vCPU": 4,
+            "memoryGiB": 16,
+            "costPerHour": 0.221
+          },
+          "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
+          "image": {
+            "resourceType": "image",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+            "osType": "Ubuntu 22.04",
+            "osArchitecture": "x86_64",
+            "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
+          },
+          "vNetId": "my02-mig-vnet-01",
+          "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
+          "subnetId": "my02-mig-subnet-01",
+          "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+          "networkInterface": "tbdtnqne3m28ev1faoj0-26253-VNic",
+          "securityGroupIds": [
+            "my02-mig-sg-01"
+          ],
+          "dataDiskIds": null,
+          "sshKeyId": "my02-mig-sshkey-01",
+          "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq"
+        },
+        {
+          "resourceType": "node",
+          "id": "my02-ng-influxdb-back-2",
+          "uid": "tbmtpce7ks3iqb9c8fsv",
+          "cspResourceName": "tbmtpce7ks3iqb9c8fsv",
+          "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbmtpce7ks3iqb9c8fsv",
+          "name": "my02-ng-influxdb-back-2",
+          "nodeGroupId": "my02-ng-influxdb-back",
+          "location": {
+            "display": "Korea South",
+            "latitude": 35.1796,
+            "longitude": 129.0756
+          },
+          "status": "Running",
+          "targetStatus": "None",
+          "targetAction": "None",
+          "networkAgentStatus": "",
+          "systemMessage": "Running==Running",
+          "createdTime": "2026-12-16 06:28:38",
+          "label": {
+            "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
+            "createdBy": "tbmtpce7ks3iqb9c8fsv",
+            "keypair": "tbf1vr9pvncu7aujj5fq",
+            "nlbBackend": "influxdb_back",
+            "publicip": "tbmtpce7ks3iqb9c8fsv-86593-PublicIP",
+            "sys.connectionName": "azure-koreasouth",
+            "sys.createdTime": "2026-12-16 06:28:38",
+            "sys.cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbmtpce7ks3iqb9c8fsv",
+            "sys.cspResourceName": "tbmtpce7ks3iqb9c8fsv",
+            "sys.id": "my02-ng-influxdb-back-2",
+            "sys.infraId": "my02-infra101",
+            "sys.labelType": "node",
+            "sys.manager": "cb-tumblebug",
+            "sys.name": "my02-ng-influxdb-back-2",
+            "sys.namespace": "mig01",
+            "sys.nodeGroupId": "my02-ng-influxdb-back",
+            "sys.subnetId": "my02-mig-subnet-01",
+            "sys.uid": "tbmtpce7ks3iqb9c8fsv",
+            "sys.vNetId": "my02-mig-vnet-01"
+          },
+          "description": "",
+          "region": {
+            "region": "koreasouth"
+          },
+          "publicIP": "20.214.7.128",
+          "sshPort": 22,
+          "publicDNS": "",
+          "privateIP": "10.0.1.4",
+          "privateDNS": "",
+          "rootDiskType": "StandardHDD",
+          "rootDiskSize": 30,
+          "rootDeviceName": "",
+          "connectionName": "azure-koreasouth",
+          "connectionConfig": {
+            "configName": "azure-koreasouth",
+            "providerName": "azure",
+            "driverName": "azure-driver-v1.0.so",
+            "credentialName": "azure",
+            "credentialHolder": "admin",
+            "regionZoneInfoName": "azure-koreasouth",
+            "regionZoneInfo": {
+              "assignedRegion": "koreasouth",
+              "assignedZone": ""
+            },
+            "regionDetail": {
+              "regionId": "koreasouth",
+              "regionName": "koreasouth",
+              "description": "Korea South",
+              "location": {
+                "display": "Korea South",
+                "latitude": 35.1796,
+                "longitude": 129.0756
+              },
+              "zones": []
+            },
+            "regionRepresentative": true,
+            "verified": true
+          },
+          "specId": "azure+koreasouth+standard_d4_v4",
+          "cspSpecName": "Standard_D4_v4",
+          "spec": {
+            "cspSpecName": "Standard_D4_v4",
+            "vCPU": 4,
+            "memoryGiB": 16,
+            "costPerHour": 0.221
+          },
+          "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
+          "image": {
+            "resourceType": "image",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+            "osType": "Ubuntu 22.04",
+            "osArchitecture": "x86_64",
+            "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
+          },
+          "vNetId": "my02-mig-vnet-01",
+          "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
+          "subnetId": "my02-mig-subnet-01",
+          "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+          "networkInterface": "tbmtpce7ks3iqb9c8fsv-55509-VNic",
+          "securityGroupIds": [
+            "my02-mig-sg-01"
+          ],
+          "dataDiskIds": null,
+          "sshKeyId": "my02-mig-sshkey-01",
+          "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq"
+        },
+        {
+          "resourceType": "node",
+          "id": "my02-ng-ip-10-0-1-30-62161624-1",
+          "uid": "tbhkns40jr1c9ltfc5al",
+          "cspResourceName": "tbhkns40jr1c9ltfc5al",
+          "cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbhkns40jr1c9ltfc5al",
+          "name": "my02-ng-ip-10-0-1-30-62161624-1",
+          "nodeGroupId": "my02-ng-ip-10-0-1-30-62161624",
+          "location": {
+            "display": "Korea South",
+            "latitude": 35.1796,
+            "longitude": 129.0756
+          },
+          "status": "Running",
+          "targetStatus": "None",
+          "targetAction": "None",
+          "networkAgentStatus": "",
+          "systemMessage": "Running==Running",
+          "createdTime": "2026-12-16 06:28:38",
+          "label": {
+            "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624",
+            "createdBy": "tbhkns40jr1c9ltfc5al",
+            "keypair": "tbf1vr9pvncu7aujj5fq",
+            "publicip": "tbhkns40jr1c9ltfc5al-70426-PublicIP",
+            "sys.connectionName": "azure-koreasouth",
+            "sys.createdTime": "2026-12-16 06:28:38",
+            "sys.cspResourceId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/virtualMachines/tbhkns40jr1c9ltfc5al",
+            "sys.cspResourceName": "tbhkns40jr1c9ltfc5al",
+            "sys.id": "my02-ng-ip-10-0-1-30-62161624-1",
+            "sys.infraId": "my02-infra101",
+            "sys.labelType": "node",
+            "sys.manager": "cb-tumblebug",
+            "sys.name": "my02-ng-ip-10-0-1-30-62161624-1",
+            "sys.namespace": "mig01",
+            "sys.nodeGroupId": "my02-ng-ip-10-0-1-30-62161624",
+            "sys.subnetId": "my02-mig-subnet-01",
+            "sys.uid": "tbhkns40jr1c9ltfc5al",
+            "sys.vNetId": "my02-mig-vnet-01"
+          },
+          "description": "",
+          "region": {
+            "region": "koreasouth"
+          },
+          "publicIP": "52.147.121.240",
+          "sshPort": 22,
+          "publicDNS": "",
+          "privateIP": "10.0.1.5",
+          "privateDNS": "",
+          "rootDiskType": "PremiumSSD",
+          "rootDiskSize": 30,
+          "rootDeviceName": "",
+          "connectionName": "azure-koreasouth",
+          "connectionConfig": {
+            "configName": "azure-koreasouth",
+            "providerName": "azure",
+            "driverName": "azure-driver-v1.0.so",
+            "credentialName": "azure",
+            "credentialHolder": "admin",
+            "regionZoneInfoName": "azure-koreasouth",
+            "regionZoneInfo": {
+              "assignedRegion": "koreasouth",
+              "assignedZone": ""
+            },
+            "regionDetail": {
+              "regionId": "koreasouth",
+              "regionName": "koreasouth",
+              "description": "Korea South",
+              "location": {
+                "display": "Korea South",
+                "latitude": 35.1796,
+                "longitude": 129.0756
+              },
+              "zones": []
+            },
+            "regionRepresentative": true,
+            "verified": true
+          },
+          "specId": "azure+koreasouth+standard_f2s_v2",
+          "cspSpecName": "Standard_F2s_v2",
+          "spec": {
+            "cspSpecName": "Standard_F2s_v2",
+            "vCPU": 2,
+            "memoryGiB": 4,
+            "costPerHour": 0.0961
+          },
+          "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
+          "image": {
+            "resourceType": "image",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+            "osType": "Ubuntu 22.04",
+            "osArchitecture": "x86_64",
+            "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220"
+          },
+          "vNetId": "my02-mig-vnet-01",
+          "cspVNetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03",
+          "subnetId": "my02-mig-subnet-01",
+          "cspSubnetId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Network/virtualNetworks/tbifb9i678bi8esbsv03/subnets/tbudcs51fgaohu8ek92u",
+          "networkInterface": "tbhkns40jr1c9ltfc5al-14542-VNic",
+          "securityGroupIds": [
+            "my02-mig-sg-02"
+          ],
+          "dataDiskIds": null,
+          "sshKeyId": "my02-mig-sshkey-01",
+          "cspSshKeyId": "/subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/resourceGroups/koreasouth/providers/Microsoft.Compute/sshPublicKeys/tbf1vr9pvncu7aujj5fq"
+        }
+      ],
+      "newNodeList": null
+    },
+    {
+      "resourceType": "infra",
       "id": "my06-infra101",
-      "uid": "tbb0t27stpupc73nksn6",
+      "uid": "tbbm3o75vhaljk1cqrq1",
       "name": "my06-infra101",
       "status": "Running:3 (R:3/3)",
       "statusCount": {
@@ -2582,14 +2945,14 @@
       "targetAction": "None",
       "configureCloudAdaptiveNetwork": "",
       "label": {
-        "cm-migrated-at": "2026-11-25T09:17:45Z",
+        "cm-migrated-at": "2026-12-16T06:30:27Z",
         "sys.description": "NLB-aware recommended infrastructure for cloud migration",
         "sys.id": "my06-infra101",
         "sys.labelType": "infra",
         "sys.manager": "cb-tumblebug",
         "sys.name": "my06-infra101",
         "sys.namespace": "mig01",
-        "sys.uid": "tbb0t27stpupc73nksn6"
+        "sys.uid": "tbbm3o75vhaljk1cqrq1"
       },
       "systemLabel": "",
       "systemMessage": null,
@@ -2598,9 +2961,9 @@
         {
           "resourceType": "node",
           "id": "my06-ng-influxdb-back-1",
-          "uid": "tbrec6bj4qkpctso5mci",
-          "cspResourceName": "tbrec6bj4qkpctso5mci",
-          "cspResourceId": "02h7_65a21f53-e4b2-4464-b89c-2d1ad1261b16",
+          "uid": "tbd9orcafu1p7anbpto5",
+          "cspResourceName": "tbd9orcafu1p7anbpto5",
+          "cspResourceId": "02h7_7eb7b35a-75da-420d-876f-7cec8ce5fd4e",
           "name": "my06-ng-influxdb-back-1",
           "nodeGroupId": "my06-ng-influxdb-back",
           "location": {
@@ -2613,14 +2976,14 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:18:09",
+          "createdTime": "2026-12-16 06:30:45",
           "label": {
             "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
             "nlbBackend": "influxdb_back",
             "sys.connectionName": "ibm-au-syd",
-            "sys.createdTime": "2026-11-25 09:18:09",
-            "sys.cspResourceId": "02h7_65a21f53-e4b2-4464-b89c-2d1ad1261b16",
-            "sys.cspResourceName": "tbrec6bj4qkpctso5mci",
+            "sys.createdTime": "2026-12-16 06:30:45",
+            "sys.cspResourceId": "02h7_7eb7b35a-75da-420d-876f-7cec8ce5fd4e",
+            "sys.cspResourceName": "tbd9orcafu1p7anbpto5",
             "sys.id": "my06-ng-influxdb-back-1",
             "sys.infraId": "my06-infra101",
             "sys.labelType": "node",
@@ -2629,7 +2992,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my06-ng-influxdb-back",
             "sys.subnetId": "my06-mig-subnet-01",
-            "sys.uid": "tbrec6bj4qkpctso5mci",
+            "sys.uid": "tbd9orcafu1p7anbpto5",
             "sys.vNetId": "my06-mig-vnet-01"
           },
           "description": "",
@@ -2637,7 +3000,116 @@
             "region": "au-syd",
             "zone": "au-syd-1"
           },
-          "publicIP": "159.23.97.204",
+          "publicIP": "159.23.102.83",
+          "sshPort": 22,
+          "publicDNS": "",
+          "privateIP": "10.0.1.5",
+          "privateDNS": "",
+          "rootDiskType": "general-purpose",
+          "rootDiskSize": 100,
+          "rootDeviceName": "",
+          "connectionName": "ibm-au-syd",
+          "connectionConfig": {
+            "configName": "ibm-au-syd",
+            "providerName": "ibm",
+            "driverName": "ibm-driver-v1.0.so",
+            "credentialName": "ibm",
+            "credentialHolder": "admin",
+            "regionZoneInfoName": "ibm-au-syd",
+            "regionZoneInfo": {
+              "assignedRegion": "au-syd",
+              "assignedZone": "au-syd-1"
+            },
+            "regionDetail": {
+              "regionId": "au-syd",
+              "regionName": "au-syd",
+              "description": "Sydney (Australia)",
+              "location": {
+                "display": "Australia (Sydney)",
+                "latitude": -33.86882,
+                "longitude": 151.209296
+              },
+              "zones": [
+                "au-syd-1",
+                "au-syd-2",
+                "au-syd-3"
+              ]
+            },
+            "regionRepresentative": true,
+            "verified": true
+          },
+          "specId": "ibm+au-syd+bx2-4x16",
+          "cspSpecName": "bx2-4x16",
+          "spec": {
+            "cspSpecName": "bx2-4x16",
+            "vCPU": 4,
+            "memoryGiB": 16,
+            "costPerHour": 0.247
+          },
+          "imageId": "r026-6245bce7-1353-421f-9eb8-47aa0ed18c50",
+          "cspImageName": "r026-6245bce7-1353-421f-9eb8-47aa0ed18c50",
+          "image": {
+            "resourceType": "image",
+            "cspImageName": "r026-6245bce7-1353-421f-9eb8-47aa0ed18c50",
+            "osType": "Ubuntu 22.04",
+            "osArchitecture": "x86_64",
+            "osDistribution": "Ubuntu Linux 22.04 LTS Jammy Jellyfish Minimal Install (amd64)"
+          },
+          "vNetId": "my06-mig-vnet-01",
+          "cspVNetId": "r026-4c6e1614-e43c-4eb9-9dc9-990ca4c18fbb",
+          "subnetId": "my06-mig-subnet-01",
+          "cspSubnetId": "02h7-34817ffb-90f8-4b61-9f63-386f42deaa66",
+          "networkInterface": "tumble-ramble-portable-tubular",
+          "securityGroupIds": [
+            "my06-mig-sg-01"
+          ],
+          "dataDiskIds": null,
+          "sshKeyId": "my06-mig-sshkey-01",
+          "cspSshKeyId": "r026-520bc6c6-1c8a-4043-bab9-62dc6f7a6e5f"
+        },
+        {
+          "resourceType": "node",
+          "id": "my06-ng-influxdb-back-2",
+          "uid": "tbg206dr86t1m0elnaq9",
+          "cspResourceName": "tbg206dr86t1m0elnaq9",
+          "cspResourceId": "02h7_a03ee807-7406-434b-8456-24b970492de1",
+          "name": "my06-ng-influxdb-back-2",
+          "nodeGroupId": "my06-ng-influxdb-back",
+          "location": {
+            "display": "Australia (Sydney)",
+            "latitude": -33.86882,
+            "longitude": 151.209296
+          },
+          "status": "Running",
+          "targetStatus": "None",
+          "targetAction": "None",
+          "networkAgentStatus": "",
+          "systemMessage": "Running==Running",
+          "createdTime": "2026-12-16 06:30:45",
+          "label": {
+            "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
+            "nlbBackend": "influxdb_back",
+            "sys.connectionName": "ibm-au-syd",
+            "sys.createdTime": "2026-12-16 06:30:45",
+            "sys.cspResourceId": "02h7_a03ee807-7406-434b-8456-24b970492de1",
+            "sys.cspResourceName": "tbg206dr86t1m0elnaq9",
+            "sys.id": "my06-ng-influxdb-back-2",
+            "sys.infraId": "my06-infra101",
+            "sys.labelType": "node",
+            "sys.manager": "cb-tumblebug",
+            "sys.name": "my06-ng-influxdb-back-2",
+            "sys.namespace": "mig01",
+            "sys.nodeGroupId": "my06-ng-influxdb-back",
+            "sys.subnetId": "my06-mig-subnet-01",
+            "sys.uid": "tbg206dr86t1m0elnaq9",
+            "sys.vNetId": "my06-mig-vnet-01"
+          },
+          "description": "",
+          "region": {
+            "region": "au-syd",
+            "zone": "au-syd-1"
+          },
+          "publicIP": "159.23.93.93",
           "sshPort": 22,
           "publicDNS": "",
           "privateIP": "10.0.1.4",
@@ -2693,132 +3165,23 @@
             "osDistribution": "Ubuntu Linux 22.04 LTS Jammy Jellyfish Minimal Install (amd64)"
           },
           "vNetId": "my06-mig-vnet-01",
-          "cspVNetId": "r026-07690ed0-796b-433a-b7ae-30a7ffa211a7",
+          "cspVNetId": "r026-4c6e1614-e43c-4eb9-9dc9-990ca4c18fbb",
           "subnetId": "my06-mig-subnet-01",
-          "cspSubnetId": "02h7-b9f42d6c-389f-44ee-9c18-82a38e5ce5a7",
-          "networkInterface": "grafting-pavestone-plunder-broker",
+          "cspSubnetId": "02h7-34817ffb-90f8-4b61-9f63-386f42deaa66",
+          "networkInterface": "rebalance-violist-lyricist-prattler",
           "securityGroupIds": [
             "my06-mig-sg-01"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my06-mig-sshkey-01",
-          "cspSshKeyId": "r026-12c6f57d-43ad-4812-a953-07c0a581a0ec"
-        },
-        {
-          "resourceType": "node",
-          "id": "my06-ng-influxdb-back-2",
-          "uid": "tbklm8p51kb4oqdr8o4f",
-          "cspResourceName": "tbklm8p51kb4oqdr8o4f",
-          "cspResourceId": "02h7_ffe75cff-d1c8-40d1-822f-1ece581c6b69",
-          "name": "my06-ng-influxdb-back-2",
-          "nodeGroupId": "my06-ng-influxdb-back",
-          "location": {
-            "display": "Australia (Sydney)",
-            "latitude": -33.86882,
-            "longitude": 151.209296
-          },
-          "status": "Running",
-          "targetStatus": "None",
-          "targetAction": "None",
-          "networkAgentStatus": "",
-          "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:18:08",
-          "label": {
-            "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
-            "nlbBackend": "influxdb_back",
-            "sys.connectionName": "ibm-au-syd",
-            "sys.createdTime": "2026-11-25 09:18:08",
-            "sys.cspResourceId": "02h7_ffe75cff-d1c8-40d1-822f-1ece581c6b69",
-            "sys.cspResourceName": "tbklm8p51kb4oqdr8o4f",
-            "sys.id": "my06-ng-influxdb-back-2",
-            "sys.infraId": "my06-infra101",
-            "sys.labelType": "node",
-            "sys.manager": "cb-tumblebug",
-            "sys.name": "my06-ng-influxdb-back-2",
-            "sys.namespace": "mig01",
-            "sys.nodeGroupId": "my06-ng-influxdb-back",
-            "sys.subnetId": "my06-mig-subnet-01",
-            "sys.uid": "tbklm8p51kb4oqdr8o4f",
-            "sys.vNetId": "my06-mig-vnet-01"
-          },
-          "description": "",
-          "region": {
-            "region": "au-syd",
-            "zone": "au-syd-1"
-          },
-          "publicIP": "159.23.91.103",
-          "sshPort": 22,
-          "publicDNS": "",
-          "privateIP": "10.0.1.6",
-          "privateDNS": "",
-          "rootDiskType": "general-purpose",
-          "rootDiskSize": 100,
-          "rootDeviceName": "",
-          "connectionName": "ibm-au-syd",
-          "connectionConfig": {
-            "configName": "ibm-au-syd",
-            "providerName": "ibm",
-            "driverName": "ibm-driver-v1.0.so",
-            "credentialName": "ibm",
-            "credentialHolder": "admin",
-            "regionZoneInfoName": "ibm-au-syd",
-            "regionZoneInfo": {
-              "assignedRegion": "au-syd",
-              "assignedZone": "au-syd-1"
-            },
-            "regionDetail": {
-              "regionId": "au-syd",
-              "regionName": "au-syd",
-              "description": "Sydney (Australia)",
-              "location": {
-                "display": "Australia (Sydney)",
-                "latitude": -33.86882,
-                "longitude": 151.209296
-              },
-              "zones": [
-                "au-syd-1",
-                "au-syd-2",
-                "au-syd-3"
-              ]
-            },
-            "regionRepresentative": true,
-            "verified": true
-          },
-          "specId": "ibm+au-syd+bx2-4x16",
-          "cspSpecName": "bx2-4x16",
-          "spec": {
-            "cspSpecName": "bx2-4x16",
-            "vCPU": 4,
-            "memoryGiB": 16,
-            "costPerHour": 0.247
-          },
-          "imageId": "r026-6245bce7-1353-421f-9eb8-47aa0ed18c50",
-          "cspImageName": "r026-6245bce7-1353-421f-9eb8-47aa0ed18c50",
-          "image": {
-            "resourceType": "image",
-            "cspImageName": "r026-6245bce7-1353-421f-9eb8-47aa0ed18c50",
-            "osType": "Ubuntu 22.04",
-            "osArchitecture": "x86_64",
-            "osDistribution": "Ubuntu Linux 22.04 LTS Jammy Jellyfish Minimal Install (amd64)"
-          },
-          "vNetId": "my06-mig-vnet-01",
-          "cspVNetId": "r026-07690ed0-796b-433a-b7ae-30a7ffa211a7",
-          "subnetId": "my06-mig-subnet-01",
-          "cspSubnetId": "02h7-b9f42d6c-389f-44ee-9c18-82a38e5ce5a7",
-          "networkInterface": "ion-skimmer-ending-drip",
-          "securityGroupIds": [
-            "my06-mig-sg-01"
-          ],
-          "dataDiskIds": null,
-          "sshKeyId": "my06-mig-sshkey-01",
-          "cspSshKeyId": "r026-12c6f57d-43ad-4812-a953-07c0a581a0ec"
+          "cspSshKeyId": "r026-520bc6c6-1c8a-4043-bab9-62dc6f7a6e5f"
         },
         {
           "resourceType": "node",
           "id": "my06-ng-ip-10-0-1-30-62161624-1",
-          "uid": "tbo141372eh8ff0pdrif",
-          "cspResourceName": "tbo141372eh8ff0pdrif",
-          "cspResourceId": "02h7_1984afd7-a085-4a9e-82d2-e003457d44e3",
+          "uid": "tbp1babu9l11d2kp5mhk",
+          "cspResourceName": "tbp1babu9l11d2kp5mhk",
+          "cspResourceId": "02h7_48a4b265-75ed-4438-935d-72def5eb1c4c",
           "name": "my06-ng-ip-10-0-1-30-62161624-1",
           "nodeGroupId": "my06-ng-ip-10-0-1-30-62161624",
           "location": {
@@ -2831,13 +3194,13 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:18:09",
+          "createdTime": "2026-12-16 06:30:45",
           "label": {
             "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624",
             "sys.connectionName": "ibm-au-syd",
-            "sys.createdTime": "2026-11-25 09:18:09",
-            "sys.cspResourceId": "02h7_1984afd7-a085-4a9e-82d2-e003457d44e3",
-            "sys.cspResourceName": "tbo141372eh8ff0pdrif",
+            "sys.createdTime": "2026-12-16 06:30:45",
+            "sys.cspResourceId": "02h7_48a4b265-75ed-4438-935d-72def5eb1c4c",
+            "sys.cspResourceName": "tbp1babu9l11d2kp5mhk",
             "sys.id": "my06-ng-ip-10-0-1-30-62161624-1",
             "sys.infraId": "my06-infra101",
             "sys.labelType": "node",
@@ -2846,7 +3209,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my06-ng-ip-10-0-1-30-62161624",
             "sys.subnetId": "my06-mig-subnet-01",
-            "sys.uid": "tbo141372eh8ff0pdrif",
+            "sys.uid": "tbp1babu9l11d2kp5mhk",
             "sys.vNetId": "my06-mig-vnet-01"
           },
           "description": "",
@@ -2854,10 +3217,10 @@
             "region": "au-syd",
             "zone": "au-syd-1"
           },
-          "publicIP": "159.23.91.104",
+          "publicIP": "159.23.90.174",
           "sshPort": 22,
           "publicDNS": "",
-          "privateIP": "10.0.1.5",
+          "privateIP": "10.0.1.6",
           "privateDNS": "",
           "rootDiskType": "general-purpose",
           "rootDiskSize": 100,
@@ -2910,16 +3273,16 @@
             "osDistribution": "Ubuntu Linux 22.04 LTS Jammy Jellyfish Minimal Install (amd64)"
           },
           "vNetId": "my06-mig-vnet-01",
-          "cspVNetId": "r026-07690ed0-796b-433a-b7ae-30a7ffa211a7",
+          "cspVNetId": "r026-4c6e1614-e43c-4eb9-9dc9-990ca4c18fbb",
           "subnetId": "my06-mig-subnet-01",
-          "cspSubnetId": "02h7-b9f42d6c-389f-44ee-9c18-82a38e5ce5a7",
-          "networkInterface": "zoology-attention-probational-stabilize",
+          "cspSubnetId": "02h7-34817ffb-90f8-4b61-9f63-386f42deaa66",
+          "networkInterface": "pursuable-kilometer-ellipse-confused",
           "securityGroupIds": [
             "my06-mig-sg-02"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my06-mig-sshkey-01",
-          "cspSshKeyId": "r026-12c6f57d-43ad-4812-a953-07c0a581a0ec"
+          "cspSshKeyId": "r026-520bc6c6-1c8a-4043-bab9-62dc6f7a6e5f"
         }
       ],
       "newNodeList": null
@@ -2927,7 +3290,7 @@
     {
       "resourceType": "infra",
       "id": "my08-infra101",
-      "uid": "tbqa7keur5fguo4egmrp",
+      "uid": "tb9f98nbr37goccukchr",
       "name": "my08-infra101",
       "status": "Terminating:3 (R:0/3)",
       "statusCount": {
@@ -2949,14 +3312,14 @@
       "targetAction": "Terminate",
       "configureCloudAdaptiveNetwork": "",
       "label": {
-        "cm-migrated-at": "2026-11-25T09:18:44Z",
+        "cm-migrated-at": "2026-12-16T06:31:22Z",
         "sys.description": "NLB-aware recommended infrastructure for cloud migration",
         "sys.id": "my08-infra101",
         "sys.labelType": "infra",
         "sys.manager": "cb-tumblebug",
         "sys.name": "my08-infra101",
         "sys.namespace": "mig01",
-        "sys.uid": "tbqa7keur5fguo4egmrp"
+        "sys.uid": "tb9f98nbr37goccukchr"
       },
       "systemLabel": "",
       "systemMessage": null,
@@ -2965,9 +3328,9 @@
         {
           "resourceType": "node",
           "id": "my08-ng-influxdb-back-1",
-          "uid": "tba0vpa8a9koncq8jbhl",
-          "cspResourceName": "tba0vpa8a9koncq8jbhl",
-          "cspResourceId": "147164275",
+          "uid": "tb02v4rvithkbup0vf1j",
+          "cspResourceName": "tb02v4rvithkbup0vf1j",
+          "cspResourceId": "147645410",
           "name": "my08-ng-influxdb-back-1",
           "nodeGroupId": "my08-ng-influxdb-back",
           "location": {
@@ -2980,14 +3343,14 @@
           "targetAction": "Terminate",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:19:57",
+          "createdTime": "2026-12-16 06:32:39",
           "label": {
             "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
             "nlbBackend": "influxdb_back",
             "sys.connectionName": "ncp-kr",
-            "sys.createdTime": "2026-11-25 09:19:57",
-            "sys.cspResourceId": "147164275",
-            "sys.cspResourceName": "tba0vpa8a9koncq8jbhl",
+            "sys.createdTime": "2026-12-16 06:32:39",
+            "sys.cspResourceId": "147645410",
+            "sys.cspResourceName": "tb02v4rvithkbup0vf1j",
             "sys.id": "my08-ng-influxdb-back-1",
             "sys.infraId": "my08-infra101",
             "sys.labelType": "node",
@@ -2996,7 +3359,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my08-ng-influxdb-back",
             "sys.subnetId": "my08-mig-subnet-01",
-            "sys.uid": "tba0vpa8a9koncq8jbhl",
+            "sys.uid": "tb02v4rvithkbup0vf1j",
             "sys.vNetId": "my08-mig-vnet-01"
           },
           "description": "",
@@ -3004,7 +3367,7 @@
             "region": "KR",
             "zone": "KR-1"
           },
-          "publicIP": "223.130.150.80",
+          "publicIP": "101.79.30.173",
           "sshPort": 22,
           "publicDNS": "",
           "privateIP": "10.0.1.8",
@@ -3059,23 +3422,23 @@
             "osDistribution": "ubuntu-22.04-base (Hypervisor:KVM)"
           },
           "vNetId": "my08-mig-vnet-01",
-          "cspVNetId": "153788",
+          "cspVNetId": "155783",
           "subnetId": "my08-mig-subnet-01",
-          "cspSubnetId": "336709",
-          "networkInterface": "nic-6190936",
+          "cspSubnetId": "340753",
+          "networkInterface": "nic-6257814",
           "securityGroupIds": [
             "my08-mig-sg-01"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my08-mig-sshkey-01",
-          "cspSshKeyId": "tbmo1vkhfnoa7ta0p33p"
+          "cspSshKeyId": "tbu1jtnsutenhc9jfcbg"
         },
         {
           "resourceType": "node",
           "id": "my08-ng-influxdb-back-2",
-          "uid": "tb5rf1thbdblvaeqlndp",
-          "cspResourceName": "tb5rf1thbdblvaeqlndp",
-          "cspResourceId": "147164269",
+          "uid": "tb314binhtjf14p44sai",
+          "cspResourceName": "tb314binhtjf14p44sai",
+          "cspResourceId": "147645404",
           "name": "my08-ng-influxdb-back-2",
           "nodeGroupId": "my08-ng-influxdb-back",
           "location": {
@@ -3088,14 +3451,14 @@
           "targetAction": "Terminate",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:20:05",
+          "createdTime": "2026-12-16 06:32:35",
           "label": {
             "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
             "nlbBackend": "influxdb_back",
             "sys.connectionName": "ncp-kr",
-            "sys.createdTime": "2026-11-25 09:20:05",
-            "sys.cspResourceId": "147164269",
-            "sys.cspResourceName": "tb5rf1thbdblvaeqlndp",
+            "sys.createdTime": "2026-12-16 06:32:35",
+            "sys.cspResourceId": "147645404",
+            "sys.cspResourceName": "tb314binhtjf14p44sai",
             "sys.id": "my08-ng-influxdb-back-2",
             "sys.infraId": "my08-infra101",
             "sys.labelType": "node",
@@ -3104,7 +3467,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my08-ng-influxdb-back",
             "sys.subnetId": "my08-mig-subnet-01",
-            "sys.uid": "tb5rf1thbdblvaeqlndp",
+            "sys.uid": "tb314binhtjf14p44sai",
             "sys.vNetId": "my08-mig-vnet-01"
           },
           "description": "",
@@ -3112,7 +3475,7 @@
             "region": "KR",
             "zone": "KR-1"
           },
-          "publicIP": "175.45.195.206",
+          "publicIP": "101.79.25.99",
           "sshPort": 22,
           "publicDNS": "",
           "privateIP": "10.0.1.6",
@@ -3167,23 +3530,23 @@
             "osDistribution": "ubuntu-22.04-base (Hypervisor:KVM)"
           },
           "vNetId": "my08-mig-vnet-01",
-          "cspVNetId": "153788",
+          "cspVNetId": "155783",
           "subnetId": "my08-mig-subnet-01",
-          "cspSubnetId": "336709",
-          "networkInterface": "nic-6190934",
+          "cspSubnetId": "340753",
+          "networkInterface": "nic-6257812",
           "securityGroupIds": [
             "my08-mig-sg-01"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my08-mig-sshkey-01",
-          "cspSshKeyId": "tbmo1vkhfnoa7ta0p33p"
+          "cspSshKeyId": "tbu1jtnsutenhc9jfcbg"
         },
         {
           "resourceType": "node",
           "id": "my08-ng-ip-10-0-1-30-62161624-1",
-          "uid": "tb78egghlm68bc17jcop",
-          "cspResourceName": "tb78egghlm68bc17jcop",
-          "cspResourceId": "147164272",
+          "uid": "tb467niqpio3ls75uhtj",
+          "cspResourceName": "tb467niqpio3ls75uhtj",
+          "cspResourceId": "147645407",
           "name": "my08-ng-ip-10-0-1-30-62161624-1",
           "nodeGroupId": "my08-ng-ip-10-0-1-30-62161624",
           "location": {
@@ -3196,13 +3559,13 @@
           "targetAction": "Terminate",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:20:06",
+          "createdTime": "2026-12-16 06:32:43",
           "label": {
             "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624",
             "sys.connectionName": "ncp-kr",
-            "sys.createdTime": "2026-11-25 09:20:06",
-            "sys.cspResourceId": "147164272",
-            "sys.cspResourceName": "tb78egghlm68bc17jcop",
+            "sys.createdTime": "2026-12-16 06:32:43",
+            "sys.cspResourceId": "147645407",
+            "sys.cspResourceName": "tb467niqpio3ls75uhtj",
             "sys.id": "my08-ng-ip-10-0-1-30-62161624-1",
             "sys.infraId": "my08-infra101",
             "sys.labelType": "node",
@@ -3211,7 +3574,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my08-ng-ip-10-0-1-30-62161624",
             "sys.subnetId": "my08-mig-subnet-01",
-            "sys.uid": "tb78egghlm68bc17jcop",
+            "sys.uid": "tb467niqpio3ls75uhtj",
             "sys.vNetId": "my08-mig-vnet-01"
           },
           "description": "",
@@ -3219,7 +3582,7 @@
             "region": "KR",
             "zone": "KR-1"
           },
-          "publicIP": "223.130.159.128",
+          "publicIP": "49.50.129.37",
           "sshPort": 22,
           "publicDNS": "",
           "privateIP": "10.0.1.7",
@@ -3274,16 +3637,16 @@
             "osDistribution": "ubuntu-22.04-base (Hypervisor:KVM)"
           },
           "vNetId": "my08-mig-vnet-01",
-          "cspVNetId": "153788",
+          "cspVNetId": "155783",
           "subnetId": "my08-mig-subnet-01",
-          "cspSubnetId": "336709",
-          "networkInterface": "nic-6190935",
+          "cspSubnetId": "340753",
+          "networkInterface": "nic-6257813",
           "securityGroupIds": [
             "my08-mig-sg-02"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my08-mig-sshkey-01",
-          "cspSshKeyId": "tbmo1vkhfnoa7ta0p33p"
+          "cspSshKeyId": "tbu1jtnsutenhc9jfcbg"
         }
       ],
       "newNodeList": null
@@ -3291,7 +3654,7 @@
     {
       "resourceType": "infra",
       "id": "my09-infra101",
-      "uid": "tblq4eqit0en53dj5db4",
+      "uid": "tb8ffhofdj2jo938v7o0",
       "name": "my09-infra101",
       "status": "Running:3 (R:3/3)",
       "statusCount": {
@@ -3313,14 +3676,14 @@
       "targetAction": "None",
       "configureCloudAdaptiveNetwork": "",
       "label": {
-        "cm-migrated-at": "2026-11-25T09:18:38Z",
+        "cm-migrated-at": "2026-12-16T06:31:18Z",
         "sys.description": "NLB-aware recommended infrastructure for cloud migration",
         "sys.id": "my09-infra101",
         "sys.labelType": "infra",
         "sys.manager": "cb-tumblebug",
         "sys.name": "my09-infra101",
         "sys.namespace": "mig01",
-        "sys.uid": "tblq4eqit0en53dj5db4"
+        "sys.uid": "tb8ffhofdj2jo938v7o0"
       },
       "systemLabel": "",
       "systemMessage": null,
@@ -3329,9 +3692,9 @@
         {
           "resourceType": "node",
           "id": "my09-ng-influxdb-back-1",
-          "uid": "tbl514uefdglqljjbjua",
-          "cspResourceName": "tbl514uefdglqljjbjua",
-          "cspResourceId": "1161a76a-b53f-4325-b20c-2d4507c069eb",
+          "uid": "tbbooklijcek9pgjsims",
+          "cspResourceName": "tbbooklijcek9pgjsims",
+          "cspResourceId": "2ae641cb-4795-4404-b441-4b2dd6330dd8",
           "name": "my09-ng-influxdb-back-1",
           "nodeGroupId": "my09-ng-influxdb-back",
           "location": {
@@ -3344,14 +3707,14 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:25:15",
+          "createdTime": "2026-12-16 06:37:43",
           "label": {
             "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
             "nlbBackend": "influxdb_back",
             "sys.connectionName": "nhn-kr1",
-            "sys.createdTime": "2026-11-25 09:25:15",
-            "sys.cspResourceId": "1161a76a-b53f-4325-b20c-2d4507c069eb",
-            "sys.cspResourceName": "tbl514uefdglqljjbjua",
+            "sys.createdTime": "2026-12-16 06:37:43",
+            "sys.cspResourceId": "2ae641cb-4795-4404-b441-4b2dd6330dd8",
+            "sys.cspResourceName": "tbbooklijcek9pgjsims",
             "sys.id": "my09-ng-influxdb-back-1",
             "sys.infraId": "my09-infra101",
             "sys.labelType": "node",
@@ -3360,7 +3723,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my09-ng-influxdb-back",
             "sys.subnetId": "my09-mig-subnet-01",
-            "sys.uid": "tbl514uefdglqljjbjua",
+            "sys.uid": "tbbooklijcek9pgjsims",
             "sys.vNetId": "my09-mig-vnet-01"
           },
           "description": "",
@@ -3368,10 +3731,10 @@
             "region": "KR1",
             "zone": "kr-pub-a"
           },
-          "publicIP": "133.186.153.17",
+          "publicIP": "125.6.40.132",
           "sshPort": 22,
           "publicDNS": "",
-          "privateIP": "10.0.1.19",
+          "privateIP": "10.0.1.31",
           "privateDNS": "",
           "rootDiskType": "General_HDD",
           "rootDiskSize": 30,
@@ -3423,23 +3786,23 @@
             "osDistribution": "Ubuntu Server 22.04.5 LTS (2026.03.10)"
           },
           "vNetId": "my09-mig-vnet-01",
-          "cspVNetId": "3cf6f879-d1de-49d2-a60e-a08a87423b32",
+          "cspVNetId": "93983d82-3988-43c8-ab7b-c02e26df2e6a",
           "subnetId": "my09-mig-subnet-01",
-          "cspSubnetId": "8618fe2a-2640-4777-8c22-7f9e6adecef1",
-          "networkInterface": "8bd4211b-4e28-41ad-8235-3064ad2875a1",
+          "cspSubnetId": "7a8d07e5-1f61-4560-8c3d-d545b071d025",
+          "networkInterface": "4bb1541d-7c15-490c-8bbc-24acdc64bcce",
           "securityGroupIds": [
             "my09-mig-sg-01"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my09-mig-sshkey-01",
-          "cspSshKeyId": "tb3d1kt2cp0pjrblu83g"
+          "cspSshKeyId": "tbugsoqei4u0frj4o050"
         },
         {
           "resourceType": "node",
           "id": "my09-ng-influxdb-back-2",
-          "uid": "tbapjacflov280qo67i6",
-          "cspResourceName": "tbapjacflov280qo67i6",
-          "cspResourceId": "d68821e9-9436-4815-9890-63d0f84c5beb",
+          "uid": "tbdqpookps1a1phm6hqp",
+          "cspResourceName": "tbdqpookps1a1phm6hqp",
+          "cspResourceId": "8651a112-260b-45c1-85e0-370f66a8898f",
           "name": "my09-ng-influxdb-back-2",
           "nodeGroupId": "my09-ng-influxdb-back",
           "location": {
@@ -3452,14 +3815,14 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:25:08",
+          "createdTime": "2026-12-16 06:37:30",
           "label": {
             "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
             "nlbBackend": "influxdb_back",
             "sys.connectionName": "nhn-kr1",
-            "sys.createdTime": "2026-11-25 09:25:08",
-            "sys.cspResourceId": "d68821e9-9436-4815-9890-63d0f84c5beb",
-            "sys.cspResourceName": "tbapjacflov280qo67i6",
+            "sys.createdTime": "2026-12-16 06:37:30",
+            "sys.cspResourceId": "8651a112-260b-45c1-85e0-370f66a8898f",
+            "sys.cspResourceName": "tbdqpookps1a1phm6hqp",
             "sys.id": "my09-ng-influxdb-back-2",
             "sys.infraId": "my09-infra101",
             "sys.labelType": "node",
@@ -3468,7 +3831,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my09-ng-influxdb-back",
             "sys.subnetId": "my09-mig-subnet-01",
-            "sys.uid": "tbapjacflov280qo67i6",
+            "sys.uid": "tbdqpookps1a1phm6hqp",
             "sys.vNetId": "my09-mig-vnet-01"
           },
           "description": "",
@@ -3476,10 +3839,10 @@
             "region": "KR1",
             "zone": "kr-pub-a"
           },
-          "publicIP": "125.6.37.131",
+          "publicIP": "133.186.218.220",
           "sshPort": 22,
           "publicDNS": "",
-          "privateIP": "10.0.1.50",
+          "privateIP": "10.0.1.65",
           "privateDNS": "",
           "rootDiskType": "General_HDD",
           "rootDiskSize": 30,
@@ -3531,23 +3894,23 @@
             "osDistribution": "Ubuntu Server 22.04.5 LTS (2026.03.10)"
           },
           "vNetId": "my09-mig-vnet-01",
-          "cspVNetId": "3cf6f879-d1de-49d2-a60e-a08a87423b32",
+          "cspVNetId": "93983d82-3988-43c8-ab7b-c02e26df2e6a",
           "subnetId": "my09-mig-subnet-01",
-          "cspSubnetId": "8618fe2a-2640-4777-8c22-7f9e6adecef1",
-          "networkInterface": "4be5ad23-e23b-49d6-844b-9d37ee4f3017",
+          "cspSubnetId": "7a8d07e5-1f61-4560-8c3d-d545b071d025",
+          "networkInterface": "523a77ef-d5a7-40a0-8909-b0bd734a1c9d",
           "securityGroupIds": [
             "my09-mig-sg-01"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my09-mig-sshkey-01",
-          "cspSshKeyId": "tb3d1kt2cp0pjrblu83g"
+          "cspSshKeyId": "tbugsoqei4u0frj4o050"
         },
         {
           "resourceType": "node",
           "id": "my09-ng-ip-10-0-1-30-62161624-1",
-          "uid": "tbvu2ueg9vml0gan1d54",
-          "cspResourceName": "tbvu2ueg9vml0gan1d54",
-          "cspResourceId": "a06b8a06-eb5c-4842-96ff-752c8b4afa2e",
+          "uid": "tbiurfi2tjifn83si4rt",
+          "cspResourceName": "tbiurfi2tjifn83si4rt",
+          "cspResourceId": "be5511a7-d033-4285-869a-8568bbc1a09e",
           "name": "my09-ng-ip-10-0-1-30-62161624-1",
           "nodeGroupId": "my09-ng-ip-10-0-1-30-62161624",
           "location": {
@@ -3560,13 +3923,13 @@
           "targetAction": "None",
           "networkAgentStatus": "",
           "systemMessage": "Running==Running",
-          "createdTime": "2026-11-25 09:25:13",
+          "createdTime": "2026-12-16 06:37:46",
           "label": {
             "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624",
             "sys.connectionName": "nhn-kr1",
-            "sys.createdTime": "2026-11-25 09:25:13",
-            "sys.cspResourceId": "a06b8a06-eb5c-4842-96ff-752c8b4afa2e",
-            "sys.cspResourceName": "tbvu2ueg9vml0gan1d54",
+            "sys.createdTime": "2026-12-16 06:37:46",
+            "sys.cspResourceId": "be5511a7-d033-4285-869a-8568bbc1a09e",
+            "sys.cspResourceName": "tbiurfi2tjifn83si4rt",
             "sys.id": "my09-ng-ip-10-0-1-30-62161624-1",
             "sys.infraId": "my09-infra101",
             "sys.labelType": "node",
@@ -3575,7 +3938,7 @@
             "sys.namespace": "mig01",
             "sys.nodeGroupId": "my09-ng-ip-10-0-1-30-62161624",
             "sys.subnetId": "my09-mig-subnet-01",
-            "sys.uid": "tbvu2ueg9vml0gan1d54",
+            "sys.uid": "tbiurfi2tjifn83si4rt",
             "sys.vNetId": "my09-mig-vnet-01"
           },
           "description": "",
@@ -3583,10 +3946,10 @@
             "region": "KR1",
             "zone": "kr-pub-a"
           },
-          "publicIP": "125.6.36.178",
+          "publicIP": "125.6.40.112",
           "sshPort": 22,
           "publicDNS": "",
-          "privateIP": "10.0.1.63",
+          "privateIP": "10.0.1.101",
           "privateDNS": "",
           "rootDiskType": "General_HDD",
           "rootDiskSize": 20,
@@ -3638,16 +4001,16 @@
             "osDistribution": "Ubuntu Server 22.04.5 LTS (2026.03.10)"
           },
           "vNetId": "my09-mig-vnet-01",
-          "cspVNetId": "3cf6f879-d1de-49d2-a60e-a08a87423b32",
+          "cspVNetId": "93983d82-3988-43c8-ab7b-c02e26df2e6a",
           "subnetId": "my09-mig-subnet-01",
-          "cspSubnetId": "8618fe2a-2640-4777-8c22-7f9e6adecef1",
-          "networkInterface": "12918d1e-1b05-485a-813a-90439ce580e8",
+          "cspSubnetId": "7a8d07e5-1f61-4560-8c3d-d545b071d025",
+          "networkInterface": "6fc0ff50-ec11-4566-bfcb-023a937b4af7",
           "securityGroupIds": [
             "my09-mig-sg-02"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my09-mig-sshkey-01",
-          "cspSshKeyId": "tb3d1kt2cp0pjrblu83g"
+          "cspSshKeyId": "tbugsoqei4u0frj4o050"
         }
       ],
       "newNodeList": null
@@ -3668,7 +4031,7 @@
 #### 5.2 API Response Information
 
 - **Status**: ✅ **SUCCESS**
-- **IDs**: [my06-infra101 my08-infra101 my09-infra101]
+- **IDs**: [my02-infra101 my06-infra101 my08-infra101 my09-infra101]
 
 ### Test Case 6: Get a specific infra
 
@@ -3688,7 +4051,7 @@
 {
   "resourceType": "infra",
   "id": "my09-infra101",
-  "uid": "tblq4eqit0en53dj5db4",
+  "uid": "tb8ffhofdj2jo938v7o0",
   "name": "my09-infra101",
   "status": "Running:3 (R:3/3)",
   "statusCount": {
@@ -3710,14 +4073,14 @@
   "targetAction": "None",
   "configureCloudAdaptiveNetwork": "",
   "label": {
-    "cm-migrated-at": "2026-11-25T09:18:38Z",
+    "cm-migrated-at": "2026-12-16T06:31:18Z",
     "sys.description": "NLB-aware recommended infrastructure for cloud migration",
     "sys.id": "my09-infra101",
     "sys.labelType": "infra",
     "sys.manager": "cb-tumblebug",
     "sys.name": "my09-infra101",
     "sys.namespace": "mig01",
-    "sys.uid": "tblq4eqit0en53dj5db4"
+    "sys.uid": "tb8ffhofdj2jo938v7o0"
   },
   "systemLabel": "",
   "systemMessage": null,
@@ -3726,9 +4089,9 @@
     {
       "resourceType": "node",
       "id": "my09-ng-influxdb-back-1",
-      "uid": "tbl514uefdglqljjbjua",
-      "cspResourceName": "tbl514uefdglqljjbjua",
-      "cspResourceId": "1161a76a-b53f-4325-b20c-2d4507c069eb",
+      "uid": "tbbooklijcek9pgjsims",
+      "cspResourceName": "tbbooklijcek9pgjsims",
+      "cspResourceId": "2ae641cb-4795-4404-b441-4b2dd6330dd8",
       "name": "my09-ng-influxdb-back-1",
       "nodeGroupId": "my09-ng-influxdb-back",
       "location": {
@@ -3741,7 +4104,7 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:25:15",
+      "createdTime": "2026-12-16 06:37:43",
       "label": {
         "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
         "nlbBackend": "influxdb_back"
@@ -3751,10 +4114,10 @@
         "region": "KR1",
         "zone": "kr-pub-a"
       },
-      "publicIP": "133.186.153.17",
+      "publicIP": "125.6.40.132",
       "sshPort": 22,
       "publicDNS": "",
-      "privateIP": "10.0.1.19",
+      "privateIP": "10.0.1.31",
       "privateDNS": "",
       "rootDiskType": "General_HDD",
       "rootDiskSize": 30,
@@ -3806,22 +4169,22 @@
         "osDistribution": "Ubuntu Server 22.04.5 LTS (2026.03.10)"
       },
       "vNetId": "my09-mig-vnet-01",
-      "cspVNetId": "3cf6f879-d1de-49d2-a60e-a08a87423b32",
+      "cspVNetId": "93983d82-3988-43c8-ab7b-c02e26df2e6a",
       "subnetId": "my09-mig-subnet-01",
-      "cspSubnetId": "8618fe2a-2640-4777-8c22-7f9e6adecef1",
-      "networkInterface": "8bd4211b-4e28-41ad-8235-3064ad2875a1",
+      "cspSubnetId": "7a8d07e5-1f61-4560-8c3d-d545b071d025",
+      "networkInterface": "4bb1541d-7c15-490c-8bbc-24acdc64bcce",
       "securityGroupIds": [
         "my09-mig-sg-01"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my09-mig-sshkey-01",
-      "cspSshKeyId": "tb3d1kt2cp0pjrblu83g",
+      "cspSshKeyId": "tbugsoqei4u0frj4o050",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
         "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGa1g0d+PoJkZEaFabCKVEPhhkamD5Ex+izqPW5kzonD7wps0FxMCb8qqR7WYKRh9c6laQgdJJx+UWxjvFmVEqc=",
         "keyType": "ecdsa-sha2-nistp256",
         "fingerprint": "SHA256:wYX5KgnVCWVtqg3wsST6Fk9FuB3D27rQy6e7Yt3jqmw",
-        "firstUsedAt": "2026-11-25T09:25:20Z"
+        "firstUsedAt": "2026-12-16T06:37:49Z"
       },
       "commandStatus": [
         {
@@ -3829,23 +4192,24 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:15Z",
-          "completedTime": "2026-11-25T09:25:21Z",
-          "elapsedTime": 6,
+          "startedTime": "2026-12-16T06:37:46Z",
+          "completedTime": "2026-12-16T06:37:50Z",
+          "elapsedTime": 4,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "ps-my09-infra101-tbcige1hg3ut5159fb9d",
+          "xRequestId": "ps-my09-infra101-tbabmvq2qt3vmoa2ppv7",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:22Z",
-          "completedTime": "2026-11-25T09:25:22Z",
+          "startedTime": "2026-12-16T06:37:52Z",
+          "completedTime": "2026-12-16T06:37:53Z",
+          "elapsedTime": 1,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tbl514uefdglqljjbjua 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbbooklijcek9pgjsims 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -3853,9 +4217,9 @@
     {
       "resourceType": "node",
       "id": "my09-ng-influxdb-back-2",
-      "uid": "tbapjacflov280qo67i6",
-      "cspResourceName": "tbapjacflov280qo67i6",
-      "cspResourceId": "d68821e9-9436-4815-9890-63d0f84c5beb",
+      "uid": "tbdqpookps1a1phm6hqp",
+      "cspResourceName": "tbdqpookps1a1phm6hqp",
+      "cspResourceId": "8651a112-260b-45c1-85e0-370f66a8898f",
       "name": "my09-ng-influxdb-back-2",
       "nodeGroupId": "my09-ng-influxdb-back",
       "location": {
@@ -3868,7 +4232,7 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:25:08",
+      "createdTime": "2026-12-16 06:37:30",
       "label": {
         "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
         "nlbBackend": "influxdb_back"
@@ -3878,10 +4242,10 @@
         "region": "KR1",
         "zone": "kr-pub-a"
       },
-      "publicIP": "125.6.37.131",
+      "publicIP": "133.186.218.220",
       "sshPort": 22,
       "publicDNS": "",
-      "privateIP": "10.0.1.50",
+      "privateIP": "10.0.1.65",
       "privateDNS": "",
       "rootDiskType": "General_HDD",
       "rootDiskSize": 30,
@@ -3933,22 +4297,22 @@
         "osDistribution": "Ubuntu Server 22.04.5 LTS (2026.03.10)"
       },
       "vNetId": "my09-mig-vnet-01",
-      "cspVNetId": "3cf6f879-d1de-49d2-a60e-a08a87423b32",
+      "cspVNetId": "93983d82-3988-43c8-ab7b-c02e26df2e6a",
       "subnetId": "my09-mig-subnet-01",
-      "cspSubnetId": "8618fe2a-2640-4777-8c22-7f9e6adecef1",
-      "networkInterface": "4be5ad23-e23b-49d6-844b-9d37ee4f3017",
+      "cspSubnetId": "7a8d07e5-1f61-4560-8c3d-d545b071d025",
+      "networkInterface": "523a77ef-d5a7-40a0-8909-b0bd734a1c9d",
       "securityGroupIds": [
         "my09-mig-sg-01"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my09-mig-sshkey-01",
-      "cspSshKeyId": "tb3d1kt2cp0pjrblu83g",
+      "cspSshKeyId": "tbugsoqei4u0frj4o050",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
         "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGa1g0d+PoJkZEaFabCKVEPhhkamD5Ex+izqPW5kzonD7wps0FxMCb8qqR7WYKRh9c6laQgdJJx+UWxjvFmVEqc=",
         "keyType": "ecdsa-sha2-nistp256",
         "fingerprint": "SHA256:wYX5KgnVCWVtqg3wsST6Fk9FuB3D27rQy6e7Yt3jqmw",
-        "firstUsedAt": "2026-11-25T09:25:19Z"
+        "firstUsedAt": "2026-12-16T06:37:46Z"
       },
       "commandStatus": [
         {
@@ -3956,24 +4320,24 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:15Z",
-          "completedTime": "2026-11-25T09:25:22Z",
-          "elapsedTime": 7,
+          "startedTime": "2026-12-16T06:37:46Z",
+          "completedTime": "2026-12-16T06:37:52Z",
+          "elapsedTime": 6,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "ps-my09-infra101-tbcige1hg3ut5159fb9d",
+          "xRequestId": "ps-my09-infra101-tbabmvq2qt3vmoa2ppv7",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:22Z",
-          "completedTime": "2026-11-25T09:25:23Z",
-          "elapsedTime": 1,
+          "startedTime": "2026-12-16T06:37:52Z",
+          "completedTime": "2026-12-16T06:37:54Z",
+          "elapsedTime": 2,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tbapjacflov280qo67i6 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbdqpookps1a1phm6hqp 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -3981,9 +4345,9 @@
     {
       "resourceType": "node",
       "id": "my09-ng-ip-10-0-1-30-62161624-1",
-      "uid": "tbvu2ueg9vml0gan1d54",
-      "cspResourceName": "tbvu2ueg9vml0gan1d54",
-      "cspResourceId": "a06b8a06-eb5c-4842-96ff-752c8b4afa2e",
+      "uid": "tbiurfi2tjifn83si4rt",
+      "cspResourceName": "tbiurfi2tjifn83si4rt",
+      "cspResourceId": "be5511a7-d033-4285-869a-8568bbc1a09e",
       "name": "my09-ng-ip-10-0-1-30-62161624-1",
       "nodeGroupId": "my09-ng-ip-10-0-1-30-62161624",
       "location": {
@@ -3996,7 +4360,7 @@
       "targetAction": "None",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-11-25 09:25:13",
+      "createdTime": "2026-12-16 06:37:46",
       "label": {
         "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624"
       },
@@ -4005,10 +4369,10 @@
         "region": "KR1",
         "zone": "kr-pub-a"
       },
-      "publicIP": "125.6.36.178",
+      "publicIP": "125.6.40.112",
       "sshPort": 22,
       "publicDNS": "",
-      "privateIP": "10.0.1.63",
+      "privateIP": "10.0.1.101",
       "privateDNS": "",
       "rootDiskType": "General_HDD",
       "rootDiskSize": 20,
@@ -4060,22 +4424,22 @@
         "osDistribution": "Ubuntu Server 22.04.5 LTS (2026.03.10)"
       },
       "vNetId": "my09-mig-vnet-01",
-      "cspVNetId": "3cf6f879-d1de-49d2-a60e-a08a87423b32",
+      "cspVNetId": "93983d82-3988-43c8-ab7b-c02e26df2e6a",
       "subnetId": "my09-mig-subnet-01",
-      "cspSubnetId": "8618fe2a-2640-4777-8c22-7f9e6adecef1",
-      "networkInterface": "12918d1e-1b05-485a-813a-90439ce580e8",
+      "cspSubnetId": "7a8d07e5-1f61-4560-8c3d-d545b071d025",
+      "networkInterface": "6fc0ff50-ec11-4566-bfcb-023a937b4af7",
       "securityGroupIds": [
         "my09-mig-sg-02"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my09-mig-sshkey-01",
-      "cspSshKeyId": "tb3d1kt2cp0pjrblu83g",
+      "cspSshKeyId": "tbugsoqei4u0frj4o050",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
         "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGa1g0d+PoJkZEaFabCKVEPhhkamD5Ex+izqPW5kzonD7wps0FxMCb8qqR7WYKRh9c6laQgdJJx+UWxjvFmVEqc=",
         "keyType": "ecdsa-sha2-nistp256",
         "fingerprint": "SHA256:wYX5KgnVCWVtqg3wsST6Fk9FuB3D27rQy6e7Yt3jqmw",
-        "firstUsedAt": "2026-11-25T09:25:20Z"
+        "firstUsedAt": "2026-12-16T06:37:49Z"
       },
       "commandStatus": [
         {
@@ -4083,8 +4447,8 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:15Z",
-          "completedTime": "2026-11-25T09:25:21Z",
+          "startedTime": "2026-12-16T06:37:46Z",
+          "completedTime": "2026-12-16T06:37:52Z",
           "elapsedTime": 6,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
@@ -4092,14 +4456,15 @@
         },
         {
           "index": 2,
-          "xRequestId": "ps-my09-infra101-tbcige1hg3ut5159fb9d",
+          "xRequestId": "ps-my09-infra101-tbabmvq2qt3vmoa2ppv7",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-11-25T09:25:22Z",
-          "completedTime": "2026-11-25T09:25:22Z",
+          "startedTime": "2026-12-16T06:37:52Z",
+          "completedTime": "2026-12-16T06:37:53Z",
+          "elapsedTime": 1,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux tbvu2ueg9vml0gan1d54 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux tbiurfi2tjifn83si4rt 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
       ]
@@ -4155,13 +4520,13 @@
         "results": [
           {
             "infraId": "my09-infra101",
-            "nodeId": "my09-ng-ip-10-0-1-30-62161624-1",
-            "nodeIp": "125.6.36.178",
+            "nodeId": "my09-ng-influxdb-back-1",
+            "nodeIp": "125.6.40.132",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux tbvu2ueg9vml0gan1d54 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux tbbooklijcek9pgjsims 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -4170,13 +4535,13 @@
           },
           {
             "infraId": "my09-infra101",
-            "nodeId": "my09-ng-influxdb-back-1",
-            "nodeIp": "133.186.153.17",
+            "nodeId": "my09-ng-ip-10-0-1-30-62161624-1",
+            "nodeIp": "125.6.40.112",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux tbl514uefdglqljjbjua 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux tbiurfi2tjifn83si4rt 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -4186,12 +4551,12 @@
           {
             "infraId": "my09-infra101",
             "nodeId": "my09-ng-influxdb-back-2",
-            "nodeIp": "125.6.37.131",
+            "nodeIp": "133.186.218.220",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux tbapjacflov280qo67i6 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux tbdqpookps1a1phm6hqp 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:25:16 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -4203,7 +4568,7 @@
     }
   ],
   "postScriptStatus": "Completed",
-  "postScriptRequestId": "ps-my09-infra101-tbcige1hg3ut5159fb9d"
+  "postScriptRequestId": "ps-my09-infra101-tbabmvq2qt3vmoa2ppv7"
 }
 ```
 
@@ -4247,8 +4612,8 @@
     {
       "resourceType": "",
       "id": "my09-ng-influxdb-back",
-      "cspResourceName": "tbfpvpl7ovve2g0acn9a",
-      "cspResourceId": "55b474f6-1ec8-495c-a9a8-a4550305844d",
+      "cspResourceName": "tblrnsj45vqu567gf92k",
+      "cspResourceId": "3f1d1e45-09f2-4553-8a49-fc4c8bae5225",
       "name": "my09-ng-influxdb-back",
       "connectionName": "nhn-kr1",
       "connectionConfig": {
@@ -4283,7 +4648,7 @@
       "scope": "REGION",
       "listener": {
         "protocol": "TCP",
-        "ip": "125.6.37.15",
+        "ip": "133.186.247.245",
         "port": "9999"
       },
       "targetGroup": {
@@ -4302,7 +4667,7 @@
         "threshold": 3,
         "timeout": 10
       },
-      "createdTime": "2026-11-25T09:26:57.965815092Z",
+      "createdTime": "2026-12-16T06:40:02.272411099Z",
       "description": "Migrated from HAProxy backend: influxdb_back",
       "status": "",
       "keyValueList": [
@@ -4320,31 +4685,31 @@
         },
         {
           "key": "Name",
-          "value": "tbfpvpl7ovve2g0acn9a"
+          "value": "tblrnsj45vqu567gf92k"
         },
         {
           "key": "Listeners",
-          "value": "{default_pool_id:,protocol:,description:,name:,loadbalancers:null,tenant_id:,project_id:,admin_state_up:false,connection_limit:0,keepalive_timeout:0,default_tls_container_ref:,sni_container_refs:null,protocol_port:0,id:14c762c1-8288-41a3-8a0e-6135040d1db5,allowed_cidrs:null,tls_versions:null,timeout_client_data:0,timeout_member_data:0,timeout_member_connect:0,timeout_tcp_inspect:0,insert_headers:null,provisioning_status:,l7policies:null,pools:null}"
+          "value": "{default_pool_id:,protocol:,description:,name:,loadbalancers:null,tenant_id:,project_id:,admin_state_up:false,connection_limit:0,keepalive_timeout:0,default_tls_container_ref:,sni_container_refs:null,protocol_port:0,id:1a07c596-726e-4c66-a34d-652bd8ad7715,allowed_cidrs:null,tls_versions:null,timeout_client_data:0,timeout_member_data:0,timeout_member_connect:0,timeout_tcp_inspect:0,insert_headers:null,provisioning_status:,l7policies:null,pools:null}"
         },
         {
           "key": "Pools",
-          "value": "{lb_algorithm:,protocol:,description:,admin_state_up:false,tenant_id:,member_port:0,session_persistence:null,healthmonitor_id:,loadbalancers:null,listeners:null,members:null,id:28122adc-d6e8-4f89-8068-a10dcafab11d,name:,project_id:,provider:,provisioning_status:,healthmonitor:{admin_state_up:false,health_check_port:0,delay:0,expected_codes:,max_retries:0,http_method:,timeout:0,pools:null,url_path:,type:,id:,name:,project_id:,max_retries_down:0,host_header:,provisioning_status:}}"
+          "value": "{lb_algorithm:,protocol:,description:,admin_state_up:false,tenant_id:,member_port:0,session_persistence:null,healthmonitor_id:,loadbalancers:null,listeners:null,members:null,id:0b8685ee-1725-4c3d-a909-487c68d1a8ac,name:,project_id:,provider:,provisioning_status:,healthmonitor:{admin_state_up:false,health_check_port:0,delay:0,expected_codes:,max_retries:0,http_method:,timeout:0,pools:null,url_path:,type:,id:,name:,project_id:,max_retries_down:0,host_header:,provisioning_status:}}"
         },
         {
           "key": "VipAddress",
-          "value": "10.0.1.66"
+          "value": "10.0.1.41"
         },
         {
           "key": "VipPortID",
-          "value": "e1594e56-d7d0-4cf9-831a-23df1a14130c"
+          "value": "a6b44903-6245-401b-8464-2c45626e8304"
         },
         {
           "key": "VipSubnetID",
-          "value": "8618fe2a-2640-4777-8c22-7f9e6adecef1"
+          "value": "7a8d07e5-1f61-4560-8c3d-d545b071d025"
         },
         {
           "key": "ID",
-          "value": "55b474f6-1ec8-495c-a9a8-a4550305844d"
+          "value": "3f1d1e45-09f2-4553-8a49-fc4c8bae5225"
         },
         {
           "key": "OperatingStatus",
@@ -4392,8 +4757,8 @@
   {
     "resourceType": "",
     "id": "my09-ng-influxdb-back",
-    "cspResourceName": "tbfpvpl7ovve2g0acn9a",
-    "cspResourceId": "55b474f6-1ec8-495c-a9a8-a4550305844d",
+    "cspResourceName": "tblrnsj45vqu567gf92k",
+    "cspResourceId": "3f1d1e45-09f2-4553-8a49-fc4c8bae5225",
     "name": "my09-ng-influxdb-back",
     "connectionName": "nhn-kr1",
     "connectionConfig": {
@@ -4428,7 +4793,7 @@
     "scope": "REGION",
     "listener": {
       "protocol": "TCP",
-      "ip": "125.6.37.15",
+      "ip": "133.186.247.245",
       "port": "9999"
     },
     "targetGroup": {
@@ -4447,7 +4812,7 @@
       "threshold": 3,
       "timeout": 10
     },
-    "createdTime": "2026-11-25T09:26:57.965815092Z",
+    "createdTime": "2026-12-16T06:40:02.272411099Z",
     "description": "Migrated from HAProxy backend: influxdb_back",
     "status": "",
     "keyValueList": [
@@ -4465,31 +4830,31 @@
       },
       {
         "key": "Name",
-        "value": "tbfpvpl7ovve2g0acn9a"
+        "value": "tblrnsj45vqu567gf92k"
       },
       {
         "key": "Listeners",
-        "value": "{default_pool_id:,protocol:,description:,name:,loadbalancers:null,tenant_id:,project_id:,admin_state_up:false,connection_limit:0,keepalive_timeout:0,default_tls_container_ref:,sni_container_refs:null,protocol_port:0,id:14c762c1-8288-41a3-8a0e-6135040d1db5,allowed_cidrs:null,tls_versions:null,timeout_client_data:0,timeout_member_data:0,timeout_member_connect:0,timeout_tcp_inspect:0,insert_headers:null,provisioning_status:,l7policies:null,pools:null}"
+        "value": "{default_pool_id:,protocol:,description:,name:,loadbalancers:null,tenant_id:,project_id:,admin_state_up:false,connection_limit:0,keepalive_timeout:0,default_tls_container_ref:,sni_container_refs:null,protocol_port:0,id:1a07c596-726e-4c66-a34d-652bd8ad7715,allowed_cidrs:null,tls_versions:null,timeout_client_data:0,timeout_member_data:0,timeout_member_connect:0,timeout_tcp_inspect:0,insert_headers:null,provisioning_status:,l7policies:null,pools:null}"
       },
       {
         "key": "Pools",
-        "value": "{lb_algorithm:,protocol:,description:,admin_state_up:false,tenant_id:,member_port:0,session_persistence:null,healthmonitor_id:,loadbalancers:null,listeners:null,members:null,id:28122adc-d6e8-4f89-8068-a10dcafab11d,name:,project_id:,provider:,provisioning_status:,healthmonitor:{admin_state_up:false,health_check_port:0,delay:0,expected_codes:,max_retries:0,http_method:,timeout:0,pools:null,url_path:,type:,id:,name:,project_id:,max_retries_down:0,host_header:,provisioning_status:}}"
+        "value": "{lb_algorithm:,protocol:,description:,admin_state_up:false,tenant_id:,member_port:0,session_persistence:null,healthmonitor_id:,loadbalancers:null,listeners:null,members:null,id:0b8685ee-1725-4c3d-a909-487c68d1a8ac,name:,project_id:,provider:,provisioning_status:,healthmonitor:{admin_state_up:false,health_check_port:0,delay:0,expected_codes:,max_retries:0,http_method:,timeout:0,pools:null,url_path:,type:,id:,name:,project_id:,max_retries_down:0,host_header:,provisioning_status:}}"
       },
       {
         "key": "VipAddress",
-        "value": "10.0.1.66"
+        "value": "10.0.1.41"
       },
       {
         "key": "VipPortID",
-        "value": "e1594e56-d7d0-4cf9-831a-23df1a14130c"
+        "value": "a6b44903-6245-401b-8464-2c45626e8304"
       },
       {
         "key": "VipSubnetID",
-        "value": "8618fe2a-2640-4777-8c22-7f9e6adecef1"
+        "value": "7a8d07e5-1f61-4560-8c3d-d545b071d025"
       },
       {
         "key": "ID",
-        "value": "55b474f6-1ec8-495c-a9a8-a4550305844d"
+        "value": "3f1d1e45-09f2-4553-8a49-fc4c8bae5225"
       },
       {
         "key": "OperatingStatus",
@@ -4535,8 +4900,8 @@
 {
   "resourceType": "",
   "id": "my09-ng-influxdb-back",
-  "cspResourceName": "tbfpvpl7ovve2g0acn9a",
-  "cspResourceId": "55b474f6-1ec8-495c-a9a8-a4550305844d",
+  "cspResourceName": "tblrnsj45vqu567gf92k",
+  "cspResourceId": "3f1d1e45-09f2-4553-8a49-fc4c8bae5225",
   "name": "my09-ng-influxdb-back",
   "connectionName": "nhn-kr1",
   "connectionConfig": {
@@ -4571,7 +4936,7 @@
   "scope": "REGION",
   "listener": {
     "protocol": "TCP",
-    "ip": "125.6.37.15",
+    "ip": "133.186.247.245",
     "port": "9999"
   },
   "targetGroup": {
@@ -4590,7 +4955,7 @@
     "threshold": 3,
     "timeout": 10
   },
-  "createdTime": "2026-11-25T09:26:57.965815092Z",
+  "createdTime": "2026-12-16T06:40:02.272411099Z",
   "description": "Migrated from HAProxy backend: influxdb_back",
   "status": "",
   "keyValueList": [
@@ -4608,31 +4973,31 @@
     },
     {
       "key": "Name",
-      "value": "tbfpvpl7ovve2g0acn9a"
+      "value": "tblrnsj45vqu567gf92k"
     },
     {
       "key": "Listeners",
-      "value": "{default_pool_id:,protocol:,description:,name:,loadbalancers:null,tenant_id:,project_id:,admin_state_up:false,connection_limit:0,keepalive_timeout:0,default_tls_container_ref:,sni_container_refs:null,protocol_port:0,id:14c762c1-8288-41a3-8a0e-6135040d1db5,allowed_cidrs:null,tls_versions:null,timeout_client_data:0,timeout_member_data:0,timeout_member_connect:0,timeout_tcp_inspect:0,insert_headers:null,provisioning_status:,l7policies:null,pools:null}"
+      "value": "{default_pool_id:,protocol:,description:,name:,loadbalancers:null,tenant_id:,project_id:,admin_state_up:false,connection_limit:0,keepalive_timeout:0,default_tls_container_ref:,sni_container_refs:null,protocol_port:0,id:1a07c596-726e-4c66-a34d-652bd8ad7715,allowed_cidrs:null,tls_versions:null,timeout_client_data:0,timeout_member_data:0,timeout_member_connect:0,timeout_tcp_inspect:0,insert_headers:null,provisioning_status:,l7policies:null,pools:null}"
     },
     {
       "key": "Pools",
-      "value": "{lb_algorithm:,protocol:,description:,admin_state_up:false,tenant_id:,member_port:0,session_persistence:null,healthmonitor_id:,loadbalancers:null,listeners:null,members:null,id:28122adc-d6e8-4f89-8068-a10dcafab11d,name:,project_id:,provider:,provisioning_status:,healthmonitor:{admin_state_up:false,health_check_port:0,delay:0,expected_codes:,max_retries:0,http_method:,timeout:0,pools:null,url_path:,type:,id:,name:,project_id:,max_retries_down:0,host_header:,provisioning_status:}}"
+      "value": "{lb_algorithm:,protocol:,description:,admin_state_up:false,tenant_id:,member_port:0,session_persistence:null,healthmonitor_id:,loadbalancers:null,listeners:null,members:null,id:0b8685ee-1725-4c3d-a909-487c68d1a8ac,name:,project_id:,provider:,provisioning_status:,healthmonitor:{admin_state_up:false,health_check_port:0,delay:0,expected_codes:,max_retries:0,http_method:,timeout:0,pools:null,url_path:,type:,id:,name:,project_id:,max_retries_down:0,host_header:,provisioning_status:}}"
     },
     {
       "key": "VipAddress",
-      "value": "10.0.1.66"
+      "value": "10.0.1.41"
     },
     {
       "key": "VipPortID",
-      "value": "e1594e56-d7d0-4cf9-831a-23df1a14130c"
+      "value": "a6b44903-6245-401b-8464-2c45626e8304"
     },
     {
       "key": "VipSubnetID",
-      "value": "8618fe2a-2640-4777-8c22-7f9e6adecef1"
+      "value": "7a8d07e5-1f61-4560-8c3d-d545b071d025"
     },
     {
       "key": "ID",
-      "value": "55b474f6-1ec8-495c-a9a8-a4550305844d"
+      "value": "3f1d1e45-09f2-4553-8a49-fc4c8bae5225"
     },
     {
       "key": "OperatingStatus",
@@ -4687,7 +5052,7 @@
 
 # Target Cloud Infrastructure Summary
 
-**Generated At:** 2026-11-25 09:28:42
+**Generated At:** 2026-12-16 06:41:47
 
 **Namespace:** mig01
 
@@ -4728,9 +5093,9 @@
 
 | VM Name | CSP VM ID | Status | Spec (vCPU, Memory GiB) | Image | Misc |
 |---------|-----------|--------|-------------------------|-------|------|
-| my09-ng-influxdb-back-1 | 1161a76a-b53f-4325-b20c-2d4507c069eb | Running | 4 vCPU, 16.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 133.186.153.17<br>**Private IP:** 10.0.1.19<br>**SGs:** my09-mig-sg-01<br>**SSH:** my09-mig-sshkey-01 |
-| my09-ng-influxdb-back-2 | d68821e9-9436-4815-9890-63d0f84c5beb | Running | 4 vCPU, 16.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 125.6.37.131<br>**Private IP:** 10.0.1.50<br>**SGs:** my09-mig-sg-01<br>**SSH:** my09-mig-sshkey-01 |
-| my09-ng-ip-10-0-1-30-62161624-1 | a06b8a06-eb5c-4842-96ff-752c8b4afa2e | Running | 2 vCPU, 2.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 125.6.36.178<br>**Private IP:** 10.0.1.63<br>**SGs:** my09-mig-sg-02<br>**SSH:** my09-mig-sshkey-01 |
+| my09-ng-influxdb-back-1 | 2ae641cb-4795-4404-b441-4b2dd6330dd8 | Running | 4 vCPU, 16.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 125.6.40.132<br>**Private IP:** 10.0.1.31<br>**SGs:** my09-mig-sg-01<br>**SSH:** my09-mig-sshkey-01 |
+| my09-ng-influxdb-back-2 | 8651a112-260b-45c1-85e0-370f66a8898f | Running | 4 vCPU, 16.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 133.186.218.220<br>**Private IP:** 10.0.1.65<br>**SGs:** my09-mig-sg-01<br>**SSH:** my09-mig-sshkey-01 |
+| my09-ng-ip-10-0-1-30-62161624-1 | be5511a7-d033-4285-869a-8568bbc1a09e | Running | 2 vCPU, 2.0 GiB | Ubuntu Server 22.04.5 LTS (2026.03.10) (Ubuntu Server 22.04.5 LTS (2026.03.10)) | **VNet:** my09-mig-vnet-01<br>**Subnet:** my09-mig-subnet-01<br>**Public IP:** 125.6.40.112<br>**Private IP:** 10.0.1.101<br>**SGs:** my09-mig-sg-02<br>**SSH:** my09-mig-sshkey-01 |
 
 
 ## Network Resources
@@ -4742,7 +5107,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my09-mig-vnet-01 |
-| **CSP VNet ID** | 3cf6f879-d1de-49d2-a60e-a08a87423b32 |
+| **CSP VNet ID** | 93983d82-3988-43c8-ab7b-c02e26df2e6a |
 | **CIDR Block** | 10.0.0.0/21 |
 | **Connection** | nhn-kr1 |
 | **Subnet Count** | 1 |
@@ -4751,7 +5116,7 @@
 
 | Name | CSP Subnet ID | CIDR Block | Zone |
 |------|---------------|------------|------|
-| my09-mig-subnet-01 | 8618fe2a-2640-4777-8c22-7f9e6adecef1 | 10.0.1.0/24 |  |
+| my09-mig-subnet-01 | 7a8d07e5-1f61-4560-8c3d-d545b071d025 | 10.0.1.0/24 |  |
 
 ### Network Load Balancers (NLB)
 
@@ -4760,11 +5125,11 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my09-ng-influxdb-back |
-| **CSP NLB Name** | tbfpvpl7ovve2g0acn9a |
-| **CSP NLB ID** | 55b474f6-1ec8-495c-a9a8-a4550305844d |
+| **CSP NLB Name** | tblrnsj45vqu567gf92k |
+| **CSP NLB ID** | 3f1d1e45-09f2-4553-8a49-fc4c8bae5225 |
 | **Type / Scope** | PUBLIC / REGION |
 | **Connection** | nhn-kr1 |
-| **Listener** | TCP:9999 (IP: 125.6.37.15) |
+| **Listener** | TCP:9999 (IP: 133.186.247.245) |
 | **Target Group** | TCP:8086 (Node Group: my09-ng-influxdb-back, 2 nodes) |
 | **Health Checker** | TCP:8086 (Interval: 10s, Timeout: 10s, Threshold: 3) |
 
@@ -4772,8 +5137,8 @@
 
 | Node Name | CSP VM ID | Private IP | Public IP | Status |
 |-----------|-----------|------------|-----------|--------|
-| my09-ng-influxdb-back-1 | 1161a76a-b53f-4325-b20c-2d4507c069eb | 10.0.1.19 | 133.186.153.17 | Running |
-| my09-ng-influxdb-back-2 | d68821e9-9436-4815-9890-63d0f84c5beb | 10.0.1.50 | 125.6.37.131 | Running |
+| my09-ng-influxdb-back-1 | 2ae641cb-4795-4404-b441-4b2dd6330dd8 | 10.0.1.31 | 125.6.40.132 | Running |
+| my09-ng-influxdb-back-2 | 8651a112-260b-45c1-85e0-370f66a8898f | 10.0.1.65 | 133.186.218.220 | Running |
 
 
 ## Security Resources
@@ -4782,7 +5147,7 @@
 
 | Name | CSP SSH Key ID | Username | Fingerprint |
 |------|----------------|----------|-------------|
-| my09-mig-sshkey-01 | tb3d1kt2cp0pjrblu83g | cb-user | 69:ab:70:c9:c6:f4:b1:8f:0b:d1:12:26:ac:a7:e4:6e |
+| my09-mig-sshkey-01 | tbugsoqei4u0frj4o050 | cb-user | 89:65:ea:79:87:f8:9a:88:39:d2:e6:9b:3b:e6:62:cf |
 
 ### Security Groups
 
@@ -4791,7 +5156,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my09-mig-sg-01 |
-| **CSP Security Group ID** | 126aeb07-4848-44e6-b4ce-314dfb7240ef |
+| **CSP Security Group ID** | d0c68244-c682-4813-a0d7-025886728d48 |
 | **VNet** | my09-mig-vnet-01 |
 | **Rule Count** | 8 rules |
 
@@ -4799,21 +5164,21 @@
 
 | Direction | Protocol | Port Range | CIDR |
 |-----------|----------|------------|------|
-| inbound | TCP | 8086 | 0.0.0.0/0 |
-| inbound | TCP | 8086 | 10.0.0.0/16 |
+| inbound | TCP | 8086 | 10.0.1.0/24 |
 | inbound | TCP | 22 | 0.0.0.0/0 |
+| inbound | ALL |  | 10.0.0.0/16 |
 | outbound | ALL |  | 0.0.0.0/0 |
 | inbound | TCP | 9999 | 0.0.0.0/0 |
-| inbound | ALL |  | 10.0.0.0/16 |
+| inbound | TCP | 8086 | 10.0.0.0/16 |
 | inbound | TCP | 8086 | 10.0.0.0/21 |
-| inbound | TCP | 8086 | 10.0.1.0/24 |
+| inbound | TCP | 8086 | 0.0.0.0/0 |
 
 #### Security Group: my09-mig-sg-02
 
 | Property | Value |
 |----------|-------|
 | **Name** | my09-mig-sg-02 |
-| **CSP Security Group ID** | 3b7c1ed5-dca7-4cdb-b18e-a766a72ade33 |
+| **CSP Security Group ID** | c6da5683-cced-48c7-9600-c4f1e45a51df |
 | **VNet** | my09-mig-vnet-01 |
 | **Rule Count** | 4 rules |
 
@@ -4821,10 +5186,10 @@
 
 | Direction | Protocol | Port Range | CIDR |
 |-----------|----------|------------|------|
-| inbound | TCP | 22 | 0.0.0.0/0 |
-| outbound | ALL |  | 0.0.0.0/0 |
 | inbound | ALL |  | 10.0.0.0/16 |
 | inbound | TCP | 9999 | 0.0.0.0/0 |
+| outbound | ALL |  | 0.0.0.0/0 |
+| inbound | TCP | 22 | 0.0.0.0/0 |
 
 
 ## Cost Estimation
@@ -4870,7 +5235,7 @@
 
 This report provides a comprehensive summary of the infrastructure migration from on-premise to cloud environment, including detailed information about migrated resources, costs, and configurations.
 
-*Report generated: 2026-11-25 09:28:45*
+*Report generated: 2026-12-16 06:41:53*
 
 ---
 
@@ -4921,9 +5286,9 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Migrated VM | Source Server |
 |-----|-------------|---------------|
-| 1 | **VM Name:** my09-ng-influxdb-back-1<br>**VM ID:** 1161a76a-b53f-4325-b20c-2d4507c069eb<br>**Label(sourceMachineId):** ec2d32b5-98fb-5a96-7913-d3db1ec18932 | **Hostname:** ip-10-0-1-221<br>**Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932 |
-| 2 | **VM Name:** my09-ng-influxdb-back-2<br>**VM ID:** d68821e9-9436-4815-9890-63d0f84c5beb<br>**Label(sourceMachineId):** ec288dd0-c6fa-8a49-2f60-bc898311febf | **Hostname:** ip-10-0-1-138<br>**Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf |
-| 3 | **VM Name:** my09-ng-ip-10-0-1-30-62161624-1<br>**VM ID:** a06b8a06-eb5c-4842-96ff-752c8b4afa2e<br>**Label(sourceMachineId):** ec268ed7-821e-9d73-e79f-961262161624 | **Hostname:** ip-10-0-1-30<br>**Machine ID:** ec268ed7-821e-9d73-e79f-961262161624 |
+| 1 | **VM Name:** my09-ng-influxdb-back-1<br>**VM ID:** 2ae641cb-4795-4404-b441-4b2dd6330dd8<br>**Label(sourceMachineId):** ec2d32b5-98fb-5a96-7913-d3db1ec18932 | **Hostname:** ip-10-0-1-221<br>**Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932 |
+| 2 | **VM Name:** my09-ng-influxdb-back-2<br>**VM ID:** 8651a112-260b-45c1-85e0-370f66a8898f<br>**Label(sourceMachineId):** ec288dd0-c6fa-8a49-2f60-bc898311febf | **Hostname:** ip-10-0-1-138<br>**Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf |
+| 3 | **VM Name:** my09-ng-ip-10-0-1-30-62161624-1<br>**VM ID:** be5511a7-d033-4285-869a-8568bbc1a09e<br>**Label(sourceMachineId):** ec268ed7-821e-9d73-e79f-961262161624 | **Hostname:** ip-10-0-1-30<br>**Machine ID:** ec268ed7-821e-9d73-e79f-961262161624 |
 
 ---
 
@@ -4957,7 +5322,7 @@ Summary of key infrastructure resources created or configured in the target clou
 
 ### Security Group: my09-mig-sg-01
 
-**CSP ID:** 126aeb07-4848-44e6-b4ce-314dfb7240ef | **VNet:** my09-mig-vnet-01 | **Rules:** 8
+**CSP ID:** d0c68244-c682-4813-a0d7-025886728d48 | **VNet:** my09-mig-vnet-01 | **Rules:** 8
 
 **Assigned VMs:**
 
@@ -4970,18 +5335,18 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Direction | Protocol | Port | CIDR | Source Firewall Rule | Note |
 |-----|-----------|----------|------|------|----------------------|------|
-| 1 | inbound | TCP | 8086 | 0.0.0.0/0 | - | Created by system |
-| 2 | inbound | TCP | 8086 | 10.0.0.0/16 | inbound tcp 8086 from 10.0.0.0/16 | Migrated from source |
-| 3 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
+| 1 | inbound | TCP | 8086 | 10.0.1.0/24 | - | Created by system |
+| 2 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
+| 3 | inbound | ALL |  | 10.0.0.0/16 | inbound tcp 8086 from 10.0.0.0/16 | Migrated from source |
 | 4 | outbound | ALL |  | 0.0.0.0/0 | outbound * * | Migrated from source |
 | 5 | inbound | TCP | 9999 | 0.0.0.0/0 | - | Created by system |
-| 6 | inbound | ALL |  | 10.0.0.0/16 | inbound tcp 8086 from 10.0.0.0/16 | Migrated from source |
+| 6 | inbound | TCP | 8086 | 10.0.0.0/16 | inbound tcp 8086 from 10.0.0.0/16 | Migrated from source |
 | 7 | inbound | TCP | 8086 | 10.0.0.0/21 | - | Created by system |
-| 8 | inbound | TCP | 8086 | 10.0.1.0/24 | - | Created by system |
+| 8 | inbound | TCP | 8086 | 0.0.0.0/0 | - | Created by system |
 
 ### Security Group: my09-mig-sg-02
 
-**CSP ID:** 3b7c1ed5-dca7-4cdb-b18e-a766a72ade33 | **VNet:** my09-mig-vnet-01 | **Rules:** 4
+**CSP ID:** c6da5683-cced-48c7-9600-c4f1e45a51df | **VNet:** my09-mig-vnet-01 | **Rules:** 4
 
 **Assigned VMs:**
 
@@ -4992,10 +5357,10 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Direction | Protocol | Port | CIDR | Source Firewall Rule | Note |
 |-----|-----------|----------|------|------|----------------------|------|
-| 1 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
-| 2 | outbound | ALL |  | 0.0.0.0/0 | outbound * * | Migrated from source |
-| 3 | inbound | ALL |  | 10.0.0.0/16 | inbound * * from 10.0.0.0/16 | Migrated from source |
-| 4 | inbound | TCP | 9999 | 0.0.0.0/0 | inbound tcp 9999 | Migrated from source |
+| 1 | inbound | ALL |  | 10.0.0.0/16 | inbound * * from 10.0.0.0/16 | Migrated from source |
+| 2 | inbound | TCP | 9999 | 0.0.0.0/0 | inbound tcp 9999 | Migrated from source |
+| 3 | outbound | ALL |  | 0.0.0.0/0 | outbound * * | Migrated from source |
+| 4 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
 
 ---
 
@@ -5007,13 +5372,13 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | VPC(VNet) | CIDR Block |
 |-----|-----------|------------|
-| 1 | **Name:** my09-mig-vnet-01<br>**ID:** 3cf6f879-d1de-49d2-a60e-a08a87423b32 | 10.0.0.0/21 |
+| 1 | **Name:** my09-mig-vnet-01<br>**ID:** 93983d82-3988-43c8-ab7b-c02e26df2e6a | 10.0.0.0/21 |
 
 ### Subnets
 
 | No. | Subnet | CIDR Block | Associated VPC(VNet) |
 |-----|--------|------------|----------------------|
-| 1 | **Name:** my09-mig-subnet-01<br>**ID:** 8618fe2a-2640-4777-8c22-7f9e6adecef1 | 10.0.1.0/24 | my09-mig-vnet-01 |
+| 1 | **Name:** my09-mig-subnet-01<br>**ID:** 7a8d07e5-1f61-4560-8c3d-d545b071d025 | 10.0.1.0/24 | my09-mig-vnet-01 |
 
 ### Source Network Information
 
@@ -5081,9 +5446,9 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | Property | Source (On-Premise) | Target (Cloud NLB) | Note |
 |----------|---------------------|--------------------|------|
-| **Load Balancer / Name** | haproxy (Host: ip-10-0-1-30) | my09-ng-influxdb-back (CSP ID: tbfpvpl7ovve2g0acn9a) | Replaced by managed NLB |
+| **Load Balancer / Name** | haproxy (Host: ip-10-0-1-30) | my09-ng-influxdb-back (CSP ID: tblrnsj45vqu567gf92k) | Replaced by managed NLB |
 | **Type / Scope** | Software LB | PUBLIC / REGION | Cloud-native NLB |
-| **Frontend Listener** | *:9999 (TCP) | TCP:9999 | IP: 125.6.37.15 |
+| **Frontend Listener** | *:9999 (TCP) | TCP:9999 | IP: 133.186.247.245 |
 | **Backend / Target Group** | influxdb_back (TCP:8086, roundrobin) | my09-ng-influxdb-back (TCP:8086, 2 nodes) | Target Group attached to NodeGroup |
 | **Health Check** | Enabled (Interval: 10s, Timeout: 10s, Threshold: 3) | TCP:8086 (Interval: 10s, Timeout: 10s, Threshold: 3) | Preserved |
 
@@ -5091,8 +5456,8 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Source Backend Server | Source Endpoint | Target Node | Target CSP VM ID | Target Private IP | Target Public IP | Target Port | Status |
 |-----|-----------------------|-----------------|-------------|------------------|-------------------|------------------|-------------|--------|
-| 1 | influx1 (ip-10-0-1-221) | 10.0.1.221:8086 | my09-ng-influxdb-back-1 | 1161a76a-b53f-4325-b20c-2d4507c069eb | 10.0.1.19 | 133.186.153.17 | 8086 | Running |
-| 2 | influx2 (ip-10-0-1-138) | 10.0.1.138:8086 | my09-ng-influxdb-back-2 | d68821e9-9436-4815-9890-63d0f84c5beb | 10.0.1.50 | 125.6.37.131 | 8086 | Running |
+| 1 | influx1 (ip-10-0-1-221) | 10.0.1.221:8086 | my09-ng-influxdb-back-1 | 2ae641cb-4795-4404-b441-4b2dd6330dd8 | 10.0.1.31 | 125.6.40.132 | 8086 | Running |
+| 2 | influx2 (ip-10-0-1-138) | 10.0.1.138:8086 | my09-ng-influxdb-back-2 | 8651a112-260b-45c1-85e0-370f66a8898f | 10.0.1.65 | 133.186.218.220 | 8086 | Running |
 
 **Migration Notes:**
 - On-premise haproxy on ip-10-0-1-30 (migrated to my09-ng-ip-10-0-1-30-62161624-1) is replaced by cloud-managed NLB.
@@ -5107,7 +5472,7 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | SSH Key Name | CSP Key ID | Fingerprint | Usage |
 |-----|--------------|------------|-------------|-------|
-| 1 | my09-mig-sshkey-01 | tb3d1kt2cp0pjrblu83g | 69:ab:70:c9:c6:f4:b1:8f:0b:d1:12:26:ac:a7:e4:6e | Used by all 3 VMs |
+| 1 | my09-mig-sshkey-01 | tbugsoqei4u0frj4o050 | 89:65:ea:79:87:f8:9a:88:39:d2:e6:9b:3b:e6:62:cf | Used by all 3 VMs |
 
 ---
 

@@ -2,7 +2,7 @@
 
 This report provides a comprehensive summary of the infrastructure migration from on-premise to cloud environment, including detailed information about migrated resources, costs, and configurations.
 
-*Report generated: 2026-11-25 09:28:45*
+*Report generated: 2026-12-16 06:41:53*
 
 ---
 
@@ -53,9 +53,9 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Migrated VM | Source Server |
 |-----|-------------|---------------|
-| 1 | **VM Name:** my09-ng-influxdb-back-1<br>**VM ID:** 1161a76a-b53f-4325-b20c-2d4507c069eb<br>**Label(sourceMachineId):** ec2d32b5-98fb-5a96-7913-d3db1ec18932 | **Hostname:** ip-10-0-1-221<br>**Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932 |
-| 2 | **VM Name:** my09-ng-influxdb-back-2<br>**VM ID:** d68821e9-9436-4815-9890-63d0f84c5beb<br>**Label(sourceMachineId):** ec288dd0-c6fa-8a49-2f60-bc898311febf | **Hostname:** ip-10-0-1-138<br>**Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf |
-| 3 | **VM Name:** my09-ng-ip-10-0-1-30-62161624-1<br>**VM ID:** a06b8a06-eb5c-4842-96ff-752c8b4afa2e<br>**Label(sourceMachineId):** ec268ed7-821e-9d73-e79f-961262161624 | **Hostname:** ip-10-0-1-30<br>**Machine ID:** ec268ed7-821e-9d73-e79f-961262161624 |
+| 1 | **VM Name:** my09-ng-influxdb-back-1<br>**VM ID:** 2ae641cb-4795-4404-b441-4b2dd6330dd8<br>**Label(sourceMachineId):** ec2d32b5-98fb-5a96-7913-d3db1ec18932 | **Hostname:** ip-10-0-1-221<br>**Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932 |
+| 2 | **VM Name:** my09-ng-influxdb-back-2<br>**VM ID:** 8651a112-260b-45c1-85e0-370f66a8898f<br>**Label(sourceMachineId):** ec288dd0-c6fa-8a49-2f60-bc898311febf | **Hostname:** ip-10-0-1-138<br>**Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf |
+| 3 | **VM Name:** my09-ng-ip-10-0-1-30-62161624-1<br>**VM ID:** be5511a7-d033-4285-869a-8568bbc1a09e<br>**Label(sourceMachineId):** ec268ed7-821e-9d73-e79f-961262161624 | **Hostname:** ip-10-0-1-30<br>**Machine ID:** ec268ed7-821e-9d73-e79f-961262161624 |
 
 ---
 
@@ -89,7 +89,7 @@ Summary of key infrastructure resources created or configured in the target clou
 
 ### Security Group: my09-mig-sg-01
 
-**CSP ID:** 126aeb07-4848-44e6-b4ce-314dfb7240ef | **VNet:** my09-mig-vnet-01 | **Rules:** 8
+**CSP ID:** d0c68244-c682-4813-a0d7-025886728d48 | **VNet:** my09-mig-vnet-01 | **Rules:** 8
 
 **Assigned VMs:**
 
@@ -102,18 +102,18 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Direction | Protocol | Port | CIDR | Source Firewall Rule | Note |
 |-----|-----------|----------|------|------|----------------------|------|
-| 1 | inbound | TCP | 8086 | 0.0.0.0/0 | - | Created by system |
-| 2 | inbound | TCP | 8086 | 10.0.0.0/16 | inbound tcp 8086 from 10.0.0.0/16 | Migrated from source |
-| 3 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
+| 1 | inbound | TCP | 8086 | 10.0.1.0/24 | - | Created by system |
+| 2 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
+| 3 | inbound | ALL |  | 10.0.0.0/16 | inbound tcp 8086 from 10.0.0.0/16 | Migrated from source |
 | 4 | outbound | ALL |  | 0.0.0.0/0 | outbound * * | Migrated from source |
 | 5 | inbound | TCP | 9999 | 0.0.0.0/0 | - | Created by system |
-| 6 | inbound | ALL |  | 10.0.0.0/16 | inbound tcp 8086 from 10.0.0.0/16 | Migrated from source |
+| 6 | inbound | TCP | 8086 | 10.0.0.0/16 | inbound tcp 8086 from 10.0.0.0/16 | Migrated from source |
 | 7 | inbound | TCP | 8086 | 10.0.0.0/21 | - | Created by system |
-| 8 | inbound | TCP | 8086 | 10.0.1.0/24 | - | Created by system |
+| 8 | inbound | TCP | 8086 | 0.0.0.0/0 | - | Created by system |
 
 ### Security Group: my09-mig-sg-02
 
-**CSP ID:** 3b7c1ed5-dca7-4cdb-b18e-a766a72ade33 | **VNet:** my09-mig-vnet-01 | **Rules:** 4
+**CSP ID:** c6da5683-cced-48c7-9600-c4f1e45a51df | **VNet:** my09-mig-vnet-01 | **Rules:** 4
 
 **Assigned VMs:**
 
@@ -124,10 +124,10 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Direction | Protocol | Port | CIDR | Source Firewall Rule | Note |
 |-----|-----------|----------|------|------|----------------------|------|
-| 1 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
-| 2 | outbound | ALL |  | 0.0.0.0/0 | outbound * * | Migrated from source |
-| 3 | inbound | ALL |  | 10.0.0.0/16 | inbound * * from 10.0.0.0/16 | Migrated from source |
-| 4 | inbound | TCP | 9999 | 0.0.0.0/0 | inbound tcp 9999 | Migrated from source |
+| 1 | inbound | ALL |  | 10.0.0.0/16 | inbound * * from 10.0.0.0/16 | Migrated from source |
+| 2 | inbound | TCP | 9999 | 0.0.0.0/0 | inbound tcp 9999 | Migrated from source |
+| 3 | outbound | ALL |  | 0.0.0.0/0 | outbound * * | Migrated from source |
+| 4 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
 
 ---
 
@@ -139,13 +139,13 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | VPC(VNet) | CIDR Block |
 |-----|-----------|------------|
-| 1 | **Name:** my09-mig-vnet-01<br>**ID:** 3cf6f879-d1de-49d2-a60e-a08a87423b32 | 10.0.0.0/21 |
+| 1 | **Name:** my09-mig-vnet-01<br>**ID:** 93983d82-3988-43c8-ab7b-c02e26df2e6a | 10.0.0.0/21 |
 
 ### Subnets
 
 | No. | Subnet | CIDR Block | Associated VPC(VNet) |
 |-----|--------|------------|----------------------|
-| 1 | **Name:** my09-mig-subnet-01<br>**ID:** 8618fe2a-2640-4777-8c22-7f9e6adecef1 | 10.0.1.0/24 | my09-mig-vnet-01 |
+| 1 | **Name:** my09-mig-subnet-01<br>**ID:** 7a8d07e5-1f61-4560-8c3d-d545b071d025 | 10.0.1.0/24 | my09-mig-vnet-01 |
 
 ### Source Network Information
 
@@ -213,9 +213,9 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | Property | Source (On-Premise) | Target (Cloud NLB) | Note |
 |----------|---------------------|--------------------|------|
-| **Load Balancer / Name** | haproxy (Host: ip-10-0-1-30) | my09-ng-influxdb-back (CSP ID: tbfpvpl7ovve2g0acn9a) | Replaced by managed NLB |
+| **Load Balancer / Name** | haproxy (Host: ip-10-0-1-30) | my09-ng-influxdb-back (CSP ID: tblrnsj45vqu567gf92k) | Replaced by managed NLB |
 | **Type / Scope** | Software LB | PUBLIC / REGION | Cloud-native NLB |
-| **Frontend Listener** | *:9999 (TCP) | TCP:9999 | IP: 125.6.37.15 |
+| **Frontend Listener** | *:9999 (TCP) | TCP:9999 | IP: 133.186.247.245 |
 | **Backend / Target Group** | influxdb_back (TCP:8086, roundrobin) | my09-ng-influxdb-back (TCP:8086, 2 nodes) | Target Group attached to NodeGroup |
 | **Health Check** | Enabled (Interval: 10s, Timeout: 10s, Threshold: 3) | TCP:8086 (Interval: 10s, Timeout: 10s, Threshold: 3) | Preserved |
 
@@ -223,8 +223,8 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | Source Backend Server | Source Endpoint | Target Node | Target CSP VM ID | Target Private IP | Target Public IP | Target Port | Status |
 |-----|-----------------------|-----------------|-------------|------------------|-------------------|------------------|-------------|--------|
-| 1 | influx1 (ip-10-0-1-221) | 10.0.1.221:8086 | my09-ng-influxdb-back-1 | 1161a76a-b53f-4325-b20c-2d4507c069eb | 10.0.1.19 | 133.186.153.17 | 8086 | Running |
-| 2 | influx2 (ip-10-0-1-138) | 10.0.1.138:8086 | my09-ng-influxdb-back-2 | d68821e9-9436-4815-9890-63d0f84c5beb | 10.0.1.50 | 125.6.37.131 | 8086 | Running |
+| 1 | influx1 (ip-10-0-1-221) | 10.0.1.221:8086 | my09-ng-influxdb-back-1 | 2ae641cb-4795-4404-b441-4b2dd6330dd8 | 10.0.1.31 | 125.6.40.132 | 8086 | Running |
+| 2 | influx2 (ip-10-0-1-138) | 10.0.1.138:8086 | my09-ng-influxdb-back-2 | 8651a112-260b-45c1-85e0-370f66a8898f | 10.0.1.65 | 133.186.218.220 | 8086 | Running |
 
 **Migration Notes:**
 - On-premise haproxy on ip-10-0-1-30 (migrated to my09-ng-ip-10-0-1-30-62161624-1) is replaced by cloud-managed NLB.
@@ -239,7 +239,7 @@ Summary of key infrastructure resources created or configured in the target clou
 
 | No. | SSH Key Name | CSP Key ID | Fingerprint | Usage |
 |-----|--------------|------------|-------------|-------|
-| 1 | my09-mig-sshkey-01 | tb3d1kt2cp0pjrblu83g | 69:ab:70:c9:c6:f4:b1:8f:0b:d1:12:26:ac:a7:e4:6e | Used by all 3 VMs |
+| 1 | my09-mig-sshkey-01 | tbugsoqei4u0frj4o050 | 89:65:ea:79:87:f8:9a:88:39:d2:e6:9b:3b:e6:62:cf | Used by all 3 VMs |
 
 ---
 

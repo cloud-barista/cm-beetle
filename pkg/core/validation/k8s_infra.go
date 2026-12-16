@@ -145,6 +145,11 @@ func ValidateTargetK8sInfra(ctx context.Context, nsId string, target *cloudmodel
 		}
 	}
 
+	// Validate VNet and subnet CIDRs when fresh VNet creation data is provided
+	if target.TargetVNet.Name != "" && strings.TrimSpace(target.TargetVNet.CidrBlock) != "" {
+		issues = append(issues, validateVNetCidrs(provider, target.TargetVNet)...)
+	}
+
 	// Check if K8s cluster already exists in the namespace
 	clusterInfo, err := tbclient.NewSession().SetContext(ctx).ReadK8sCluster(nsId, cluster.Name)
 	if err == nil && clusterInfo.Id != "" {

@@ -1,6 +1,6 @@
 # Target Cloud Infrastructure Summary
 
-**Generated At:** 2026-11-25 09:18:52
+**Generated At:** 2026-12-16 06:31:38
 
 **Namespace:** mig01
 
@@ -41,9 +41,9 @@
 
 | VM Name | CSP VM ID | Status | Spec (vCPU, Memory GiB) | Image | Misc |
 |---------|-----------|--------|-------------------------|-------|------|
-| my04-ng-influxdb-back-1 | i-mj7f24f44ih73lbcha5e | Running | 4 vCPU, 16.0 GiB | Ubuntu  22.04 64 bit (Ubuntu  22.04 64 bit) | **VNet:** my04-mig-vnet-01<br>**Subnet:** my04-mig-subnet-01<br>**Public IP:** 8.213.148.200<br>**Private IP:** 10.0.1.3<br>**SGs:** my04-mig-sg-01<br>**SSH:** my04-mig-sshkey-01 |
-| my04-ng-influxdb-back-2 | i-mj7803i8w5ifq7vxuxuc | Running | 4 vCPU, 16.0 GiB | Ubuntu  22.04 64 bit (Ubuntu  22.04 64 bit) | **VNet:** my04-mig-vnet-01<br>**Subnet:** my04-mig-subnet-01<br>**Public IP:** 47.80.61.166<br>**Private IP:** 10.0.1.2<br>**SGs:** my04-mig-sg-01<br>**SSH:** my04-mig-sshkey-01 |
-| my04-ng-ip-10-0-1-30-62161624-1 | i-mj7ja9zhp5zysim4twue | Running | 2 vCPU, 2.0 GiB | Ubuntu  22.04 64 bit (Ubuntu  22.04 64 bit) | **VNet:** my04-mig-vnet-01<br>**Subnet:** my04-mig-subnet-01<br>**Public IP:** 8.220.218.42<br>**Private IP:** 10.0.1.1<br>**SGs:** my04-mig-sg-02<br>**SSH:** my04-mig-sshkey-01 |
+| my04-ng-influxdb-back-1 | i-mj79khwr2rq7kw7hyhvf | Running | 4 vCPU, 16.0 GiB | Ubuntu  22.04 64 bit (Ubuntu  22.04 64 bit) | **VNet:** my04-mig-vnet-01<br>**Subnet:** my04-mig-subnet-01<br>**Public IP:** 8.220.244.120<br>**Private IP:** 10.0.1.2<br>**SGs:** my04-mig-sg-01<br>**SSH:** my04-mig-sshkey-01 |
+| my04-ng-influxdb-back-2 | i-mj70ljym8fwynumzwl6m | Running | 4 vCPU, 16.0 GiB | Ubuntu  22.04 64 bit (Ubuntu  22.04 64 bit) | **VNet:** my04-mig-vnet-01<br>**Subnet:** my04-mig-subnet-01<br>**Public IP:** 47.80.59.241<br>**Private IP:** 10.0.1.3<br>**SGs:** my04-mig-sg-01<br>**SSH:** my04-mig-sshkey-01 |
+| my04-ng-ip-10-0-1-30-62161624-1 | i-mj72erpjnmrswjm23ehu | Running | 2 vCPU, 2.0 GiB | Ubuntu  22.04 64 bit (Ubuntu  22.04 64 bit) | **VNet:** my04-mig-vnet-01<br>**Subnet:** my04-mig-subnet-01<br>**Public IP:** 47.80.25.46<br>**Private IP:** 10.0.1.1<br>**SGs:** my04-mig-sg-02<br>**SSH:** my04-mig-sshkey-01 |
 
 
 ## Network Resources
@@ -55,7 +55,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my04-mig-vnet-01 |
-| **CSP VNet ID** | vpc-mj7abluu7bv81vyj6k43j |
+| **CSP VNet ID** | vpc-mj7rjihqw91gpc9t9b92q |
 | **CIDR Block** | 10.0.0.0/21 |
 | **Connection** | alibaba-ap-northeast-2 |
 | **Subnet Count** | 1 |
@@ -64,7 +64,7 @@
 
 | Name | CSP Subnet ID | CIDR Block | Zone |
 |------|---------------|------------|------|
-| my04-mig-subnet-01 | vsw-mj7ipqju3acsuca2qfa7e | 10.0.1.0/24 | ap-northeast-2a |
+| my04-mig-subnet-01 | vsw-mj77t6r6ut6chmk2y0kbz | 10.0.1.0/24 | ap-northeast-2a |
 
 ### Network Load Balancers (NLB)
 
@@ -73,11 +73,11 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my04-ng-influxdb-back |
-| **CSP NLB Name** | tb084ephbj3j3ao7c7m4 |
-| **CSP NLB ID** | lb-mj70hxl0s9hyk87qunerv |
+| **CSP NLB Name** | tb42ptbq952ld3abrq9g |
+| **CSP NLB ID** | lb-mj74y1avsxfnnidm5zs4i |
 | **Type / Scope** | PUBLIC / REGION |
 | **Connection** | alibaba-ap-northeast-2 |
-| **Listener** | TCP:9999 (IP: 43.108.8.225) |
+| **Listener** | TCP:9999 (IP: 43.108.9.84) |
 | **Target Group** | TCP:8086 (Node Group: my04-ng-influxdb-back, 2 nodes) |
 | **Health Checker** | TCP:8086 (Interval: 10s, Timeout: 10s, Threshold: 3) |
 
@@ -85,8 +85,8 @@
 
 | Node Name | CSP VM ID | Private IP | Public IP | Status |
 |-----------|-----------|------------|-----------|--------|
-| my04-ng-influxdb-back-1 | i-mj7f24f44ih73lbcha5e | 10.0.1.3 | 8.213.148.200 | Running |
-| my04-ng-influxdb-back-2 | i-mj7803i8w5ifq7vxuxuc | 10.0.1.2 | 47.80.61.166 | Running |
+| my04-ng-influxdb-back-1 | i-mj79khwr2rq7kw7hyhvf | 10.0.1.2 | 8.220.244.120 | Running |
+| my04-ng-influxdb-back-2 | i-mj70ljym8fwynumzwl6m | 10.0.1.3 | 47.80.59.241 | Running |
 
 
 ## Security Resources
@@ -95,7 +95,7 @@
 
 | Name | CSP SSH Key ID | Username | Fingerprint |
 |------|----------------|----------|-------------|
-| my04-mig-sshkey-01 | tbskggpajj56tq2usk2e |  | ab6135bc1f579a0742563628dc47d647 |
+| my04-mig-sshkey-01 | tb1isbmqcqgn8l9kltj2 |  | 71f09b3adf65e0e9c75de6019ff82a73 |
 
 ### Security Groups
 
@@ -104,7 +104,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my04-mig-sg-01 |
-| **CSP Security Group ID** | sg-mj73k9coy7sks4yjzisr |
+| **CSP Security Group ID** | sg-mj71cu7z3t73ifswkynd |
 | **VNet** | my04-mig-vnet-01 |
 | **Rule Count** | 6 rules |
 
@@ -124,7 +124,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my04-mig-sg-02 |
-| **CSP Security Group ID** | sg-mj77a670vw20ufh90ntg |
+| **CSP Security Group ID** | sg-mj7483aw6j48ycbpl6nd |
 | **VNet** | my04-mig-vnet-01 |
 | **Rule Count** | 4 rules |
 
