@@ -50,9 +50,10 @@ type k8sClusterPrereqs struct {
 	sgIds    []string
 }
 
+var k8sRollbackRetryInterval = 10 * time.Second // Retry wait between failed rollback deletions
+
 func deleteWithRetry(ctx context.Context, kind, id string, fn func() error) {
 	const maxAttempts = 5
-	const retryInterval = 10 * time.Second
 	var lastErr error
 	for attempt := 1; attempt <= maxAttempts; attempt++ {
 		if ctx.Err() != nil {
@@ -70,7 +71,7 @@ func deleteWithRetry(ctx context.Context, kind, id string, fn func() error) {
 			select {
 			case <-ctx.Done():
 				return
-			case <-time.After(retryInterval):
+			case <-time.After(k8sRollbackRetryInterval):
 			}
 		}
 	}
@@ -79,6 +80,7 @@ func deleteWithRetry(ctx context.Context, kind, id string, fn func() error) {
 
 // rollback deletes the tracked resources in reverse creation order (SGs -> SshKey -> VNet).
 // Errors during rollback are logged as warnings but do not prevent subsequent deletions.
+//nolint:contextcheck // Intentional detached context via WithoutCancel so rollback completes after cancellation.
 func (p *k8sClusterPrereqs) rollback(ctx context.Context) {
 	// Detach parent cancellation while preserving reqId so cleanup succeeds within 5 minutes.
 	if ctx == nil {

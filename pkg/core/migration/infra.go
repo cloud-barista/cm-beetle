@@ -583,6 +583,12 @@ func GetInfra(ctx context.Context, nsId, infraId string) (cloudmodel.InfraInfo, 
 	return convertedInfraInfo, nil
 }
 
+var (
+	infraDeleteSettleTime   = 2 * time.Second // Wait after delete steps for CSP propagation
+	sgDeleteRetryInterval   = 6 * time.Second // Retry wait while CSP detaches SG interfaces
+	vNetDeleteRetryInterval = 6 * time.Second // Retry wait while CSP releases subnet deps
+)
+
 // DeleteInfra deletes the migrated infrastructure and optionally attached DataDisks.
 func DeleteInfra(ctx context.Context, nsId, infraId, option string, deleteDataDisks bool) (common.SimpleMsg, error) {
 	log.Info().Msgf("Deleting the migrated infrastructure (nsId: %s, infraId: %s)", nsId, infraId)
@@ -630,7 +636,7 @@ func DeleteInfra(ctx context.Context, nsId, infraId, option string, deleteDataDi
 
 	// Sleep for a while to ensure previous deletions are completed
 	log.Debug().Msgf("Waiting for CSP to complete Infra deletion (nsId: %s)", nsId)
-	if err := common.SleepWithContext(ctx, 2*time.Second); err != nil {
+	if err := common.SleepWithContext(ctx, infraDeleteSettleTime); err != nil {
 		return common.SimpleMsg{}, err
 	}
 
@@ -652,7 +658,6 @@ func DeleteInfra(ctx context.Context, nsId, infraId, option string, deleteDataDi
 
 	// Delete all security groups with retry while CSP detaches network interfaces
 	const sgDeleteMaxRetries = 5
-	const sgDeleteRetryInterval = 6 * time.Second
 	for sgId := range sgIdMap {
 		var sgErr error
 		for attempt := 1; attempt <= sgDeleteMaxRetries; attempt++ {
@@ -681,7 +686,7 @@ func DeleteInfra(ctx context.Context, nsId, infraId, option string, deleteDataDi
 
 	// Sleep for a while to ensure previous deletions are completed
 	log.Debug().Msgf("Waiting for CSP to complete security group deletion (nsId: %s)", nsId)
-	if err := common.SleepWithContext(ctx, 2*time.Second); err != nil {
+	if err := common.SleepWithContext(ctx, infraDeleteSettleTime); err != nil {
 		return common.SimpleMsg{}, err
 	}
 
@@ -711,7 +716,7 @@ func DeleteInfra(ctx context.Context, nsId, infraId, option string, deleteDataDi
 
 	// Sleep for a while to ensure previous deletions are completed
 	log.Debug().Msgf("Waiting for CSP to complete SSH key deletion (nsId: %s)", nsId)
-	if err := common.SleepWithContext(ctx, 2*time.Second); err != nil {
+	if err := common.SleepWithContext(ctx, infraDeleteSettleTime); err != nil {
 		return common.SimpleMsg{}, err
 	}
 
@@ -726,7 +731,6 @@ func DeleteInfra(ctx context.Context, nsId, infraId, option string, deleteDataDi
 	// Delete all vNet
 
 	const vNetDeleteMaxRetries = 5
-	const vNetDeleteRetryInterval = 6 * time.Second
 
 	for vNetId := range vNetIdMap {
 		var deleteErr error
