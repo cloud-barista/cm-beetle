@@ -138,11 +138,7 @@ func CreateRDBMS(ctx context.Context, nsId string, req rdbmsmodel.RecommendedRDB
 					Msg("Creating inner logical databases")
 
 				for _, db := range target.Databases {
-					dbReq := rdbmsmodel.RDBMSDatabaseCreateReq{
-						DatabaseName: db.DatabaseName,
-						Charset:      db.Charset,
-						Collation:    db.Collation,
-					}
+					dbReq := rdbmsmodel.RDBMSDatabaseCreateReq(db)
 					if dbErr := tbclient.NewSession().SetContext(ctx).CreateRDBMSDatabase(nsId, target.RDBMSName, adminUser, adminPass, dbReq); dbErr != nil {
 						log.Warn().
 							Err(dbErr).

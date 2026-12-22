@@ -824,13 +824,13 @@ func TestSelectStorageType_NoFallback(t *testing.T) {
 	var warnings []string
 
 	// 1. Exact match
-	st, note, err := selectStorageType("gp2", capa, &warnings, "inst-01")
+	st, _, err := selectStorageType("gp2", capa, &warnings, "inst-01")
 	if err != nil || st != "gp2" {
 		t.Errorf("expected 'gp2', got '%s', err: %v", st, err)
 	}
 
 	// 2. Generic SSD mapping to recommended SSD (gp3)
-	st, note, err = selectStorageType("SSD", capa, &warnings, "inst-01")
+	st, note, err := selectStorageType("SSD", capa, &warnings, "inst-01")
 	if err != nil || st != "gp3" || note == nil || !note.Recommended {
 		t.Errorf("expected 'gp3', got '%s', err: %v", st, err)
 	}

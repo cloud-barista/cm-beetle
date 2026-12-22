@@ -554,7 +554,7 @@ func fetchThroughLoadBalancer(address string, cfg TestConfig, res *StepResult) e
 	client := resty.New().SetTimeout(15 * time.Second).SetLogger(restyNoopLogger{})
 	deadline := time.Now().Add(time.Duration(cfg.Workload.LbAccessTimeoutSec) * time.Second)
 	interval := time.Duration(cfg.Workload.LbPollSec) * time.Second
-	lastErr := "no attempt made"
+	var lastErr string
 
 	for attempt := 1; ; attempt++ {
 		target := resolveAddress(address)

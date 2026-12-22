@@ -896,7 +896,7 @@ func (r *Runner) stepDeleteGuardAndForceDelete(diskID string) StepResult {
 	}
 
 	step.Status = statusPass
-	step.Detail = fmt.Sprintf("guard=409 forceDelete=200 verifiedAbsent=404")
+	step.Detail = "guard=409 forceDelete=200 verifiedAbsent=404"
 	return step
 }
 
@@ -1050,7 +1050,7 @@ func (r *Runner) runCleanup(infraID, nameSeed string, trackedDiskIDs []string) S
 		return step
 	}
 	step.Status = statusPass
-	step.Detail = fmt.Sprintf("deleteDataDisks=true orphans=0")
+	step.Detail = "deleteDataDisks=true orphans=0"
 	return step
 }
 
