@@ -49,6 +49,12 @@ For full component and styling guidelines, see `ui/DESIGN_SYSTEM.md` and path-sc
 1. **English & Keyboard Punctuation**: Write all code comments, documentation, and explanations in English. Do **not** use em-dashes or middle dots, as they are not commonly typed on a standard keyboard; use standard colons (`:`), commas (`,`), slashes (`/`), hyphens (`-`), or natural conjunctions (`and`, `및`, `와`, `과`) instead.
 2. **Project Terminology (`VarifyX` and `varifyx`)**: `VarifyX` (`Vary` + `Verify` + `X`) is an intentional project proper noun aligned with the `-X` tool family (`TransX`, `AimX`, `VarifyX`), and must never be auto-corrected. Write `VarifyX` in prose, comments, UI text, commit messages, and PR titles/descriptions; keep CLI commands, directories, and Make targets lowercase in code spans (e.g., `` `varifyx` ``, `` `make varifyx` ``, `` `cmd/test-cli/varifyx` ``).
 
+## AI Context Sync
+
+- `.agents/` is the source of truth for path-scoped rules and skills.
+- Mirror any rule or skill edits from `.agents/` to `.claude/` (using `paths:` frontmatter and stripping `// turbo` markers).
+- Mirror path-scoped rule edits to `.github/instructions/` (using `applyTo:` frontmatter).
+
 ## Pull Request & Auto-Merge Rules
 
 1. **Manual Push, PR, and Merge by Default**: For core logic, API, UI, and general changes, `git push`, PR creation, `/approve`, and merging are handled manually by the user. Do not push branches, open PRs, or post `/approve` unless explicitly asked.
