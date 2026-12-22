@@ -238,17 +238,6 @@ func RunServer(port string) {
 	// Beetle API group which has /beetle as prefix
 	gBeetle := e.Group("/beetle")
 
-	// UI static file serving (when enabled)
-	if config.Beetle.UI.Enabled {
-		uiDistPath := filepath.Join(config.Beetle.Root, config.Beetle.UI.Path)
-		gBeetle.Static("/ui", uiDistPath)
-		// SPA fallback: serve index.html for any sub-routes under /ui
-		gBeetle.GET("/ui/*", func(c echo.Context) error {
-			return c.File(filepath.Join(uiDistPath, "index.html"))
-		})
-		log.Info().Msgf("CM-Beetle UI Dashboard is enabled at /beetle/ui (Source: %s)", uiDistPath)
-	}
-
 	// Swagger API docs
 	swaggerRedirect := func(c echo.Context) error {
 		return c.Redirect(http.StatusMovedPermanently, "/beetle/api/index.html")
@@ -584,6 +573,7 @@ func RunServer(port string) {
 		ctx, cancel := context.WithTimeout(context.TODO(), 3*time.Second)
 		defer cancel()
 
+		//nolint:contextcheck // Intentional fresh timeout context for graceful shutdown after signal cancellation.
 		if err := e.Shutdown(ctx); err != nil {
 			log.Error().Err(err).Msg("Error when graceful shutting down CM-Beetle API server")
 			e.Logger.Panic(err)

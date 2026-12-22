@@ -25,8 +25,6 @@ type BeetleConfig struct {
 	Root              string            `mapstructure:"root"`
 	Self              SelfConfig        `mapstructure:"self"`
 	API               ApiConfig         `mapstructure:"api"`
-	UI                UiConfig          `mapstructure:"ui"`
-	LKVStore          LkvStoreConfig    `mapstructure:"lkvstore"`
 	Artifact          ArtifactConfig    `mapstructure:"artifact"`
 	Postgres          PostgresConfig    `mapstructure:"postgres"`
 	LogFile           LogfileConfig     `mapstructure:"logfile"`
@@ -49,21 +47,12 @@ type ApiConfig struct {
 	Password string      `mapstructure:"password"`
 }
 
-type UiConfig struct {
-	Enabled bool   `mapstructure:"enabled"`
-	Path    string `mapstructure:"path"`
-}
-
 type AllowConfig struct {
 	Origins string `mapstructure:"origins"`
 }
 type AuthConfig struct {
 	Enabled bool   `mapstructure:"enabled"`
 	Mode    string `mapstructure:"mode"` // basic or jwt
-}
-
-type LkvStoreConfig struct {
-	Path string `mapstructure:"path"`
 }
 
 type ArtifactConfig struct {
@@ -228,9 +217,6 @@ func bindEnvironmentVariables() {
 	viper.BindEnv("beetle.api.auth.mode", "BEETLE_API_AUTH_MODE")
 	viper.BindEnv("beetle.api.username", "BEETLE_API_USERNAME")
 	viper.BindEnv("beetle.api.password", "BEETLE_API_PASSWORD")
-	viper.BindEnv("beetle.ui.enabled", "BEETLE_UI_ENABLED")
-	viper.BindEnv("beetle.ui.path", "BEETLE_UI_PATH")
-	viper.BindEnv("beetle.lkvstore.path", "BEETLE_LKVSTORE_PATH")
 	viper.BindEnv("beetle.artifact.path", "BEETLE_ARTIFACT_PATH")
 	viper.BindEnv("beetle.postgres.endpoint", "BEETLE_POSTGRES_ENDPOINT")
 	viper.BindEnv("beetle.postgres.host", "BEETLE_POSTGRES_HOST")

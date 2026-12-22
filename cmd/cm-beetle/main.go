@@ -287,21 +287,28 @@ func main() {
 	log.Debug().Msgf("port number: %s", *port)
 
 	// Watch config file changes
+	var configMu sync.Mutex
 	go func() {
 		viper.WatchConfig()
 		viper.OnConfigChange(func(e fsnotify.Event) {
 			log.Debug().Str("file", e.Name).Msg("config file changed")
-			err := viper.ReadInConfig()
-			if err != nil { // Handle errors reading the config file
-				log.Fatal().Err(err).Msg("fatal error in config file")
+			if err := viper.ReadInConfig(); err != nil {
+				log.Error().Err(err).Str("file", e.Name).Msg("config file reload error")
+				return
 			}
-			err = viper.Unmarshal(&config.RuntimeConfig)
-			if err != nil {
-				log.Panic().Err(err).Msg("error unmarshaling runtime configuration")
+			var updated config.Config
+			if err := viper.Unmarshal(&updated); err != nil {
+				log.Error().Err(err).Str("file", e.Name).Msg("config file unmarshal error")
+				return
 			}
-			config.Beetle = config.RuntimeConfig.Beetle
-			config.Beetle.Tumblebug.RestUrl = config.Beetle.Tumblebug.Endpoint + "/tumblebug"
+			configMu.Lock()
+			config.RuntimeConfig = updated
+			config.Beetle = updated.Beetle
+			if config.Beetle.Tumblebug.RestUrl == "" {
+				config.Beetle.Tumblebug.RestUrl = config.Beetle.Tumblebug.Endpoint + "/tumblebug"
+			}
 			config.Tumblebug = config.Beetle.Tumblebug
+			configMu.Unlock()
 		})
 	}()
 
@@ -313,8 +320,8 @@ func main() {
 	}
 	tbclient.Init(apiConfig)
 
-	// Create the default namespace
-	log.Debug().Msgf("creating the default namespace (%s)", common.DefaultNamespaceId)
+	// Ensure the default namespace exists
+	log.Debug().Msgf("checking the default namespace (%s)", common.DefaultNamespaceId)
 
 	nsInfo, err := tbclient.NewSession().ReadNamespace(common.DefaultNamespaceId)
 	if err != nil {
@@ -326,9 +333,12 @@ func main() {
 		nsInfo, err = tbclient.NewSession().CreateNamespace(nsReq)
 		if err != nil {
 			log.Error().Err(err).Msg("failed to create a namespace")
+		} else {
+			log.Info().Msgf("created the default namespace (nsId: %s)", nsInfo.Id)
 		}
+	} else {
+		log.Info().Msgf("default namespace is ready (nsId: %s)", nsInfo.Id)
 	}
-	log.Info().Msgf("created the default namespace (nsId: %s)", nsInfo.Id)
 
 	// Launch API servers (REST)
 	wg := new(sync.WaitGroup)
