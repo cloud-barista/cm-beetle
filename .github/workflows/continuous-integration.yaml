@@ -37,6 +37,20 @@ jobs:
         os: [ubuntu-22.04]
         #os: [ubuntu-22.04, ubuntu-20.04, windows-2022, windows-2019]
     runs-on: ${{matrix.os}}
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: beetle
+          POSTGRES_PASSWORD: beetle
+          POSTGRES_DB: beetle
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U beetle -d beetle"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v7
 
@@ -45,10 +59,17 @@ jobs:
         with:
           go-version: ${{matrix.go-version}}
 
+      - name: Lint source code
+        uses: golangci/golangci-lint-action@v7
+        with:
+          version: v2.11
+
       - name: Build binary
         run: make build
 
       - name: Run unit tests
+        env:
+          BEETLE_TEST_POSTGRES_DSN: postgres://beetle:beetle@localhost:5432/beetle?sslmode=disable
         run: |
           go test -race ./pkg/...
           (cd imdl && go test -race ./...)
