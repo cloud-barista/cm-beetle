@@ -13,7 +13,6 @@ import (
 func RecommendSecurityGroup(ctx context.Context, csp string, region string, node onpremmodel.NodeProperty) (cloudmodel.SecurityGroupReq, error) {
 
 	var emptyRes = cloudmodel.SecurityGroupReq{}
-	var recommendedSecurityGroup = cloudmodel.SecurityGroupReq{}
 
 	// [Input]
 	ok, err := IsValidCspAndRegion(ctx, csp, region)
@@ -65,7 +64,7 @@ func RecommendSecurityGroup(ctx context.Context, csp string, region string, node
 
 	// [Output]
 	// Create a security group for all rules
-	recommendedSecurityGroup = cloudmodel.SecurityGroupReq{
+	recommendedSecurityGroup := cloudmodel.SecurityGroupReq{
 		Name:           "INSERT_YOUR_SECURITY_GROUP_NAME",
 		VNetId:         "INSERT_YOUR_VNET_ID",
 		ConnectionName: fmt.Sprintf("%s-%s", csp, region),

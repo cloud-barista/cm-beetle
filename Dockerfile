@@ -84,13 +84,8 @@ ENV BEETLE_API_ALLOW_ORIGINS=* \
   BEETLE_API_USERNAME=default \
   BEETLE_API_PASSWORD=default
 
-## UI Dashboard is served separately by the Next.js UI service (see ui/Dockerfile).
-## Beetle runs as an API-only server, so UI serving is disabled.
-ENV BEETLE_UI_ENABLED=false
-
-## Set internal DB config (lkvstore: local key-value store, default file path: ./db/beetle.db)
-ENV BEETLE_LKVSTORE_PATH=/app/db/beetle.db \
-  BEETLE_ARTIFACT_PATH=/app/db/artifacts
+## Legacy artifact directory (auto-imported once into PostgreSQL on startup)
+ENV BEETLE_ARTIFACT_PATH=/app/db/artifacts
 
 ## Logger configuration
 # Set log file path (default logfile path: ./beetle.log) 

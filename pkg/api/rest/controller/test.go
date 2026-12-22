@@ -47,7 +47,7 @@ func TestAuth(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse("Authorization header required"))
 	}
 
-	authType := "None"
+	var authType string
 	if strings.HasPrefix(authHeader, "Basic ") {
 		authType = "Basic"
 	} else if strings.HasPrefix(authHeader, "Bearer ") {

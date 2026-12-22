@@ -1,0 +1,46 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - contextcheck
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+  settings:
+    staticcheck:
+      checks:
+        - "all"
+        - "-QF*"
+        - "-ST1000"
+        - "-ST1003"
+        - "-ST1005"
+        - "-ST1020"
+        - "-ST1021"
+        - "-ST1023"
+    errcheck:
+      exclude-functions:
+        - (io.Closer).Close
+        - (io.ReadCloser).Close
+        - (*os.File).Close
+        - (net.Conn).Close
+        - (*net.TCPConn).Close
+        - (*golang.org/x/crypto/ssh.Client).Close
+        - (*golang.org/x/crypto/ssh.Session).Close
+        - (*golang.org/x/crypto/ssh.Conn).Close
+        - (golang.org/x/crypto/ssh.Conn).Close
+        - github.com/spf13/viper.BindEnv
+        - os.Unsetenv
+  exclusions:
+    generated: lax
+    rules:
+      - linters:
+          - contextcheck
+        text: 'Function `.*(NewSession|newChildSession|SetCacheDuration|->pace|CreateInfraDynamic|DeleteInfra|CreateK8sCluster|AddK8sNodeGroup).*` should pass the context parameter'
+    paths:
+      - ^deployments/docker-compose/data(/|$)
+      - ^ui(/|$)
+      - ^db(/|$)
+      - ^log(/|$)
+      - ^api/docs\.go$

@@ -304,7 +304,7 @@ func (s *Session) InfraRecommendSpec(planToSearchProperVm string) ([]tbmodel.Spe
 	var emptyRet = []tbmodel.SpecInfo{}
 
 	// Lookup VM specs
-	url := fmt.Sprintf("/recommendSpec")
+	url := "/recommendSpec"
 
 	// Request body
 	reqRecommVm := new(tbmodel.RecommendSpecReq)

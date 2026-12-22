@@ -264,12 +264,13 @@ func detachRequiredDataDisksBeforeDeleteInfra(ctx context.Context, nsId, infraId
 	return nil
 }
 
+var ddDeleteRetryInterval = 10 * time.Second // Retry wait between failed DataDisk deletions
+
 func deleteCollectedDataDisks(ctx context.Context, nsId string, diskIds []string) {
 	if len(diskIds) == 0 {
 		return
 	}
 	const ddDeleteMaxRetries = 10
-	const ddDeleteRetryInterval = 10 * time.Second
 
 	for _, diskId := range diskIds {
 		var lastErr error

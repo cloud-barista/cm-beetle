@@ -39,7 +39,6 @@ services:
       # - BEETLE_API_AUTH_MODE=basic
       - BEETLE_API_USERNAME=${BEETLE_API_USERNAME:?Please set BEETLE_API_USERNAME}
       - BEETLE_API_PASSWORD=${BEETLE_API_PASSWORD:?Please set BEETLE_API_PASSWORD}
-      # - BEETLE_LKVSTORE_PATH=/app/db/beetle.db
       # - BEETLE_ARTIFACT_PATH=/app/db/artifacts
       - BEETLE_POSTGRES_ENDPOINT=cm-beetle-postgres:5432
       - BEETLE_POSTGRES_DATABASE=${BEETLE_POSTGRES_DB:-beetle}

@@ -32,12 +32,14 @@ tidy: ## Run go mod tidy for all modules (root, imdl, transx, analyzer, deepdiff
 	@cd deepdiffgo && $(GO) mod tidy
 	@echo "All modules tidied!"
 
+GOLANGCI_LINT_VERSION := v2.11.0
+
 lint: dependency ## Lint the files
 	@echo "Running linter..."
-	@if [ ! -f "$(GOPATH)/bin/golangci-lint" ] && [ ! -f "$(shell go env GOROOT)/bin/golangci-lint" ]; then \
-		$(GO) install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.60.2; \
+	@if ! command -v golangci-lint >/dev/null 2>&1 || ! golangci-lint --version 2>/dev/null | grep -qF '$(patsubst v%,%,$(GOLANGCI_LINT_VERSION))'; then \
+		GOPROXY=https://proxy.golang.org,direct go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION); \
 	fi
-	@golangci-lint run -E contextcheck -D unused
+	@golangci-lint run
 	@echo "Linter finished!"
 
 update: ## Update all module dependencies

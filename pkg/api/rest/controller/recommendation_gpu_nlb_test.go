@@ -31,11 +31,9 @@ func setupControllerMockTumblebug(t *testing.T) {
 				Zones:      []string{"ap-northeast-2a", "ap-northeast-2c"},
 			})
 		case r.Method == http.MethodPost && r.URL.Path == "/recommendSpec":
-			bodyBytes := make([]byte, 0, 4096)
 			buf := new(bytes.Buffer)
 			_, _ = buf.ReadFrom(r.Body)
-			bodyBytes = buf.Bytes()
-			bodyStr := string(bodyBytes)
+			bodyStr := buf.String()
 
 			var specs []tbmodel.SpecInfo
 			if strings.Contains(bodyStr, "acceleratorCount") {

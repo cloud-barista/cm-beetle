@@ -444,6 +444,7 @@ func executeLiveK8s(ctx context.Context, cfg diversity.Config, client *BeetleCli
 	}
 	migrated := false
 
+	//nolint:contextcheck // Intentional detached context for cleanup after migration attempt.
 	defer func() {
 		if !migrated {
 			return
@@ -514,6 +515,7 @@ func executeLiveInfra(ctx context.Context, cfg diversity.Config, client *BeetleC
 		}
 	}
 
+	//nolint:contextcheck // Intentional detached context for cleanup after migration attempt.
 	defer func() {
 		if !migrated {
 			return

@@ -19,10 +19,6 @@ beetle:
     username: default
     password: default
 
-  ## Set internal DB config (lkvstore: local key-value store)
-  lkvstore:
-    path: ./db/beetle.db
-
   ## Legacy artifact directory (auto-imported once into PostgreSQL on startup)
   artifact:
     path: ./db/artifacts
@@ -75,8 +71,3 @@ beetle:
     retrieval:
       requests_per_sec: 5
       max_wait_sec: 8
-
-  ## UI configuration
-  ui:
-    enabled: true
-    path: ./ui/dist

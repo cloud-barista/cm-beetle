@@ -79,3 +79,21 @@ func TestK8sPrereqsRollbackDetachesCanceledParentContext(t *testing.T) {
 		t.Fatalf("expected 4 succeeded rollback sub-requests, got subs=%+v summary=%+v", subs, summary)
 	}
 }
+
+func TestDeleteWithRetry_RetriesTransientError(t *testing.T) {
+	orig := k8sRollbackRetryInterval
+	k8sRollbackRetryInterval = time.Millisecond
+	t.Cleanup(func() { k8sRollbackRetryInterval = orig })
+
+	attempts := 0
+	deleteWithRetry(context.Background(), "SecurityGroup", "sg-1", func() error {
+		attempts++
+		if attempts == 1 {
+			return fmt.Errorf("transient error")
+		}
+		return nil
+	})
+	if attempts != 2 {
+		t.Fatalf("got attempts=%d, want 2", attempts)
+	}
+}

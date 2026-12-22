@@ -218,7 +218,10 @@ func RestGetAllRequests(c echo.Context) error {
 		defer file.Close()
 
 		// Write filtered results as formatted JSON array
-		file.WriteString("[\n")
+		if _, err := file.WriteString("[\n"); err != nil {
+			log.Error().Err(err).Msg("Failed to write request log file")
+			return c.JSON(http.StatusInternalServerError, model.SimpleErrorResponse("Failed to write log file"))
+		}
 		for i, detail := range allRequests {
 			// Use MarshalIndent for pretty-printed JSON
 			jsonLine, err := json.MarshalIndent(detail, "  ", "  ")
@@ -227,15 +230,27 @@ func RestGetAllRequests(c echo.Context) error {
 				continue
 			}
 
-			file.Write(jsonLine)
+			if _, err := file.Write(jsonLine); err != nil {
+				log.Error().Err(err).Msg("Failed to write request log file")
+				return c.JSON(http.StatusInternalServerError, model.SimpleErrorResponse("Failed to write log file"))
+			}
 
 			// Add comma except for the last item
 			if i < len(allRequests)-1 {
-				file.WriteString(",")
+				if _, err := file.WriteString(","); err != nil {
+					log.Error().Err(err).Msg("Failed to write request log file")
+					return c.JSON(http.StatusInternalServerError, model.SimpleErrorResponse("Failed to write log file"))
+				}
 			}
-			file.WriteString("\n")
+			if _, err := file.WriteString("\n"); err != nil {
+				log.Error().Err(err).Msg("Failed to write request log file")
+				return c.JSON(http.StatusInternalServerError, model.SimpleErrorResponse("Failed to write log file"))
+			}
 		}
-		file.WriteString("]\n")
+		if _, err := file.WriteString("]\n"); err != nil {
+			log.Error().Err(err).Msg("Failed to write request log file")
+			return c.JSON(http.StatusInternalServerError, model.SimpleErrorResponse("Failed to write log file"))
+		}
 
 		log.Info().Msgf("Filtered request log saved to: %s", logPath)
 

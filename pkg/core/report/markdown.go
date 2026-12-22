@@ -18,10 +18,21 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/cloud-barista/cm-beetle/imdl/lineage"
 	"github.com/cloud-barista/cm-beetle/pkg/core/summary"
 )
+
+// capitalizeFirst uppercases the first Unicode rune of s.
+func capitalizeFirst(s string) string {
+	if s == "" {
+		return ""
+	}
+	r, size := utf8.DecodeRuneInString(s)
+	return string(unicode.ToUpper(r)) + s[size:]
+}
 
 // GenerateMigrationReportMarkdown generates a markdown formatted migration report
 func GenerateMigrationReportMarkdown(report *MigrationReport) string {
@@ -1176,7 +1187,7 @@ func writeRecommendations(md *strings.Builder, recommendations []Recommendation)
 			continue
 		}
 
-		md.WriteString(fmt.Sprintf("### %s %s\n\n", getCategoryEmoji(category), strings.Title(category)))
+		md.WriteString(fmt.Sprintf("### %s %s\n\n", getCategoryEmoji(category), capitalizeFirst(category)))
 
 		for _, priority := range priorityOrder {
 			for _, rec := range recs {

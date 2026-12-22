@@ -24,6 +24,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
@@ -232,7 +233,29 @@ func TestProvisionTargetDataDisks_MultiNodeAndKTZone(t *testing.T) {
 	})
 }
 
+func withFastMigrationDelays(t *testing.T) {
+	t.Helper()
+	origInfraSettle := infraDeleteSettleTime
+	origSGRetry := sgDeleteRetryInterval
+	origVNetRetry := vNetDeleteRetryInterval
+	origDDRetry := ddDeleteRetryInterval
+	origK8sRetry := k8sRollbackRetryInterval
+	infraDeleteSettleTime = time.Millisecond
+	sgDeleteRetryInterval = time.Millisecond
+	vNetDeleteRetryInterval = time.Millisecond
+	ddDeleteRetryInterval = time.Millisecond
+	k8sRollbackRetryInterval = time.Millisecond
+	t.Cleanup(func() {
+		infraDeleteSettleTime = origInfraSettle
+		sgDeleteRetryInterval = origSGRetry
+		vNetDeleteRetryInterval = origVNetRetry
+		ddDeleteRetryInterval = origDDRetry
+		k8sRollbackRetryInterval = origK8sRetry
+	})
+}
+
 func TestDeleteInfra_DataDiskPolicy(t *testing.T) {
+	withFastMigrationDelays(t)
 	ctx := context.Background()
 
 	runCase := func(t *testing.T, deleteDisks bool) []string {

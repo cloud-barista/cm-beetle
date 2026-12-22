@@ -864,7 +864,7 @@ func buildK8sVNetReq(ctx context.Context, p targetProfile, connectionName string
 		for i := 0; i < subnetCount; i++ {
 			subnet := cloudmodel.SubnetReq{
 				Name:      fmt.Sprintf("k8s-subnet-%c", 'a'+i),
-				IPv4_CIDR: fmt.Sprintf("%s", deriveSubnetCIDR(vpcCIDR, i)),
+				IPv4_CIDR: deriveSubnetCIDR(vpcCIDR, i),
 			}
 			if subnetCount > 1 && len(zones) > 0 {
 				subnet.Zone = zones[i%len(zones)]

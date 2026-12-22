@@ -305,7 +305,7 @@ func ExtractRequestInfo(r *http.Request) RequestInfo {
 	if r.Body != nil { // Check if the body is not nil
 		bodyBytes, err := io.ReadAll(r.Body)
 		if err == nil {
-			json.Unmarshal(bodyBytes, &bodyObject) // Try to unmarshal to a JSON object
+			_ = json.Unmarshal(bodyBytes, &bodyObject) // Try to unmarshal to a JSON object
 
 			// Important: Write the body back for further processing
 			r.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
@@ -335,6 +335,7 @@ var asyncJobSemaphore = make(chan struct{}, maxConcurrentAsyncJobs)
 //
 // See docs/api-response-policy.md ("Async Responses") for the client-facing contract
 // (Prefer: respond-async -> 202 -> poll GET /request/{reqId}).
+//nolint:contextcheck // Intentional detached background context for async job outliving HTTP request.
 func RunAsync[T any](ctx context.Context, reqID string, work func(context.Context) (T, error)) bool {
 	select {
 	case asyncJobSemaphore <- struct{}{}:

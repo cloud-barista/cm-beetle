@@ -233,8 +233,6 @@ func populateErrorInfo(result *TestResults, err error, statusCode int, requestUR
 
 func main() {
 	flag.Parse()
-	// Seed the random number generator
-	rand.Seed(time.Now().UnixNano())
 
 	// Load test configuration
 	config, err := loadConfig(*configFile)
@@ -988,7 +986,7 @@ func runRecommendationTest(client *resty.Client, config TestConfig, cspPair clou
 	// Convert struct response to map for TestResults compatibility
 	responseMap := make(map[string]interface{})
 	jsonBytes, _ := json.Marshal(apiResponse)
-	json.Unmarshal(jsonBytes, &responseMap)
+	_ = json.Unmarshal(jsonBytes, &responseMap)
 	result.Response = responseMap
 	fmt.Println("✅ Test 1 passed")
 	return apiResponse, result
@@ -1044,7 +1042,7 @@ func runValidationTest(client *resty.Client, config TestConfig, validationReques
 	// Convert struct response to map for TestResults compatibility
 	responseMap := make(map[string]interface{})
 	jsonBytes, _ := json.Marshal(apiResponse)
-	json.Unmarshal(jsonBytes, &responseMap)
+	_ = json.Unmarshal(jsonBytes, &responseMap)
 	result.Response = responseMap
 
 	if !apiResponse.Data.Valid {
@@ -1117,7 +1115,7 @@ func runMigrationTest(client *resty.Client, config TestConfig, migrationRequestB
 		result.StatusCode = 200
 		responseMap := make(map[string]interface{})
 		jsonBytes, _ := json.Marshal(apiResponse)
-		json.Unmarshal(jsonBytes, &responseMap)
+		_ = json.Unmarshal(jsonBytes, &responseMap)
 		result.Response = responseMap
 		fmt.Printf("❌ Test 3 failed: %s\n", result.Error)
 	} else {
@@ -1126,7 +1124,7 @@ func runMigrationTest(client *resty.Client, config TestConfig, migrationRequestB
 		// Convert struct response to map for TestResults compatibility
 		responseMap := make(map[string]interface{})
 		jsonBytes, _ := json.Marshal(apiResponse)
-		json.Unmarshal(jsonBytes, &responseMap)
+		_ = json.Unmarshal(jsonBytes, &responseMap)
 		result.Response = responseMap
 		fmt.Println("✅ Test 3 passed")
 	}
@@ -1182,7 +1180,7 @@ func runListInfraTest(client *resty.Client, config TestConfig, displayName strin
 		// Convert struct response to map for TestResults compatibility
 		responseMap := make(map[string]interface{})
 		jsonBytes, _ := json.Marshal(apiResponse)
-		json.Unmarshal(jsonBytes, &responseMap)
+		_ = json.Unmarshal(jsonBytes, &responseMap)
 		result.Response = responseMap
 		fmt.Println("✅ Test 4 passed")
 	}
@@ -1238,7 +1236,7 @@ func runListInfraIdsTest(client *resty.Client, config TestConfig, displayName st
 		// Convert struct response to map for TestResults compatibility
 		responseMap := make(map[string]interface{})
 		jsonBytes, _ := json.Marshal(apiResponse)
-		json.Unmarshal(jsonBytes, &responseMap)
+		_ = json.Unmarshal(jsonBytes, &responseMap)
 		result.Response = responseMap
 		fmt.Println("✅ Test 5 passed")
 	}
@@ -1304,7 +1302,7 @@ func runGetInfraTest(client *resty.Client, config TestConfig, infraId, displayNa
 		// Convert struct response to map for TestResults compatibility
 		responseMap := make(map[string]interface{})
 		jsonBytes, _ := json.Marshal(apiResponse)
-		json.Unmarshal(jsonBytes, &responseMap)
+		_ = json.Unmarshal(jsonBytes, &responseMap)
 		result.Response = responseMap
 		fmt.Println("✅ Test 6 passed")
 	}

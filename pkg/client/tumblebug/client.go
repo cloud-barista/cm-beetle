@@ -252,6 +252,7 @@ func (s *Session) buildContext() context.Context {
 }
 
 // SetContext sets the context for the request regardless of method chaining order.
+//nolint:contextcheck // Fluent builder defaults nil context to context.Background().
 func (s *Session) SetContext(ctx context.Context) *Session {
 	if ctx == nil {
 		ctx = context.Background()
