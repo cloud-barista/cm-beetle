@@ -13,25 +13,19 @@ import {
   isBuiltInSampleModel,
   resolveModelStageKind,
 } from '../../utils/modelFormat';
-import { 
-  Play, 
-  CheckCircle2, 
-  AlertTriangle, 
-  RefreshCw, 
-  Terminal, 
-  Info, 
-  Server, 
-  Cloud, 
-  Cpu, 
-  Key, 
-  Copy, 
-  Check, 
-  Zap, 
-  Clock, 
-  Activity, 
-  Plus, 
+import {
+  Play,
+  CheckCircle2,
+  AlertTriangle,
+  RefreshCw,
+  Server,
+  Cloud,
+  Key,
+  Zap,
+  Clock,
+  Activity,
+  Plus,
   Sparkles,
-  ExternalLink,
   X,
   Layers,
   Globe,
@@ -42,10 +36,18 @@ import {
   ShieldCheck,
   Database,
   Shield,
-  Lock,
   Network,
   Eye
 } from 'lucide-react';
+
+function createDataJobTiming() {
+  const now = Date.now();
+  return {
+    fallbackId: `job-data-${now.toString().slice(-6)}`,
+    startTime: new Date(now).toISOString(),
+    createdAtMs: now,
+  };
+}
 
 const formatProgressEntry = (entry: unknown): string | null => {
   if (!entry) return null;
@@ -155,17 +157,17 @@ export const MigrationExecution: React.FC<{ onBack?: () => void }> = ({ onBack }
   const [dataCsp, setDataCsp] = useState('aws');
   const [dataAccessKeyId, setDataAccessKeyId] = useState('');
   const [dataSecretAccessKey, setDataSecretAccessKey] = useState('');
-  const [dataEndpoint, setDataEndpoint] = useState('');
+  const dataEndpoint = '';
   const [dataRegion, setDataRegion] = useState('ap-northeast-2');
   const [dataUseSSL, setDataUseSSL] = useState(true);
   const [dataNsId, setDataNsId] = useState(namespaceId || 'mig01');
   const [sourceBucketList, setSourceBucketList] = useState<string[]>(['source-bucket-01', 'source-bucket-02']);
   const [selectedSourceBucket, setSelectedSourceBucket] = useState('source-bucket-01');
-  const [sourceSubPath, setSourceSubPath] = useState('');
+  const sourceSubPath = '';
   const [isScanningSource, setIsScanningSource] = useState(false);
   const [targetStorageList, setTargetStorageList] = useState<any[]>([]);
   const [selectedTargetStorage, setSelectedTargetStorage] = useState('');
-  const [targetSubPath, setTargetSubPath] = useState('');
+  const targetSubPath = '';
   const [isFetchingTargets, setIsFetchingTargets] = useState(false);
   const [dataStrategy, setDataStrategy] = useState('auto');
   const [includeFilter, setIncludeFilter] = useState('');
@@ -254,11 +256,6 @@ export const MigrationExecution: React.FC<{ onBack?: () => void }> = ({ onBack }
     }
   };
 
-  const handleOpenDataLaunchModal = () => {
-    setShowDataLaunchModal(true);
-    handleFetchTargetStorages(dataNsId);
-  };
-
   const handleConfirmDataLaunch = async () => {
     setIsEncryptingAndLaunching(true);
     setDataLaunchError(null);
@@ -344,7 +341,8 @@ export const MigrationExecution: React.FC<{ onBack?: () => void }> = ({ onBack }
       }
 
       const realReqId = res.reqId || '';
-      const jobId = realReqId || `job-data-${Date.now().toString().slice(-6)}`;
+      const { fallbackId, startTime, createdAtMs } = createDataJobTiming();
+      const jobId = realReqId || fallbackId;
       const newJob: MigrationJob = {
         id: jobId,
         reqId: realReqId,
@@ -354,8 +352,8 @@ export const MigrationExecution: React.FC<{ onBack?: () => void }> = ({ onBack }
         csp: dataCsp,
         region: dataRegion,
         status: realReqId ? 'Handling' : 'Success',
-        startTime: new Date().toISOString(),
-        createdAtMs: Date.now(),
+        startTime,
+        createdAtMs,
         elapsedSeconds: 0,
         nodeGroupsCount: 1,
         totalVms: 1,
@@ -377,21 +375,22 @@ export const MigrationExecution: React.FC<{ onBack?: () => void }> = ({ onBack }
     }
   };
 
-  const [copiedIp, setCopiedIp] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   useEffect(() => {
     fetchSavedCloudModels();
     fetchSavedSourceModels();
-  }, []);
+  }, [fetchSavedCloudModels, fetchSavedSourceModels]);
 
   // Update default infraId when selected model changes in launch modal
-  useEffect(() => {
+  const [prevSelectedCloudModel, setPrevSelectedCloudModel] = useState(selectedCloudModel);
+  if (prevSelectedCloudModel !== selectedCloudModel) {
+    setPrevSelectedCloudModel(selectedCloudModel);
     if (selectedCloudModel) {
       const modelInfraName = selectedCloudModel.cloudInfraModel?.targetInfra?.name;
       setCustomInfraId(modelInfraName || selectedCloudModel.name.toLowerCase().replace(/[^a-z0-9-]/g, '-'));
     }
-  }, [selectedCloudModel]);
+  }
 
   // Surface completion/failure toasts when global background polling updates job status
   const prevJobStatusRef = useRef<Record<string, { status: MigrationJob['status']; nlbStatus?: MigrationJob['nlbStatus'] }>>({});
@@ -928,7 +927,7 @@ export const MigrationExecution: React.FC<{ onBack?: () => void }> = ({ onBack }
       .catch(() => {
         // Ignore transient detail fetch error
       });
-  }, [activeJob?.id, activeJob?.status, activeJob?.nsId, activeJob?.infraId]);
+  }, [activeJob, setJobs]);
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -1100,7 +1099,7 @@ export const MigrationExecution: React.FC<{ onBack?: () => void }> = ({ onBack }
           </div>
         ) : (
           <div className="py-10 text-center text-text-muted text-sm italic border border-dashed border-border-main/40 rounded-xl">
-            No active migration jobs launched yet. Click "+ Launch New Migration" above to start.
+            No active migration jobs launched yet. Click &quot;Launch New Infrastructure Migration&quot; above to start.
           </div>
         )}
 

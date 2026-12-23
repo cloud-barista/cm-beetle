@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { tumblebugApi } from '@/api/client';
 import { Eye, EyeOff, RefreshCw } from 'lucide-react';
 
@@ -47,8 +47,13 @@ export const CspCredentialForm: React.FC<CspCredentialFormProps> = ({
   isEncryptedLabel = false,
   className = ''
 }) => {
+  const activeCsp = (csp || 'aws').toLowerCase();
   const [cspList, setCspList] = useState<string[]>(DEFAULT_CSPS);
-  const [regions, setRegions] = useState<{ id: string; name: string }[]>([]);
+  const [regionState, setRegionState] = useState<{ csp: string; items: { id: string; name: string }[] }>({
+    csp: '',
+    items: [],
+  });
+  const regions = regionState.csp === activeCsp ? regionState.items : [];
   const [isLoadingRegions, setIsLoadingRegions] = useState(false);
   const [showAccessKey, setShowAccessKey] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
@@ -72,22 +77,33 @@ export const CspCredentialForm: React.FC<CspCredentialFormProps> = ({
     fetchProviders();
   }, []);
 
+  const regionRef = useRef(region);
+  const onRegionChangeRef = useRef(onRegionChange);
+  useEffect(() => {
+    regionRef.current = region;
+    onRegionChangeRef.current = onRegionChange;
+  }, [region, onRegionChange]);
+
   // Fetch Regions whenever CSP changes
   useEffect(() => {
     let isMounted = true;
     const fetchRegions = async () => {
       setIsLoadingRegions(true);
       try {
-        const fetched = await tumblebugApi.getRegions(csp || 'aws');
+        const fetched = await tumblebugApi.getRegions(activeCsp);
         const sorted = [...fetched].sort((a, b) => a.id.localeCompare(b.id));
         if (isMounted) {
-          setRegions(sorted);
-          if (sorted.length > 0 && (!region || !sorted.some(r => r.id === region))) {
-            onRegionChange(sorted[0].id);
+          setRegionState({ csp: activeCsp, items: sorted });
+          const curRegion = regionRef.current;
+          if (sorted.length > 0 && (!curRegion || !sorted.some(r => r.id === curRegion))) {
+            onRegionChangeRef.current(sorted[0].id);
           }
         }
       } catch (err) {
-        console.warn(`Failed to load regions for ${csp}:`, err);
+        console.warn(`Failed to load regions for ${activeCsp}:`, err);
+        if (isMounted) {
+          setRegionState({ csp: activeCsp, items: [] });
+        }
       } finally {
         if (isMounted) setIsLoadingRegions(false);
       }
@@ -96,7 +112,7 @@ export const CspCredentialForm: React.FC<CspCredentialFormProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [csp]);
+  }, [activeCsp]);
 
   const handleCspSelect = (newCsp: string) => {
     onCspChange(newCsp);
@@ -108,7 +124,6 @@ export const CspCredentialForm: React.FC<CspCredentialFormProps> = ({
     if (onS3SecretKeyChange) onS3SecretKeyChange('');
   };
 
-  const activeCsp = (csp || 'aws').toLowerCase();
   const encSuffix = isEncryptedLabel ? ' (Encrypted)' : '';
 
   return (

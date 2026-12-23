@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Trash2, X, Loader2 } from 'lucide-react';
 import { cleanModelDisplayName } from '../../utils/modelFormat';
 
@@ -27,14 +27,17 @@ export const DeleteModelConfirmModal: React.FC<DeleteModelConfirmModalProps> = (
   const [error, setError] = useState('');
 
   const expectedText = cleanModelDisplayName(modelName, modelName);
+  const resetKey = `${isOpen}:${expectedText}`;
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
 
-  useEffect(() => {
+  if (prevResetKey !== resetKey) {
+    setPrevResetKey(resetKey);
     if (isOpen) {
       setConfirmText('');
       setIsDeleting(false);
       setError('');
     }
-  }, [isOpen, expectedText]);
+  }
 
   if (!isOpen) return null;
 

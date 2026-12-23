@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore, calculateJobElapsedSeconds, ObjectStorageJobCard } from '@/store/migrationStore';
 import {
@@ -169,6 +169,16 @@ const DRAFT_STORAGE_PLANNING_ID = '__draft_planning_storage__';
 const DRAFT_STORAGE_TARGET_ID = '__draft_target_storage__';
 
 export type { ObjectStorageJobCard };
+
+function createStorageJobTiming() {
+  const now = Date.now();
+  return {
+    mockReqId: `req-${now.toString().slice(-6)}`,
+    newJobId: `os-job-${now}`,
+    startTime: new Date(now).toISOString(),
+    createdAtMs: now,
+  };
+}
 
 export const ObjectStorageMigration: React.FC = () => {
   const {
@@ -418,7 +428,7 @@ export const ObjectStorageMigration: React.FC = () => {
     return () => clearInterval(intervalId);
   }, [hasRunningOsJob, setObjectStorageJobs]);
 
-  const fetchSavedStorageModels = async () => {
+  const fetchSavedStorageModels = useCallback(async () => {
     try {
       const [srcList, tgtList] = await Promise.all([
         artifactApi.getStorageSourceModels().catch(() => []),
@@ -439,17 +449,23 @@ export const ObjectStorageMigration: React.FC = () => {
     } catch (err) {
       console.warn('Initial storage artifact load failed:', err);
     }
-  };
+  }, []);
 
   useEffect(() => {
+    let cancelled = false;
     fetchTumblebugProviders();
     beetleApi.getObjectStorageSupport().then((data) => {
-      if (data && typeof data === 'object') {
+      if (!cancelled && data && typeof data === 'object') {
         setCspSupportMap(data);
       }
     }).catch(() => {});
-    fetchSavedStorageModels();
-  }, []);
+    Promise.resolve().then(() => {
+      if (!cancelled) void fetchSavedStorageModels();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchTumblebugProviders, fetchSavedStorageModels]);
 
   const draftSourceStorageEnvelope: StorageSourceModelEnvelope | null =
     hasStep1UnsavedChanges && step1DraftBuckets.length > 0
@@ -603,38 +619,25 @@ export const ObjectStorageMigration: React.FC = () => {
   const firstFallbackSourceId = allSourceModels[0]?.id || SAMPLE_STORAGE_MODEL.id;
   const firstFallbackTargetId = allTargetModels[0]?.id || SAMPLE_TARGET_STORAGE_MODEL.id;
 
-  useEffect(() => {
-    if (pendingSourceModelId === DRAFT_STORAGE_SOURCE_ID && !hasSourceStorageDraft) {
-      setPendingSourceModelId(lastSavedSourceStorageModel?.id || firstFallbackSourceId);
-    }
-  }, [pendingSourceModelId, hasSourceStorageDraft, lastSavedSourceStorageModel, firstFallbackSourceId]);
+  if (pendingSourceModelId === DRAFT_STORAGE_SOURCE_ID && !hasSourceStorageDraft) {
+    setPendingSourceModelId(lastSavedSourceStorageModel?.id || firstFallbackSourceId);
+  }
 
-  useEffect(() => {
-    const isClearedSourceDraft =
-      pendingOptSourceModelId === DRAFT_STORAGE_SOURCE_ID && !hasSourceStorageDraft;
-    const isClearedPlanningDraft =
-      pendingOptSourceModelId === DRAFT_STORAGE_PLANNING_ID && !hasPlanningStorageDraft;
-    if (isClearedSourceDraft || isClearedPlanningDraft) {
-      setPendingOptSourceModelId(
-        (loadedSourceModel && !loadedSourceModel.isDraft ? loadedSourceModel.id : undefined) ||
-          lastSavedSourceStorageModel?.id ||
-          firstFallbackSourceId
-      );
-    }
-  }, [
-    pendingOptSourceModelId,
-    hasSourceStorageDraft,
-    hasPlanningStorageDraft,
-    loadedSourceModel,
-    lastSavedSourceStorageModel,
-    firstFallbackSourceId,
-  ]);
+  const isClearedSourceDraft =
+    pendingOptSourceModelId === DRAFT_STORAGE_SOURCE_ID && !hasSourceStorageDraft;
+  const isClearedPlanningDraft =
+    pendingOptSourceModelId === DRAFT_STORAGE_PLANNING_ID && !hasPlanningStorageDraft;
+  if (isClearedSourceDraft || isClearedPlanningDraft) {
+    setPendingOptSourceModelId(
+      (loadedSourceModel && !loadedSourceModel.isDraft ? loadedSourceModel.id : undefined) ||
+        lastSavedSourceStorageModel?.id ||
+        firstFallbackSourceId
+    );
+  }
 
-  useEffect(() => {
-    if (selectedTargetModelId === DRAFT_STORAGE_TARGET_ID && !hasUnsavedTargetDraft) {
-      setSelectedTargetModelId(loadedTargetModel?.id || firstFallbackTargetId);
-    }
-  }, [selectedTargetModelId, hasUnsavedTargetDraft, loadedTargetModel, firstFallbackTargetId]);
+  if (selectedTargetModelId === DRAFT_STORAGE_TARGET_ID && !hasUnsavedTargetDraft) {
+    setSelectedTargetModelId(loadedTargetModel?.id || firstFallbackTargetId);
+  }
 
   const activeSelectedTargetModel: StorageTargetModelEnvelope =
     selectedTargetModelId === DRAFT_STORAGE_TARGET_ID && draftTargetModelEnvelope
@@ -991,26 +994,54 @@ export const ObjectStorageMigration: React.FC = () => {
     });
   };
 
-  useEffect(() => {
+  const [prevStep1DraftSync, setPrevStep1DraftSync] = useState<{
+    subTab: string;
+    hasStep1UnsavedChanges: boolean;
+    sourceBuckets: typeof sourceBuckets;
+  } | null>(null);
+  if (
+    !prevStep1DraftSync ||
+    prevStep1DraftSync.subTab !== subTab ||
+    prevStep1DraftSync.hasStep1UnsavedChanges !== hasStep1UnsavedChanges ||
+    prevStep1DraftSync.sourceBuckets !== sourceBuckets
+  ) {
+    setPrevStep1DraftSync({ subTab, hasStep1UnsavedChanges, sourceBuckets });
     if (!hasStep1UnsavedChanges) {
-      setStep1DraftBuckets([]);
-      return;
-    }
-    if (subTab === 'source') {
+      if (step1DraftBuckets.length > 0) setStep1DraftBuckets([]);
+    } else if (subTab === 'source') {
       setStep1DraftBuckets(sourceBuckets.length > 0 ? formatSourceBucketsForArtifact(sourceBuckets) : []);
     }
-  }, [subTab, hasStep1UnsavedChanges, sourceBuckets]);
+  }
 
-  useEffect(() => {
+  const [prevRefineDraftSync, setPrevRefineDraftSync] = useState<{
+    subTab: string;
+    isModelLoaded: boolean;
+    hasRefineUnsavedChanges: boolean;
+    sourceBuckets: typeof sourceBuckets;
+    excludedBucketNames: string[];
+  } | null>(null);
+  if (
+    !prevRefineDraftSync ||
+    prevRefineDraftSync.subTab !== subTab ||
+    prevRefineDraftSync.isModelLoaded !== isModelLoaded ||
+    prevRefineDraftSync.hasRefineUnsavedChanges !== hasRefineUnsavedChanges ||
+    prevRefineDraftSync.sourceBuckets !== sourceBuckets ||
+    prevRefineDraftSync.excludedBucketNames !== excludedBucketNames
+  ) {
+    setPrevRefineDraftSync({
+      subTab,
+      isModelLoaded,
+      hasRefineUnsavedChanges,
+      sourceBuckets,
+      excludedBucketNames,
+    });
     if (!hasRefineUnsavedChanges || !isModelLoaded) {
-      setRefineDraftBuckets([]);
-      return;
-    }
-    if (subTab === 'refine') {
+      if (refineDraftBuckets.length > 0) setRefineDraftBuckets([]);
+    } else if (subTab === 'refine') {
       const active = sourceBuckets.filter((b) => !excludedBucketNames.includes(b.bucketName));
       setRefineDraftBuckets(active.length > 0 ? formatSourceBucketsForArtifact(active) : []);
     }
-  }, [subTab, isModelLoaded, hasRefineUnsavedChanges, sourceBuckets, excludedBucketNames]);
+  }
 
   // Step 1: Save Source Storage Model (stage: 'source')
   const handleSaveStep1SourceModel = async (result: SaveRevisionResult) => {
@@ -1209,7 +1240,7 @@ export const ObjectStorageMigration: React.FC = () => {
   const handleMigrateStorage = async () => {
     setSubTab('provision');
     setIsDeploying(true);
-    const mockReqId = `req-${Date.now().toString().slice(-6)}`;
+    const { mockReqId, newJobId, startTime, createdAtMs } = createStorageJobTiming();
 
     // Pass nameSeed query param only if explicitly set and <= 20 chars (common.IsValidNameSeed constraint)
     const rawSeed = (nameSeed || '').trim();
@@ -1259,7 +1290,6 @@ export const ObjectStorageMigration: React.FC = () => {
 
       const realReqId = res.reqId || mockReqId;
       const storageJobName = `${effectiveSeed || 'mig01'}-${targetCsp.toLowerCase()}-storage`;
-      const newJobId = `os-job-${Date.now()}`;
 
       const logsList = [
         `POST /beetle/migration/middleware/ns/${namespaceId || 'mig01'}/objectStorage${effectiveSeed ? `?nameSeed=${effectiveSeed}` : ''}`,
@@ -1281,8 +1311,8 @@ export const ObjectStorageMigration: React.FC = () => {
         csp: targetCsp,
         region: targetReg,
         status: res.success ? 'Handling' : 'Failed',
-        startTime: new Date().toISOString(),
-        createdAtMs: Date.now(),
+        startTime,
+        createdAtMs,
         elapsedSeconds: 0,
         buckets: payloadTargetStorages.map((b: any) => ({
           name: b.bucketName,
@@ -1541,19 +1571,19 @@ export const ObjectStorageMigration: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
                 <span className="flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 rounded-full font-bold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>1 Credentials Registered</span>
+                  <span>Credentials Registered</span>
                 </span>
                 <span className="text-text-muted">&gt;</span>
                 <span className={`flex items-center gap-1.5 px-3 py-1 rounded-full font-bold border ${isInspectDone ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' : 'bg-bg-panel text-text-muted border-border-main'}`}>
                   <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">{isInspectDone ? '✓' : '2'}</span>
-                  <span>2 Storage Metadata Inspected</span>
+                  <span>Storage Metadata Inspected</span>
                 </span>
                 <span className="text-text-muted">&gt;</span>
                 <span className={`flex items-center gap-1.5 px-3 py-1 rounded-full font-bold border ${lastSavedSourceStorageModel && !hasStep1UnsavedChanges ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' : 'bg-bg-panel text-text-muted border-border-main'}`}>
                   <span className={`w-4 h-4 rounded-full flex items-center justify-center text-xs ${lastSavedSourceStorageModel && !hasStep1UnsavedChanges ? 'bg-emerald-500/20 text-emerald-400' : 'bg-bg-input text-text-muted'}`}>
                     {lastSavedSourceStorageModel && !hasStep1UnsavedChanges ? '✓' : '3'}
                   </span>
-                  <span>3 Model Saved</span>
+                  <span>Model Saved</span>
                 </span>
               </div>
             </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore, calculateJobElapsedSeconds, DataMigrationJob } from '@/store/migrationStore';
 import { beetleApi, tumblebugApi, honeybeeApi } from '@/api/client';
@@ -8,29 +8,26 @@ import { AiStackLayerStatus } from '@/types/migration';
 import { resolveTargetNodeLineage } from '@/utils/nodeLineage';
 import { CspCredentialForm } from '../common/CspCredentialForm';
 import { DirectoryTreeExplorer } from './DirectoryTreeExplorer';
-import { 
-  Database, 
-  Key, 
-  ShieldCheck, 
-  Play, 
-  RefreshCw, 
-  CheckCircle2, 
-  Lock, 
-  Cloud, 
-  Server, 
-  Filter, 
-  Plus, 
-  Shield, 
-  Zap, 
-  Activity, 
-  AlertTriangle, 
-  Terminal, 
-  Trash2, 
+import {
+  Database,
+  Key,
+  ShieldCheck,
+  RefreshCw,
+  CheckCircle2,
+  Lock,
+  Cloud,
+  Server,
+  Filter,
+  Plus,
+  Shield,
+  Zap,
+  Activity,
+  AlertTriangle,
+  Terminal,
+  Trash2,
   X,
   Sparkles,
-  ArrowRight,
   Folder,
-  Globe,
   Clock,
   ChevronDown,
   ChevronUp,
@@ -46,7 +43,6 @@ export const DataTransferCenter: React.FC = () => {
     jobs,
     dataJobs,
     setDataJobs,
-    addDataJob,
     removeDataJob,
     activeDataJobId,
     setActiveDataJobId
@@ -58,7 +54,6 @@ export const DataTransferCenter: React.FC = () => {
       jobs: s.jobs,
       dataJobs: s.dataJobs,
       setDataJobs: s.setDataJobs,
-      addDataJob: s.addDataJob,
       removeDataJob: s.removeDataJob,
       activeDataJobId: s.activeDataJobId,
       setActiveDataJobId: s.setActiveDataJobId,
@@ -101,12 +96,6 @@ export const DataTransferCenter: React.FC = () => {
   // Launch Modal State
   const [showLaunchModal, setShowLaunchModal] = useState(false);
 
-  // Dynamic Tumblebug CSP & Region API State
-  const [cspList, setCspList] = useState<string[]>(['aws', 'azure', 'gcp', 'alibaba', 'tencent', 'ncp', 'ibm', 'nhn', 'kt', 'openstack', 'minio']);
-  const [regionList, setRegionList] = useState<{ id: string; name: string }[]>([]);
-  const [modalRegionList, setModalRegionList] = useState<{ id: string; name: string }[]>([]);
-  const [isLoadingTumblebugRegions, setIsLoadingTumblebugRegions] = useState(false);
-
   // Credential Profile Modal State
   const [isRegisterCredModalOpen, setIsRegisterCredModalOpen] = useState(false);
   const [credProfileName, setCredProfileName] = useState('');
@@ -148,7 +137,7 @@ export const DataTransferCenter: React.FC = () => {
   const [dataSecretAccessKey, setDataSecretAccessKey] = useState('');
   const [dataTenantId, setDataTenantId] = useState('');
   const [dataSubscriptionId, setDataSubscriptionId] = useState('');
-  const [dataEndpoint, setDataEndpoint] = useState('s3.ap-northeast-2.amazonaws.com');
+  const dataEndpoint = 's3.ap-northeast-2.amazonaws.com';
   const [dataRegion, setDataRegion] = useState('ap-northeast-2');
   const [sourceUseSSL, setSourceUseSSL] = useState(true);
   const [targetUseSSL, setTargetUseSSL] = useState(true);
@@ -236,18 +225,27 @@ export const DataTransferCenter: React.FC = () => {
   const [targetStackStatus, setTargetStackStatus] = useState<AiStackLayerStatus | null>(null);
   const [probeError, setProbeError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const [prevSourceSshHost, setPrevSourceSshHost] = useState(sourceSshHost);
+  if (prevSourceSshHost !== sourceSshHost) {
+    setPrevSourceSshHost(sourceSshHost);
     if (sourceSshHost.trim()) {
       setProbeSourceHost(sourceSshHost.trim());
     }
-  }, [sourceSshHost]);
+  }
 
-  useEffect(() => {
+  const [prevTargetHostSync, setPrevTargetHostSync] = useState<{
+    targetSshHost: string;
+    jobs: typeof jobs;
+  } | null>(null);
+  if (
+    !prevTargetHostSync ||
+    prevTargetHostSync.targetSshHost !== targetSshHost ||
+    prevTargetHostSync.jobs !== jobs
+  ) {
+    setPrevTargetHostSync({ targetSshHost, jobs });
     if (targetSshHost.trim()) {
       setProbeTargetHost(targetSshHost.trim());
-      return;
-    }
-    if (!probeTargetHost && Array.isArray(jobs)) {
+    } else if (!probeTargetHost && Array.isArray(jobs)) {
       const completedRealJob = jobs.find((j) => !j.isSample && j.status === 'Success' && Array.isArray(j.vms) && j.vms.length > 0);
       if (completedRealJob?.vms) {
         const gpuVm =
@@ -264,7 +262,7 @@ export const DataTransferCenter: React.FC = () => {
         }
       }
     }
-  }, [targetSshHost, jobs, probeTargetHost]);
+  }
 
   const handleVerifyAiStack = async (mode: 'both' | 'source' | 'target' = 'both') => {
     if (isProbingStack) return;
@@ -364,17 +362,13 @@ export const DataTransferCenter: React.FC = () => {
   const isSourceRemoteSsh = sourceAccessType === 'remote-ssh';
   const isTargetRemoteSsh = targetAccessType === 'remote-ssh';
 
-  useEffect(() => {
-    if (!isBothRemoteSsh && ['direct', 'ssh-agent-fwd-push', 'ssh-agent-fwd-pull'].includes(dataStrategy)) {
-      setDataStrategy('auto');
-    }
-  }, [isBothRemoteSsh, dataStrategy]);
+  if (!isBothRemoteSsh && ['direct', 'ssh-agent-fwd-push', 'ssh-agent-fwd-pull'].includes(dataStrategy)) {
+    setDataStrategy('auto');
+  }
 
-  useEffect(() => {
-    if (!hasAnyRemoteSsh) {
-      setShowCommandsSection(false);
-    }
-  }, [hasAnyRemoteSsh]);
+  if (!hasAnyRemoteSsh && showCommandsSection) {
+    setShowCommandsSection(false);
+  }
 
   // Item 3: Filter Presets & Tag Pill Helpers
   const handleAddIncludePreset = (pattern: string) => {
@@ -796,6 +790,13 @@ export const DataTransferCenter: React.FC = () => {
     }
   };
 
+  const selectTbInfraRef = useRef(handleSelectTbInfra);
+  const tbInfraStateRef = useRef({ dataNsId, tbInfraList, isLoadingTbInfra });
+  useEffect(() => {
+    selectTbInfraRef.current = handleSelectTbInfra;
+    tbInfraStateRef.current = { dataNsId, tbInfraList, isLoadingTbInfra };
+  });
+
   // Auto-populate Target Nodes if Migrated Infra is selected but tbNodeList is empty (e.g. after HMR or mode switch)
   useEffect(() => {
     if (
@@ -803,10 +804,18 @@ export const DataTransferCenter: React.FC = () => {
       targetAccessType === 'remote-ssh' &&
       targetSshMode === 'tumblebug' &&
       selectedTbInfraId &&
-      tbNodeList.length === 0 &&
-      !isLoadingTbInfra
+      tbNodeList.length === 0
     ) {
-      handleSelectTbInfra(dataNsId, selectedTbInfraId, tbInfraList);
+      const { dataNsId: nsId, tbInfraList: infraList, isLoadingTbInfra: loading } = tbInfraStateRef.current;
+      if (!loading) {
+        let cancelled = false;
+        Promise.resolve().then(() => {
+          if (!cancelled) void selectTbInfraRef.current(nsId, selectedTbInfraId, infraList);
+        });
+        return () => {
+          cancelled = true;
+        };
+      }
     }
   }, [showLaunchModal, targetAccessType, targetSshMode, selectedTbInfraId, tbNodeList.length]);
 
@@ -862,17 +871,11 @@ export const DataTransferCenter: React.FC = () => {
     e.target.value = '';
   };
 
-  // Load CSP Providers and Regions dynamically via CB-Tumblebug REST API on initial mount
+  // Load initial regions dynamically via CB-Tumblebug REST API on initial mount
   useEffect(() => {
     const initTumblebugData = async () => {
       try {
-        const providers = await tumblebugApi.getProviders();
-        if (providers && providers.length > 0) {
-          setCspList(providers);
-        }
-        const initialRegions = await tumblebugApi.getRegions(dataCsp || 'aws');
-        setRegionList(initialRegions);
-        setModalRegionList(initialRegions);
+        const initialRegions = await tumblebugApi.getRegions('aws');
         if (initialRegions.length > 0) {
           setDataRegion(initialRegions[0].id);
           setCredRegion(initialRegions[0].id);
@@ -892,18 +895,14 @@ export const DataTransferCenter: React.FC = () => {
     setDataSecretAccessKey('');
     setDataTenantId('');
     setDataSubscriptionId('');
-    setIsLoadingTumblebugRegions(true);
 
     try {
       const fetchedRegions = await tumblebugApi.getRegions(newCsp);
-      setRegionList(fetchedRegions);
       if (fetchedRegions.length > 0) {
         setDataRegion(fetchedRegions[0].id);
       }
     } catch (err) {
       console.warn(`Failed to fetch Tumblebug regions for ${newCsp}:`, err);
-    } finally {
-      setIsLoadingTumblebugRegions(false);
     }
   };
 
@@ -917,7 +916,6 @@ export const DataTransferCenter: React.FC = () => {
 
     try {
       const fetchedRegions = await tumblebugApi.getRegions(newCsp);
-      setModalRegionList(fetchedRegions);
       if (fetchedRegions.length > 0) {
         setCredRegion(fetchedRegions[0].id);
       }
@@ -2972,7 +2970,13 @@ export const DataTransferCenter: React.FC = () => {
                       ) : (
                         <div className="p-2.5 bg-bg-panel/80 border border-border-main/50 rounded-xl text-xs text-text-muted flex items-center gap-2">
                           <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span>All objects and folders in bucket <strong className="text-text-main">{selectedSourceBucket || 'bucket'}</strong> will be transferred.</span>
+                          <span>
+                            {selectedSourceBucket ? (
+                              <>All objects and folders in bucket <strong className="text-text-main">{selectedSourceBucket}</strong> will be transferred.</>
+                            ) : (
+                              'All objects and folders in the selected bucket will be transferred.'
+                            )}
+                          </span>
                         </div>
                       )}
                     </div>

@@ -7,6 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "oxlint",
+    "gen:api-types": "node scripts/generate-api-types.mjs",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
     "demo:record": "node scripts/record-demo.mjs"
   },
   "dependencies": {
@@ -23,15 +26,19 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@shadcn/lint": "^0.2.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "openapi-typescript": "^7.13.0",
     "oxlint": "^1.87.0",
     "playwright": "^1.65.2",
+    "swagger2openapi": "^7.0.8",
     "tailwindcss": "^4.0.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "vitest": "^4.0.18"
   },
   "overrides": {
     "postcss": "^8.5.10",

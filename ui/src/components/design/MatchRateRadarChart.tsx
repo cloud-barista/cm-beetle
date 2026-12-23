@@ -12,6 +12,7 @@ import {
   Tooltip,
 } from 'recharts';
 import { OnpremInfra, RecommendedInfra } from '../../types/migration';
+import { HOURS_PER_MONTH } from '../../utils/costEstimate';
 import { Sparkles } from 'lucide-react';
 
 interface MatchRateRadarChartProps {
@@ -45,7 +46,7 @@ function estimateMonthlyCost(candidate: RecommendedInfra): number {
       hourlyTotal += (vcpu * 0.035 + mem * 0.004) * count;
     }
   }
-  return Math.max(10, Math.round(hourlyTotal * 730));
+  return Math.max(10, Math.round(hourlyTotal * HOURS_PER_MONTH));
 }
 
 // Clamp score into [55, 99] range for clear visual comparison

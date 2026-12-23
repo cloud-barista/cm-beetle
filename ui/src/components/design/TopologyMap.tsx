@@ -2,15 +2,12 @@
 
 import React, { useState } from 'react';
 import { OnpremInfra, RecommendedInfra } from '../../types/migration';
+import { HOURS_PER_MONTH } from '../../utils/costEstimate';
 import { TopologyFlowGraph } from './TopologyFlowGraph';
-import { 
-  Network, 
-  Server, 
-  ChevronDown, 
-  Globe, 
-  Lock, 
-  ShieldCheck, 
-  Key, 
+import {
+  Network,
+  Server,
+  ChevronDown,
   Layers,
   HardDrive,
   Sliders,
@@ -93,7 +90,7 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data, sourceInfra }) =
   const totalMonthlyCost = nodeGroups.reduce((sum, ng) => {
     const specId = ng.specId || '';
     const nodeCount = ng.nodeGroupSize || 1;
-    return sum + (getSpecHourlyCost(specId) * nodeCount * 720);
+    return sum + (getSpecHourlyCost(specId) * nodeCount * HOURS_PER_MONTH);
   }, 0).toFixed(2);
 
   const totalHourlyCost = nodeGroups.reduce((sum, ng) => {
@@ -274,7 +271,7 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data, sourceInfra }) =
                     const memGiB = (ng as any).memoryGiB || matchedSpec?.memoryGiB || (specId.includes('xlarge') ? 16 : 4);
                     const specHourlyCost = matchedSpec?.costPerHour > 0 ? matchedSpec.costPerHour : getSpecHourlyCost(specId);
                     const ngHourlyCost = specHourlyCost * nodeCount;
-                    const ngMonthlyCost = (ngHourlyCost * 720).toFixed(2);
+                    const ngMonthlyCost = (ngHourlyCost * HOURS_PER_MONTH).toFixed(2);
 
                     // Associated security groups
                     const ngSgs = (targetSecurityGroupList || []).filter((sg: any) => {

@@ -381,9 +381,34 @@ const TABLE_HEADER = (
 const SAMPLE_MIG_ID = 'sg-sample-mig-testbed';
 const SAMPLE_AI_ID = 'sg-sample';
 
+let rowSeqCounter = 0;
+function createEmptyServerRow(): ServerRow {
+  rowSeqCounter += 1;
+  return {
+    localId: `r-${Date.now()}-${rowSeqCounter}`,
+    connId: '',
+    name: '',
+    description: '',
+    ip: '',
+    port: '',
+    user: '',
+    privateKey: '',
+    password: '',
+    authMode: 'key',
+    connectionStatus: '',
+    agentStatus: '',
+    connectionFailedMsg: '',
+    agentFailedMsg: '',
+  };
+}
+
+function nextGeneratedGroupId(): string {
+  return `sg-${Date.now()}`;
+}
+
 export const SourceMetadataExtraction: React.FC<{ onNext?: () => void }> = ({ onNext }) => {
   const {
-    sourceGroups, activeSgId, connections, refinedSourceInfra, isLoadingSource,
+    sourceGroups, activeSgId, connections, refinedSourceInfra,
     fetchSourceGroups, createSourceGroup, deleteSourceGroup, refreshSourceGroup,
     registerConnection, fetchRefinedInfraByGroup, fetchSavedSourceModels, savedSourceModels,
     selectSourceModel, saveSourceModel, updateSourceModel, setUnsavedSourceDraft,
@@ -393,7 +418,6 @@ export const SourceMetadataExtraction: React.FC<{ onNext?: () => void }> = ({ on
       activeSgId: s.activeSgId,
       connections: s.connections,
       refinedSourceInfra: s.refinedSourceInfra,
-      isLoadingSource: s.isLoadingSource,
       fetchSourceGroups: s.fetchSourceGroups,
       createSourceGroup: s.createSourceGroup,
       deleteSourceGroup: s.deleteSourceGroup,
@@ -430,7 +454,7 @@ export const SourceMetadataExtraction: React.FC<{ onNext?: () => void }> = ({ on
   const [isCreating,   setIsCreating]   = useState(false);
   const [modalCredError, setModalCredError] = useState('');
   // Modal uses the same shared creds state, separate row list
-  const [modalRows,       setModalRows]       = useState<ServerRow[]>([emptyRow()]);
+  const [modalRows,       setModalRows]       = useState<ServerRow[]>(() => [createEmptyServerRow()]);
   const [showModalCreds,  setShowModalCreds]  = useState(true);
 
   // ── Delete confirm ───────────────────────────────────────────────
@@ -461,7 +485,10 @@ export const SourceMetadataExtraction: React.FC<{ onNext?: () => void }> = ({ on
   const [previewMode, setPreviewMode] = useState<'summary' | 'json'>('summary');
 
   // ─── Init ──────────────────────────────────────────────────────
-  useEffect(() => { fetchSourceGroups(); fetchSavedSourceModels(); }, []);
+  useEffect(() => {
+    fetchSourceGroups();
+    fetchSavedSourceModels();
+  }, [fetchSourceGroups, fetchSavedSourceModels]);
 
   // Re-fetch refined infra automatically if loaded state lacks enriched disk/GPU fields
   useEffect(() => {
@@ -473,16 +500,14 @@ export const SourceMetadataExtraction: React.FC<{ onNext?: () => void }> = ({ on
     }
   }, [activeSgId, refinedSourceInfra, fetchRefinedInfraByGroup]);
 
-  useEffect(() => {
-    if (lastSavedSourceModel && !savedSourceModels.some(m => m.id === lastSavedSourceModel.id)) {
-      setLastSavedSourceModel(null);
-      setHasUnsavedChanges(Boolean(refinedSourceInfra));
-    }
-  }, [lastSavedSourceModel, savedSourceModels, refinedSourceInfra]);
+  if (lastSavedSourceModel && !savedSourceModels.some(m => m.id === lastSavedSourceModel.id)) {
+    setLastSavedSourceModel(null);
+    setHasUnsavedChanges(Boolean(refinedSourceInfra));
+  }
 
   useEffect(() => {
     if (hasUnsavedChanges && refinedSourceInfra) {
-      const grp = sourceGroups.find((g: any) => g.id === activeSgId);
+      const grp = sourceGroups.find((g) => g.id === activeSgId);
       setUnsavedSourceDraft({
         id: 'source-draft',
         name: lastSavedSourceModel?.name || buildDefaultModelName('source', grp?.name),
@@ -505,7 +530,9 @@ export const SourceMetadataExtraction: React.FC<{ onNext?: () => void }> = ({ on
 
   // Sync inline rows from store connections (when group selected / refreshed).
   // A blank draft row is always kept at the end, ready for entering the next server.
-  useEffect(() => {
+  const [prevConnSync, setPrevConnSync] = useState<{ connections: typeof connections; activeSgId: string } | null>(null);
+  if (!prevConnSync || prevConnSync.connections !== connections || prevConnSync.activeSgId !== activeSgId) {
+    setPrevConnSync({ connections, activeSgId });
     if (connections && connections.length > 0) {
       const registeredRows: ServerRow[] = connections.map((c: any, i: number) => ({
         localId: `api-${c.id || i}`,
@@ -523,18 +550,16 @@ export const SourceMetadataExtraction: React.FC<{ onNext?: () => void }> = ({ on
         connectionFailedMsg: c.connection_failed_message || '',
         agentFailedMsg:      c.agent_failed_message || '',
       }));
-      setServerRows([...registeredRows, emptyRow()]);
+      setServerRows([...registeredRows, createEmptyServerRow()]);
       if (connections.some((c: any) => c.id)) setRegisterStatus('done');
     } else if (activeSgId) {
-      setServerRows([emptyRow()]);
+      setServerRows([createEmptyServerRow()]);
       setRegisterStatus('idle');
     }
-  }, [connections, activeSgId]);
+  }
 
   // ─── Helpers ──────────────────────────────────────────────────
-  function emptyRow(): ServerRow {
-    return { localId: `r-${Date.now()}-${Math.random()}`, connId: '', name: '', description: '', ip: '', port: '', user: '', privateKey: '', password: '', authMode: 'key', connectionStatus: '', agentStatus: '', connectionFailedMsg: '', agentFailedMsg: '' };
-  }
+  const emptyRow = createEmptyServerRow;
 
   const resolveCredentials = (row: ServerRow) => ({
     user:       row.user       || (useCommonCred ? commonUser : 'ubuntu'),
@@ -1040,7 +1065,7 @@ export const SourceMetadataExtraction: React.FC<{ onNext?: () => void }> = ({ on
 
       if (connList.length > 0) {
         const result = await honeybeeApi.createSourceGroupWithConnections({ name: newGroupName.trim(), description: newGroupDesc.trim(), connection_info: connList });
-        const newId = result?.id || `sg-${Date.now()}`;
+        const newId = result?.id || nextGeneratedGroupId();
         await fetchSourceGroups();
         handleSelectGroup(newId);
       } else {
@@ -1220,7 +1245,7 @@ export const SourceMetadataExtraction: React.FC<{ onNext?: () => void }> = ({ on
         {sourceGroups.length === 0 ? (
           <div className="p-8 text-center border border-dashed border-border-main rounded-xl bg-bg-main/30 space-y-2">
             <Server className="w-8 h-8 text-text-muted mx-auto" />
-            <p className="text-sm font-bold text-text-main">No storage groups created yet</p>
+            <p className="text-sm font-bold text-text-main">No source groups created yet</p>
             <p className="text-xs text-text-muted">
               Click <span className="font-bold text-teal-500">&quot;Load Sample Infra&quot;</span> above to inspect demo data, or <span className="font-bold text-emerald-500">&quot;+ New Source Group&quot;</span> to create one.
             </p>

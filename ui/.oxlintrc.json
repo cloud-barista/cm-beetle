@@ -2,8 +2,9 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react"],
   "jsPlugins": ["@shadcn/lint"],
+  "ignorePatterns": ["src/types/generated/**"],
   "categories": {
-    "correctness": "warn"
+    "correctness": "error"
   },
   "rules": {
     "shadcn/no-arbitrary-values": [
