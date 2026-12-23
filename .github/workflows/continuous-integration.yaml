@@ -65,7 +65,7 @@ jobs:
           version: v2.11
 
       - name: Build binary
-        run: make build
+        run: go build -o /dev/null ./cmd/cm-beetle
 
       - name: Run unit tests
         env:
@@ -89,7 +89,15 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v7
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
       - name: Build image
-        env:
-          IMAGE_NAME: ${{ github.event.repository.name }}
-        run: docker build . --file Dockerfile --tag $IMAGE_NAME
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          tags: ${{ github.event.repository.name }}
+          cache-from: type=gha,scope=ci-cm-beetle
+          cache-to: type=gha,mode=max,scope=ci-cm-beetle
