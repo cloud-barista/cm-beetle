@@ -81,6 +81,26 @@ func diskFixtures() map[string]tbmodel.SpecDiskOptionsResponse {
 				},
 			},
 		},
+		"aws+t3.unspecified": {
+			SpecId:                 "aws+t3.unspecified",
+			ProviderName:           "aws",
+			RegionName:             "ap-northeast-2",
+			CspSpecName:            "t3.small",
+			ImageMinRootDiskSizeGB: 0,
+			DiskCSPSupportInfo: tbmodel.DiskCSPSupportInfo{
+				Supported:          true,
+				RootDiskSelectable: true,
+				DiskTypes: []tbmodel.DiskTypeInfo{
+					{
+						DiskType: "gp3", DisplayName: "General Purpose SSD (gp3)", Available: true,
+						DiskTypeRule: tbmodel.DiskTypeRule{
+							RootDisk:       true,
+							RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 1, Max: 65536},
+						},
+					},
+				},
+			},
+		},
 		"azure+standard_b2s": {
 			SpecId:                 "azure+standard_b2s",
 			ProviderName:           "azure",
@@ -487,6 +507,14 @@ func TestResolveRootDisk_All10CSPs(t *testing.T) {
 			wantType:   "",
 			wantSize:   0,
 			wantSelect: false,
+		},
+		{
+			name:       "Unspecified source root size without image minimum returns zero to use image default",
+			specId:     "aws+t3.unspecified",
+			source:     onpremmodel.DiskProperty{Type: "", TotalSize: 0},
+			wantType:   "gp3",
+			wantSize:   0,
+			wantSelect: true,
 		},
 	}
 
