@@ -491,62 +491,25 @@ func RecommendInfraCandidates(ctx context.Context, desiredCsp string, desiredReg
 	csp := strings.ToLower(desiredCsp)
 	region := strings.ToLower(desiredRegion)
 
-	// Initialize the response body
-	skeletonVmInfra := cloudmodel.RecommendedInfra{
-		Description: "This is a recommended target infrastructures and resources. Please review and use them.",
-		Status:      "",
-		TargetCloud: cloudmodel.CloudProperty{
-			Csp:    csp,
-			Region: region,
-		},
-		TargetInfra: cloudmodel.InfraReq{
-			Name:       "infra101",
-			NodeGroups: []cloudmodel.CreateNodeGroupReq{},
-			// Description: "Recommended VMs comprising the multi-cloud infrastructure",
-		},
-	}
-
-	/*
-	 * [Process]
-	 */
-
-	// 1. Recommend vNet and subnets (Note: vNet can be a VPC or a VNet depending on the CSP)
-	recommendedVNetInfoList, err := RecommendVNet(ctx, csp, region, srcInfra)
+	// 1. Initialize shared VNet, Subnet, and SSH key skeleton
+	skeletonVmInfra, firstSubnetId, err := initInfraSkeleton(ctx, csp, region, srcInfra, infraSkeletonSpec{
+		SkeletonDesc: "This is a recommended target infrastructures and resources. Please review and use them.",
+		InfraName:    "infra101",
+		VNetName:     "vnet-01",
+		VNetDesc:     "a recommended vNet for migration",
+		SubnetPrefix: "subnet",
+		SubnetDesc:   "a recommended subnet for migration",
+		SshKeyName:   "sshkey-01",
+		SshKeyDesc:   "a SSH Key pair for migration (Note - provided ONLY once, MUST be downloaded",
+		ReturnCtxErr: true,
+		VNetWarnMsg:  "failed to recommend a virtual network for the source computing infrastructure",
+	}, RecommendVNet)
 	if err != nil {
-		if ctxErr := ctx.Err(); ctxErr != nil {
-			return nil, ctxErr
-		}
-		log.Warn().Err(err).Msg("failed to recommend a virtual network for the source computing infrastructure")
+		return nil, err
 	}
-
-	if len(recommendedVNetInfoList) == 0 {
-		log.Warn().Msg("no recommended virtual network found for the source computing infrastructure")
-	}
-
-	if len(recommendedVNetInfoList) > 0 {
-		skeletonVmInfra.TargetVNet = recommendedVNetInfoList[0]
-		skeletonVmInfra.TargetVNet.Name = "vnet-01"
-		skeletonVmInfra.TargetVNet.Description = "a recommended vNet for migration"
-		for i := range skeletonVmInfra.TargetVNet.SubnetInfoList {
-			skeletonVmInfra.TargetVNet.SubnetInfoList[i].Name = fmt.Sprintf("subnet-%02d", i+1)
-			skeletonVmInfra.TargetVNet.SubnetInfoList[i].Description = "a recommended subnet for migration"
-		}
-	}
-
-	// 2. Recommend(?) SSH key pair
-	// var recommendedSshKey = tbmodel.SshKeyReq{}
-	// * Set a name to indicate a dependency between resources.
-	skeletonVmInfra.TargetSshKey.Name = "sshkey-01"
-	skeletonVmInfra.TargetSshKey.ConnectionName = fmt.Sprintf("%s-%s", csp, region)
-	skeletonVmInfra.TargetSshKey.Description = "a SSH Key pair for migration (Note - provided ONLY once, MUST be downloaded"
 
 	// 3. Generate a skeleton of NodeGroup List for VMs
 	var skeletonNodegroupList = []cloudmodel.CreateNodeGroupReq{}
-
-	firstSubnetId := ""
-	if len(skeletonVmInfra.TargetVNet.SubnetInfoList) > 0 {
-		firstSubnetId = skeletonVmInfra.TargetVNet.SubnetInfoList[0].Name
-	}
 
 	// TODO: Select a subnet by the node's network information (for now, select the first one)
 	// Ref: https://github.com/cloud-barista/cb-spider/blob/master/cloud-driver-libs/cloudos_meta.yaml
@@ -712,18 +675,7 @@ func RecommendInfraCandidates(ctx context.Context, desiredCsp string, desiredReg
 		}
 	}
 
-	// Calculate the actual limit based on the maximum number of compatible pairs across all servers
-	actualLimit := 0
-	for _, compatiblePairs := range compatiblePairsForEachServer {
-		if len(compatiblePairs) > actualLimit {
-			actualLimit = len(compatiblePairs)
-		}
-	}
-
-	// Use the smaller value between requested limit and available pairs
-	if actualLimit > limit {
-		actualLimit = limit
-	}
+	actualLimit := determineMaxCandidates(compatiblePairsForEachServer, limit)
 
 	log.Debug().
 		Int("requestedLimit", limit).
@@ -739,155 +691,21 @@ func RecommendInfraCandidates(ctx context.Context, desiredCsp string, desiredReg
 	}
 
 	// Generate multiple infrastructure candidates based on Pareto efficiency principles.
-	// For each source node, compatible spec-image pairs are ranked by match rate
-	// (CPU, Memory, Image similarity to the original node).
-	// - Candidate 0: Best match pairs (highest similarity to source servers)
-	// - Candidate i: i-th ranked pairs (alternative solutions with different characteristics)
-	// This provides a Pareto frontier of solutions exploring performance-availability trade-offs.
-	// Note: Cost optimization is planned for future implementation.
-
-	// For each candidate up to the actual limit
 	for i := 0; i < actualLimit; i++ {
-
-		// Create a copy of the skeleton NodeGroup List
-		tempNodeGroupList := make([]cloudmodel.CreateNodeGroupReq, len(skeletonNodegroupList))
-		copy(tempNodeGroupList, skeletonNodegroupList)
-
-		deduplicatedVmSpecList := []cloudmodel.SpecInfo{}
-		deduplicatedVmOsImageList := []cloudmodel.ImageInfo{}
-		var candidateDataDiskList []cloudmodel.DataDiskReq
-
-		var selectedVmSpec cloudmodel.SpecInfo
-		var selectedVmOsImage cloudmodel.ImageInfo
-
-		diskWarnings := []string{}
-		// For each node, select the i-th compatible pair of VM spec and OS image
-		for j, node := range srcInfra.Nodes {
-
-			// Select compatible pairs for the j-th node
-			compatiblePairs := compatiblePairsForEachServer[j]
-			if len(compatiblePairs) == 0 {
-				log.Warn().Msgf("no compatible VM spec and OS image pairs found for node %s", node.MachineId)
-				continue
-			}
-
-			// Pareto optimal selection: Select the i-th ranked pair for this candidate.
-			// Pairs are ranked by match rate to the source node (CPU, Memory, Image similarity).
-			// This explores alternative solutions in the multi-dimensional space.
-
-			// Select the i-th pair, or reuse the optimal pair (Rank 1) when alternatives are exhausted
-			pairIdx := i
-			var pair CompatibleSpecImagePair
-			if i < len(compatiblePairs) {
-				pair = compatiblePairs[i]
-			} else {
-				pairIdx = 0
-				pair = compatiblePairs[0]
-				log.Debug().Msgf("candidate %d: node %s has only %d pairs available, reusing optimal pair", i+1, node.MachineId, len(compatiblePairs))
-			}
-
-			selectedVmSpec = pair.Spec
-			selectedVmOsImage = pair.Image
-
-			// Calculate match rate vector for this node-VM pair
-			matchRateVec := calculateMatchRateVector(csp, node, selectedVmSpec, selectedVmOsImage)
-
-			// Log candidate and spec selection details with match rate
-			log.Debug().
-				Str("machineId", node.MachineId).
-				Int("candidateIndex", i).
-				Int("serverIndex", j).
-				Int("pairIndex", pairIdx).
-				Int("totalPairsForServer", len(compatiblePairs)).
-				Str("selectedSpecId", selectedVmSpec.Id).
-				Str("selectedSpecName", selectedVmSpec.CspSpecName).
-				Str("selectedImageId", selectedVmOsImage.Id).
-				Str("selectedImageName", selectedVmOsImage.CspImageName).
-				Float64("cpuMatchRate", matchRateVec.CPU).
-				Float64("memoryMatchRate", matchRateVec.Memory).
-				Float64("imageMatchRate", matchRateVec.Image).
-				Msg("Selected spec-image pair for candidate")
-
-			// Log CPU comparison
-			log.Debug().
-				Str("machineId", node.MachineId).
-				Str("specCspName", selectedVmSpec.CspSpecName).
-				Str("specId", selectedVmSpec.Id).
-				Uint32("originalCPUs", node.CPU.Cpus).
-				Uint32("recommendedVCPU", uint32(selectedVmSpec.VCPU)).
-				Msg("CPU comparison")
-
-			// Log Memory comparison
-			log.Trace().
-				Str("machineId", node.MachineId).
-				Str("specCspName", selectedVmSpec.CspSpecName).
-				Str("specId", selectedVmSpec.Id).
-				Uint32("originalMemoryGB", uint32(node.Memory.TotalSize)).
-				Float32("recommendedMemoryGiB", selectedVmSpec.MemoryGiB).
-				Msg("Memory comparison")
-
-			// Log OS comparison
-			log.Trace().
-				Str("machineId", node.MachineId).
-				Str("imageCspName", selectedVmOsImage.CspImageName).
-				Str("imageId", selectedVmOsImage.Id).
-				Str("originalOS", node.OS.Name+" "+node.OS.Version).
-				Str("recommendedOSImage", selectedVmOsImage.CspImageName).
-				Msg("OS comparison")
-
-			tempNodeGroupList[j].SpecId = selectedVmSpec.Id
-			tempNodeGroupList[j].ImageId = selectedVmOsImage.Id
-
-			diskRes, diskErr := resolveAndApplyRootDisk(ctx, disk.DefaultCatalog(), &tempNodeGroupList[j], node, selectedVmSpec.Id, selectedVmOsImage.Id, selectedVmOsImage.OSType)
-			if diskErr != nil {
-				return nil, diskErr
-			}
-
-			// Include match rate vector in NodeGroup description for transparency
-			tempNodeGroupList[j].Description = fmt.Sprintf(
-				"Recommended VM for %s | %s",
-				node.MachineId,
-				matchRateVec.FormatMatchRateSummary(),
-			)
-			if diskRes.Clamped && diskRes.Warning != "" {
-				tempNodeGroupList[j].Description += " | " + diskRes.Warning
-				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", node.MachineId, diskRes.Warning))
-			}
-			ddReqs, ddWarnings, ddErr := resolveAndAttachNodeGroupDataDisks(ctx, disk.DefaultCatalog(), &tempNodeGroupList[j], node, selectedVmSpec.Id, selectedVmOsImage.OSType)
-			if ddErr != nil {
-				return nil, ddErr
-			}
-			candidateDataDiskList = append(candidateDataDiskList, ddReqs...)
-			for _, w := range ddWarnings {
-				tempNodeGroupList[j].Description += " | " + w
-				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", node.MachineId, w))
-			}
-
-			exists := false
-			for _, vmSpec := range deduplicatedVmSpecList {
-				if vmSpec.CspSpecName == selectedVmSpec.CspSpecName {
-					exists = true
-					selectedVmSpec = vmSpec
-					break
-				}
-			}
-			if !exists {
-				deduplicatedVmSpecList = append(deduplicatedVmSpecList, selectedVmSpec)
-			}
-
-			log.Debug().Msgf("selectedVmOsImage: %+v", selectedVmOsImage)
-			exists = false
-			for _, vmOsImage := range deduplicatedVmOsImageList {
-				if vmOsImage.CspImageName == selectedVmOsImage.CspImageName {
-					exists = true
-					selectedVmOsImage = vmOsImage
-					break
-				}
-			}
-			if !exists {
-				deduplicatedVmOsImageList = append(deduplicatedVmOsImageList, selectedVmOsImage)
-			}
+		assembled, asmErr := assembleCandidateNodeGroups(
+			ctx, disk.DefaultCatalog(), csp, skeletonNodegroupList, srcInfra.Nodes, compatiblePairsForEachServer, i,
+			func(_ string, node onpremmodel.NodeProperty, matchSummary string) string {
+				return fmt.Sprintf("Recommended VM for %s | %s", node.MachineId, matchSummary)
+			},
+		)
+		if asmErr != nil {
+			return nil, asmErr
 		}
+		tempNodeGroupList := assembled.NodeGroups
+		deduplicatedVmSpecList := assembled.Specs
+		deduplicatedVmOsImageList := assembled.Images
+		candidateDataDiskList := assembled.DataDisks
+		diskWarnings := assembled.Warnings
 
 		// Create a candidate infrastructure based on skeleton and current tempNodeGroupList
 		candidateInfra := skeletonVmInfra

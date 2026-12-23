@@ -9,15 +9,12 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
-	"gopkg.in/yaml.v3"
 
 	"github.com/go-resty/resty/v2"
 	"github.com/rs/zerolog/log"
@@ -30,18 +27,12 @@ import (
 	"github.com/cloud-barista/cm-beetle/pkg/api/rest/controller"
 	"github.com/cloud-barista/cm-beetle/pkg/api/rest/model"
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
-	"github.com/cloud-barista/cm-beetle/pkg/config"
 	"github.com/cloud-barista/cm-beetle/pkg/core/common"
 	"github.com/cloud-barista/cm-beetle/pkg/core/validation"
-	"github.com/cloud-barista/cm-beetle/pkg/logger"
+	"github.com/cloud-barista/cm-beetle/cmd/test-cli/internal/infratest"
 )
 
-// restyNoopLogger silences all Resty log output (e.g. "Basic Auth in HTTP mode" warnings).
-type restyNoopLogger struct{}
-
-func (restyNoopLogger) Errorf(_ string, _ ...interface{}) {}
-func (restyNoopLogger) Warnf(_ string, _ ...interface{})  {}
-func (restyNoopLogger) Debugf(_ string, _ ...interface{}) {}
+type restyNoopLogger = infratest.RestyNoopLogger
 
 // CSPTestReport holds test results for a specific CSP
 type CSPTestReport struct {
@@ -71,54 +62,11 @@ type CSPTestReport struct {
 	Summary                   TestResults
 }
 
-// TestConfig holds test configuration
-type TestConfig struct {
-	Test struct {
-		Set struct {
-			Mode              string `yaml:"mode" json:"mode"` // parallel or sequential
-			StartDelaySeconds int    `yaml:"startDelaySeconds" json:"startDelaySeconds"`
-		} `yaml:"set"`
-		Cases []TestCase `yaml:"cases" json:"desiredCspRegionPairs"`
-	} `yaml:"test"`
-	Beetle struct {
-		Endpoint        string `yaml:"endpoint" json:"beetleUrl"`
-		NamespaceID     string `yaml:"namespaceId" json:"namespaceId"`
-		RequestBodyFile string `yaml:"requestBodyFile" json:"requestBodyFile"`
-		AuthConfigFile  string `yaml:"authConfigFile" json:"authConfigFile"`
-	} `yaml:"beetle"`
-}
-
-type TestCase struct {
-	cloudmodel.CloudProperty `yaml:",inline"`
-	Name                     string `yaml:"name" json:"name"`
-	Execute                  bool   `yaml:"execute" json:"execute"`
-}
-
-// AuthConfig holds authentication configuration
-type AuthConfig struct {
-	BeetleApiUsername    string `json:"beetleApiUsername"`
-	BeetleApiPassword    string `json:"beetleApiPassword"`
-	TumblebugApiUsername string `json:"tumblebugApiUsername"`
-	TumblebugApiPassword string `json:"tumblebugApiPassword"`
-	TumblebugEndpoint    string `json:"tumblebugEndpoint"`
-}
-
-// TestResults holds test execution results
-type TestResults struct {
-	TestName     string        `json:"testName"`
-	StartTime    time.Time     `json:"startTime"`
-	EndTime      time.Time     `json:"endTime"`
-	Duration     time.Duration `json:"duration"`
-	Success      bool          `json:"success"`
-	Skipped      bool          `json:"skipped"` // True if test was skipped
-	StatusCode   int           `json:"statusCode"`
-	Response     interface{}   `json:"response"`
-	Error        string        `json:"error,omitempty"`
-	ErrorMessage string        `json:"errorMessage,omitempty"` // Human-readable error message
-	ErrorDetails string        `json:"errorDetails,omitempty"` // Additional error details
-	RequestURL   string        `json:"requestUrl,omitempty"`   // Request URL for debugging
-	RequestBody  interface{}   `json:"requestBody,omitempty"`  // Request body for debugging
-}
+// Shared harness types aliased from cmd/test-cli/internal/infratest.
+type TestConfig = infratest.TestConfig
+type TestCase = infratest.TestCase
+type AuthConfig = infratest.AuthConfig
+type TestResults = infratest.TestResults
 
 // TestSuite holds all test results
 type TestSuite struct {
@@ -142,105 +90,8 @@ var (
 	configFile = flag.String("config", "testconf/test-config.yaml", "Path to config file")
 )
 
-func init() {
-	// Initialize the configuration from "config.yaml" file or environment variables
-	config.Init()
 
-	// Initialize the logger
-	logger := logger.NewLogger(logger.Config{
-		LogLevel:          config.Beetle.LogLevel,
-		LogWriter:         config.Beetle.LogWriter,
-		LogFilePath:       config.Beetle.LogFile.Path,
-		MaxSize:           config.Beetle.LogFile.MaxSize,
-		MaxBackups:        config.Beetle.LogFile.MaxBackups,
-		MaxAge:            config.Beetle.LogFile.MaxAge,
-		Compress:          config.Beetle.LogFile.Compress,
-		LogMaskingEnabled: config.Beetle.LogMaskingEnabled,
-	})
 
-	// Set the global logger
-	log.Logger = *logger
-}
-
-// extractErrorDetails extracts meaningful error information from error responses
-func extractErrorDetails(err error, statusCode int) (string, string) {
-	if err == nil {
-		// Handle HTTP errors without Go error
-		if statusCode >= 400 {
-			return fmt.Sprintf("HTTP %d error", statusCode), fmt.Sprintf("HTTP %d", statusCode)
-		}
-		return "", ""
-	}
-
-	errorStr := err.Error()
-	errorMessage := errorStr
-	errorDetails := ""
-
-	// Try to parse JSON error response if it looks like JSON
-	if strings.Contains(errorStr, "{") && strings.Contains(errorStr, "}") {
-		jsonStart := strings.Index(errorStr, "{")
-		jsonEnd := strings.LastIndex(errorStr, "}") + 1
-		if jsonStart >= 0 && jsonEnd > jsonStart {
-			jsonStr := errorStr[jsonStart:jsonEnd]
-			var errorResponse map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &errorResponse); err == nil {
-				if message, ok := errorResponse["message"].(string); ok {
-					errorMessage = message
-				} else if details, ok := errorResponse["error"].(string); ok {
-					errorMessage = details
-				}
-				if details, ok := errorResponse["details"].(string); ok {
-					errorDetails = details
-				}
-			}
-		}
-	}
-
-	// Add HTTP status context if available
-	if statusCode > 0 && errorDetails == "" {
-		errorDetails = fmt.Sprintf("HTTP %d", statusCode)
-	} else if statusCode > 0 {
-		errorDetails = fmt.Sprintf("HTTP %d: %s", statusCode, errorDetails)
-	}
-
-	return errorMessage, errorDetails
-}
-
-// populateErrorInfo populates error information in TestResults
-func populateErrorInfo(result *TestResults, err error, statusCode int, requestURL string, requestBody interface{}) {
-	result.Success = false
-	result.StatusCode = statusCode
-	result.RequestURL = requestURL
-	result.RequestBody = requestBody
-
-	// Handle case where err might be nil but we have HTTP error status
-	if err != nil {
-		result.Error = err.Error()
-	} else {
-		// Create a generic error message for HTTP errors without Go error
-		result.Error = fmt.Sprintf("HTTP %d error", statusCode)
-	}
-
-	errorMessage, errorDetails := extractErrorDetails(err, statusCode)
-	result.ErrorMessage = errorMessage
-	result.ErrorDetails = errorDetails
-
-	// Add error info to response if it's a map or nil
-	if result.Response == nil {
-		result.Response = make(map[string]interface{})
-	}
-
-	if respMap, ok := result.Response.(map[string]interface{}); ok {
-		if err != nil {
-			respMap["error"] = err.Error()
-		} else {
-			respMap["error"] = fmt.Sprintf("HTTP %d error", statusCode)
-		}
-		if errorMessage != "" {
-			respMap["message"] = errorMessage
-		}
-	}
-}
 
 func main() {
 	flag.Parse()
@@ -834,20 +685,6 @@ func runTestCase(i int, cspPair TestCase, config TestConfig, sourceInfraModel on
 	log.Info().Int("passed", pairPassed).Int("total", suite.TotalTests).Msgf("Tests Passed: %d/%d", pairPassed, suite.TotalTests)
 }
 
-// printTestCaseBanner prints a prominent visual banner to mark the start of each CSP-Region test.
-func printTestCaseBanner(index, total int, displayName, csp, region string) {
-	const innerWidth = 76
-	hline := strings.Repeat("═", innerWidth+2)
-	line1 := fmt.Sprintf("[%d/%d] %s", index, total, displayName)
-	line2 := fmt.Sprintf("CSP: %s  |  Region: %s", csp, region)
-	if len(line1) > innerWidth {
-		line1 = line1[:innerWidth]
-	}
-	if len(line2) > innerWidth {
-		line2 = line2[:innerWidth]
-	}
-	fmt.Printf("\n╔%s╗\n║ %-*s ║\n║ %-*s ║\n╚%s╝\n\n", hline, innerWidth, line1, innerWidth, line2, hline)
-}
 
 func printFinalSummary(suite *TestSuite) {
 	log.Info().Msgf("%s", "\n"+strings.Repeat("=", 60)+"\n")
@@ -882,213 +719,15 @@ func printFinalSummary(suite *TestSuite) {
 	}
 }
 
-// checkBeetleReadiness checks if CM-Beetle is ready using GET /beetle/readyz
-func checkBeetleReadiness(client *resty.Client, beetleURL string) error {
-	fmt.Println("\n🔍 Checking CM-Beetle readiness...")
 
-	url := fmt.Sprintf("%s/beetle/readyz", beetleURL)
 
-	var response map[string]interface{}
-	var emptyBody interface{} = common.NoBody
 
-	err := common.ExecuteHttpRequest(
-		client,
-		"GET",
-		url,
-		nil, // no custom headers for readiness check
-		common.SetUseBody(emptyBody),
-		&emptyBody,
-		&response,
-		0, // no cache
-	)
 
-	if err != nil {
-		return fmt.Errorf("CM-Beetle readiness check failed: %v", err)
-	}
 
-	// Check if the response indicates ready status
-	if message, ok := response["message"].(string); ok {
-		if strings.Contains(message, "NOT ready") {
-			return fmt.Errorf("CM-Beetle is not ready: %s", message)
-		}
-		log.Info().Str("message", message).Msg("CM-Beetle readiness check")
-	} else {
-		log.Info().Msg("✅ CM-Beetle is ready!")
-	}
 
-	return nil
-}
 
-// convertMapToRecommendVmInfraResponse converts interface{} to RecommendVmInfraResponse
-func convertMapToRecommendVmInfraResponse(responseMap interface{}) (*controller.RecommendInfraResponse, error) {
-	jsonBytes, err := json.Marshal(responseMap)
-	if err != nil {
-		return nil, err
-	}
 
-	var apiResp model.ApiResponse[controller.RecommendInfraResponse]
-	if err := json.Unmarshal(jsonBytes, &apiResp); err != nil {
-		// Fallback for direct unmarshal if not wrapped
-		var response controller.RecommendInfraResponse
-		if err := json.Unmarshal(jsonBytes, &response); err != nil {
-			return nil, err
-		}
-		return &response, nil
-	}
 
-	return &apiResp.Data, nil
-}
-
-// convertMapToMigrateInfraResponse converts interface{} to MigrateInfraResponse
-func convertMapToMigrateInfraResponse(responseMap interface{}) (*controller.MigrateInfraResponse, error) {
-	jsonBytes, err := json.Marshal(responseMap)
-	if err != nil {
-		return nil, err
-	}
-
-	var apiResp model.ApiResponse[controller.MigrateInfraResponse]
-	if err := json.Unmarshal(jsonBytes, &apiResp); err != nil {
-		// Fallback for direct unmarshal if not wrapped
-		var response controller.MigrateInfraResponse
-		if err := json.Unmarshal(jsonBytes, &response); err != nil {
-			return nil, err
-		}
-		return &response, nil
-	}
-
-	return &apiResp.Data, nil
-}
-
-// convertMapToValidationResult converts interface{} to validation.ValidationResult
-func convertMapToValidationResult(responseMap interface{}) (*validation.ValidationResult, error) {
-	jsonBytes, err := json.Marshal(responseMap)
-	if err != nil {
-		return nil, err
-	}
-
-	var apiResp model.ApiResponse[validation.ValidationResult]
-	if err := json.Unmarshal(jsonBytes, &apiResp); err != nil {
-		// Fallback for direct unmarshal if not wrapped
-		var response validation.ValidationResult
-		if err := json.Unmarshal(jsonBytes, &response); err != nil {
-			return nil, err
-		}
-		return &response, nil
-	}
-
-	return &apiResp.Data, nil
-}
-
-// convertMapToInfraInfoList converts interface{} to InfraInfoList
-func convertMapToInfraInfoList(responseMap interface{}) (*cloudmodel.InfraInfoList, error) {
-	jsonBytes, err := json.Marshal(responseMap)
-	if err != nil {
-		return nil, err
-	}
-
-	var apiResp model.ApiResponse[cloudmodel.InfraInfoList]
-	if err := json.Unmarshal(jsonBytes, &apiResp); err != nil {
-		var response cloudmodel.InfraInfoList
-		if err := json.Unmarshal(jsonBytes, &response); err != nil {
-			return nil, err
-		}
-		return &response, nil
-	}
-
-	return &apiResp.Data, nil
-}
-
-// convertMapToIdList converts interface{} to IdList
-func convertMapToIdList(responseMap interface{}) (*cloudmodel.IdList, error) {
-	jsonBytes, err := json.Marshal(responseMap)
-	if err != nil {
-		return nil, err
-	}
-
-	var apiResp model.ApiResponse[cloudmodel.IdList]
-	if err := json.Unmarshal(jsonBytes, &apiResp); err != nil {
-		var response cloudmodel.IdList
-		if err := json.Unmarshal(jsonBytes, &response); err != nil {
-			return nil, err
-		}
-		return &response, nil
-	}
-
-	return &apiResp.Data, nil
-}
-
-// convertMapToVmInfraInfo converts interface{} to VmInfraInfo
-func convertMapToVmInfraInfo(responseMap interface{}) (*cloudmodel.VmInfraInfo, error) {
-	jsonBytes, err := json.Marshal(responseMap)
-	if err != nil {
-		return nil, err
-	}
-
-	var apiResp model.ApiResponse[cloudmodel.VmInfraInfo]
-	if err := json.Unmarshal(jsonBytes, &apiResp); err != nil {
-		var response cloudmodel.VmInfraInfo
-		if err := json.Unmarshal(jsonBytes, &response); err != nil {
-			return nil, err
-		}
-		return &response, nil
-	}
-
-	return &apiResp.Data, nil
-}
-
-func convertMapToMigratedNlbResult(responseMap interface{}) (*cloudmodel.MigratedNlbResult, error) {
-	jsonBytes, err := json.Marshal(responseMap)
-	if err != nil {
-		return nil, err
-	}
-
-	var apiResp model.ApiResponse[cloudmodel.MigratedNlbResult]
-	if err := json.Unmarshal(jsonBytes, &apiResp); err != nil {
-		var response cloudmodel.MigratedNlbResult
-		if err := json.Unmarshal(jsonBytes, &response); err != nil {
-			return nil, err
-		}
-		return &response, nil
-	}
-
-	return &apiResp.Data, nil
-}
-
-func convertMapToNLBInfoList(responseMap interface{}) ([]cloudmodel.NLBInfo, error) {
-	jsonBytes, err := json.Marshal(responseMap)
-	if err != nil {
-		return nil, err
-	}
-
-	var apiResp model.ApiResponse[[]cloudmodel.NLBInfo]
-	if err := json.Unmarshal(jsonBytes, &apiResp); err != nil {
-		var response []cloudmodel.NLBInfo
-		if err := json.Unmarshal(jsonBytes, &response); err != nil {
-			return nil, err
-		}
-		return response, nil
-	}
-
-	return apiResp.Data, nil
-}
-
-func convertMapToNLBInfo(responseMap interface{}) (*cloudmodel.NLBInfo, error) {
-	jsonBytes, err := json.Marshal(responseMap)
-	if err != nil {
-		return nil, err
-	}
-
-	var apiResp model.ApiResponse[cloudmodel.NLBInfo]
-	if err := json.Unmarshal(jsonBytes, &apiResp); err != nil {
-		var response cloudmodel.NLBInfo
-		if err := json.Unmarshal(jsonBytes, &response); err != nil {
-			return nil, err
-		}
-		return &response, nil
-	}
-
-	return &apiResp.Data, nil
-}
 
 // runRecommendationTest performs Test 1: POST /beetle/recommendation/infraWithNlb
 func runRecommendationTest(client *resty.Client, config TestConfig, cspPair cloudmodel.CloudProperty, recommendRequest controller.RecommendInfraWithNlbRequest, displayName string) (model.ApiResponse[[]cloudmodel.RecommendedInfra], TestResults) {
@@ -1167,313 +806,10 @@ func runRecommendationTest(client *resty.Client, config TestConfig, cspPair clou
 	return apiResponse, result
 }
 
-// runValidationTest performs Test 2: POST /beetle/validation/ns/{nsId}/infra
-func runValidationTest(client *resty.Client, config TestConfig, validationRequestBody controller.ValidateInfraRequest, displayName string) TestResults {
-	fmt.Printf("\n--- Test 2: POST /beetle/validation/ns/%s/infra ---\n", config.Beetle.NamespaceID)
 
-	// Wait before API call for stability with animation
-	animatedSleep(5*time.Second, "Waiting for a while for the previous task to be completed safely")
 
-	result := TestResults{
-		TestName:  fmt.Sprintf("Test 2: POST /beetle/validation/ns/{nsId}/infra (%s)", displayName),
-		StartTime: time.Now(),
-	}
 
-	var apiResponse model.ApiResponse[validation.ValidationResult]
 
-	// Log API call details
-	url := fmt.Sprintf("%s/beetle/validation/ns/%s/infra", config.Beetle.Endpoint, config.Beetle.NamespaceID)
-	log.Debug().Msgf("API Request URL: %s", url)
-	log.Debug().Msgf("API Request Body: %+v", validationRequestBody)
-
-	err := common.ExecuteHttpRequest(
-		client,
-		"POST",
-		url,
-		nil,
-		true,
-		&validationRequestBody,
-		&apiResponse,
-		0,
-	)
-
-	// Log response body
-	log.Debug().Msgf("API Response Body: %+v", apiResponse.Data)
-
-	result.EndTime = time.Now()
-	result.Duration = result.EndTime.Sub(result.StartTime)
-	result.RequestURL = url
-	result.RequestBody = validationRequestBody
-
-	if err != nil {
-		result.Success = false
-		result.Error = err.Error()
-		result.StatusCode = 0
-		fmt.Printf("❌ Test 2 failed: %s\n", result.Error)
-		return result
-	}
-
-	result.StatusCode = 200
-	// Convert struct response to map for TestResults compatibility
-	responseMap := make(map[string]interface{})
-	jsonBytes, _ := json.Marshal(apiResponse)
-	_ = json.Unmarshal(jsonBytes, &responseMap)
-	result.Response = responseMap
-
-	if !apiResponse.Data.Valid {
-		issueMessages := make([]string, 0, len(apiResponse.Data.Issues))
-		for _, issue := range apiResponse.Data.Issues {
-			issueMessages = append(issueMessages, fmt.Sprintf("[%s] %s: %s", issue.Code, issue.Path, issue.Message))
-		}
-		result.Success = false
-		result.Error = fmt.Sprintf("target infra model failed validation: %s", strings.Join(issueMessages, "; "))
-		fmt.Printf("❌ Test 2 failed: %s\n", result.Error)
-		return result
-	}
-
-	result.Success = true
-	fmt.Println("✅ Test 2 passed")
-	return result
-}
-
-// runMigrationTest performs Test 3: POST /beetle/migration/ns/{nsId}/infra
-func runMigrationTest(client *resty.Client, config TestConfig, migrationRequestBody controller.MigrateInfraRequest, nameSeed, displayName string) TestResults {
-	fmt.Printf("\n--- Test 3: POST /beetle/migration/ns/%s/infra ---\n", config.Beetle.NamespaceID)
-
-	// Wait before API call for stability (migration needs more time) with spinner
-	animatedSleep(5*time.Second, "Waiting for a while for the previous task to be completed safely")
-
-	result := TestResults{
-		TestName:  fmt.Sprintf("POST /beetle/migration/ns/{nsId}/infra (%s)", displayName),
-		StartTime: time.Now(),
-	}
-
-	var apiResponse model.ApiResponse[controller.MigrateInfraResponse]
-
-	// Log API call details
-	url := fmt.Sprintf("%s/beetle/migration/ns/%s/infra", config.Beetle.Endpoint, config.Beetle.NamespaceID)
-	if nameSeed != "" {
-		url += "?nameSeed=" + nameSeed
-	}
-	log.Debug().Msgf("API Request URL: %s", url)
-
-	// Log request body
-	log.Debug().Msgf("API Request Body: %+v", migrationRequestBody)
-
-	err := common.ExecuteHttpRequest(
-		client,
-		"POST",
-		url,
-		nil,
-		true,
-		&migrationRequestBody,
-		&apiResponse,
-		0,
-	)
-
-	vmInfraInfo := apiResponse.Data
-
-	// Log response body
-	log.Debug().Msgf("API Response Body: %+v", vmInfraInfo)
-
-	result.EndTime = time.Now()
-	result.Duration = result.EndTime.Sub(result.StartTime)
-
-	if err != nil {
-		result.Success = false
-		result.Error = err.Error()
-		result.StatusCode = 0
-		fmt.Printf("❌ Test 3 failed: %s\n", result.Error)
-	} else if strings.Contains(strings.ToLower(vmInfraInfo.Status), "failed") {
-		result.Success = false
-		result.Error = fmt.Errorf("failed to migrate infra (MCI status: %s)", vmInfraInfo.Status).Error()
-		result.StatusCode = 200
-		responseMap := make(map[string]interface{})
-		jsonBytes, _ := json.Marshal(apiResponse)
-		_ = json.Unmarshal(jsonBytes, &responseMap)
-		result.Response = responseMap
-		fmt.Printf("❌ Test 3 failed: %s\n", result.Error)
-	} else {
-		result.Success = true
-		result.StatusCode = 200
-		// Convert struct response to map for TestResults compatibility
-		responseMap := make(map[string]interface{})
-		jsonBytes, _ := json.Marshal(apiResponse)
-		_ = json.Unmarshal(jsonBytes, &responseMap)
-		result.Response = responseMap
-		fmt.Println("✅ Test 3 passed")
-	}
-
-	return result
-}
-
-// runListInfraTest performs Test 4: GET /beetle/migration/ns/{nsId}/infra
-func runListInfraTest(client *resty.Client, config TestConfig, displayName string) TestResults {
-	fmt.Printf("\n--- Test 4: GET /beetle/migration/ns/%s/infra ---\n", config.Beetle.NamespaceID)
-
-	// Wait before API call for stability with animation
-	animatedSleep(5*time.Second, "Waiting for a while for the previous task to be completed safely")
-
-	result := TestResults{
-		TestName:  fmt.Sprintf("GET /beetle/migration/ns/{nsId}/infra (%s)", displayName),
-		StartTime: time.Now(),
-	}
-
-	// Log API call details
-	url := fmt.Sprintf("%s/beetle/migration/ns/%s/infra", config.Beetle.Endpoint, config.Beetle.NamespaceID)
-	log.Debug().Msgf("API Request URL: %s", url)
-	log.Debug().Msg("API Request Body: none")
-
-	var apiResponse model.ApiResponse[cloudmodel.InfraInfoList]
-	var emptyBody interface{} = common.NoBody
-	err := common.ExecuteHttpRequest(
-		client,
-		"GET",
-		url,
-		nil,
-		common.SetUseBody(emptyBody),
-		&emptyBody,
-		&apiResponse,
-		0,
-	)
-	mciList := apiResponse.Data
-
-	// Log response body
-	log.Debug().Msgf("API Response Body: %+v", mciList)
-
-	result.EndTime = time.Now()
-	result.Duration = result.EndTime.Sub(result.StartTime)
-
-	if err != nil {
-		result.Success = false
-		result.Error = err.Error()
-		result.StatusCode = 0
-		fmt.Printf("❌ Test 4 failed: %s\n", result.Error)
-	} else {
-		result.Success = true
-		result.StatusCode = 200
-		// Convert struct response to map for TestResults compatibility
-		responseMap := make(map[string]interface{})
-		jsonBytes, _ := json.Marshal(apiResponse)
-		_ = json.Unmarshal(jsonBytes, &responseMap)
-		result.Response = responseMap
-		fmt.Println("✅ Test 4 passed")
-	}
-
-	return result
-}
-
-// runListInfraIdsTest performs Test 5: GET /beetle/migration/ns/{nsId}/infra?option=id
-func runListInfraIdsTest(client *resty.Client, config TestConfig, displayName string) TestResults {
-	fmt.Printf("\n--- Test 5: GET /beetle/migration/ns/%s/infra?option=id ---\n", config.Beetle.NamespaceID)
-
-	// Wait before API call for stability with animation
-	animatedSleep(5*time.Second, "Waiting for a while for the previous task to be completed safely")
-
-	result := TestResults{
-		TestName:  fmt.Sprintf("GET /beetle/migration/ns/{nsId}/infra?option=id (%s)", displayName),
-		StartTime: time.Now(),
-	}
-
-	// Log API call details
-	url := fmt.Sprintf("%s/beetle/migration/ns/%s/infra?option=id", config.Beetle.Endpoint, config.Beetle.NamespaceID)
-	log.Debug().Msgf("API Request URL: %s", url)
-	log.Debug().Msg("API Request Body: none")
-
-	var apiResponse model.ApiResponse[cloudmodel.IdList]
-	var emptyBody interface{} = common.NoBody
-	err := common.ExecuteHttpRequest(
-		client,
-		"GET",
-		url,
-		nil,
-		common.SetUseBody(emptyBody),
-		&emptyBody,
-		&apiResponse,
-		0,
-	)
-	infraIdList := apiResponse.Data
-
-	// Log response body
-	log.Debug().Msgf("API Response Body: %+v", infraIdList)
-
-	result.EndTime = time.Now()
-	result.Duration = result.EndTime.Sub(result.StartTime)
-
-	if err != nil {
-		result.Success = false
-		result.Error = err.Error()
-		result.StatusCode = 0
-		fmt.Printf("❌ Test 5 failed: %s\n", result.Error)
-	} else {
-		result.Success = true
-		result.StatusCode = 200
-		// Convert struct response to map for TestResults compatibility
-		responseMap := make(map[string]interface{})
-		jsonBytes, _ := json.Marshal(apiResponse)
-		_ = json.Unmarshal(jsonBytes, &responseMap)
-		result.Response = responseMap
-		fmt.Println("✅ Test 5 passed")
-	}
-
-	return result
-}
-
-// runGetInfraTest performs Test 6: GET /beetle/migration/ns/{nsId}/infra/{infraId}
-func runGetInfraTest(client *resty.Client, config TestConfig, infraId, displayName string) (TestResults, bool) {
-	fmt.Printf("\n--- Test 6: GET /beetle/migration/ns/%s/infra/%s ---\n", config.Beetle.NamespaceID, infraId)
-
-	// Wait before API call for stability with animation
-	animatedSleep(5*time.Second, "Waiting for a while for the previous task to be completed safely")
-
-	result := TestResults{
-		TestName:  fmt.Sprintf("GET /beetle/migration/ns/{nsId}/infra/{infraId} (%s)", displayName),
-		StartTime: time.Now(),
-	}
-
-	// Log API call details
-	url := fmt.Sprintf("%s/beetle/migration/ns/%s/infra/%s", config.Beetle.Endpoint, config.Beetle.NamespaceID, infraId)
-	log.Debug().Msgf("API Request URL: %s", url)
-	log.Debug().Msg("API Request Body: none")
-
-	var apiResponse model.ApiResponse[cloudmodel.VmInfraInfo]
-	var emptyBody interface{} = common.NoBody
-	err := common.ExecuteHttpRequest(
-		client,
-		"GET",
-		url,
-		nil,
-		common.SetUseBody(emptyBody),
-		&emptyBody,
-		&apiResponse,
-		0,
-	)
-	mciInfo := apiResponse.Data
-
-	// Log response body
-	log.Debug().Msgf("API Response Body: %+v", mciInfo)
-
-	result.EndTime = time.Now()
-	result.Duration = result.EndTime.Sub(result.StartTime)
-
-	if err != nil {
-		result.Success = false
-		result.Error = err.Error()
-		result.StatusCode = 0
-		fmt.Printf("❌ Test 6 failed: %s\n", result.Error)
-		return result, false
-	}
-
-	result.Success = true
-	result.StatusCode = 200
-	// Convert struct response to map for TestResults compatibility
-	responseMap := make(map[string]interface{})
-	jsonBytes, _ := json.Marshal(apiResponse)
-	_ = json.Unmarshal(jsonBytes, &responseMap)
-	result.Response = responseMap
-	fmt.Println("✅ Test 6 passed")
-	return result, true
-}
 
 // runMigrateNlbsTest performs Test 8: POST /beetle/migration/middleware/ns/{nsId}/infra/{infraId}/nlb
 func runMigrateNlbsTest(client *resty.Client, config TestConfig, infraId string, targetNlbList []cloudmodel.NlbReq, displayName string) TestResults {
@@ -1775,39 +1111,7 @@ func runDeleteInfraTest(client *resty.Client, config TestConfig, infraId, displa
 	return result, true
 }
 
-func loadConfig(configPath string) (TestConfig, error) {
-	var testConfig TestConfig
 
-	file, err := os.Open(configPath)
-	if err != nil {
-		return testConfig, err
-	}
-	defer file.Close()
-
-	decoder := yaml.NewDecoder(file)
-	if err := decoder.Decode(&testConfig); err != nil {
-		return testConfig, err
-	}
-
-	return testConfig, nil
-}
-
-func loadAuthConfig(authConfigPath string) (AuthConfig, error) {
-	var authConfig AuthConfig
-
-	file, err := os.Open(authConfigPath)
-	if err != nil {
-		return authConfig, err
-	}
-	defer file.Close()
-
-	decoder := json.NewDecoder(file)
-	if err := decoder.Decode(&authConfig); err != nil {
-		return authConfig, fmt.Errorf("failed to decode auth config: %w", err)
-	}
-
-	return authConfig, nil
-}
 
 func loadSourceInfraModel(requestBodyPath string) (onpremmodel.OnpremInfra, string, error) {
 	var infraModel onpremmodel.OnpremInfra
@@ -1838,16 +1142,6 @@ func loadSourceInfraModel(requestBodyPath string) (onpremmodel.OnpremInfra, stri
 // up the directory tree in findRepoRoot.
 const cmBeetleModulePath = "github.com/cloud-barista/cm-beetle"
 
-// getGitHash returns the current git commit hash
-func getGitHash() string {
-	cmd := exec.Command("git", "rev-parse", "--short", "HEAD")
-	output, err := cmd.Output()
-	if err != nil {
-		log.Warn().Err(err).Msg("Failed to get git hash")
-		return "unknown"
-	}
-	return strings.TrimSpace(string(output))
-}
 
 // findRepoRoot walks up from the current working directory to locate the
 // cm-beetle repo root, identified by its go.mod's exact module path (which
@@ -1878,99 +1172,9 @@ func findRepoRoot() (string, error) {
 	}
 }
 
-// getBeetleVersion returns the CM-Beetle version from git tags or commit hash.
-// Only beetle release tags (v[0-9]*) are matched to avoid picking up imdl/*, transx/* tags.
-// Expected format: v0.4.5 (exact tag) or v0.4.5+ (short hash) for commits after tag.
-func getBeetleVersion() string {
-	commitHash := getGitHash()
 
-	// Check if we are exactly on a beetle release tag (v[0-9]*)
-	cmdExact := exec.Command("git", "describe", "--tags", "--exact-match", "--match", "v[0-9]*")
-	if exactTag, err := cmdExact.Output(); err == nil {
-		return strings.TrimSpace(string(exactTag))
-	}
 
-	// Get the latest beetle release tag (we are ahead of it)
-	cmdTag := exec.Command("git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*")
-	if tag, err := cmdTag.Output(); err == nil {
-		tagStr := strings.TrimSpace(string(tag))
-		if tagStr != "" {
-			if commitHash != "unknown" {
-				return fmt.Sprintf("%s+ (%s)", tagStr, commitHash)
-			}
-			return fmt.Sprintf("%s+", tagStr)
-		}
-	}
 
-	// No beetle release tags available, fallback to main (hash)
-	if commitHash != "unknown" {
-		return fmt.Sprintf("main (%s)", commitHash)
-	}
-	return "main (unknown)"
-}
-
-// getVersionFromDockerCompose extracts version from docker-compose.yaml for a given service.
-func getVersionFromDockerCompose(serviceName string) string {
-	repoRoot, err := findRepoRoot()
-	if err != nil {
-		log.Warn().Err(err).Msg("Failed to locate cm-beetle repo root")
-		return "unknown"
-	}
-
-	composePath := filepath.Join(repoRoot, "deployments", "docker-compose", "docker-compose.yaml")
-	content, err := os.ReadFile(composePath)
-	if err != nil {
-		return "unknown"
-	}
-
-	// Pattern to match: image: cloudbaristaorg/serviceName:version (excluding commented lines)
-	// This pattern ensures we don't match lines starting with # (comments)
-	pattern := fmt.Sprintf(`(?m)^\s*image:\s*cloudbaristaorg/%s:([\d\.]+)`, serviceName)
-	re := regexp.MustCompile(pattern)
-	matches := re.FindStringSubmatch(string(content))
-
-	if len(matches) >= 2 {
-		return matches[1]
-	}
-	return "unknown"
-}
-
-// getImdlVersion returns the version of the imdl module from its git tags (format: imdl/vX.Y.Z).
-func getImdlVersion() string {
-	commitHash := getGitHash()
-
-	// Check if we are exactly on an imdl tag
-	cmdExact := exec.Command("git", "describe", "--tags", "--exact-match", "--match", "imdl/v*")
-	if exactTag, err := cmdExact.Output(); err == nil {
-		return strings.TrimPrefix(strings.TrimSpace(string(exactTag)), "imdl/")
-	}
-
-	// Get the latest imdl tag (we are ahead of it)
-	cmdTag := exec.Command("git", "describe", "--tags", "--abbrev=0", "--match", "imdl/v*")
-	if tag, err := cmdTag.Output(); err == nil {
-		tagStr := strings.TrimPrefix(strings.TrimSpace(string(tag)), "imdl/")
-		if tagStr != "" {
-			if commitHash != "unknown" {
-				return fmt.Sprintf("%s+ (%s)", tagStr, commitHash)
-			}
-			return fmt.Sprintf("%s+", tagStr)
-		}
-	}
-
-	// No imdl tags available
-	if commitHash != "unknown" {
-		return fmt.Sprintf("main (%s)", commitHash)
-	}
-	return "main (unknown)"
-}
-
-// formatServiceVersion returns "v{version}" or "unknown" when version is not available.
-func formatServiceVersion(version string) string {
-	if version == "unknown" {
-		return "unknown"
-	}
-	return "v" + version
-}
 
 func generateMarkdownReport(report *CSPTestReport) error {
 	cwd, err := os.Getwd()
@@ -1996,28 +1200,6 @@ func generateMarkdownReport(report *CSPTestReport) error {
 	return nil
 }
 
-func maskSensitiveInfo(content string) string {
-	// Simple regex to mask sensitive authentication fields
-	reUsername := regexp.MustCompile(`(?i)(username|user|passwd|password|clientsecret|client_secret|clientid|client_id|accesskey|access_key|secretkey|secret_key|privatekey|private_key|token|auth|key|secret)\s*:\s*"[^"]*"`)
-	content = reUsername.ReplaceAllStringFunc(content, func(match string) string {
-		parts := strings.SplitN(match, ":", 2)
-		if len(parts) == 2 {
-			return fmt.Sprintf(`%s: "**** (masked)"`, parts[0])
-		}
-		return match
-	})
-
-	reJSON := regexp.MustCompile(`(?i)"(username|user|passwd|password|clientsecret|client_secret|clientid|client_id|accesskey|access_key|secretkey|secret_key|privatekey|private_key|token|auth|key|secret)"\s*:\s*"[^"]*"`)
-	content = reJSON.ReplaceAllStringFunc(content, func(match string) string {
-		parts := strings.SplitN(match, ":", 2)
-		if len(parts) == 2 {
-			return fmt.Sprintf(`%s: "**** (masked)"`, parts[0])
-		}
-		return match
-	})
-
-	return content
-}
 
 func generateMarkdownContent(report *CSPTestReport) string {
 	var sb strings.Builder
@@ -2713,109 +1895,6 @@ func buildOverallSummaryContent(suite *TestSuite, startTime time.Time) string {
 	return sb.String()
 }
 
-// runSourceSummaryTest performs Source Summary: POST /beetle/summary/source
-func runSourceSummaryTest(client *resty.Client, config TestConfig, onpremInfraModel onpremmodel.OnpremInfra) TestResults {
-	result := TestResults{
-		TestName:  "Source Summary: POST /beetle/summary/source",
-		StartTime: time.Now(),
-	}
-
-	// Wait before API call for stability with animation
-	animatedSleep(5*time.Second, "Preparing source infrastructure summary...")
-
-	// Log API call details
-	log.Info().Msg("\n--- Source Infrastructure Summary ---")
-
-	// Prepare request body
-	requestBody := map[string]interface{}{
-		"onpremiseInfraModel": onpremInfraModel,
-	}
-
-	// Log request
-	log.Debug().Interface("request", requestBody).Msg("Source summary request body")
-
-	// Make API call with markdown format
-	url := fmt.Sprintf("%s/beetle/summary/source?format=md", config.Beetle.Endpoint)
-	result.RequestURL = url
-	result.RequestBody = requestBody
-
-	resp, err := client.R().
-		SetHeader("Content-Type", "application/json").
-		SetBody(requestBody).
-		Post(url)
-
-	result.EndTime = time.Now()
-	result.Duration = result.EndTime.Sub(result.StartTime)
-	result.StatusCode = resp.StatusCode()
-
-	if err != nil {
-		errorMsg, errorDetails := extractErrorDetails(err, resp.StatusCode())
-		populateErrorInfo(&result, err, resp.StatusCode(), url, requestBody)
-		log.Error().
-			Err(err).
-			Int("statusCode", resp.StatusCode()).
-			Str("errorMessage", errorMsg).
-			Str("errorDetails", errorDetails).
-			Msg("Source summary failed")
-		result.Success = false
-		return result
-	}
-
-	if resp.StatusCode() != http.StatusOK {
-		err := fmt.Errorf("unexpected status code: %d", resp.StatusCode())
-		errorMsg, errorDetails := extractErrorDetails(err, resp.StatusCode())
-		populateErrorInfo(&result, err, resp.StatusCode(), url, requestBody)
-		log.Error().
-			Int("statusCode", resp.StatusCode()).
-			Str("errorMessage", errorMsg).
-			Str("errorDetails", errorDetails).
-			Msg("Source summary failed")
-		result.Success = false
-		return result
-	}
-
-	// Get markdown content
-	markdownContent := string(resp.Body())
-	markdownContent = maskSensitiveInfo(markdownContent)
-
-	// Log the markdown summary (it's already formatted)
-	log.Info().Msg("\n" + markdownContent)
-
-	// Save markdown to file
-	cwd, err := os.Getwd()
-	if err != nil {
-		log.Warn().Err(err).Msg("Failed to get current working directory")
-		cwd = "."
-	}
-
-	testResultDir := filepath.Join(cwd, "testresult")
-	if err := os.MkdirAll(testResultDir, 0755); err != nil {
-		log.Error().Err(err).Str("path", testResultDir).Msg("Failed to create testresult directory")
-		result.Success = false
-		result.Error = fmt.Sprintf("Failed to create directory: %v", err)
-		return result
-	}
-
-	filename := "beetle-summary-source.md"
-	filepath := filepath.Join(testResultDir, filename)
-
-	if err := os.WriteFile(filepath, []byte(markdownContent), 0644); err != nil {
-		log.Error().Err(err).Str("file", filepath).Msg("Failed to write source summary file")
-		result.Success = false
-		result.Error = fmt.Sprintf("Failed to write file: %v", err)
-		return result
-	}
-
-	log.Info().Str("file", filepath).Msg("✅ Source infrastructure summary saved to file")
-
-	result.Success = true
-	result.Response = map[string]interface{}{
-		"markdown": markdownContent,
-		"file":     filepath,
-	}
-
-	return result
-}
 
 // runNlbLoadBalancingTest performs Test 11: NLB Load Balancing Verification
 func runNlbLoadBalancingTest(client *resty.Client, config TestConfig, infraId string, nlbInfo *cloudmodel.NLBInfo, nlbReqs []cloudmodel.NlbReq, displayName string, authConfig AuthConfig) (result TestResults) {
@@ -3256,486 +2335,50 @@ server.serve_forever()
 	return result
 }
 
-// runTargetSummaryTest performs Target Summary: GET /beetle/summary/target/ns/{nsId}/infra/{infraId}
-func runTargetSummaryTest(client *resty.Client, config TestConfig, infraId, cspName, displayName string) TestResults {
-	result := TestResults{
-		TestName:  "Target Summary: GET /beetle/summary/target/ns/{nsId}/infra/{infraId}",
-		StartTime: time.Now(),
-	}
-
-	// Wait before API call for stability with animation
-	animatedSleep(5*time.Second, "Preparing target infrastructure summary...")
-
-	// Log API call details
-	log.Info().Msgf("\n--- Test 12: Target Infrastructure Summary for %s ---", displayName)
-
-	// Make API call with markdown format
-	url := fmt.Sprintf("%s/beetle/summary/target/ns/%s/infra/%s?format=md",
-		config.Beetle.Endpoint, config.Beetle.NamespaceID, infraId)
-	result.RequestURL = url
-
-	resp, err := client.R().
-		SetHeader("Content-Type", "application/json").
-		Get(url)
-
-	result.EndTime = time.Now()
-	result.Duration = result.EndTime.Sub(result.StartTime)
-	result.StatusCode = resp.StatusCode()
-
-	if err != nil {
-		errorMsg, errorDetails := extractErrorDetails(err, resp.StatusCode())
-		populateErrorInfo(&result, err, resp.StatusCode(), url, nil)
-		log.Error().
-			Err(err).
-			Int("statusCode", resp.StatusCode()).
-			Str("errorMessage", errorMsg).
-			Str("errorDetails", errorDetails).
-			Msg("Target summary failed")
-		result.Success = false
-		return result
-	}
-
-	if resp.StatusCode() != http.StatusOK {
-		err := fmt.Errorf("unexpected status code: %d", resp.StatusCode())
-		errorMsg, errorDetails := extractErrorDetails(err, resp.StatusCode())
-		populateErrorInfo(&result, err, resp.StatusCode(), url, nil)
-		log.Error().
-			Int("statusCode", resp.StatusCode()).
-			Str("errorMessage", errorMsg).
-			Str("errorDetails", errorDetails).
-			Msg("Target summary failed")
-		result.Success = false
-		return result
-	}
-
-	// Get markdown content
-	markdownContent := string(resp.Body())
-	markdownContent = maskSensitiveInfo(markdownContent)
-
-	// Save markdown to file
-	cwd, err := os.Getwd()
-	if err != nil {
-		log.Warn().Err(err).Msg("Failed to get current working directory")
-		cwd = "."
-	}
-
-	testResultDir := filepath.Join(cwd, "testresult")
-	if err := os.MkdirAll(testResultDir, 0755); err != nil {
-		log.Error().Err(err).Str("path", testResultDir).Msg("Failed to create testresult directory")
-		result.Success = false
-		result.Error = fmt.Sprintf("Failed to create directory: %v", err)
-		return result
-	}
-
-	filename := fmt.Sprintf("beetle-summary-target-%s.md", cspName)
-	filepath := filepath.Join(testResultDir, filename)
-
-	if err := os.WriteFile(filepath, []byte(markdownContent), 0644); err != nil {
-		log.Error().Err(err).Str("file", filepath).Msg("Failed to write target summary file")
-		result.Success = false
-		result.Error = fmt.Sprintf("Failed to write file: %v", err)
-		return result
-	}
-
-	log.Info().Str("file", filepath).Msg("✅ Target infrastructure summary saved to file")
-
-	result.Success = true
-	result.Response = map[string]interface{}{
-		"markdown": markdownContent,
-		"file":     filepath,
-	}
-
-	return result
+func init() {
+	infratest.InitLogger()
 }
 
-// runMigrationReportTest performs Migration Report: POST /beetle/report/migration/ns/{nsId}/infra/{infraId}
-func runMigrationReportTest(client *resty.Client, config TestConfig, sourceInfraModel onpremmodel.OnpremInfra, infraId, cspName, displayName string) TestResults {
-	result := TestResults{
-		TestName:  "Migration Report: POST /beetle/report/migration/ns/{nsId}/infra/{infraId}",
-		StartTime: time.Now(),
-	}
+var (
+	extractErrorDetails                  = infratest.ExtractErrorDetails
+	populateErrorInfo                    = infratest.PopulateErrorInfo
+	printTestCaseBanner                  = infratest.PrintTestCaseBanner
+	checkBeetleReadiness                 = infratest.CheckBeetleReadiness
+	convertMapToRecommendVmInfraResponse = infratest.ConvertMapTo[controller.RecommendInfraResponse]
+	convertMapToMigrateInfraResponse     = infratest.ConvertMapTo[controller.MigrateInfraResponse]
+	convertMapToValidationResult         = infratest.ConvertMapTo[validation.ValidationResult]
+	convertMapToInfraInfoList            = infratest.ConvertMapTo[cloudmodel.InfraInfoList]
+	convertMapToIdList                   = infratest.ConvertMapTo[cloudmodel.IdList]
+	convertMapToVmInfraInfo              = infratest.ConvertMapTo[cloudmodel.VmInfraInfo]
+	convertMapToMigratedNlbResult        = infratest.ConvertMapTo[cloudmodel.MigratedNlbResult]
+	convertMapToNLBInfo                  = infratest.ConvertMapTo[cloudmodel.NLBInfo]
+	runValidationTest                    = infratest.RunValidationTest
+	runMigrationTest                     = infratest.RunMigrationTest
+	runListInfraTest                     = infratest.RunListInfraTest
+	runListInfraIdsTest                  = infratest.RunListInfraIDsTest
+	runGetInfraTest                      = infratest.RunGetInfraTest
+	loadConfig                           = infratest.LoadConfig
+	loadAuthConfig                       = infratest.LoadAuthConfig
+	getGitHash                           = infratest.GetGitHash
+	getBeetleVersion                     = infratest.GetBeetleVersion
+	getVersionFromDockerCompose          = infratest.GetVersionFromDockerCompose
+	getImdlVersion                       = infratest.GetImdlVersion
+	formatServiceVersion                 = infratest.FormatServiceVersion
+	maskSensitiveInfo                    = infratest.MaskSensitiveInfo
+	runSourceSummaryTest                 = infratest.RunSourceSummaryTest
+	runTargetSummaryTest                 = infratest.RunTargetSummaryTest
+	runMigrationReportTest               = infratest.RunMigrationReportTest
+	animatedSleep                        = infratest.AnimatedSleep
+)
 
-	// Wait before API call for stability with animation
-	animatedSleep(5*time.Second, "Preparing migration report...")
-
-	// Log API call details
-	log.Info().Msgf("\n--- Test 13: Migration Report for %s ---", displayName)
-
-	// Prepare request body
-	requestBody := map[string]interface{}{
-		"onpremiseInfraModel": sourceInfraModel,
-	}
-
-	// Make API call
-	url := fmt.Sprintf("%s/beetle/report/migration/ns/%s/infra/%s",
-		config.Beetle.Endpoint, config.Beetle.NamespaceID, infraId)
-	result.RequestURL = url
-
-	resp, err := client.R().
-		SetHeader("Content-Type", "application/json").
-		SetBody(requestBody).
-		Post(url)
-
-	result.EndTime = time.Now()
-	result.Duration = result.EndTime.Sub(result.StartTime)
-	result.StatusCode = resp.StatusCode()
-
+func convertMapToNLBInfoList(responseMap any) ([]cloudmodel.NLBInfo, error) {
+	list, err := infratest.ConvertMapTo[[]cloudmodel.NLBInfo](responseMap)
 	if err != nil {
-		errorMsg, errorDetails := extractErrorDetails(err, resp.StatusCode())
-		populateErrorInfo(&result, err, resp.StatusCode(), url, nil)
-		log.Error().
-			Err(err).
-			Int("statusCode", resp.StatusCode()).
-			Str("errorMessage", errorMsg).
-			Str("errorDetails", errorDetails).
-			Msg("Migration report failed")
-		result.Success = false
-		return result
+		return nil, err
 	}
-
-	if resp.StatusCode() != http.StatusOK {
-		err := fmt.Errorf("unexpected status code: %d", resp.StatusCode())
-		errorMsg, errorDetails := extractErrorDetails(err, resp.StatusCode())
-		populateErrorInfo(&result, err, resp.StatusCode(), url, nil)
-		log.Error().
-			Int("statusCode", resp.StatusCode()).
-			Str("errorMessage", errorMsg).
-			Str("errorDetails", errorDetails).
-			Msg("Migration report failed")
-		result.Success = false
-		return result
-	}
-
-	// Get markdown content
-	markdownContent := string(resp.Body())
-	markdownContent = maskSensitiveInfo(markdownContent)
-
-	// Save markdown to file
-	cwd, err := os.Getwd()
-	if err != nil {
-		log.Warn().Err(err).Msg("Failed to get current working directory")
-		cwd = "."
-	}
-
-	testResultDir := filepath.Join(cwd, "testresult")
-	if err := os.MkdirAll(testResultDir, 0755); err != nil {
-		log.Error().Err(err).Str("path", testResultDir).Msg("Failed to create testresult directory")
-		result.Success = false
-		result.Error = fmt.Sprintf("Failed to create directory: %v", err)
-		return result
-	}
-
-	filename := fmt.Sprintf("beetle-report-mig-source-to-%s.md", cspName)
-	filepath := filepath.Join(testResultDir, filename)
-
-	if err := os.WriteFile(filepath, []byte(markdownContent), 0644); err != nil {
-		log.Error().Err(err).Str("file", filepath).Msg("Failed to write migration report file")
-		result.Success = false
-		result.Error = fmt.Sprintf("Failed to write file: %v", err)
-		return result
-	}
-
-	log.Info().Str("file", filepath).Msg("✅ Migration report saved to file")
-
-	result.Success = true
-	result.Response = map[string]interface{}{
-		"markdown": markdownContent,
-		"file":     filepath,
-	}
-
-	return result
+	return *list, nil
 }
 
-// runRemoteCommandTest performs Test 7: Remote Command to check accessibility of migrated VM
-func runRemoteCommandTest(client *resty.Client, config TestConfig, infraId, displayName string, authConfig AuthConfig) (result TestResults) {
-	log.Info().Msg("\n--- Test 7: Remote Command Accessibility Check ---")
-
-	// Wait before test for stability with animation
-	animatedSleep(5*time.Second, "Waiting before VM accessibility test")
-
-	result = TestResults{
-		TestName:   fmt.Sprintf("Test 7: Remote Command Accessibility Check (%s)", displayName),
-		StartTime:  time.Now(),
-		RequestURL: "N/A (SSH command)",
-	}
-
-	defer func() {
-		result.EndTime = time.Now()
-		result.Duration = result.EndTime.Sub(result.StartTime)
-	}()
-
-	// Step 1: Get MCI Access Info
-	log.Info().Msg("Step 1: Getting MCI access information...")
-
-	tbEndpoint := authConfig.TumblebugEndpoint
-	if tbEndpoint == "" {
-		tbEndpoint = config.Beetle.Endpoint // fallback: not ideal, but avoids empty URL
-	}
-	tbCli := tbclient.NewClient(tbclient.ApiConfig{
-		RestUrl:  tbEndpoint + "/tumblebug",
-		Username: authConfig.TumblebugApiUsername,
-		Password: authConfig.TumblebugApiPassword,
-	})
-	accessInfo, err := tbCli.NewSession().ReadInfraAccessInfo(config.Beetle.NamespaceID, infraId, "accessinfo", "showSshKey")
-	if err != nil {
-		populateErrorInfo(&result, err, 0, "ReadMciAccessInfo", nil)
-		log.Error().Err(err).Msg("Failed to get MCI access info")
-		return result
-	}
-
-	log.Debug().Msgf("Access info retrieved successfully")
-
-	// Step 2: Extract all VM information from all nodegroups
-	if len(accessInfo.InfraNodeGroupAccessInfo) == 0 {
-		err := fmt.Errorf("no nodegroups found in infra access info")
-		populateErrorInfo(&result, err, 0, "Extract VM Info", nil)
-		log.Error().Err(err).Msg("No VM nodegroups found")
-		return result
-	}
-
-	// Collect all VMs from all nodegroups
-	var allVMs []struct {
-		NodeGroupId string
-		VmInfo      interface{}
-	}
-
-	totalVMs := 0
-	for _, nodeGroup := range accessInfo.InfraNodeGroupAccessInfo {
-		for _, vmInfo := range nodeGroup.NodeAccessInfo {
-			allVMs = append(allVMs, struct {
-				NodeGroupId string
-				VmInfo      interface{}
-			}{
-				NodeGroupId: nodeGroup.NodeGroupId,
-				VmInfo:      vmInfo,
-			})
-			totalVMs++
-		}
-	}
-
-	if totalVMs == 0 {
-		err := fmt.Errorf("no VMs found in any nodegroup")
-		populateErrorInfo(&result, err, 0, "Extract VM Info", nil)
-		log.Error().Err(err).Msg("No VMs found in any nodegroup")
-		return result
-	}
-
-	log.Info().Msgf("Step 2: Found %d VMs across %d nodegroups for testing", totalVMs, len(accessInfo.InfraNodeGroupAccessInfo))
-
-	// Step 3: Perform SSH connectivity test for all VMs
-	log.Info().Msg("Step 3: Testing SSH connectivity for all VMs...")
-
-	vmTestResults := make([]map[string]interface{}, 0)
-	successfulTests := 0
-	failedTests := 0
-
-	for i, vm := range allVMs {
-		// Type assertion to get VM info
-		vmInfo, ok := vm.VmInfo.(tbmodel.InfraNodeAccessInfo)
-		if !ok {
-			log.Error().Msgf("Failed to cast VM info for VM %d", i+1)
-			failedTests++
-			continue
-		}
-
-		publicIP := vmInfo.PublicIP
-		privateKey := vmInfo.PrivateKey
-		nodeId := vmInfo.NodeId
-		userName := vmInfo.NodeUserName
-
-		if userName == "" {
-			log.Warn().Str("nodeId", nodeId).Msg("No username provided in access info, defaulting to 'cb-user'")
-			userName = "cb-user" // Default user in this platform
-		}
-
-		log.Info().Msgf("Testing VM %d/%d: %s (IP: %s, NodeGroup: %s)", i+1, totalVMs, nodeId, publicIP, vm.NodeGroupId)
-
-		vmResult := map[string]interface{}{
-			"nodeId":    nodeId,
-			"publicIP":  publicIP,
-			"nodeGroup": vm.NodeGroupId,
-			"userName":  userName,
-			"testOrder": i + 1,
-		}
-
-		if publicIP == "" {
-			vmResult["status"] = "failed"
-			vmResult["error"] = "no public IP available"
-			vmResult["sshTest"] = "skipped"
-			failedTests++
-			log.Warn().Str("nodeId", nodeId).Msg("⚠️ Skipping SSH test - no public IP available")
-		} else if privateKey == "" {
-			vmResult["status"] = "failed"
-			vmResult["error"] = "no private key available"
-			vmResult["sshTest"] = "skipped"
-			failedTests++
-			log.Warn().Str("nodeId", nodeId).Msg("⚠️ Skipping SSH test - no private key available")
-		} else {
-			// Debug: Log private key info (safely)
-			keyPreview := privateKey
-			if len(keyPreview) > 100 {
-				keyPreview = keyPreview[:50] + "..." + keyPreview[len(keyPreview)-50:]
-			}
-			log.Debug().Str("nodeId", nodeId).Str("keyPreview", keyPreview).Bool("hasLiteralNewlines", strings.Contains(privateKey, "\\n")).Msg("Private key info")
-
-			sshUserName := userName
-
-			// Perform SSH connectivity test with a 5-minute wall-clock deadline for cloud-init startup.
-			log.Info().Str("nodeId", nodeId).Str("ip", publicIP).Str("user", sshUserName).Msg("🔍 Testing SSH connectivity (up to 5 min)...")
-
-			const maxWaitTime = 5 * time.Minute
-			const retryDelay = 10 * time.Second
-			const logProgressEvery = 6
-			var sshResult string
-			var lastErr error
-
-			startTime := time.Now()
-			deadline := startTime.Add(maxWaitTime)
-			attempt := 0
-
-			for {
-				attempt++
-				if attempt > 1 {
-					time.Sleep(retryDelay)
-				}
-
-				sshResult, lastErr = testSSHConnectivity(publicIP, privateKey, sshUserName)
-				if lastErr == nil {
-					vmResult["status"] = "success"
-					vmResult["sshTest"] = "successful"
-					vmResult["command"] = "uname -a"
-					vmResult["output"] = sshResult
-					vmResult["attempts"] = attempt
-					successfulTests++
-					if attempt > 1 {
-						log.Info().Str("nodeId", nodeId).Str("ip", publicIP).Int("attempt", attempt).Msg("✅ SSH connectivity test passed after retry")
-					} else {
-						log.Info().Str("nodeId", nodeId).Str("ip", publicIP).Msg("✅ SSH connectivity test passed")
-					}
-					break
-				}
-
-				errMsg := lastErr.Error()
-				if strings.Contains(errMsg, "unable to authenticate") ||
-					strings.Contains(errMsg, "no supported methods remain") ||
-					strings.Contains(errMsg, "permission denied") {
-					log.Warn().Err(lastErr).Str("nodeId", nodeId).Str("ip", publicIP).
-						Int("attempt", attempt).
-						Msg("SSH authentication failed (key mismatch or user not set up), skipping retries")
-					break
-				}
-
-				if !time.Now().Add(retryDelay).Before(deadline) {
-					break
-				}
-
-				elapsed := time.Since(startTime).Round(time.Second)
-				if (attempt-1)%logProgressEvery == 0 {
-					log.Info().Err(lastErr).Str("nodeId", nodeId).Str("ip", publicIP).
-						Str("elapsed", elapsed.String()).Str("maxWaitTime", maxWaitTime.String()).Int("attempt", attempt).
-						Msg("🔄 SSH not ready, retrying...")
-				} else {
-					log.Debug().Err(lastErr).Str("nodeId", nodeId).Str("ip", publicIP).
-						Str("elapsed", elapsed.String()).Int("attempt", attempt).
-						Msg("SSH attempt failed")
-				}
-			}
-
-			if lastErr != nil {
-				elapsed := time.Since(startTime).Round(time.Second)
-				vmResult["status"] = "failed"
-				vmResult["error"] = lastErr.Error()
-				vmResult["sshTest"] = "failed"
-				vmResult["attempts"] = attempt
-				failedTests++
-				log.Error().Err(lastErr).Str("nodeId", nodeId).Str("ip", publicIP).Int("attempts", attempt).Str("elapsed", elapsed.String()).Msg("❌ SSH connectivity test failed after timeout")
-			}
-		}
-
-		vmTestResults = append(vmTestResults, vmResult)
-	}
-
-	overallSuccess := failedTests == 0
-
-	result.Success = overallSuccess
-	result.StatusCode = 200
-	result.Response = map[string]interface{}{
-		"totalVMs":        totalVMs,
-		"successfulTests": successfulTests,
-		"failedTests":     failedTests,
-		"overallStatus": map[string]interface{}{
-			"success": overallSuccess,
-			"message": fmt.Sprintf("%d/%d VMs accessible via SSH", successfulTests, totalVMs),
-		},
-		"vmResults": vmTestResults,
-	}
-
-	if overallSuccess {
-		log.Info().Int("successful", successfulTests).Int("total", totalVMs).Msg("✅ All VMs passed SSH connectivity test")
-		fmt.Println("✅ Test 7 passed")
-	} else {
-		log.Warn().Int("successful", successfulTests).Int("failed", failedTests).Int("total", totalVMs).Msg("⚠️ Some VMs failed SSH connectivity test")
-		fmt.Printf("❌ Test 7 failed: %d/%d VMs failed SSH connectivity\n", failedTests, totalVMs)
-	}
-
-	return result
-}
-
-// testSSHConnectivity tests SSH connection to a VM and runs a simple command
-func testSSHConnectivity(host, privateKey, username string) (string, error) {
-	cleanedKey := strings.ReplaceAll(privateKey, "\\n", "\n")
-
-	if !strings.HasPrefix(cleanedKey, "-----BEGIN") {
-		return "", fmt.Errorf("invalid private key format: missing PEM header")
-	}
-
-	signer, err := ssh.ParsePrivateKey([]byte(cleanedKey))
-	if err != nil {
-		return "", fmt.Errorf("failed to parse private key: %v", err)
-	}
-
-	config := &ssh.ClientConfig{
-		User: username,
-		Auth: []ssh.AuthMethod{
-			ssh.PublicKeys(signer),
-		},
-		HostKeyCallback: ssh.InsecureIgnoreHostKey(), // Note: For testing only
-		Timeout:         45 * time.Second,            // Reasonable timeout
-	}
-
-	address := net.JoinHostPort(host, "22")
-	conn, err := ssh.Dial("tcp", address, config)
-	if err != nil {
-		return "", fmt.Errorf("failed to connect via SSH: %v", err)
-	}
-	defer conn.Close()
-
-	session, err := conn.NewSession()
-	if err != nil {
-		return "", fmt.Errorf("failed to create SSH session: %v", err)
-	}
-	defer session.Close()
-
-	output, err := session.CombinedOutput("uname -a")
-	if err != nil {
-		return "", fmt.Errorf("failed to run command: %v", err)
-	}
-
-	return strings.TrimSpace(string(output)), nil
-}
-
-// Animation functions
-func animatedSleep(duration time.Duration, message string) {
-	spinner := []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}
-	end := time.Now().Add(duration)
-	i := 0
-
-	fmt.Printf("\r%s %s", spinner[i%len(spinner)], message)
-
-	for time.Now().Before(end) {
-		time.Sleep(100 * time.Millisecond)
-		i++
-		fmt.Printf("\r%s %s", spinner[i%len(spinner)], message)
-	}
-	fmt.Printf("\r✅ %s - Complete!    \n", message)
+func runRemoteCommandTest(_ *resty.Client, cfg TestConfig, infraId, displayName string, authConfig AuthConfig) TestResults {
+	return infratest.RunRemoteCommandTest(cfg, infraId, displayName, authConfig, "Test 7")
 }

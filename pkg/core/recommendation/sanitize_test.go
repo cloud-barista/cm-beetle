@@ -42,8 +42,8 @@ func TestSanitizeSourceNode_MissingOrZeroValues(t *testing.T) {
 	if sanitized.Memory.TotalSize != uint64(1) {
 		t.Errorf("got Memory.TotalSize %d, want 1", sanitized.Memory.TotalSize)
 	}
-	if sanitized.RootDisk.TotalSize != uint64(1) {
-		t.Errorf("got RootDisk.TotalSize %d, want 1", sanitized.RootDisk.TotalSize)
+	if sanitized.RootDisk.TotalSize != uint64(0) {
+		t.Errorf("got RootDisk.TotalSize %d, want 0 (leave unset for CSP image default)", sanitized.RootDisk.TotalSize)
 	}
 	if sanitized.Hostname != "test-zero-node" {
 		t.Errorf("got Hostname %q, want %q", sanitized.Hostname, "test-zero-node")

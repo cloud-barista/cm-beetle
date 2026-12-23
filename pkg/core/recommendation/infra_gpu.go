@@ -114,39 +114,18 @@ func RecommendGpuInfraCandidates(
 		log.Warn().Msgf("unsupported CSP for GPU infrastructure recommendation: %s", csp)
 	}
 
-	// 1. Recommend vNet and subnets
-	recommendedVNetInfoList, err := RecommendVNet(ctx, csp, region, srcInfra)
-	if err != nil {
-		log.Warn().Err(err).Msg("failed to recommend a virtual network for GPU infrastructure")
-	}
-
-	skeletonVmInfra := cloudmodel.RecommendedInfra{
-		Description: "Recommended target GPU-accelerated multi-cloud infrastructure.",
-		Status:      "",
-		TargetCloud: cloudmodel.CloudProperty{
-			Csp:    csp,
-			Region: region,
-		},
-		TargetInfra: cloudmodel.InfraReq{
-			Name:       "gpu-infra-01",
-			NodeGroups: []cloudmodel.CreateNodeGroupReq{},
-		},
-	}
-
-	if len(recommendedVNetInfoList) > 0 {
-		skeletonVmInfra.TargetVNet = recommendedVNetInfoList[0]
-		skeletonVmInfra.TargetVNet.Name = "vnet-01"
-		skeletonVmInfra.TargetVNet.Description = "a recommended vNet for GPU workload migration"
-		for i := range skeletonVmInfra.TargetVNet.SubnetInfoList {
-			skeletonVmInfra.TargetVNet.SubnetInfoList[i].Name = fmt.Sprintf("subnet-%02d", i+1)
-			skeletonVmInfra.TargetVNet.SubnetInfoList[i].Description = "a recommended subnet for GPU migration"
-		}
-	}
-
-	// 2. Recommend SSH key pair
-	skeletonVmInfra.TargetSshKey.Name = "sshkey-01"
-	skeletonVmInfra.TargetSshKey.ConnectionName = connectionName
-	skeletonVmInfra.TargetSshKey.Description = "SSH Key pair for GPU migration"
+	// 1-2. Initialize shared VNet, Subnet, and SSH key skeleton
+	skeletonVmInfra, firstSubnetId, _ := initInfraSkeleton(ctx, csp, region, srcInfra, infraSkeletonSpec{
+		SkeletonDesc: "Recommended target GPU-accelerated multi-cloud infrastructure.",
+		InfraName:    "gpu-infra-01",
+		VNetName:     "vnet-01",
+		VNetDesc:     "a recommended vNet for GPU workload migration",
+		SubnetPrefix: "subnet",
+		SubnetDesc:   "a recommended subnet for GPU migration",
+		SshKeyName:   "sshkey-01",
+		SshKeyDesc:   "SSH Key pair for GPU migration",
+		VNetWarnMsg:  "failed to recommend a virtual network for GPU infrastructure",
+	}, RecommendVNet)
 
 	// 3. Decompose heterogeneous GPU servers into homogeneous logical nodes
 	expandedNodes := DecomposeOnpremNodes(srcInfra.Nodes)
@@ -158,11 +137,6 @@ func RecommendGpuInfraCandidates(
 	// 4. Generate NodeGroups and Security Groups for each expanded node
 	var skeletonNodegroupList = make([]cloudmodel.CreateNodeGroupReq, 0, len(expandedNodes))
 	var deduplicatedSecurityGroupList = []cloudmodel.SecurityGroupReq{}
-
-	firstSubnetId := ""
-	if len(skeletonVmInfra.TargetVNet.SubnetInfoList) > 0 {
-		firstSubnetId = skeletonVmInfra.TargetVNet.SubnetInfoList[0].Name
-	}
 
 	shortIds := buildShortMachineIdMap(srcInfra.Nodes)
 	usedNames := make(map[string]bool, len(expandedNodes))
@@ -253,15 +227,7 @@ func RecommendGpuInfraCandidates(
 	}
 
 	// 6. Determine candidate count
-	maxCandidates := 0
-	for _, pairs := range compatiblePairsForEachNode {
-		if len(pairs) > maxCandidates {
-			maxCandidates = len(pairs)
-		}
-	}
-	if maxCandidates > limit {
-		maxCandidates = limit
-	}
+	maxCandidates := determineMaxCandidates(compatiblePairsForEachNode, limit)
 
 	if maxCandidates == 0 {
 		log.Warn().Msg("no valid compatible pairs across any nodes; returning skeleton GPU infrastructure")
@@ -272,78 +238,20 @@ func RecommendGpuInfraCandidates(
 
 	// 7. Assemble candidates
 	for candidateIdx := 0; candidateIdx < maxCandidates; candidateIdx++ {
-		candidateNodeGroups := make([]cloudmodel.CreateNodeGroupReq, len(skeletonNodegroupList))
-		copy(candidateNodeGroups, skeletonNodegroupList)
-
-		var candidateSpecList []cloudmodel.SpecInfo
-		var candidateImageList []cloudmodel.ImageInfo
-		var candidateDataDiskList []cloudmodel.DataDiskReq
-		diskWarnings := []string{}
-
-		for nodeIdx := range expandedNodes {
-			pairs := compatiblePairsForEachNode[nodeIdx]
-			if len(pairs) == 0 {
-				continue
-			}
-
-			pairIdx := candidateIdx
-			if pairIdx >= len(pairs) {
-				pairIdx = 0 // Wrap to best available pair
-			}
-
-			selectedPair := pairs[pairIdx]
-			matchRateVec := calculateMatchRateVector(csp, expandedNodes[nodeIdx], selectedPair.Spec, selectedPair.Image)
-			candidateNodeGroups[nodeIdx].SpecId = selectedPair.Spec.Id
-			candidateNodeGroups[nodeIdx].ImageId = selectedPair.Image.Id
-
-			diskRes, diskErr := resolveAndApplyRootDisk(ctx, disk.DefaultCatalog(), &candidateNodeGroups[nodeIdx], expandedNodes[nodeIdx], selectedPair.Spec.Id, selectedPair.Image.Id, selectedPair.Image.OSType)
-			if diskErr != nil {
-				return nil, diskErr
-			}
-
-			candidateNodeGroups[nodeIdx].Description = fmt.Sprintf(
-				"%s | %s",
-				skeletonNodegroupList[nodeIdx].Description,
-				matchRateVec.FormatMatchRateSummary(),
-			)
-			if diskRes.Clamped && diskRes.Warning != "" {
-				candidateNodeGroups[nodeIdx].Description += " | " + diskRes.Warning
-				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", expandedNodes[nodeIdx].MachineId, diskRes.Warning))
-			}
-			ddReqs, ddWarnings, ddErr := resolveAndAttachNodeGroupDataDisks(ctx, disk.DefaultCatalog(), &candidateNodeGroups[nodeIdx], expandedNodes[nodeIdx], selectedPair.Spec.Id, selectedPair.Image.OSType)
-			if ddErr != nil {
-				return nil, ddErr
-			}
-			candidateDataDiskList = append(candidateDataDiskList, ddReqs...)
-			for _, w := range ddWarnings {
-				candidateNodeGroups[nodeIdx].Description += " | " + w
-				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", expandedNodes[nodeIdx].MachineId, w))
-			}
-
-			// Deduplicate spec list in candidate
-			specFound := false
-			for _, s := range candidateSpecList {
-				if s.CspSpecName == selectedPair.Spec.CspSpecName {
-					specFound = true
-					break
-				}
-			}
-			if !specFound {
-				candidateSpecList = append(candidateSpecList, selectedPair.Spec)
-			}
-
-			// Deduplicate image list in candidate
-			imageFound := false
-			for _, img := range candidateImageList {
-				if img.CspImageName == selectedPair.Image.CspImageName {
-					imageFound = true
-					break
-				}
-			}
-			if !imageFound {
-				candidateImageList = append(candidateImageList, selectedPair.Image)
-			}
+		assembled, asmErr := assembleCandidateNodeGroups(
+			ctx, disk.DefaultCatalog(), csp, skeletonNodegroupList, expandedNodes, compatiblePairsForEachNode, candidateIdx,
+			func(baseDesc string, _ onpremmodel.NodeProperty, matchSummary string) string {
+				return fmt.Sprintf("%s | %s", baseDesc, matchSummary)
+			},
+		)
+		if asmErr != nil {
+			return nil, asmErr
 		}
+		candidateNodeGroups := assembled.NodeGroups
+		candidateSpecList := assembled.Specs
+		candidateImageList := assembled.Images
+		candidateDataDiskList := assembled.DataDisks
+		diskWarnings := assembled.Warnings
 
 		syntheticInfra := onpremmodel.OnpremInfra{Nodes: expandedNodes}
 		candidate := skeletonVmInfra

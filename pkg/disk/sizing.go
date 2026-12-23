@@ -315,7 +315,18 @@ func ResolveRootDisk(
 		extraMin = GPUMinRootDiskSizeGB
 	}
 
-	aligned := AlignDiskSize(int(sourceRootDisk.TotalSize), constraint, extraMin)
+	requestedGB := int(sourceRootDisk.TotalSize)
+	if requestedGB <= 0 && extraMin <= 0 {
+		// Leave size unset so the CSP uses the boot image default instead of constraint.Min (e.g., 1 GB on AWS).
+		return RootDiskResolution{
+			DiskType:   selected.DiskType,
+			DiskSizeGB: 0,
+			Selectable: true,
+			Supported:  true,
+		}, nil
+	}
+
+	aligned := AlignDiskSize(requestedGB, constraint, extraMin)
 	return RootDiskResolution{
 		DiskType:   selected.DiskType,
 		DiskSizeGB: aligned.SizeGB,

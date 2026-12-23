@@ -335,38 +335,18 @@ func recommendGpuNlbInfraWithHooks(
 
 	// Stage 2: Build shared VNet and SSH key skeleton.
 	connectionName := fmt.Sprintf("%s-%s", csp, region)
-	skeleton := cloudmodel.RecommendedInfra{
-		TargetCloud: cloudmodel.CloudProperty{Csp: csp, Region: region},
-		TargetInfra: cloudmodel.InfraReq{
-			Name:        "infra101",
-			Description: fmt.Sprintf("Recommended infrastructure (%s policy)", policy),
-			NodeGroups:  []cloudmodel.CreateNodeGroupReq{},
-		},
-	}
-
-	recommendedVNetList, vnetErr := hooks.recommendVNet(ctx, csp, region, srcInfra)
-	if vnetErr != nil || len(recommendedVNetList) == 0 {
-		log.Warn().Err(vnetErr).Msg("failed to recommend vNet for GPU+NLB infra")
-	} else {
-		skeleton.TargetVNet = recommendedVNetList[0]
-	}
-	skeleton.TargetVNet.Name = "mig-vnet-01"
-	skeleton.TargetVNet.Description = "a recommended vNet for migration"
-	for i := range skeleton.TargetVNet.SubnetInfoList {
-		skeleton.TargetVNet.SubnetInfoList[i].Name = fmt.Sprintf("mig-subnet-%02d", i+1)
-		skeleton.TargetVNet.SubnetInfoList[i].Description = "a recommended subnet for migration"
-	}
-
-	firstSubnetId := ""
-	if len(skeleton.TargetVNet.SubnetInfoList) > 0 {
-		firstSubnetId = skeleton.TargetVNet.SubnetInfoList[0].Name
-	}
-
-	skeleton.TargetSshKey = cloudmodel.SshKeyReq{
-		Name:           "mig-sshkey-01",
-		ConnectionName: connectionName,
-		Description:    "SSH key pair for migration (Note: provided ONLY once, MUST be downloaded)",
-	}
+	skeleton, firstSubnetId, _ := initInfraSkeleton(ctx, csp, region, srcInfra, infraSkeletonSpec{
+		InfraName:         "infra101",
+		InfraDesc:         fmt.Sprintf("Recommended infrastructure (%s policy)", policy),
+		VNetName:          "mig-vnet-01",
+		VNetDesc:          "a recommended vNet for migration",
+		SubnetPrefix:      "mig-subnet",
+		SubnetDesc:        "a recommended subnet for migration",
+		SshKeyName:        "mig-sshkey-01",
+		SshKeyDesc:        "SSH key pair for migration (Note: provided ONLY once, MUST be downloaded)",
+		AlwaysSetVNetMeta: true,
+		VNetWarnMsg:       "failed to recommend vNet for GPU+NLB infra",
+	}, hooks.recommendVNet)
 
 	// Stage 3: Two-stage nested decomposition (1:K LAU + N:1/N:M NLB) with constraint-aware auto policy optimization.
 	catalogCache := newCachedCatalogMatcher(limitSpecs, limitImages, hooks.matchCatalog)
@@ -527,15 +507,7 @@ func recommendGpuNlbInfraWithHooks(
 	// Stage 6: Apply CSP-specific NLB constraints and assemble Pareto candidates.
 	targetNlbList = sanitizeNlbListByCsp(targetNlbList, csp)
 
-	maxCandidates := 0
-	for _, pairs := range pairsByGroup {
-		if len(pairs) > maxCandidates {
-			maxCandidates = len(pairs)
-		}
-	}
-	if maxCandidates > limit {
-		maxCandidates = limit
-	}
+	maxCandidates := determineMaxCandidates(pairsByGroup, limit)
 
 	if maxCandidates == 0 {
 		skeleton.Status = "nothing-to-recommend"
@@ -544,81 +516,29 @@ func recommendGpuNlbInfraWithHooks(
 		return []cloudmodel.RecommendedInfra{skeleton}, nil
 	}
 
+	skeletonNodeGroups := make([]cloudmodel.CreateNodeGroupReq, len(ngBlueprints))
+	sourceNodes := make([]onpremmodel.NodeProperty, len(ngBlueprints))
+	for ngIdx, bp := range ngBlueprints {
+		skeletonNodeGroups[ngIdx] = bp.skeleton
+		sourceNodes[ngIdx] = bp.representativeNode
+	}
+
 	var candidates []cloudmodel.RecommendedInfra
 	for cIdx := 0; cIdx < maxCandidates; cIdx++ {
-		candidateNodeGroups := make([]cloudmodel.CreateNodeGroupReq, len(ngBlueprints))
-		for ngIdx := range ngBlueprints {
-			candidateNodeGroups[ngIdx] = ngBlueprints[ngIdx].skeleton
+		assembled, asmErr := assembleCandidateNodeGroups(
+			ctx, hooks.diskCatalog, csp, skeletonNodeGroups, sourceNodes, pairsByGroup, cIdx,
+			func(baseDesc string, _ onpremmodel.NodeProperty, matchSummary string) string {
+				return fmt.Sprintf("%s | %s", baseDesc, matchSummary)
+			},
+		)
+		if asmErr != nil {
+			return nil, asmErr
 		}
-
-		var candidateSpecList []cloudmodel.SpecInfo
-		var candidateImageList []cloudmodel.ImageInfo
-		var candidateDataDiskList []cloudmodel.DataDiskReq
-		diskWarnings := []string{}
-
-		for ngIdx := range ngBlueprints {
-			pairs := pairsByGroup[ngIdx]
-			if len(pairs) == 0 {
-				continue
-			}
-			pairIdx := cIdx
-			if pairIdx >= len(pairs) {
-				pairIdx = 0
-			}
-			selectedPair := pairs[pairIdx]
-			selectedSpec := selectedPair.Spec
-			selectedImage := selectedPair.Image
-
-			matchRateVec := calculateMatchRateVector(csp, ngBlueprints[ngIdx].representativeNode, selectedSpec, selectedImage)
-			candidateNodeGroups[ngIdx].SpecId = selectedSpec.Id
-			candidateNodeGroups[ngIdx].ImageId = selectedImage.Id
-
-			diskRes, diskErr := resolveAndApplyRootDisk(ctx, hooks.diskCatalog, &candidateNodeGroups[ngIdx], ngBlueprints[ngIdx].representativeNode, selectedSpec.Id, selectedImage.Id, selectedImage.OSType)
-			if diskErr != nil {
-				return nil, diskErr
-			}
-
-			candidateNodeGroups[ngIdx].Description = fmt.Sprintf(
-				"%s | %s",
-				ngBlueprints[ngIdx].skeleton.Description,
-				matchRateVec.FormatMatchRateSummary(),
-			)
-			if diskRes.Clamped && diskRes.Warning != "" {
-				candidateNodeGroups[ngIdx].Description += " | " + diskRes.Warning
-				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", ngBlueprints[ngIdx].representativeNode.MachineId, diskRes.Warning))
-			}
-			ddReqs, ddWarnings, ddErr := resolveAndAttachNodeGroupDataDisks(ctx, hooks.diskCatalog, &candidateNodeGroups[ngIdx], ngBlueprints[ngIdx].representativeNode, selectedSpec.Id, selectedImage.OSType)
-			if ddErr != nil {
-				return nil, ddErr
-			}
-			candidateDataDiskList = append(candidateDataDiskList, ddReqs...)
-			for _, w := range ddWarnings {
-				candidateNodeGroups[ngIdx].Description += " | " + w
-				diskWarnings = append(diskWarnings, fmt.Sprintf("%s: %s", ngBlueprints[ngIdx].representativeNode.MachineId, w))
-			}
-
-			specAdded := false
-			for _, sp := range candidateSpecList {
-				if sp.Id == selectedSpec.Id {
-					specAdded = true
-					break
-				}
-			}
-			if !specAdded {
-				candidateSpecList = append(candidateSpecList, selectedSpec)
-			}
-
-			imgAdded := false
-			for _, img := range candidateImageList {
-				if img.CspImageName == selectedImage.CspImageName {
-					imgAdded = true
-					break
-				}
-			}
-			if !imgAdded {
-				candidateImageList = append(candidateImageList, selectedImage)
-			}
-		}
+		candidateNodeGroups := assembled.NodeGroups
+		candidateSpecList := assembled.Specs
+		candidateImageList := assembled.Images
+		candidateDataDiskList := assembled.DataDisks
+		diskWarnings := assembled.Warnings
 
 		candidate := skeleton
 		candidate.TargetInfra.NodeGroups = candidateNodeGroups

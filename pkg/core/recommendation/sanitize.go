@@ -261,17 +261,6 @@ func SanitizeSourceNode(node onpremmodel.NodeProperty) onpremmodel.NodeProperty 
 			Msg("Source node memory totalSize is 0; defaulting to 1 GiB for recommendation")
 	}
 
-	// Mitigate missing or zero root disk size.
-	if node.RootDisk.TotalSize == 0 {
-		sanitized.RootDisk.TotalSize = minSanitizedDiskGB
-		log.Warn().
-			Str("hostname", node.Hostname).
-			Str("machineId", node.MachineId).
-			Uint64("rawRootDiskTotalSize", node.RootDisk.TotalSize).
-			Uint64("sanitizedRootDiskTotalSize", sanitized.RootDisk.TotalSize).
-			Msg("Source node rootDisk totalSize is 0; defaulting to 1 GB for recommendation")
-	}
-
 	// Sanitize data disks: clone slice, normalize label/type, and default zero size.
 	if len(node.DataDisks) > 0 {
 		sanitized.DataDisks = slices.Clone(node.DataDisks)
