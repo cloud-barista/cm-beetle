@@ -1,0 +1,214 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function installMockBackendRoutes(page: Page): Promise<void> {
+  await page.route(
+    /\/(beetle|tumblebug|honeybee|spider|api)(\/|$)/,
+    async (route) => {
+      const url = new URL(route.request().url());
+      const path = url.pathname;
+
+      if (path.includes('/beetle/artifacts')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ artifacts: [], total: 0 }),
+        });
+        return;
+      }
+
+      if (path.includes('/beetle/summary/source')) {
+        const format = url.searchParams.get('format');
+        if (format === 'json') {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              data: { summaryMetadata: { version: '1.0' }, overview: { totalNodes: 5 } },
+            }),
+          });
+          return;
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: 'text/html',
+          body: '<html><body>Summary</body></html>',
+        });
+        return;
+      }
+
+      if (path.includes('/beetle/testing/runs')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ runs: [], total: 0 }),
+        });
+        return;
+      }
+
+      if (path.includes('/beetle/testing/issues')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ issues: [], total: 0 }),
+        });
+        return;
+      }
+
+      if (path.includes('/beetle/recommendation/middleware/objectStorage/support')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            supported: true,
+            csp: 'aws',
+            supportedRegions: ['ap-northeast-2'],
+          }),
+        });
+        return;
+      }
+
+      if (path.includes('/tumblebug/provider')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ output: ['aws', 'gcp', 'azure'] }),
+        });
+        return;
+      }
+
+      if (path.includes('/tumblebug/region')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            region: [
+              {
+                ProviderName: 'aws',
+                RegionName: 'ap-northeast-2',
+                KeyValueInfoList: [],
+              },
+            ],
+          }),
+        });
+        return;
+      }
+
+      if (path.endsWith('/tumblebug/ns')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ns: [{ id: 'mig01', name: 'mig01' }] }),
+        });
+        return;
+      }
+
+      if (path.includes('/tumblebug/ns/') && path.includes('/infra')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ infra: [] }),
+        });
+        return;
+      }
+
+      if (path.includes('/tumblebug/ns/') && path.includes('/objectStorage')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ objectStorage: [] }),
+        });
+        return;
+      }
+
+      if (path.includes('/honeybee/source_group')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ source_group: [], connection_info_status_count: {} }),
+        });
+        return;
+      }
+
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: 'ok', data: [] }),
+      });
+    }
+  );
+}
+
+test.describe('Beetle UX Lab smoke navigation (mocked APIs)', () => {
+  test('renders default view and steps through all 4 infrastructure workflow sub-tabs', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await installMockBackendRoutes(page);
+    await page.goto('/');
+
+    await expect(page.getByText('Beetle UX Lab')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Infrastructure Migration Workflow' })).toBeVisible();
+
+    for (const stepLabel of [
+      '1. Source Analysis',
+      '2. Migration Planning',
+      '3. Target Cloud Optimizer',
+      '4. Migration Execution',
+    ]) {
+      const escaped = stepLabel.replace('.', '\\.');
+      const btn = page.getByRole('button', { name: new RegExp(`^${escaped}`) });
+      await expect(btn).toBeVisible();
+      await btn.click();
+    }
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('navigates across all primary dashboard and migration tabs without page errors', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await installMockBackendRoutes(page);
+    await page.goto('/');
+
+    const navLabels = [
+      'Overview',
+      'Credential',
+      'VarifyX & Issues',
+      'Object Storage',
+      'Data',
+      'Infrastructure',
+    ];
+
+    for (const label of navLabels) {
+      const navButton = page.locator('nav button').filter({ hasText: label }).first();
+      await expect(navButton).toBeVisible();
+      await navButton.click();
+    }
+
+    await expect(page.getByRole('heading', { name: 'Infrastructure Migration Workflow' })).toBeVisible();
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('toggles light and dark theme mode on document root', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await installMockBackendRoutes(page);
+    await page.goto('/');
+
+    const toggleButton = page.getByRole('button', { name: 'Toggle Theme Mode' });
+    await expect(toggleButton).toBeVisible();
+
+    const html = page.locator('html');
+    await expect(html).toHaveClass(/light/);
+
+    await toggleButton.click();
+    await expect(html).toHaveClass(/dark/);
+
+    await toggleButton.click();
+    await expect(html).toHaveClass(/light/);
+
+    expect(pageErrors).toEqual([]);
+  });
+});
