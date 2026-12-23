@@ -36,6 +36,30 @@ async function installMockBackendRoutes(page: Page): Promise<void> {
         return;
       }
 
+      if (path.includes('/beetle/validation/ns/')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            success: true,
+            data: { valid: true, issues: [] },
+          }),
+        });
+        return;
+      }
+
+      if (path.includes('/beetle/naming/validation')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            success: true,
+            data: 'All resource names and references are valid',
+          }),
+        });
+        return;
+      }
+
       if (path.includes('/beetle/testing/runs')) {
         await route.fulfill({
           status: 200,
@@ -208,6 +232,46 @@ test.describe('Beetle UX Lab smoke navigation (mocked APIs)', () => {
 
     await toggleButton.click();
     await expect(html).toHaveClass(/light/);
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('loads saved target cloud model and interacts with Step 2 topology, tabs, and dry-run validation', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await installMockBackendRoutes(page);
+    await page.goto('/');
+
+    await page.getByRole('button', { name: /^3\. Target Cloud Optimizer/ }).click();
+    await expect(page.getByRole('heading', { name: 'Target Cloud Optimizer' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Load Saved Target Cloud Model', exact: true }).click();
+    const targetSelect = page.getByRole('combobox').first();
+    await expect(targetSelect).toBeVisible();
+    await targetSelect.selectOption('sample-cloud-migration-testbed-1');
+
+    const loadButton = page.getByRole('button', { name: 'Load Model', exact: true });
+    await expect(loadButton).toBeEnabled();
+    await loadButton.click();
+
+    await expect(page.getByText('Recommended Target Cloud Candidates')).toBeVisible();
+    await expect(page.getByText('Topology Visualization')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Interactive Graph', exact: true }).click();
+    await page.getByRole('button', { name: 'Structured', exact: true }).click();
+
+    await page.getByRole('button', { name: 'Compute (Nodes)', exact: true }).click();
+    await page.getByRole('button', { name: 'Security Groups & Rules', exact: true }).click();
+    await page.getByRole('button', { name: 'SSH Auth Key', exact: true }).click();
+    await page.getByRole('button', { name: 'Network (VNet & Subnets)', exact: true }).click();
+
+    await page.getByRole('button', { name: 'JSON View', exact: true }).click();
+    await expect(page.locator('pre').filter({ hasText: 'targetInfra' }).first()).toBeVisible();
+
+    await page.getByRole('button', { name: 'Pre-Flight Validation (Dry-Run)', exact: true }).click();
+    await expect(page.getByText('All 12 Pre-Flight Consistency Checks Passed!')).toBeVisible();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
 
     expect(pageErrors).toEqual([]);
   });
