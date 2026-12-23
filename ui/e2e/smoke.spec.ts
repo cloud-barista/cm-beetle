@@ -48,6 +48,23 @@ async function installMockBackendRoutes(page: Page): Promise<void> {
         return;
       }
 
+      if (path.includes('/beetle/naming/preview')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            success: true,
+            data: {
+              targetInfra: { name: 'prod-mig-infra', nodeGroups: [{ name: 'prod-ng-web' }] },
+              targetVNet: { name: 'prod-vnet-01', subnetInfoList: [{ name: 'prod-subnet-01' }] },
+              targetSshKey: { name: 'prod-key-01' },
+              targetSecurityGroupList: [{ name: 'prod-sg-01' }],
+            },
+          }),
+        });
+        return;
+      }
+
       if (path.includes('/beetle/naming/validation')) {
         await route.fulfill({
           status: 200,
@@ -272,6 +289,37 @@ test.describe('Beetle UX Lab smoke navigation (mocked APIs)', () => {
     await page.getByRole('button', { name: 'Pre-Flight Validation (Dry-Run)', exact: true }).click();
     await expect(page.getByText('All 12 Pre-Flight Consistency Checks Passed!')).toBeVisible();
     await page.getByRole('button', { name: 'Close', exact: true }).click();
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('opens Migration Execution launch modal, previews NameSeed, validates infra, and toggles split view', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await installMockBackendRoutes(page);
+    await page.goto('/');
+
+    await page.getByRole('button', { name: /^4\. Migration Execution/ }).click();
+    await expect(page.getByRole('heading', { name: 'Target Cloud Migration' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Launch New Infrastructure Migration', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Launch New Infrastructure Migration' })).toBeVisible();
+
+    await page.getByRole('combobox').first().selectOption('sample-cloud-migration-testbed-1');
+
+    const seedInput = page.getByPlaceholder('e.g. prod');
+    await seedInput.fill('prod');
+    await page.getByRole('button', { name: 'Preview NameSeed', exact: true }).click();
+    await expect(page.getByText('Late-Bound Resource Name Preview')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Validate Infrastructure', exact: true }).click();
+    await expect(page.getByText('Validation Passed (Infrastructure Model Valid)')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+    await page.getByRole('button', { name: '16:9 Split View', exact: true }).click();
+    await page.getByRole('button', { name: 'Standard View', exact: true }).click();
 
     expect(pageErrors).toEqual([]);
   });
