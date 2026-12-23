@@ -1,9 +1,9 @@
 import { create, StateCreator } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { OnpremInfra, OnpremModelEnvelope, RecommendedInfra, CloudModelEnvelope, CloudProperty, SubRequestItem, SubRequestSummary, DataHookOutputs } from '../types/migration';
+import { OnpremInfra, OnpremModelEnvelope, RecommendedInfra, CloudModelEnvelope, CloudProperty, SubRequestItem, SubRequestSummary, DataHookOutputs, TargetNlb, RequestDetailsResult } from '../types/migration';
+import { extractErrorMessage, JsonRecord } from '../types/beetleApi';
 import { honeybeeApi, artifactApi, SaveArtifactOptions, beetleApi, tumblebugApi, pickPreferredKoreaRegion } from '../api/client';
 import { isBuiltInSampleModel } from '../utils/modelFormat';
-import recommendedInfraSample from '../data/sampleTargetInfra.json';
 import sampleGpuData from '../data/sampleSourceGpuInfra.json';
 import {
   SAMPLE_15_NODE_MODEL,
@@ -198,9 +198,9 @@ interface MigrationState {
   toggleTheme: () => void;
 
   // Page 1: Source Center State
-  sourceGroups: any[];
+  sourceGroups: Array<{ id: string; name: string; description?: string; [key: string]: unknown }>;
   activeSgId: string;
-  connections: any[];
+  connections: JsonRecord[];
   isLoadingSource: boolean;
   refinedSourceInfra: OnpremInfra | null;
   savedSourceModels: OnpremModelEnvelope[];
@@ -212,7 +212,15 @@ interface MigrationState {
   createSourceGroup: (name: string, description: string) => Promise<string>;
   deleteSourceGroup: (sgId: string) => Promise<void>;
   refreshSourceGroup: (sgId: string) => Promise<void>;
-  registerConnection: (serverData: any) => Promise<void>;
+  registerConnection: (serverData: {
+    name: string;
+    ip: string;
+    port: number;
+    user: string;
+    password?: string;
+    privateKey?: string;
+    description?: string;
+  }) => Promise<void>;
   fetchRefinedInfra: (connId: string) => Promise<void>;
   fetchRefinedInfraByGroup: (sgId: string) => Promise<void>;
   fetchSavedSourceModels: (force?: boolean) => Promise<void>;
@@ -277,7 +285,7 @@ interface MigrationState {
   isDeploying: boolean;
   activeDeploymentId: string;
   activeDeploymentReqId: string;
-  deploymentStatus: any | null;
+  deploymentStatus: RequestDetailsResult | { status: string; error?: string } | null;
   liveReportHtml: string;
   targetOverviewInfraId: string;
   setTargetOverviewInfraId: (id: string) => void;
@@ -339,7 +347,7 @@ export interface MigrationJob {
   vms?: { publicIp: string; privateIp: string; specId: string; name: string; status?: string; systemMessage?: string }[];
   error?: string;
   isSample?: boolean;
-  targetNlbList?: any[];
+  targetNlbList?: TargetNlb[];
   nlbReqId?: string;
   nlbStatus?: 'Idle' | 'Provisioning' | 'Success' | 'Failed';
   nlbHealth?: { healthy: boolean; status: string; checkedAt: string };
@@ -518,8 +526,8 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
         // proceed with local removal even if API call fails
       }
     }
-    const updated = get().sourceGroups.filter((g: any) => g.id !== sgId);
-    const nextActiveId = get().activeSgId === sgId ? (updated[0]?.id || '') : get().activeSgId;
+    const updated = get().sourceGroups.filter((g) => g.id !== sgId);
+    const nextActiveId = get().activeSgId === sgId ? (String(updated[0]?.id || '')) : get().activeSgId;
     set({ sourceGroups: updated, activeSgId: nextActiveId, connections: nextActiveId ? get().connections : [] });
   },
 
@@ -575,11 +583,11 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
     try {
       const data = await honeybeeApi.getRefinedInfraByGroup(sgId);
       set({ refinedSourceInfra: data });
-    } catch (err: any) {
+    } catch (err: unknown) {
       // HTTP 400/404 from Honeybee /infra/refined is expected when a group is newly registered and not yet collected
-      const status = err?.response?.status;
+      const status = (err as { response?: { status?: number } })?.response?.status;
       if (status !== 400 && status !== 404) {
-        console.warn('Failed to fetch refined infra from Honeybee by group:', err?.message || 'Unknown error');
+        console.warn('Failed to fetch refined infra from Honeybee by group:', extractErrorMessage(err, 'Unknown error'));
       }
       set({ refinedSourceInfra: null });
     }
@@ -845,13 +853,12 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
         isRecommending: false,
         recommendationProgress: null,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Beetle Recommendation API Error:', err);
-      const errMsg =
-        err?.response?.data?.error ||
-        err?.response?.data?.message ||
-        err?.message ||
-        'Failed to fetch recommendations from Beetle. Check server logs.';
+      const errMsg = extractErrorMessage(
+        err,
+        'Failed to fetch recommendations from Beetle. Check server logs.'
+      );
       set({
         isRecommending: false,
         recommendationProgress: null,
@@ -921,11 +928,12 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
   },
 
   selectCloudModel: (model) => {
-    let rawInfra = model ? (model.cloudInfraModel || (model as any).cloud_infra_model || (model as any).recommendedInfra) : null;
+    const legacyModel = model as (CloudModelEnvelope & { cloud_infra_model?: unknown; recommendedInfra?: unknown }) | null;
+    let rawInfra: unknown = legacyModel ? (legacyModel.cloudInfraModel || legacyModel.cloud_infra_model || legacyModel.recommendedInfra) : null;
     if (typeof rawInfra === 'string') {
-      try { rawInfra = JSON.parse(rawInfra); } catch (e) {}
+      try { rawInfra = JSON.parse(rawInfra); } catch { /* ignore invalid JSON */ }
     }
-    const infra = rawInfra ? JSON.parse(JSON.stringify(rawInfra)) : null;
+    const infra: RecommendedInfra | null = rawInfra ? JSON.parse(JSON.stringify(rawInfra)) : null;
     const lineage = model?.lineage;
     const linkedSource = lineage
       ? get().savedSourceModels.find(
@@ -1088,7 +1096,7 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
       } else {
         set({ isDeploying: false, deploymentStatus: { status: 'Failed', error: res.error } });
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Beetle Execution API Error:', err);
       set({ isDeploying: false });
       alert('Failed to launch deployment on Beetle. Check server logs.');
@@ -1245,7 +1253,7 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
         return { completed: true, success: false, error: reqDetails?.errorResponse || 'Deletion failed' };
       }
       return { completed: false, success: true };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn('Poll error for storage teardown request', reqId, err);
       return { completed: false, success: false };
     }
@@ -1263,7 +1271,7 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
         return { completed: true, success: false, error: reqDetails.errorResponse || 'Teardown failed' };
       }
       return { completed: false, success: true };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn('Poll error for teardown request', reqId, err);
       return { completed: false, success: false };
     }
@@ -1286,7 +1294,7 @@ export const useMigrationStore = create<MigrationState>()(
       deletingInfrasMap: state.deletingInfrasMap,
       deletingStoragesMap: state.deletingStoragesMap
     }),
-    merge: (persistedState: any, currentState) => {
+    merge: (persistedState: unknown, currentState) => {
       if (!persistedState || typeof persistedState !== 'object') {
         return currentState;
       }
@@ -1297,10 +1305,10 @@ export const useMigrationStore = create<MigrationState>()(
         savedSourceModels: _ss,
         selectedSourceModel: _sels,
         ...restPersisted
-      } = persistedState;
+      } = persistedState as Record<string, unknown>;
       return {
         ...currentState,
-        ...restPersisted
+        ...(restPersisted as Partial<MigrationState>)
       };
     },
     onRehydrateStorage: () => (state) => {

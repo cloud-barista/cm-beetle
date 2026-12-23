@@ -1,3 +1,5 @@
+import type { BeetleImageInfo, BeetleSpecInfo, JsonRecord } from './beetleApi';
+
 // Source infrastructure types (Onpremise / Honeybee)
 export interface CpuProperty {
   architecture: string;
@@ -416,6 +418,7 @@ export interface TargetSecurityGroup {
 }
 
 export interface TargetNlb {
+  name?: string;
   description: string;
   type: string; // PUBLIC | INTERNAL
   scope: string; // REGION | GLOBAL
@@ -446,8 +449,8 @@ export interface RecommendedInfra {
   targetSecurityGroupList: TargetSecurityGroup[];
   targetNlbList?: TargetNlb[];
   targetDataDiskList?: TargetDataDiskReq[];
-  targetSpecList?: any[];
-  targetOsImageList?: any[];
+  targetSpecList?: (Partial<BeetleSpecInfo> & JsonRecord)[];
+  targetOsImageList?: (Partial<BeetleImageInfo> & JsonRecord)[];
 }
 
 // Target cloud artifact envelope
@@ -544,7 +547,7 @@ export interface SubRequestItem {
   durationMs?: number;
   errorMessage?: string;
   upstreamStatus?: string;
-  upstreamProgress?: any;
+  upstreamProgress?: JsonRecord | string | null;
   upstreamError?: string;
 }
 
@@ -564,10 +567,26 @@ export interface DataHookOutputs {
   [key: string]: string | undefined;
 }
 
+export interface RequestResponsePayload {
+  node?: unknown[];
+  infraInfo?: { node?: unknown[]; [key: string]: unknown };
+  nlbList?: Array<{ id?: string; name?: string; [key: string]: unknown }>;
+  data?: RequestResponsePayload;
+  result?: RequestResponsePayload;
+  message?: string;
+  status?: string;
+  hookOutputs?: DataHookOutputs;
+  sourceRecovered?: boolean;
+  effectiveStrategy?: string;
+  bytesTransferred?: number;
+  filesTransferred?: number;
+  [key: string]: unknown;
+}
+
 export interface RequestDetailsResult {
   status: string;
   errorResponse?: string;
-  responseData?: any;
+  responseData?: RequestResponsePayload | null;
   tumblebugSource?: string;
   subRequestSummary?: SubRequestSummary;
   subRequests?: SubRequestItem[];

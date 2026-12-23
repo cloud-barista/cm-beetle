@@ -10,11 +10,11 @@ export interface ObjectNode {
 }
 
 export function buildObjectTree(
-  objects: Array<{ key?: string; bucketName?: string; name?: string; totalSizeBytes?: number; sizeBytes?: number; lastModified?: string; creationDate?: string }>
+  objects: Array<{ key?: string; bucketName?: string; name?: string; totalSizeBytes?: number; sizeBytes?: number; size?: number; lastModified?: string; creationDate?: string }>
 ): ObjectNode[] {
   const root: ObjectNode[] = [];
 
-  objects.forEach((obj: any, idx) => {
+  objects.forEach((obj, idx) => {
     const rawKey = obj.key || obj.name || obj.bucketName || `object-${idx + 1}`;
     const size = obj.totalSizeBytes ?? obj.sizeBytes ?? obj.size ?? 0;
     const modified = obj.lastModified || obj.creationDate || '';
