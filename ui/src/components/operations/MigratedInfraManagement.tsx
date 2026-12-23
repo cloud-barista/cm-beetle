@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore } from '../../store/migrationStore';
 import { MIN_BEETLE_POLL_INTERVAL_MS } from '../../hooks/useGlobalJobPolling';
 import { TopologyMap } from '../design/TopologyMap';
-import { beetleApi, artifactApi } from '../../api/client';
+import { beetleApi, artifactApi, tumblebugApi } from '../../api/client';
 import { resolveTargetNodeLineage, parseDiscreteTcpPorts } from '../../utils/nodeLineage';
 import { isBuiltInSampleModel } from '../../utils/modelFormat';
 import { CheckSSHReadyResponse } from '../../types/migration';
@@ -25,9 +25,8 @@ import {
   Cloud, 
   Layers, 
   Key, 
-  Globe, 
-  HardDrive, 
-  Sparkles,
+  Globe,
+  HardDrive,
   Loader2,
   X,
   LayoutGrid,
@@ -76,28 +75,9 @@ const SAMPLE_STORAGE_DETAIL = {
   ]
 };
 
-const MIGRATED_STORAGE_DEMO = {
-  resourceType: 'ObjectStorage',
-  id: 'os101-x8f2-os101-x8f2',
-  uid: 'os101-x8f2-os101-x8f2',
-  name: 'os101-x8f2-os101-x8f2',
-  connectionName: 'aws-ap-northeast-2',
-  connectionConfig: {
-    configName: 'aws-ap-northeast-2',
-    providerName: 'AWS',
-    driverName: 'aws-driver-v1.0',
-    credentialName: 'aws-credential',
-    credentialHolder: 'admin',
-    regionZoneInfo: {
-      assignedRegion: 'ap-northeast-2',
-      assignedZone: 'ap-northeast-2a'
-    }
-  },
-  description: 'Created by CM-Beetle',
-  status: 'Available',
-  creationDate: '2026-07-23T12:00:00Z',
-  contents: []
-};
+function nextStorageDeleteReqId(): string {
+  return `req-del-storage-${Date.now()}`;
+}
 
 const extractCspAndRegionFromConnection = (connName?: string) => {
   if (!connName) return { csp: 'AWS', region: 'ap-northeast-2' };
@@ -208,20 +188,17 @@ export const MigratedInfraManagement: React.FC = () => {
     refinedSourceInfra,
     fetchSavedSourceModels,
     selectSourceModel,
-    fetchSavedCloudModels,
     selectCloudModel,
     setRecommendationMode,
     setActiveTab,
     namespaceId,
+    setNamespaceId,
     liveReportHtml,
-    fetchMigrationReport,
     deletingInfrasMap,
     startInfraTeardown,
-    removeInfraTeardown,
     pollInfraTeardownStatus,
     deletingStoragesMap,
     startStorageTeardown,
-    removeStorageTeardown,
     pollStorageTeardownStatus,
     removeJob,
     targetOverviewInfraId,
@@ -240,20 +217,17 @@ export const MigratedInfraManagement: React.FC = () => {
       refinedSourceInfra: s.refinedSourceInfra,
       fetchSavedSourceModels: s.fetchSavedSourceModels,
       selectSourceModel: s.selectSourceModel,
-      fetchSavedCloudModels: s.fetchSavedCloudModels,
       selectCloudModel: s.selectCloudModel,
       setRecommendationMode: s.setRecommendationMode,
       setActiveTab: s.setActiveTab,
       namespaceId: s.namespaceId,
+      setNamespaceId: s.setNamespaceId,
       liveReportHtml: s.liveReportHtml,
-      fetchMigrationReport: s.fetchMigrationReport,
       deletingInfrasMap: s.deletingInfrasMap,
       startInfraTeardown: s.startInfraTeardown,
-      removeInfraTeardown: s.removeInfraTeardown,
       pollInfraTeardownStatus: s.pollInfraTeardownStatus,
       deletingStoragesMap: s.deletingStoragesMap,
       startStorageTeardown: s.startStorageTeardown,
-      removeStorageTeardown: s.removeStorageTeardown,
       pollStorageTeardownStatus: s.pollStorageTeardownStatus,
       removeJob: s.removeJob,
       targetOverviewInfraId: s.targetOverviewInfraId,
@@ -319,7 +293,7 @@ export const MigratedInfraManagement: React.FC = () => {
       const res = await beetleApi.deleteMigratedObjectStorage(ns, targetStorageToDelete, option, preferAsyncStorageDelete);
       if (res.success) {
         setShowStorageDeleteConfirm(false);
-        const reqId = res.reqId || `req-del-storage-${Date.now()}`;
+        const reqId = res.reqId || nextStorageDeleteReqId();
         startStorageTeardown(targetStorageToDelete, reqId);
 
         if (preferAsyncStorageDelete) {
@@ -339,7 +313,7 @@ export const MigratedInfraManagement: React.FC = () => {
     }
   };
 
-  const loadMigratedStorages = async () => {
+  const loadMigratedStorages = useCallback(async () => {
     setIsLoadingStorages(true);
     try {
       const ns = namespaceId || 'mig01';
@@ -371,7 +345,7 @@ export const MigratedInfraManagement: React.FC = () => {
     } finally {
       setIsLoadingStorages(false);
     }
-  };
+  }, [namespaceId]);
 
   // Detailed infra object fetched from GET /beetle/migration/ns/{nsId}/infra/{infraId}
   const [loadedInfraDetail, setLoadedInfraDetail] = useState<any | null>(null);
@@ -379,31 +353,35 @@ export const MigratedInfraManagement: React.FC = () => {
 
   // Detailed storage object fetched from GET /beetle/migration/middleware/ns/{nsId}/objectStorage/{osId}
   const [loadedStorageDetail, setLoadedStorageDetail] = useState<any | null>(null);
-  const [isLoadingStorageDetail, setIsLoadingStorageDetail] = useState<boolean>(false);
 
   useEffect(() => {
+    let cancelled = false;
     if (!selectedStorageId || selectedStorageId === SAMPLE_STORAGE_ID) {
-      setLoadedStorageDetail(null);
-      return;
+      Promise.resolve().then(() => {
+        if (!cancelled) setLoadedStorageDetail(null);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
     const fetchDetail = async () => {
-      setIsLoadingStorageDetail(true);
       try {
         const ns = namespaceId || 'mig01';
         const detail = await beetleApi.getMigratedObjectStorageDetail(ns, selectedStorageId);
-        if (detail) {
+        if (!cancelled && detail) {
           setLoadedStorageDetail(detail);
         }
       } catch (err) {
         console.warn('Failed to fetch storage detail:', err);
-      } finally {
-        setIsLoadingStorageDetail(false);
       }
     };
     fetchDetail();
+    return () => {
+      cancelled = true;
+    };
   }, [selectedStorageId, namespaceId]);
 
-  const fetchMigratedInfraIds = async () => {
+  const fetchMigratedInfraIds = useCallback(async () => {
     setIsLoadingIds(true);
     try {
       const ns = namespaceId || 'mig01';
@@ -430,7 +408,7 @@ export const MigratedInfraManagement: React.FC = () => {
     } finally {
       setIsLoadingIds(false);
     }
-  };
+  }, [namespaceId, jobs]);
 
   const infraTeardownInFlightRef = useRef(false);
   const storageTeardownInFlightRef = useRef(false);
@@ -473,7 +451,7 @@ export const MigratedInfraManagement: React.FC = () => {
     }, MIN_BEETLE_POLL_INTERVAL_MS);
 
     return () => clearInterval(intervalId);
-  }, [deletingInfrasMap, namespaceId, selectedInfraId, jobs, removeJob]);
+  }, [deletingInfrasMap, namespaceId, selectedInfraId, jobs, removeJob, pollInfraTeardownStatus, fetchMigratedInfraIds]);
 
   // Persistent Object Storage teardown polling effect (minimum 10s interval across tab navigation)
   useEffect(() => {
@@ -506,7 +484,7 @@ export const MigratedInfraManagement: React.FC = () => {
     }, MIN_BEETLE_POLL_INTERVAL_MS);
 
     return () => clearInterval(intervalId);
-  }, [deletingStoragesMap, namespaceId, selectedStorageId]);
+  }, [deletingStoragesMap, namespaceId, selectedStorageId, pollStorageTeardownStatus, loadMigratedStorages]);
 
   const [infraReportHtml, setInfraReportHtml] = useState<string>('');
   const [reportDocType, setReportDocType] = useState<'migration' | 'target-summary'>('migration');
@@ -573,9 +551,10 @@ export const MigratedInfraManagement: React.FC = () => {
         }
       } else {
         const content = await beetleApi.getTargetInfraSummary(ns, targetInfraId, fmt);
-        setReportContent(content);
+        const normalized = typeof content === 'string' ? content : JSON.stringify(content, null, 2);
+        setReportContent(normalized);
         if (fmt === 'html') {
-          setInfraReportHtml(content);
+          setInfraReportHtml(normalized);
         }
       }
     } catch (rErr) {
@@ -711,20 +690,39 @@ export const MigratedInfraManagement: React.FC = () => {
   const completedStoragesCount = objectStorageJobs.filter(j => j.status === 'Success').length;
   const activeJobsCount = jobs.filter(j => j.status === 'Handling' || j.nlbStatus === 'Provisioning').length;
 
+  const handleLoadInfraDetailRef = useRef(handleLoadInfraDetail);
   useEffect(() => {
-    fetchMigratedInfraIds();
-    loadMigratedStorages();
-  }, [namespaceId, completedJobsCount, completedStoragesCount, activeJobsCount, jobs.length]);
+    handleLoadInfraDetailRef.current = handleLoadInfraDetail;
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      void fetchMigratedInfraIds();
+      void loadMigratedStorages();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [namespaceId, completedJobsCount, completedStoragesCount, activeJobsCount, jobs.length, fetchMigratedInfraIds, loadMigratedStorages]);
 
   // Automatically focus and load the target infra when navigated from 4. Migration Execution
   useEffect(() => {
-    if (targetOverviewInfraId) {
+    if (!targetOverviewInfraId) return;
+    let cancelled = false;
+    const focusId = targetOverviewInfraId;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
       setOverviewCategory('infra');
-      setSelectedInfraId(targetOverviewInfraId);
-      handleLoadInfraDetail(targetOverviewInfraId);
+      setSelectedInfraId(focusId);
+      void handleLoadInfraDetailRef.current(focusId);
       setTargetOverviewInfraId('');
-    }
-  }, [targetOverviewInfraId]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [targetOverviewInfraId, setTargetOverviewInfraId]);
 
   // Combine backend migrated infras, completed migration jobs from store, and saved models
   const completedJobs = jobs.filter(j => j.status === 'Success');
@@ -885,7 +883,7 @@ export const MigratedInfraManagement: React.FC = () => {
 
   useEffect(() => {
     fetchSavedSourceModels();
-  }, []);
+  }, [fetchSavedSourceModels]);
 
   useEffect(() => {
     let cancelled = false;
@@ -895,8 +893,12 @@ export const MigratedInfraManagement: React.FC = () => {
       lineageLookupSeedId.startsWith('cloud-model-') ||
       isBuiltInSampleModel(lineageLookupSeedId)
     ) {
-      setLineageGraph(null);
-      return;
+      Promise.resolve().then(() => {
+        if (!cancelled) setLineageGraph(null);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
     artifactApi
       .getArtifactLineage(lineageLookupSeedId)
@@ -1265,20 +1267,56 @@ export const MigratedInfraManagement: React.FC = () => {
     return Array.from(portSet).sort((a, b) => a - b);
   };
 
+  const [availableNamespaces, setAvailableNamespaces] = useState<string[]>(['mig01']);
+
+  useEffect(() => {
+    let cancelled = false;
+    tumblebugApi.getNamespaces().then((ids) => {
+      if (!cancelled) {
+        setAvailableNamespaces(ids);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const namespaceOptions = Array.from(new Set([namespaceId || 'mig01', ...availableNamespaces]));
+
   return (
     <div className="space-y-6 animate-fade-in">
 
       {/* 1. Single-Line Tab Description Box */}
-      <div className="glass-panel px-6 py-4.5 rounded-2xl border border-border-main flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <div className="flex items-center gap-2 shrink-0">
-          <Server className="w-5 h-5 text-emerald-500" />
-          <h2 className="text-base font-extrabold text-text-main tracking-tight">
-            Cloud Infra Overview
-          </h2>
+      <div className="glass-panel px-6 py-4.5 rounded-2xl border border-border-main flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <div className="flex items-center gap-2 shrink-0">
+            <Server className="w-5 h-5 text-emerald-500" />
+            <h2 className="text-base font-extrabold text-text-main tracking-tight">
+              Cloud Infra Overview
+            </h2>
+          </div>
+          <span className="text-sm text-text-muted">
+            Visualize topology, inspect allocated public/private IPs, review compliance reports, or delete deployed infrastructures.
+          </span>
         </div>
-        <span className="text-sm text-text-muted">
-          Visualize topology, inspect allocated public/private IPs, review compliance reports, or delete deployed infrastructures.
-        </span>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <label htmlFor="overview-namespace-select" className="text-sm font-normal text-text-muted">
+            Namespace
+          </label>
+          <select
+            id="overview-namespace-select"
+            value={namespaceId || 'mig01'}
+            onChange={(e) => setNamespaceId(e.target.value)}
+            className="px-3 py-1.5 bg-bg-input border border-border-input rounded-lg text-sm font-extrabold text-text-main font-mono focus:outline-none focus:border-emerald-500 cursor-pointer"
+          >
+            {namespaceOptions.map((ns) => (
+              <option key={ns} value={ns}>
+                {ns}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* 2. Overview Category Sub-Tabs (Cloud Infrastructures vs Object Storages) */}
@@ -1348,6 +1386,7 @@ export const MigratedInfraManagement: React.FC = () => {
             </div>
 
             <button
+              type="button"
               onClick={fetchMigratedInfraIds}
               disabled={isLoadingIds}
               className="px-3 py-1.5 bg-bg-panel hover:bg-border-main/20 text-emerald-500 rounded-lg border border-border-main text-xs font-bold transition cursor-pointer flex items-center gap-1.5 font-mono"

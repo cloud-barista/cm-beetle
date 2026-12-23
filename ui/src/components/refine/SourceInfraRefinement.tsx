@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore } from '../../store/migrationStore';
-import { OnpremNode, OnpremInfra, OnpremModelEnvelope } from '../../types/migration';
+import { OnpremNode, OnpremModelEnvelope } from '../../types/migration';
 import {
   SAMPLE_15_NODE_MODEL,
   SAMPLE_9_NODE_TESTBED_MODEL,
@@ -25,9 +25,9 @@ import {
 import { beetleApi } from '../../api/client';
 import { analyzeSourceDependenciesLocal } from '../../utils/dependencyAnalysis';
 import {
-  RefreshCw, ChevronDown, ChevronUp, Plus, Trash2, Server, Cpu,
-  HardDrive, Network, Shield, Save, CheckCircle2, Loader2,
-  FileText, Copy, Sparkles, GitBranch, Layers, X, Sliders,
+  RefreshCw, Trash2, Server, Cpu,
+  HardDrive, Network, Save, CheckCircle2, Loader2,
+  FileText, Copy, X, Sliders,
   ArrowRight, ArrowLeft, Download, Activity, AlertTriangle,
 } from 'lucide-react';
 
@@ -131,8 +131,6 @@ export const SourceInfraRefinement: React.FC<{ onNext?: () => void; onBack?: () 
   const [newIfaceName, setNewIfaceName] = useState('');
   const [newIfaceCidr, setNewIfaceCidr] = useState('');
   const [newIfaceState, setNewIfaceState] = useState('up');
-  const [newIfaceSpeed, setNewIfaceSpeed] = useState('1000');
-  const [newIfaceSpeedUnit, setNewIfaceSpeedUnit] = useState('Mbps');
 
   // Unit helper functions conforming to Cloud-Barista standards (Memory: GiB, Disk: GB)
   const toGiB = (val: number): number => {
@@ -452,27 +450,29 @@ export const SourceInfraRefinement: React.FC<{ onNext?: () => void; onBack?: () 
     ...sampleModels,
   ];
 
-  useEffect(() => { fetchSavedSourceModels(); }, []);
-
   useEffect(() => {
+    fetchSavedSourceModels();
+  }, [fetchSavedSourceModels]);
+
+  const [prevSelectedSourceId, setPrevSelectedSourceId] = useState(selectedSourceModel?.id);
+  if (prevSelectedSourceId !== selectedSourceModel?.id) {
+    setPrevSelectedSourceId(selectedSourceModel?.id);
     if (selectedSourceModel?.id && selectedSourceModel.id !== 'planning-draft') {
       setPendingModelId(selectedSourceModel.id);
     }
-  }, [selectedSourceModel?.id]);
+  }
 
-  useEffect(() => {
-    if (pendingModelId === 'source-draft' && !unsavedSourceDraft) {
-      const nextId =
-        (selectedSourceModel && selectedSourceModel.id !== 'planning-draft' ? selectedSourceModel.id : '') ||
-        allModels[0]?.id ||
-        '';
-      setPendingModelId(nextId);
-    }
-    if (loadedModelId === 'source-draft' && !unsavedSourceDraft && selectedSourceModel && !selectedSourceModel.isDraft) {
-      setLoadedModelId(selectedSourceModel.id);
-      setLoadedModel(selectedSourceModel);
-    }
-  }, [pendingModelId, loadedModelId, unsavedSourceDraft, selectedSourceModel, allModels]);
+  if (pendingModelId === 'source-draft' && !unsavedSourceDraft) {
+    const nextId =
+      (selectedSourceModel && selectedSourceModel.id !== 'planning-draft' ? selectedSourceModel.id : '') ||
+      allModels[0]?.id ||
+      '';
+    setPendingModelId(nextId);
+  }
+  if (loadedModelId === 'source-draft' && !unsavedSourceDraft && selectedSourceModel && !selectedSourceModel.isDraft) {
+    setLoadedModelId(selectedSourceModel.id);
+    setLoadedModel(selectedSourceModel);
+  }
 
   const pendingModel = allModels.find(m => m.id === pendingModelId) || null;
   const isPendingAlreadyLoaded =
@@ -566,26 +566,34 @@ export const SourceInfraRefinement: React.FC<{ onNext?: () => void; onBack?: () 
 
   const [isJsonCopied, setIsJsonCopied] = useState(false);
 
-  const filteredPlanningNodes = tunedNodes
-    .filter(n => !excludedNodeIds.includes(n.machineId))
-    .map(n => ({
-      ...n,
-      gpuCards: n.gpuCards && n.gpuCards.length > 0 ? n.gpuCards : undefined,
-    }));
+  const filteredPlanningNodes = useMemo(
+    () =>
+      tunedNodes
+        .filter(n => !excludedNodeIds.includes(n.machineId))
+        .map(n => ({
+          ...n,
+          gpuCards: n.gpuCards && n.gpuCards.length > 0 ? n.gpuCards : undefined,
+        })),
+    [tunedNodes, excludedNodeIds]
+  );
 
   const totalPlanningGpus = filteredPlanningNodes.reduce(
     (sum, n) => sum + (n.gpuCards ? n.gpuCards.length : 0),
     0
   );
 
-  const effectivePlanningInfra = loadedModel
-    ? {
-        ...loadedModel.onpremiseInfraModel,
-        nodes: filteredPlanningNodes,
-        network: tunedNetwork || loadedModel.onpremiseInfraModel.network,
-        nlbs: tunedNlbs.length > 0 ? tunedNlbs : undefined,
-      }
-    : null;
+  const effectivePlanningInfra = useMemo(
+    () =>
+      loadedModel
+        ? {
+            ...loadedModel.onpremiseInfraModel,
+            nodes: filteredPlanningNodes,
+            network: tunedNetwork || loadedModel.onpremiseInfraModel.network,
+            nlbs: tunedNlbs.length > 0 ? tunedNlbs : undefined,
+          }
+        : null,
+    [loadedModel, filteredPlanningNodes, tunedNetwork, tunedNlbs]
+  );
 
   useEffect(() => {
     if (isModelLoaded && hasUnsavedChanges && loadedModel && effectivePlanningInfra && filteredPlanningNodes.length > 0) {
@@ -611,7 +619,7 @@ export const SourceInfraRefinement: React.FC<{ onNext?: () => void; onBack?: () 
     } else {
       setUnsavedPlanningDraft(null);
     }
-  }, [isModelLoaded, hasUnsavedChanges, loadedModel, tunedNodes, excludedNodeIds, tunedNetwork, tunedNlbs, setUnsavedPlanningDraft]);
+  }, [isModelLoaded, hasUnsavedChanges, loadedModel, effectivePlanningInfra, filteredPlanningNodes.length, setUnsavedPlanningDraft]);
 
   const handleSaveArtifact = async (result: { name: string; description: string; version: string; overwriteId: string | null }) => {
     if (!loadedModel || !effectivePlanningInfra) return;
@@ -702,9 +710,10 @@ export const SourceInfraRefinement: React.FC<{ onNext?: () => void; onBack?: () 
         nlbs: tunedNlbs.length > 0 ? tunedNlbs : undefined,
       };
       const content = await beetleApi.getSourceInfraSummary(currentInfra, fmt);
-      setSourceSummaryContent(content);
-    } catch (err: any) {
-      setSourceSummaryContent(`Failed to generate source infrastructure summary: ${err.message || 'Unknown error'}`);
+      setSourceSummaryContent(typeof content === 'string' ? content : JSON.stringify(content, null, 2));
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      setSourceSummaryContent(`Failed to generate source infrastructure summary: ${msg}`);
     } finally {
       setIsLoadingSourceSummary(false);
     }
@@ -1194,7 +1203,7 @@ export const SourceInfraRefinement: React.FC<{ onNext?: () => void; onBack?: () 
                         <div className="flex items-center space-x-3">
                           <h4 className="text-sm font-bold text-emerald-600 dark:text-emerald-400 flex items-center">
                             <Server className="w-4 h-4 mr-1.5 text-emerald-500" />
-                            Server Details ({activeNode.hostname})
+                            3. Server Details ({activeNode.hostname})
                           </h4>
                           <span className="text-xs text-text-muted font-mono bg-bg-panel px-2.5 py-0.5 rounded-md border border-border-main/30">
                             Machine ID: <span className="text-text-main font-bold">{activeNode.machineId}</span>

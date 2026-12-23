@@ -20,6 +20,25 @@ export interface ObjectDirectoryTreeProps {
   className?: string;
 }
 
+// Filter nodes recursively if search term is provided
+function filterObjectNodes(nodes: ObjectNode[], term: string): ObjectNode[] {
+  if (!term.trim()) return nodes;
+  const lower = term.toLowerCase();
+
+  return nodes.reduce((acc: ObjectNode[], node) => {
+    const nameMatches = node.name.toLowerCase().includes(lower) || node.fullPath.toLowerCase().includes(lower);
+    if (node.isFolder) {
+      const filteredChildren = filterObjectNodes(node.children, term);
+      if (nameMatches || filteredChildren.length > 0) {
+        acc.push({ ...node, children: filteredChildren });
+      }
+    } else if (nameMatches) {
+      acc.push(node);
+    }
+    return acc;
+  }, []);
+}
+
 export const ObjectDirectoryTree: React.FC<ObjectDirectoryTreeProps> = ({
   objects,
   bucketName = 'bucket',
@@ -52,26 +71,7 @@ export const ObjectDirectoryTree: React.FC<ObjectDirectoryTreeProps> = ({
     setExpandedNodes({});
   };
 
-  // Filter nodes recursively if search term is provided
-  const filterNodes = (nodes: ObjectNode[], term: string): ObjectNode[] => {
-    if (!term.trim()) return nodes;
-    const lower = term.toLowerCase();
-
-    return nodes.reduce((acc: ObjectNode[], node) => {
-      const nameMatches = node.name.toLowerCase().includes(lower) || node.fullPath.toLowerCase().includes(lower);
-      if (node.isFolder) {
-        const filteredChildren = filterNodes(node.children, term);
-        if (nameMatches || filteredChildren.length > 0) {
-          acc.push({ ...node, children: filteredChildren });
-        }
-      } else if (nameMatches) {
-        acc.push(node);
-      }
-      return acc;
-    }, []);
-  };
-
-  const displayTree = useMemo(() => filterNodes(tree, searchTerm), [tree, searchTerm]);
+  const displayTree = useMemo(() => filterObjectNodes(tree, searchTerm), [tree, searchTerm]);
 
   const renderNode = (node: ObjectNode, depth: number = 0) => {
     const isExpanded = expandedNodes[node.id] || Boolean(searchTerm.trim());

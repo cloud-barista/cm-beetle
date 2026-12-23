@@ -138,38 +138,47 @@ export const VarifyXTestingDashboard: React.FC = () => {
   }, [tierFilter, runStatusFilter, subsystemFilter, triageFilter, cspFilter]);
 
   React.useEffect(() => {
-    fetchAll();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) void fetchAll();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [fetchAll]);
 
   React.useEffect(() => {
-    if (!selectedFingerprint) {
-      setIssueDetail(null);
-      return;
-    }
     let cancelled = false;
-    setDetailLoading(true);
-    setTriageFeedback(null);
-    setActiveDag(null);
-    setDagError(null);
-    testingApi
-      .getIssueDetail(selectedFingerprint)
-      .then((detail) => {
-        if (cancelled) return;
-        setIssueDetail(detail);
-        const st = (detail.issue.triageStatus || 'draft') as TriageStatus;
-        setFormStatus(TRIAGE_STATUS_OPTIONS.includes(st) ? st : 'draft');
-        setFormIssueUrl(detail.issue.externalIssueUrl || '');
-        setFormResolvedVersion(detail.issue.resolvedInVersion || '');
-        setFormNote(detail.issue.triageNote || '');
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to load issue detail');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setDetailLoading(false);
-      });
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      if (!selectedFingerprint) {
+        setIssueDetail(null);
+        return;
+      }
+      setDetailLoading(true);
+      setTriageFeedback(null);
+      setActiveDag(null);
+      setDagError(null);
+      testingApi
+        .getIssueDetail(selectedFingerprint)
+        .then((detail) => {
+          if (cancelled) return;
+          setIssueDetail(detail);
+          const st = (detail.issue.triageStatus || 'draft') as TriageStatus;
+          setFormStatus(TRIAGE_STATUS_OPTIONS.includes(st) ? st : 'draft');
+          setFormIssueUrl(detail.issue.externalIssueUrl || '');
+          setFormResolvedVersion(detail.issue.resolvedInVersion || '');
+          setFormNote(detail.issue.triageNote || '');
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to load issue detail');
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setDetailLoading(false);
+        });
+    });
     return () => {
       cancelled = true;
     };
@@ -178,22 +187,25 @@ export const VarifyXTestingDashboard: React.FC = () => {
   React.useEffect(() => {
     if (!selectedRunId || view !== 'runs') return;
     let cancelled = false;
-    setDetailLoading(true);
-    setActiveDag(null);
-    setDagError(null);
-    testingApi
-      .getRunDetail(selectedRunId)
-      .then((detail) => {
-        if (!cancelled) setRunDetail(detail);
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to load run detail');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setDetailLoading(false);
-      });
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setDetailLoading(true);
+      setActiveDag(null);
+      setDagError(null);
+      testingApi
+        .getRunDetail(selectedRunId)
+        .then((detail) => {
+          if (!cancelled) setRunDetail(detail);
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to load run detail');
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setDetailLoading(false);
+        });
+    });
     return () => {
       cancelled = true;
     };
@@ -343,15 +355,25 @@ export const VarifyXTestingDashboard: React.FC = () => {
   }, [archiveFilterId]);
 
   React.useEffect(() => {
-    if (view === 'archives') {
-      fetchArchives();
-    }
+    if (view !== 'archives') return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) void fetchArchives();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [view, fetchArchives]);
 
   React.useEffect(() => {
-    if (view === 'diff' && diffBaseRunId && diffTargetRunId && !diffResult) {
-      handleCompareRuns();
-    }
+    if (view !== 'diff' || !diffBaseRunId || !diffTargetRunId || diffResult) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) void handleCompareRuns();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [view, diffBaseRunId, diffTargetRunId, diffResult, handleCompareRuns]);
 
   const visibleIssues = React.useMemo(

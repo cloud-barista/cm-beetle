@@ -4,7 +4,7 @@ import React from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore } from '../../store/migrationStore';
 import { useGlobalJobPolling } from '../../hooks/useGlobalJobPolling';
-import { Database, Cpu, Compass, HardDrive, Sun, Moon, Maximize2, Sliders, Server, Key, FlaskConical } from 'lucide-react';
+import { Database, Cpu, HardDrive, Sun, Moon, Maximize2, Server, Key, FlaskConical } from 'lucide-react';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -37,6 +37,18 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   // Dynamic Page Width Controller State (Default 1920px - User preferred environment width)
   const [layoutWidth, setLayoutWidth] = React.useState<number>(1920);
+  const [isResizingLayout, setIsResizingLayout] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    if (!isResizingLayout) return;
+    const stopResizing = () => setIsResizingLayout(false);
+    window.addEventListener('pointerup', stopResizing);
+    window.addEventListener('pointercancel', stopResizing);
+    return () => {
+      window.removeEventListener('pointerup', stopResizing);
+      window.removeEventListener('pointercancel', stopResizing);
+    };
+  }, [isResizingLayout]);
 
   const dashboardNavItems = [
     { id: 'overview', label: 'Overview', icon: Server, desc: 'Multi-cloud topology & resource overview' },
@@ -57,9 +69,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-main text-text-main flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200 overflow-y-scroll">
+    <div className={`min-h-screen bg-bg-main text-text-main flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200 overflow-y-scroll ${isResizingLayout ? 'select-none' : ''}`}>
       {/* Premium Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-border-main bg-bg-main/80 backdrop-blur-md">
+      <header className="sticky top-0 z-40 w-full border-b border-border-main bg-bg-main/80 backdrop-blur-md select-none">
         <div className="w-full max-w-[1920px] mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-gradient-to-tr from-emerald-500 to-teal-500 rounded-lg shadow-lg shadow-emerald-500/20">
@@ -77,7 +89,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
           <div className="flex items-center space-x-4">
             {/* Dynamic Width Controller Slider */}
-            <div className="flex items-center space-x-2 bg-bg-panel border border-border-main px-2.5 py-1 rounded-xl">
+            <div
+              className="flex items-center space-x-2 bg-bg-panel border border-border-main px-2.5 py-1 rounded-xl"
+              onPointerDown={() => {
+                setIsResizingLayout(true);
+                window.getSelection()?.removeAllRanges();
+              }}
+            >
               <Maximize2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span className="text-xs font-bold text-text-muted font-mono whitespace-nowrap">{layoutWidth}px</span>
               <input
@@ -87,6 +105,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                 step="40"
                 value={layoutWidth}
                 onChange={(e) => setLayoutWidth(Number(e.target.value))}
+                onPointerDown={() => {
+                  setIsResizingLayout(true);
+                  window.getSelection()?.removeAllRanges();
+                }}
                 className="w-24 accent-emerald-500 cursor-pointer"
                 title="Adjust Dashboard Layout Container Width"
               />
@@ -117,7 +139,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       </header>
 
       {/* Main Tab Navigation bar - Grouped Structure (Dashboard Left, Migration Right) */}
-      <div className="bg-bg-panel border-b border-border-main">
+      <div className="bg-bg-panel border-b border-border-main select-none">
         <div className="mx-auto px-6 py-3 flex flex-wrap items-stretch gap-4" style={{ width: `${layoutWidth}px`, maxWidth: '100%' }}>
           
           {/* Group 1: Dashboard (Left Side) */}
@@ -154,9 +176,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                         ? 'text-teal-600 dark:text-teal-400'
                         : 'text-text-main group-hover:text-teal-600 dark:group-hover:text-teal-400'
                         }`}>
-                        <span>{item.label}</span>
+                        <span className="truncate">{item.label}</span>
                         {(item as any).badge && (
-                          <span className={`px-1.5 py-0.5 text-xs font-mono font-extrabold rounded-md border ${
+                          <span className={`px-1.5 py-0.5 text-xs font-mono font-extrabold rounded-md border shrink-0 whitespace-nowrap ${
                             (item as any).badge === 'WIP'
                               ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
                               : 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20'
@@ -209,9 +231,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                         ? 'text-emerald-600 dark:text-emerald-400'
                         : 'text-text-main group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
                         }`}>
-                        <span>{item.label}</span>
+                        <span className="truncate">{item.label}</span>
                         {(item as any).badge && (
-                          <span className={`px-1.5 py-0.5 text-xs font-mono font-extrabold rounded-md border ${
+                          <span className={`px-1.5 py-0.5 text-xs font-mono font-extrabold rounded-md border shrink-0 whitespace-nowrap ${
                             (item as any).badge === 'WIP'
                               ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
                               : 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20'

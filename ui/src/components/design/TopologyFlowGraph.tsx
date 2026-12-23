@@ -18,6 +18,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { DependencyAnalysisResult, ExternalDependency, OnpremInfra, RecommendedInfra } from '../../types/migration';
 import { analyzeSourceDependenciesLocal } from '../../utils/dependencyAnalysis';
+import { HOURS_PER_MONTH } from '../../utils/costEstimate';
 import { Network, Layers, Globe, Lock, Key, ShieldCheck, Cpu, HardDrive, AlertTriangle } from 'lucide-react';
 
 interface TopologyFlowGraphProps {
@@ -430,7 +431,7 @@ export const TopologyFlowGraph: React.FC<TopologyFlowGraphProps> = ({
         const vcpu = Number((ng as any).vCPU || matchedSpec?.vCPU || (lowerSpecId.includes('xlarge') ? 4 : 2));
         const memoryGiB = Number((ng as any).memoryGiB || matchedSpec?.memoryGiB || (lowerSpecId.includes('xlarge') ? 16 : 4));
         const hourly = matchedSpec?.costPerHour > 0 ? matchedSpec.costPerHour : getSpecHourlyCost(specId);
-        const monthlyCost = (hourly * count * 720).toFixed(2);
+        const monthlyCost = (hourly * count * HOURS_PER_MONTH).toFixed(2);
         const gpuLabel = resolveGpuLabel(matchedSpec, specId);
         const dataDiskMap = new Map(
           (data.targetDataDiskList || []).map((d) => [d.name, d])

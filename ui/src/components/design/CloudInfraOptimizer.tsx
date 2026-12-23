@@ -1,15 +1,14 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore } from '../../store/migrationStore';
-import { TopologyMap } from './TopologyMap';
 import { TopologyFlowGraph } from './TopologyFlowGraph';
 import { MatchRateRadarChart } from './MatchRateRadarChart';
 import { CspCostComparisonChart } from './CspCostComparisonChart';
 import { NodeGroupDiskEditor } from './NodeGroupDiskEditor';
-import { OnpremNode, OnpremInfra, OnpremModelEnvelope, RecommendedInfra, CloudModelEnvelope, TargetDataDiskReq } from '../../types/migration';
-import { Sparkles, GitBranch, Save, Layers, DollarSign, RefreshCw, Network, Server, Sliders, Cpu, ChevronDown, ChevronUp, Copy, HardDrive, X, FileText, Trash2, Loader2, Compass, ArrowRight, ArrowLeft, Plus, AlertTriangle, ShieldCheck, CheckCircle2, Globe, Target, Zap, Undo2 } from 'lucide-react';
+import { OnpremNode, OnpremInfra, OnpremModelEnvelope, RecommendedInfra, TargetDataDiskReq } from '../../types/migration';
+import { Sparkles, Save, Layers, DollarSign, RefreshCw, Network, Server, Sliders, Cpu, ChevronDown, Copy, HardDrive, X, Trash2, Loader2, Compass, ArrowRight, ArrowLeft, Plus, AlertTriangle, ShieldCheck, CheckCircle2, Globe, Target, Zap, Undo2 } from 'lucide-react';
 import { SaveRevisionModal } from '../common/SaveRevisionModal';
 import { ActiveModelBanner } from '../common/ActiveModelBanner';
 import { DeleteModelConfirmModal } from '../common/DeleteModelConfirmModal';
@@ -26,7 +25,11 @@ import {
   resolveValidTargetInfraName,
 } from '../../utils/modelFormat';
 import { tumblebugApi, beetleApi, pickPreferredKoreaRegion, isKoreaRegion, PREFERRED_KOREA_REGIONS_BY_CSP } from '../../api/client';
-import sampleGpuData from '../../data/sampleSourceGpuInfra.json';
+import { estimateCandidateMonthlyCost } from '../../utils/costEstimate';
+
+function currentTimestampMs(): number {
+  return Date.now();
+}
 
 
 
@@ -36,8 +39,6 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     selectedSourceModel,
     unsavedSourceDraft,
     unsavedPlanningDraft,
-    desiredCsp,
-    desiredRegion,
     targetPairs,
     recommendationMode,
     setRecommendationMode,
@@ -76,7 +77,6 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     tumblebugProviders,
     tumblebugRegions,
     fetchTumblebugProviders,
-    fetchTumblebugRegions,
     clearRecommendationError,
     recommendationProgress,
     recommendationError,
@@ -87,8 +87,6 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
       selectedSourceModel: s.selectedSourceModel,
       unsavedSourceDraft: s.unsavedSourceDraft,
       unsavedPlanningDraft: s.unsavedPlanningDraft,
-      desiredCsp: s.desiredCsp,
-      desiredRegion: s.desiredRegion,
       targetPairs: s.targetPairs,
       recommendationMode: s.recommendationMode,
       setRecommendationMode: s.setRecommendationMode,
@@ -127,7 +125,6 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
       tumblebugProviders: s.tumblebugProviders,
       tumblebugRegions: s.tumblebugRegions,
       fetchTumblebugProviders: s.fetchTumblebugProviders,
-      fetchTumblebugRegions: s.fetchTumblebugRegions,
       clearRecommendationError: s.clearRecommendationError,
       recommendationProgress: s.recommendationProgress,
       recommendationError: s.recommendationError,
@@ -178,9 +175,6 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
       : '';
 
   const initialSourceModel = selectedSourceModel || savedSourceModels[0] || null;
-  const [activeTunedNodeId, setActiveTunedNodeId] = useState<string>(
-    () => initialSourceModel?.onpremiseInfraModel?.nodes?.[0]?.machineId || ''
-  );
   const [pendingSourceModelId, setPendingSourceModelId] = useState<string>(
     () => initialSourceModel?.id || ''
   );
@@ -247,27 +241,16 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
       ? JSON.parse(JSON.stringify(initialSourceModel.onpremiseInfraModel.nodes))
       : []
   );
-  const [isJsonOpen, setIsJsonOpen] = useState(false);
   const [tunedNetwork, setTunedNetwork] = useState<any>(() =>
     initialSourceModel?.onpremiseInfraModel?.network
       ? JSON.parse(JSON.stringify(initialSourceModel.onpremiseInfraModel.network))
       : null
   );
-  const [newCidr, setNewCidr] = useState('');
   const [activeStep, setActiveStep] = useState<number>(() =>
     editedCandidate && recommendationCandidates.length > 0 ? 2 : 1
   );
   const [recommendMode, setRecommendMode] = useState<'new' | 'saved'>('new');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-
-  // Excluded node IDs list for target recommendation filters
-  const [excludedNodeIds, setExcludedNodeIds] = useState<string[]>([]);
-
-  // Firewall rule creator form states
-  const [newRuleDir, setNewRuleDir] = useState('inbound');
-  const [newRuleProto, setNewRuleProto] = useState('tcp');
-  const [newRulePort, setNewRulePort] = useState('');
-  const [newRuleCidr, setNewRuleCidr] = useState('0.0.0.0/0');
 
   // Target Cloud Resource Editor tab states
   const [targetActiveTab, setTargetActiveTab] = useState<'network' | 'sshkey' | 'security' | 'compute' | 'storage' | 'nlb'>('network');
@@ -286,12 +269,17 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     fetchSavedSourceModels();
     fetchSavedCloudModels();
     fetchTumblebugProviders();
-  }, []);
+  }, [fetchSavedSourceModels, fetchSavedCloudModels, fetchTumblebugProviders]);
+
+  const pairRegionsMapRef = useRef(pairRegionsMap);
+  useEffect(() => {
+    pairRegionsMapRef.current = pairRegionsMap;
+  }, [pairRegionsMap]);
 
   // Auto-fetch regions for all target CSPs in targetPairs
   useEffect(() => {
     (targetPairs || []).forEach(async (pair) => {
-      if (pair.csp && !pairRegionsMap[pair.csp]) {
+      if (pair.csp && !pairRegionsMapRef.current[pair.csp]) {
         try {
           const regions = await tumblebugApi.getRegions(pair.csp);
           setPairRegionsMap(prev => ({ ...prev, [pair.csp]: regions }));
@@ -405,7 +393,7 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     setRecommendationMode('single');
     setTargetPairs([{ csp, region }]);
     setRecommendationLimit(5);
-    const filteredNodes = tunedNodes.filter(n => !excludedNodeIds.includes(n.machineId));
+    const filteredNodes = tunedNodes;
     const sourceNlbs = selectedSourceModel?.onpremiseInfraModel?.nlbs;
     const sourceInfra: OnpremInfra = {
       nodes: filteredNodes.length > 0 ? filteredNodes : (selectedSourceModel?.onpremiseInfraModel?.nodes || []),
@@ -416,7 +404,7 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
       nlbs: sourceNlbs && sourceNlbs.length > 0 ? sourceNlbs : undefined
     };
     const totalNodes = sourceInfra.nodes?.length || 0;
-    const startedAtMs = Date.now();
+    const startedAtMs = currentTimestampMs();
     useMigrationStore.setState({
       isRecommending: true,
       recommendationCandidates: [],
@@ -494,8 +482,6 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
       setLoadedSourceSig('');
       setTunedNodes([]);
       setTunedNetwork(null);
-      setExcludedNodeIds([]);
-      setActiveTunedNodeId('');
       return;
     }
     const clonedNodes: OnpremNode[] = JSON.parse(
@@ -508,8 +494,6 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     setLoadedSourceSig(getSourceModelSig(model));
     setTunedNodes(clonedNodes);
     setTunedNetwork(clonedNetwork);
-    setExcludedNodeIds([]);
-    setActiveTunedNodeId(clonedNodes[0]?.machineId || '');
   };
 
   const draftSourceModels: OnpremModelEnvelope[] = [
@@ -521,25 +505,29 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     ...savedSourceModels,
   ];
 
-  useEffect(() => {
-    if (selectedSourceModel) {
-      const nextSig = getSourceModelSig(selectedSourceModel);
-      if (nextSig !== loadedSourceSig) {
-        bindSourceModelState(selectedSourceModel);
-      }
+  if (selectedSourceModel) {
+    const nextSig = getSourceModelSig(selectedSourceModel);
+    if (nextSig !== loadedSourceSig) {
+      bindSourceModelState(selectedSourceModel);
     }
-  }, [selectedSourceModel, loadedSourceSig]);
+  }
 
+  const missingPendingSource = Boolean(
+    pendingSourceModelId && !allSelectableSourceModels.some(m => m.id === pendingSourceModelId)
+  );
+  const fallbackSourceModel = missingPendingSource
+    ? (selectedSourceModel && allSelectableSourceModels.find(m => m.id === selectedSourceModel.id)) ||
+      allSelectableSourceModels[0] ||
+      null
+    : null;
+  if (missingPendingSource) {
+    bindSourceModelState(fallbackSourceModel);
+  }
   useEffect(() => {
-    if (pendingSourceModelId && !allSelectableSourceModels.some(m => m.id === pendingSourceModelId)) {
-      const fallback =
-        (selectedSourceModel && allSelectableSourceModels.find(m => m.id === selectedSourceModel.id)) ||
-        allSelectableSourceModels[0] ||
-        null;
-      selectSourceModel(fallback);
-      bindSourceModelState(fallback);
+    if (missingPendingSource) {
+      selectSourceModel(fallbackSourceModel);
     }
-  }, [allSelectableSourceModels, pendingSourceModelId, selectedSourceModel, selectSourceModel]);
+  }, [missingPendingSource, fallbackSourceModel, selectSourceModel]);
 
   const userPlanningModels = savedSourceModels.filter(m => !isBuiltInSampleModel(m) && m.stage === 'planning');
   const userSourceModels = savedSourceModels.filter(m => !isBuiltInSampleModel(m) && m.stage !== 'planning');
@@ -550,7 +538,10 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
   const userTargetModels = validSavedCloudModels.filter(m => !isBuiltInSampleModel(m));
   const sampleTargetModels = validSavedCloudModels.filter(m => isBuiltInSampleModel(m));
 
-  useEffect(() => {
+  const targetModelSyncKey = `${selectedCloudModel?.id || ''}|${userTargetModels.length}|${validSavedCloudModels.length}|${loadedCloudModelId}`;
+  const [prevTargetModelSyncKey, setPrevTargetModelSyncKey] = useState(targetModelSyncKey);
+  if (prevTargetModelSyncKey !== targetModelSyncKey) {
+    setPrevTargetModelSyncKey(targetModelSyncKey);
     if (selectedCloudModel?.id && !String(selectedCloudModel.id).startsWith('candidate-')) {
       setPendingCloudModelId(selectedCloudModel.id);
     } else if (
@@ -562,7 +553,7 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     } else if (!pendingCloudModelId && validSavedCloudModels.length > 0) {
       setPendingCloudModelId(validSavedCloudModels[0].id);
     }
-  }, [selectedCloudModel?.id, userTargetModels.length, validSavedCloudModels.length]);
+  }
 
   const pendingCloudModel = validSavedCloudModels.find(m => m.id === pendingCloudModelId) || null;
   const isTargetAlreadyLoaded =
@@ -584,60 +575,10 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     bindSourceModelState(chosen);
   };
 
-  const activeNode = tunedNodes.find((n) => n.machineId === activeTunedNodeId);
-
-  // Exclude/Include node toggle
-  const handleToggleNodeExclude = (machineId: string) => {
-    setExcludedNodeIds(prev =>
-      prev.includes(machineId)
-        ? prev.filter(id => id !== machineId)
-        : [...prev, machineId]
-    );
-  };
-
-  // Firewall Rule deletion
-  const handleDeleteFirewallRule = (machineId: string, ruleIdx: number) => {
-    setTunedNodes(prev =>
-      prev.map(node =>
-        node.machineId === machineId
-          ? {
-            ...node,
-            firewallTable: (node.firewallTable || []).filter((_, idx) => idx !== ruleIdx)
-          }
-          : node
-      )
-    );
-  };
-
-  // Firewall Rule addition
-  const handleAddFirewallRule = (machineId: string) => {
-    if (!newRulePort) return;
-    const newRule = {
-      action: 'allow',
-      direction: newRuleDir,
-      protocol: newRuleProto,
-      dstCIDR: newRuleCidr,
-      dstPorts: newRulePort,
-      srcCIDR: newRuleCidr,
-      srcPorts: '*'
-    };
-    setTunedNodes(prev =>
-      prev.map(node =>
-        node.machineId === machineId
-          ? {
-            ...node,
-            firewallTable: [...(node.firewallTable || []), newRule]
-          }
-          : node
-      )
-    );
-    setNewRulePort('');
-  };
-
   const handleRecommend = async () => {
     selectCloudModel(null);
     setLoadedCloudModelId('');
-    const filteredNodes = tunedNodes.filter(n => !excludedNodeIds.includes(n.machineId));
+    const filteredNodes = tunedNodes;
     if (filteredNodes.length === 0) return;
     const sourceNlbs = selectedSourceModel?.onpremiseInfraModel?.nlbs;
     const sourceInfra: OnpremInfra = {
@@ -723,35 +664,8 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     setShowClearAllConfirm(true);
   };
 
-  const handleAddCidr = (cidr: string) => {
-    if (!cidr || !tunedNetwork) return;
-    const currentCidrs = tunedNetwork.ipv4Networks?.cidrBlocks || [];
-    if (currentCidrs.includes(cidr)) return; // prevent duplicate
-    const updatedNetwork = {
-      ...tunedNetwork,
-      ipv4Networks: {
-        ...tunedNetwork.ipv4Networks,
-        cidrBlocks: [...currentCidrs, cidr]
-      }
-    };
-    setTunedNetwork(updatedNetwork);
-  };
-
-  const handleRemoveCidr = (cidrToRemove: string) => {
-    if (!tunedNetwork) return;
-    const currentCidrs = tunedNetwork.ipv4Networks?.cidrBlocks || [];
-    const updatedNetwork = {
-      ...tunedNetwork,
-      ipv4Networks: {
-        ...tunedNetwork.ipv4Networks,
-        cidrBlocks: currentCidrs.filter((c: string) => c !== cidrToRemove)
-      }
-    };
-    setTunedNetwork(updatedNetwork);
-  };
-
-  // ── Spec / Image detail helpers ──────────────────────────────────────────
-  // specId format: "csp+region+instanceType" → extract instance type portion
+  // Spec / Image detail helpers
+  // specId format: "csp+region+instanceType" -> extract instance type portion
   const extractInstanceType = (specId: string) => specId.split('+').pop() || specId;
 
   // Lookup SpecInfo from targetSpecList by specId (try id, name, cspSpecName case-insensitively)
@@ -764,37 +678,6 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
       s.name?.toLowerCase() === lowerId ||
       s.cspSpecName?.toLowerCase() === extractedLower
     ) ?? (candidate.targetSpecList.length === 1 ? candidate.targetSpecList[0] : null);
-  };
-
-  // Helper to find source node by machineId/hostname strictly within active model
-  const findSourceNode = (sourceId: string): OnpremNode | null => {
-    if (!sourceId) return null;
-    const cleanId = sourceId.trim().toLowerCase();
-
-    // 1. Check selectedSourceModel
-    const currentNodes = (selectedSourceModel?.onpremiseInfraModel?.nodes ||
-                         (selectedSourceModel as any)?.sourceInfra?.nodes || []) as OnpremNode[];
-    const match1 = currentNodes.find((n: any) =>
-      n.machineId?.toLowerCase() === cleanId ||
-      n.hostname?.toLowerCase() === cleanId
-    );
-    if (match1) return match1;
-
-    // 2. Fallback to sample GPU data ONLY if current model is explicitly a GPU workload
-    const isGpuWorkload = Boolean(
-      selectedSourceModel?.id?.toLowerCase().includes('gpu') ||
-      selectedSourceModel?.name?.toLowerCase().includes('gpu')
-    );
-    if (isGpuWorkload) {
-      const sampleNodes = ((sampleGpuData as any)?.nodes || []) as OnpremNode[];
-      const matchSample = sampleNodes.find((n: any) =>
-        n.machineId?.toLowerCase() === cleanId ||
-        n.hostname?.toLowerCase() === cleanId
-      );
-      if (matchSample) return matchSample;
-    }
-
-    return null;
   };
 
   const [isTargetJsonOpen, setIsTargetJsonOpen] = useState(false);
@@ -875,14 +758,7 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
   };
 
   const getEstimatedMonthlyCost = (candidate: typeof editedCandidate) => {
-    if (!candidate?.targetInfra?.nodeGroups) return '0.00';
-    let totalHourlyCost = 0;
-    candidate.targetInfra.nodeGroups.forEach((ng) => {
-      const spec = getSpecInfo(candidate, ng.specId);
-      const costPerHour = spec ? (spec.costPerHour || 0) : 0;
-      totalHourlyCost += costPerHour * (ng.nodeGroupSize || 0);
-    });
-    return (totalHourlyCost * 720).toFixed(2);
+    return estimateCandidateMonthlyCost(candidate, selectedSourceModel?.onpremiseInfraModel).total.toFixed(2);
   };
 
   // Human-readable OS name: use imgInfo fields if available, otherwise extract last path component from imageId
@@ -1291,7 +1167,7 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     if (field === 'commandsText') {
       phase.command = String(value).split('\n');
     } else if (field === 'continueOnError') {
-      if (Boolean(value)) {
+      if (value) {
         phase.continueOnError = true;
       } else {
         delete phase.continueOnError;
@@ -1316,11 +1192,9 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
     updateEditedCandidate(updatedCandidate);
   };
 
-  useEffect(() => {
-    if (targetActiveTab === 'nlb' && (!editedCandidate?.targetNlbList || editedCandidate.targetNlbList.length === 0)) {
-      setTargetActiveTab('compute');
-    }
-  }, [editedCandidate, targetActiveTab]);
+  if (targetActiveTab === 'nlb' && (!editedCandidate?.targetNlbList || editedCandidate.targetNlbList.length === 0)) {
+    setTargetActiveTab('compute');
+  }
 
   const handleSaveArtifact = async (result: { name: string; description: string; version: string; overwriteId: string | null }) => {
     if (!editedCandidate) return;
@@ -2876,7 +2750,6 @@ export const CloudInfraOptimizer: React.FC<{ onNext?: () => void; onBack?: () =>
                                   {recommendationCandidates.map((c, idx) => {
                                     const isActive = selectedCandidateIndex === idx;
                                     const cspName = c.targetCloud?.csp ? c.targetCloud.csp.toUpperCase() : '';
-                                    const regionName = c.targetCloud?.region || '';
                                     return (
                                       <button
                                         key={idx}
