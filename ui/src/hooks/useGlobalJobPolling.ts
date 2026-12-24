@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore, calculateJobElapsedSeconds, MigrationJob } from '../store/migrationStore';
 import { beetleApi } from '../api/client';
 import { RequestDetailsResult } from '../types/migration';
@@ -22,7 +23,16 @@ export function useGlobalJobPolling() {
     setObjectStorageJobs,
     dataJobs,
     setDataJobs
-  } = useMigrationStore();
+  } = useMigrationStore(
+    useShallow((s) => ({
+      jobs: s.jobs,
+      setJobs: s.setJobs,
+      objectStorageJobs: s.objectStorageJobs,
+      setObjectStorageJobs: s.setObjectStorageJobs,
+      dataJobs: s.dataJobs,
+      setDataJobs: s.setDataJobs,
+    }))
+  );
 
   const jobsRef = useRef(jobs);
   const objectStorageJobsRef = useRef(objectStorageJobs);

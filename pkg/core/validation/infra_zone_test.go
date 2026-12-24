@@ -20,8 +20,6 @@ import (
 
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func init() {
@@ -129,6 +127,72 @@ func init() {
 			OSArchitecture: tbmodel.X86_64,
 		},
 	}
+
+	awsDiskOpts := tbmodel.DiskCSPSupportInfo{
+		Supported:           true,
+		RootDiskSelectable:  true,
+		DataDiskSelectable:  true,
+		DefaultRootDiskType: "gp3",
+		DefaultDataDiskType: "gp3",
+		DiskTypes: []tbmodel.DiskTypeInfo{
+			{
+				DiskType:  "gp3",
+				Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk:       true,
+					DataDisk:       true,
+					RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 8, Max: 65536},
+				},
+			},
+			{
+				DiskType:  "gp2",
+				Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk:       true,
+					DataDisk:       true,
+					RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 8, Max: 16384},
+				},
+			},
+		},
+	}
+	for _, specId := range []string{"aws+g6.xlarge", "aws+t3.medium", "aws+only-2a", "aws+only-2c", "aws+soldout", "aws+unenriched"} {
+		fixtures["/ns/system/resources/spec/"+specId+"/diskOptions"] = fixture{
+			status: http.StatusOK,
+			body: tbmodel.SpecDiskOptionsResponse{
+				SpecId:             specId,
+				ProviderName:       "aws",
+				DiskCSPSupportInfo: awsDiskOpts,
+			},
+		}
+	}
+	azureDiskOpts := tbmodel.DiskCSPSupportInfo{
+		Supported:           true,
+		RootDiskSelectable:  true,
+		DataDiskSelectable:  true,
+		DefaultRootDiskType: "Premium_LRS",
+		DefaultDataDiskType: "Premium_LRS",
+		DiskTypes: []tbmodel.DiskTypeInfo{
+			{
+				DiskType:  "Premium_LRS",
+				Available: true,
+				DiskTypeRule: tbmodel.DiskTypeRule{
+					RootDisk:       true,
+					DataDisk:       true,
+					RootDiskSizeGB: &tbmodel.DiskSizeConstraint{Min: 30, Max: 4095},
+				},
+			},
+		},
+	}
+	for _, specId := range []string{"azure+standard-d4s-v5", "azure+soldout"} {
+		fixtures["/ns/system/resources/spec/"+specId+"/diskOptions"] = fixture{
+			status: http.StatusOK,
+			body: tbmodel.SpecDiskOptionsResponse{
+				SpecId:             specId,
+				ProviderName:       "azure",
+				DiskCSPSupportInfo: azureDiskOpts,
+			},
+		}
+	}
 }
 
 func awsZoneTarget(specId, subnetZone string) *cloudmodel.RecommendedInfra {
@@ -172,39 +236,73 @@ func TestValidateTargetInfra_SubnetZoneAlignment(t *testing.T) {
 
 	t.Run("zonal CSP with valid AvailableZone passes", func(t *testing.T) {
 		res := ValidateTargetInfra(ctx, testNsId, awsZoneTarget("aws+g6.xlarge", "ap-northeast-2a"), false)
-		assert.True(t, res.Valid)
-		assert.Empty(t, res.Issues)
+		if !res.Valid {
+			t.Errorf("expected Valid=true, got false (issues=%+v)", res.Issues)
+		}
+		if len(res.Issues) != 0 {
+			t.Errorf("expected no issues, got %+v", res.Issues)
+		}
 	})
 
 	t.Run("zonal CSP with unavailable zone fails with CodeSubnetZoneUnavailable", func(t *testing.T) {
 		res := ValidateTargetInfra(ctx, testNsId, awsZoneTarget("aws+g6.xlarge", "ap-northeast-2b"), false)
-		assert.False(t, res.Valid)
-		require.Len(t, res.Issues, 1)
-		assert.Equal(t, CodeSubnetZoneUnavailable, res.Issues[0].Code)
-		assert.Equal(t, SeverityError, res.Issues[0].Severity)
-		assert.Equal(t, "targetVNet.subnetInfoList[0].zone", res.Issues[0].Path)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) != 1 {
+			t.Fatalf("got %d issues, want 1", len(res.Issues))
+		}
+		if res.Issues[0].Code != CodeSubnetZoneUnavailable {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeSubnetZoneUnavailable)
+		}
+		if res.Issues[0].Severity != SeverityError {
+			t.Errorf("got Severity %q, want %q", res.Issues[0].Severity, SeverityError)
+		}
+		if res.Issues[0].Path != "targetVNet.subnetInfoList[0].zone" {
+			t.Errorf("got Path %q, want %q", res.Issues[0].Path, "targetVNet.subnetInfoList[0].zone")
+		}
 	})
 
 	t.Run("zonal CSP with empty zone fails when spec has UnavailableZones", func(t *testing.T) {
 		res := ValidateTargetInfra(ctx, testNsId, awsZoneTarget("aws+g6.xlarge", ""), false)
-		assert.False(t, res.Valid)
-		require.Len(t, res.Issues, 1)
-		assert.Equal(t, CodeSubnetZoneUnavailable, res.Issues[0].Code)
-		assert.Equal(t, "targetVNet.subnetInfoList[0].zone", res.Issues[0].Path)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) != 1 {
+			t.Fatalf("got %d issues, want 1", len(res.Issues))
+		}
+		if res.Issues[0].Code != CodeSubnetZoneUnavailable {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeSubnetZoneUnavailable)
+		}
+		if res.Issues[0].Path != "targetVNet.subnetInfoList[0].zone" {
+			t.Errorf("got Path %q, want %q", res.Issues[0].Path, "targetVNet.subnetInfoList[0].zone")
+		}
 	})
 
 	t.Run("zonal CSP with empty zone passes when spec is offered in all zones", func(t *testing.T) {
 		res := ValidateTargetInfra(ctx, testNsId, awsZoneTarget("aws+t3.medium", ""), false)
-		assert.True(t, res.Valid)
-		assert.Empty(t, res.Issues)
+		if !res.Valid {
+			t.Errorf("expected Valid=true, got false (issues=%+v)", res.Issues)
+		}
+		if len(res.Issues) != 0 {
+			t.Errorf("expected no issues, got %+v", res.Issues)
+		}
 	})
 
 	t.Run("zonal CSP with SoldOut spec fails with CodeSubnetZoneUnavailable", func(t *testing.T) {
 		res := ValidateTargetInfra(ctx, testNsId, awsZoneTarget("aws+soldout", "ap-northeast-2a"), false)
-		assert.False(t, res.Valid)
-		require.Len(t, res.Issues, 1)
-		assert.Equal(t, CodeSubnetZoneUnavailable, res.Issues[0].Code)
-		assert.Equal(t, "targetInfra.nodeGroups[0].specId", res.Issues[0].Path)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) != 1 {
+			t.Fatalf("got %d issues, want 1", len(res.Issues))
+		}
+		if res.Issues[0].Code != CodeSubnetZoneUnavailable {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeSubnetZoneUnavailable)
+		}
+		if res.Issues[0].Path != "targetInfra.nodeGroups[0].specId" {
+			t.Errorf("got Path %q, want %q", res.Issues[0].Path, "targetInfra.nodeGroups[0].specId")
+		}
 	})
 
 	t.Run("zonal CSP with disjoint multi-NodeGroup zones on unpinned subnet fails", func(t *testing.T) {
@@ -215,10 +313,18 @@ func TestValidateTargetInfra_SubnetZoneAlignment(t *testing.T) {
 		target.TargetInfra.NodeGroups = append(target.TargetInfra.NodeGroups, ng2)
 
 		res := ValidateTargetInfra(ctx, testNsId, target, false)
-		assert.False(t, res.Valid)
-		require.Len(t, res.Issues, 1)
-		assert.Equal(t, CodeSubnetZoneUnavailable, res.Issues[0].Code)
-		assert.Equal(t, "targetVNet.subnetInfoList[0].zone", res.Issues[0].Path)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) != 1 {
+			t.Fatalf("got %d issues, want 1", len(res.Issues))
+		}
+		if res.Issues[0].Code != CodeSubnetZoneUnavailable {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeSubnetZoneUnavailable)
+		}
+		if res.Issues[0].Path != "targetVNet.subnetInfoList[0].zone" {
+			t.Errorf("got Path %q, want %q", res.Issues[0].Path, "targetVNet.subnetInfoList[0].zone")
+		}
 	})
 
 	t.Run("useExisting mode detects unavailable zone on existing Tumblebug VNet", func(t *testing.T) {
@@ -233,10 +339,18 @@ func TestValidateTargetInfra_SubnetZoneAlignment(t *testing.T) {
 		target.TargetInfra.NodeGroups[0].SshKeyId = "sshkey-aws"
 
 		res := ValidateTargetInfra(ctx, testNsId, target, true)
-		assert.False(t, res.Valid)
-		require.Len(t, res.Issues, 1)
-		assert.Equal(t, CodeSubnetZoneUnavailable, res.Issues[0].Code)
-		assert.Equal(t, "targetInfra.nodeGroups[0].subnetId", res.Issues[0].Path)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) != 1 {
+			t.Fatalf("got %d issues, want 1", len(res.Issues))
+		}
+		if res.Issues[0].Code != CodeSubnetZoneUnavailable {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeSubnetZoneUnavailable)
+		}
+		if res.Issues[0].Path != "targetInfra.nodeGroups[0].subnetId" {
+			t.Errorf("got Path %q, want %q", res.Issues[0].Path, "targetInfra.nodeGroups[0].subnetId")
+		}
 	})
 
 	t.Run("TargetSpecList availability metadata enriches unenriched ReadVmSpec response", func(t *testing.T) {
@@ -260,10 +374,18 @@ func TestValidateTargetInfra_SubnetZoneAlignment(t *testing.T) {
 		}
 
 		res := ValidateTargetInfra(ctx, testNsId, target, false)
-		assert.False(t, res.Valid)
-		require.Len(t, res.Issues, 1)
-		assert.Equal(t, CodeSubnetZoneUnavailable, res.Issues[0].Code)
-		assert.Equal(t, "targetVNet.subnetInfoList[0].zone", res.Issues[0].Path)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) != 1 {
+			t.Fatalf("got %d issues, want 1", len(res.Issues))
+		}
+		if res.Issues[0].Code != CodeSubnetZoneUnavailable {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeSubnetZoneUnavailable)
+		}
+		if res.Issues[0].Path != "targetVNet.subnetInfoList[0].zone" {
+			t.Errorf("got Path %q, want %q", res.Issues[0].Path, "targetVNet.subnetInfoList[0].zone")
+		}
 	})
 
 	t.Run("regional CSP with pinned Subnet.Zone returns non-blocking warning", func(t *testing.T) {
@@ -302,11 +424,21 @@ func TestValidateTargetInfra_SubnetZoneAlignment(t *testing.T) {
 		}
 
 		res := ValidateTargetInfra(ctx, testNsId, target, false)
-		assert.True(t, res.Valid)
-		require.Len(t, res.Issues, 1)
-		assert.Equal(t, CodeRegionalSubnetZonePinned, res.Issues[0].Code)
-		assert.Equal(t, SeverityWarning, res.Issues[0].Severity)
-		assert.Equal(t, "targetVNet.subnetInfoList[0].zone", res.Issues[0].Path)
+		if !res.Valid {
+			t.Errorf("expected Valid=true, got false (issues=%+v)", res.Issues)
+		}
+		if len(res.Issues) != 1 {
+			t.Fatalf("got %d issues, want 1", len(res.Issues))
+		}
+		if res.Issues[0].Code != CodeRegionalSubnetZonePinned {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeRegionalSubnetZonePinned)
+		}
+		if res.Issues[0].Severity != SeverityWarning {
+			t.Errorf("got Severity %q, want %q", res.Issues[0].Severity, SeverityWarning)
+		}
+		if res.Issues[0].Path != "targetVNet.subnetInfoList[0].zone" {
+			t.Errorf("got Path %q, want %q", res.Issues[0].Path, "targetVNet.subnetInfoList[0].zone")
+		}
 	})
 
 	t.Run("non-zonal CSP with SoldOut spec fails availability check", func(t *testing.T) {
@@ -345,10 +477,20 @@ func TestValidateTargetInfra_SubnetZoneAlignment(t *testing.T) {
 		}
 
 		res := ValidateTargetInfra(ctx, testNsId, target, false)
-		assert.False(t, res.Valid)
-		require.Len(t, res.Issues, 1)
-		assert.Equal(t, CodeSubnetZoneUnavailable, res.Issues[0].Code)
-		assert.Equal(t, SeverityError, res.Issues[0].Severity)
-		assert.Equal(t, "targetInfra.nodeGroups[0].specId", res.Issues[0].Path)
+		if res.Valid {
+			t.Errorf("expected Valid=false")
+		}
+		if len(res.Issues) != 1 {
+			t.Fatalf("got %d issues, want 1", len(res.Issues))
+		}
+		if res.Issues[0].Code != CodeSubnetZoneUnavailable {
+			t.Errorf("got Code %q, want %q", res.Issues[0].Code, CodeSubnetZoneUnavailable)
+		}
+		if res.Issues[0].Severity != SeverityError {
+			t.Errorf("got Severity %q, want %q", res.Issues[0].Severity, SeverityError)
+		}
+		if res.Issues[0].Path != "targetInfra.nodeGroups[0].specId" {
+			t.Errorf("got Path %q, want %q", res.Issues[0].Path, "targetInfra.nodeGroups[0].specId")
+		}
 	})
 }

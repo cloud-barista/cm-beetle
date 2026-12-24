@@ -383,3 +383,37 @@ func GenerateSourceInfraSummary(c echo.Context) error {
 	// Return JSON format (default)
 	return c.JSON(http.StatusOK, model.SuccessResponse(sourceSummary))
 }
+
+type analyzeSourceDependenciesPayload struct {
+	OnpremiseInfraModel *onpremmodel.OnpremInfra   `json:"onpremiseInfraModel"`
+	Nodes               []onpremmodel.NodeProperty `json:"nodes"`
+}
+
+// AnalyzeSourceDependencies godoc
+// @ID AnalyzeSourceDependencies
+// @Summary Analyze source infrastructure node-to-node dependencies
+// @Description Correlate each node's outboundPeers against known node IPs and listeningPorts to identify internal topology edges and external dependencies.
+// @Tags [Summary/Report] Infrastructure Analysis for Migration
+// @Accept  json
+// @Produce  json
+// @Param request body GenerateSourceInfraSummaryRequest true "On-premise infrastructure model"
+// @Success 200 {object} model.ApiResponse[summary.DependencyAnalysisResult] "Successfully analyzed source node dependencies"
+// @Failure 400 {object} model.ApiResponse[any] "Invalid request parameters"
+// @Router /summary/source/dependencies [post]
+func AnalyzeSourceDependencies(c echo.Context) error {
+	var payload analyzeSourceDependenciesPayload
+	if err := c.Bind(&payload); err != nil {
+		log.Warn().Err(err).Msg("failed to bind dependency analysis request body")
+		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse("Invalid request format"))
+	}
+
+	var srcInfra onpremmodel.OnpremInfra
+	if payload.OnpremiseInfraModel != nil {
+		srcInfra = *payload.OnpremiseInfraModel
+	} else {
+		srcInfra = onpremmodel.OnpremInfra{Nodes: payload.Nodes}
+	}
+
+	result := summary.AnalyzeNodeDependencies(srcInfra)
+	return c.JSON(http.StatusOK, model.SuccessResponse(result))
+}

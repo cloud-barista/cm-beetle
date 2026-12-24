@@ -23,6 +23,11 @@ next-env.d.ts
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 
+# Playwright demo video and test outputs
+demo-videos/
+playwright-report/
+test-results/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	cryptorand "crypto/rand"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -1296,7 +1297,7 @@ func generateDummyData(cfg TestConfig) error {
 		for i := 0; i < spec.count; i++ {
 			sizeKB := spec.minKB + rand.Intn(spec.maxKB-spec.minKB+1)
 			content := make([]byte, sizeKB*1024)
-			rand.Read(content) //nolint:gosec // dummy data generation, not security-sensitive
+			_, _ = cryptorand.Read(content) // dummy data generation
 
 			// For text-based files, use readable ASCII content.
 			if spec.ext == ".txt" || spec.ext == ".md" || spec.ext == ".json" || spec.ext == ".csv" {

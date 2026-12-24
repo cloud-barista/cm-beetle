@@ -2,6 +2,9 @@
 node_modules/
 .next/
 coverage/
+demo-videos/
+playwright-report/
+test-results/
 
 # VCS
 .git/

@@ -8,8 +8,8 @@ if [ -z "$API_PATH" ]; then
     exit 1
 fi
 
-# Path to the prompt file
-PROMPT_FILE=".github/prompts/api-guide.prompt.md"
+# Path to the skill file
+PROMPT_FILE=".agents/skills/api-guide/SKILL.md"
 
 # Check if prompt file exists
 if [ ! -f "$PROMPT_FILE" ]; then

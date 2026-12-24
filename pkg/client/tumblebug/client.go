@@ -108,7 +108,7 @@ func NewClient(cfg ApiConfig) *TumblebugClient {
 		r.SetTimeout(50 * time.Minute)
 	}
 
-	// Beetle paces its own calls (see call-pacer.go), but TB is shared, so another
+	// Beetle paces its own calls (see call_pacer.go), but TB is shared, so another
 	// client's load can still earn a 429. Retry that request rather than penalizing
 	// every later one.
 	r.SetRetryCount(retryOn429Count).
@@ -252,6 +252,7 @@ func (s *Session) buildContext() context.Context {
 }
 
 // SetContext sets the context for the request regardless of method chaining order.
+//nolint:contextcheck // Fluent builder defaults nil context to context.Background().
 func (s *Session) SetContext(ctx context.Context) *Session {
 	if ctx == nil {
 		ctx = context.Background()

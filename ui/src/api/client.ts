@@ -1,6 +1,52 @@
 import axios from 'axios';
-import { OnpremInfra, OnpremNlb, OnpremNode, OnpremModelEnvelope, RecommendedInfra, CloudModelEnvelope, CloudProperty, CheckSSHReadyResponse, ArtifactLineage, RequestDetailsResult, SubRequestSummary, AiStackLayerStatus } from '../types/migration';
+import {
+  ArchivedArtifactRecord,
+  ArtifactLineageGraph,
+  TestIssue,
+  TestIssueDetail,
+  TestRun,
+  TestRunDetail,
+  UpdateTestIssueTriageReq,
+} from '../types/testing';
+import {
+  OnpremInfra,
+  OnpremNlb,
+  OnpremNode,
+  OnpremModelEnvelope,
+  RecommendedInfra,
+  CloudModelEnvelope,
+  CloudProperty,
+  CheckSSHReadyResponse,
+  ArtifactLineage,
+  RequestDetailsResult,
+  SubRequestSummary,
+  AiStackLayerStatus,
+  DiskSupportResponse,
+  SpecDiskOptionsResponse,
+  DependencyAnalysisResult,
+  TargetDataDiskReq,
+  DataDiskNodeReq,
+  DataDiskInfo,
+  DataDiskUpsizeReq
+} from '../types/migration';
 import { cleanModelDisplayName, isBuiltInSampleModel, normalizeModelVersion } from '../utils/modelFormat';
+import {
+  type BeetleInfraInfo,
+  type BeetleNlbInfo,
+  type BeetleNlbReq,
+  type BeetleRawArtifact,
+  type JsonRecord,
+  extractErrorMessage,
+} from '../types/beetleApi';
+
+const getHttpStatus = (err: unknown): number | undefined =>
+  (err as { response?: { status?: number } })?.response?.status;
+
+const getResponseHeader = (err: unknown, key: string): string | undefined => {
+  const headers = (err as { response?: { headers?: Record<string, unknown> } })?.response?.headers;
+  const val = headers?.[key];
+  return val !== undefined && val !== null ? String(val) : undefined;
+};
 
 // Shared Axios client; backend API Basic Auth is injected server-side by Next.js proxy routes
 const api = axios.create({
@@ -301,7 +347,7 @@ export const honeybeeApi = {
     ]);
     const refined = refinedRes.data?.onpremiseInfraModel || refinedRes.data;
     const connList = connRes.data?.connection_info || (Array.isArray(connRes.data) ? connRes.data : []);
-    const hasNativeGpu = Array.isArray(refined?.nodes) && refined.nodes.some((n: any) => Array.isArray(n.gpuCards) && n.gpuCards.length > 0);
+    const hasNativeGpu = Array.isArray(refined?.nodes) && refined.nodes.some((n: OnpremNode) => Array.isArray(n.gpuCards) && n.gpuCards.length > 0);
     const hasNativeNlb = Array.isArray(refined?.nlbs) && refined.nlbs.length > 0;
     const rawRes = (hasNativeGpu && hasNativeNlb)
       ? { data: null }
@@ -316,7 +362,7 @@ export const honeybeeApi = {
     ]);
     const refined = refinedRes.data?.onpremiseInfraModel || refinedRes.data;
     const connList = connRes.data?.connection_info || (Array.isArray(connRes.data) ? connRes.data : []);
-    const hasNativeGpu = Array.isArray(refined?.nodes) && refined.nodes.some((n: any) => Array.isArray(n.gpuCards) && n.gpuCards.length > 0);
+    const hasNativeGpu = Array.isArray(refined?.nodes) && refined.nodes.some((n: OnpremNode) => Array.isArray(n.gpuCards) && n.gpuCards.length > 0);
     const hasNativeNlb = Array.isArray(refined?.nlbs) && refined.nlbs.length > 0;
     const rawRes = (hasNativeGpu && hasNativeNlb)
       ? { data: null }
@@ -394,14 +440,19 @@ export interface SaveArtifactOptions {
   sourceGroupId?: string;
 }
 
-const extractArtifactList = (resData: any): any[] => {
+const extractArtifactList = (resData: unknown): (BeetleRawArtifact & JsonRecord)[] => {
   if (Array.isArray(resData)) return resData;
   if (resData && typeof resData === 'object') {
-    if ('data' in resData) {
-      return Array.isArray(resData.data) ? resData.data : (resData.data ? [resData.data] : []);
+    const obj = resData as { data?: unknown; artifacts?: unknown };
+    if ('data' in obj) {
+      return Array.isArray(obj.data)
+        ? (obj.data as (BeetleRawArtifact & JsonRecord)[])
+        : obj.data
+          ? [obj.data as BeetleRawArtifact & JsonRecord]
+          : [];
     }
-    if ('artifacts' in resData && Array.isArray(resData.artifacts)) {
-      return resData.artifacts;
+    if ('artifacts' in obj && Array.isArray(obj.artifacts)) {
+      return obj.artifacts as (BeetleRawArtifact & JsonRecord)[];
     }
     // Empty ApiResponse wrapper such as { success: true } where Go omitempty omitted an empty slice
     if ('success' in resData && !('id' in resData) && !('payload' in resData)) {
@@ -421,7 +472,7 @@ const LEGACY_SAMPLE_MACHINE_ID_MAP: Record<string, string> = {
 
 // Normalize uint32/uint64/int fields on OnpremInfra so Go json.Unmarshal never fails on decimals.
 const sanitizeOnpremInfraIntegers = (infra: OnpremInfra | undefined | null): OnpremInfra => {
-  if (!infra || typeof infra !== 'object') return infra as any;
+  if (!infra || typeof infra !== 'object') return infra as unknown as OnpremInfra;
   const toUint = (val: unknown, minVal = 0): number => {
     const n = Number(val);
     if (!Number.isFinite(n)) return minVal;
@@ -446,8 +497,8 @@ const sanitizeOnpremInfraIntegers = (infra: OnpremInfra | undefined | null): Onp
                 ...node.memory,
                 totalSize: toUint(node.memory.totalSize, 1),
                 available: toUint(node.memory.available, 0),
-                ...(typeof (node.memory as any).used === 'number'
-                  ? { used: toUint((node.memory as any).used, 0) }
+                ...(typeof (node.memory as unknown as JsonRecord).used === 'number'
+                  ? { used: toUint((node.memory as unknown as JsonRecord).used, 0) }
                   : {}),
               }
             : node.memory,
@@ -455,11 +506,11 @@ const sanitizeOnpremInfraIntegers = (infra: OnpremInfra | undefined | null): Onp
             ? {
                 ...node.rootDisk,
                 totalSize: toUint(node.rootDisk.totalSize, 1),
-                ...(typeof (node.rootDisk as any).available === 'number'
-                  ? { available: toUint((node.rootDisk as any).available, 0) }
+                ...(typeof (node.rootDisk as unknown as JsonRecord).available === 'number'
+                  ? { available: toUint((node.rootDisk as unknown as JsonRecord).available, 0) }
                   : {}),
-                ...(typeof (node.rootDisk as any).used === 'number'
-                  ? { used: toUint((node.rootDisk as any).used, 0) }
+                ...(typeof (node.rootDisk as unknown as JsonRecord).used === 'number'
+                  ? { used: toUint((node.rootDisk as unknown as JsonRecord).used, 0) }
                   : {}),
               }
             : node.rootDisk,
@@ -680,7 +731,7 @@ export const artifactApi = {
     const response = await api.get('/beetle/artifacts?category=infra&schemaType=OnpremInfra');
     const dataList = extractArtifactList(response.data);
     return dataList
-      .map((m: any) => mapArtifactToSourceEnvelope(m))
+      .map((m) => mapArtifactToSourceEnvelope(m))
       .filter((m) => m.name !== 'Unnamed Artifact' && Boolean(m.onpremiseInfraModel));
   },
 
@@ -740,7 +791,7 @@ export const artifactApi = {
     const response = await api.get('/beetle/artifacts?category=infra&stage=target&schemaType=RecommendedInfra');
     const dataList = extractArtifactList(response.data);
     return dataList
-      .map((m: any) => mapArtifactToCloudEnvelope(m))
+      .map((m) => mapArtifactToCloudEnvelope(m))
       .filter((m) => m.name !== 'Unnamed Design' && Boolean(m.cloudInfraModel));
   },
 
@@ -768,7 +819,7 @@ export const artifactApi = {
     const response = await api.get('/beetle/artifacts?category=infra&schemaType=SourceObjectStorage');
     const dataList = extractArtifactList(response.data);
     return dataList
-      .map((m: any) => mapArtifactToStorageSourceEnvelope(m))
+      .map((m) => mapArtifactToStorageSourceEnvelope(m))
       .filter((m) => m.name !== 'Unnamed Storage Artifact' && Array.isArray(m.sourceObjectStorages));
   },
 
@@ -822,7 +873,7 @@ export const artifactApi = {
     const response = await api.get('/beetle/artifacts?category=infra&stage=target&schemaType=RecommendedObjectStorage');
     const dataList = extractArtifactList(response.data);
     return dataList
-      .map((m: any) => mapArtifactToStorageTargetEnvelope(m))
+      .map((m) => mapArtifactToStorageTargetEnvelope(m))
       .filter((m) => m.name !== 'Unnamed Storage Target' && Array.isArray(m.targetObjectStorages));
   },
 
@@ -886,10 +937,68 @@ export const artifactApi = {
     }
   },
 
-  getArtifactLineage: async (id: string) => {
-    const response = await api.get(`/beetle/artifacts/${id}/lineage`);
+  getArtifactLineage: async (id: string): Promise<ArtifactLineageGraph> => {
+    const response = await api.get(`/beetle/artifacts/${encodeURIComponent(id)}/lineage`);
     return response.data?.data ?? response.data;
-  }
+  },
+
+  listArtifactArchives: async (filter?: {
+    artifactId?: string;
+    limit?: number;
+  }): Promise<ArchivedArtifactRecord[]> => {
+    const params = new URLSearchParams();
+    if (filter?.artifactId) params.set('artifactId', filter.artifactId);
+    if (filter?.limit) params.set('limit', String(filter.limit));
+    const qs = params.toString();
+    const response = await api.get(`/beetle/artifacts/archives${qs ? `?${qs}` : ''}`);
+    const data = response.data?.data ?? response.data;
+    return Array.isArray(data) ? data : [];
+  },
+};
+
+export const testingApi = {
+  listRuns: async (filter?: { tier?: string; status?: string; limit?: number }): Promise<TestRun[]> => {
+    const params = new URLSearchParams();
+    if (filter?.tier) params.set('tier', filter.tier);
+    if (filter?.status) params.set('status', filter.status);
+    if (filter?.limit) params.set('limit', String(filter.limit));
+    const qs = params.toString();
+    const response = await api.get(`/beetle/testing/runs${qs ? `?${qs}` : ''}`);
+    const data = response.data?.data ?? response.data;
+    return Array.isArray(data) ? data : [];
+  },
+
+  getRunDetail: async (runId: string): Promise<TestRunDetail> => {
+    const response = await api.get(`/beetle/testing/runs/${encodeURIComponent(runId)}`);
+    return response.data?.data ?? response.data;
+  },
+
+  listIssues: async (filter?: {
+    subsystem?: string;
+    triageStatus?: string;
+    csp?: string;
+    limit?: number;
+  }): Promise<TestIssue[]> => {
+    const params = new URLSearchParams();
+    if (filter?.subsystem) params.set('subsystem', filter.subsystem);
+    if (filter?.triageStatus) params.set('triageStatus', filter.triageStatus);
+    if (filter?.csp) params.set('csp', filter.csp);
+    if (filter?.limit) params.set('limit', String(filter.limit));
+    const qs = params.toString();
+    const response = await api.get(`/beetle/testing/issues${qs ? `?${qs}` : ''}`);
+    const data = response.data?.data ?? response.data;
+    return Array.isArray(data) ? data : [];
+  },
+
+  getIssueDetail: async (fingerprint: string): Promise<TestIssueDetail> => {
+    const response = await api.get(`/beetle/testing/issues/${encodeURIComponent(fingerprint)}`);
+    return response.data?.data ?? response.data;
+  },
+
+  updateIssueTriage: async (fingerprint: string, req: UpdateTestIssueTriageReq): Promise<TestIssue> => {
+    const response = await api.patch(`/beetle/testing/issues/${encodeURIComponent(fingerprint)}`, req);
+    return response.data?.data ?? response.data;
+  },
 };
 
 // ============================================================================
@@ -912,9 +1021,12 @@ const ASYNC_RECOMMEND_POLL_DELAYS_MS = [400, 600, 1000, 1500];
 const ASYNC_RECOMMEND_MAX_WAIT_MS = 30 * 60 * 1000;
 const ASYNC_RECOMMEND_MAX_CONSECUTIVE_ERRORS = 5;
 
-const extractRecommendationArray = (payload: any): RecommendedInfra[] => {
-  if (Array.isArray(payload)) return payload;
-  if (payload && Array.isArray(payload.data)) return payload.data;
+const extractRecommendationArray = (payload: unknown): RecommendedInfra[] => {
+  if (Array.isArray(payload)) return payload as RecommendedInfra[];
+  if (payload && typeof payload === 'object') {
+    const obj = payload as { data?: unknown };
+    if (Array.isArray(obj.data)) return obj.data as RecommendedInfra[];
+  }
   return [];
 };
 
@@ -936,7 +1048,7 @@ const sleepWithAbort = (ms: number, signal?: AbortSignal): Promise<void> =>
   });
 
 const pollAsyncRecommendation = async (
-  submitRequest: () => Promise<any>,
+  submitRequest: () => Promise<{ status?: number; data?: unknown; headers?: Record<string, unknown> }>,
   options?: RecommendationRequestOptions
 ): Promise<RecommendedInfra[]> => {
   const response = await submitRequest();
@@ -944,15 +1056,20 @@ const pollAsyncRecommendation = async (
     return extractRecommendationArray(response.data);
   }
 
+  const resBody = (response.data && typeof response.data === 'object' ? response.data : {}) as {
+    reqId?: string;
+    data?: { reqId?: string; status?: string };
+  };
+  const headerReqId = response.headers?.['x-request-id'];
   const reqId: string | undefined =
-    response.data?.data?.reqId || response.headers?.['x-request-id'] || response.data?.reqId;
+    resBody.data?.reqId || (typeof headerReqId === 'string' ? headerReqId : undefined) || resBody.reqId;
   if (!reqId) {
     throw new Error('Async recommendation accepted without a request ID');
   }
 
   options?.onProgress?.({
     reqId,
-    status: response.data?.data?.status || 'Handling',
+    status: resBody.data?.status || 'Handling',
   });
 
   const startedAt = Date.now();
@@ -1122,12 +1239,12 @@ export const beetleApi = {
         valid: resData?.valid,
         issues: Array.isArray(resData?.issues) ? resData.issues : []
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         success: false,
         valid: false,
         issues: [],
-        error: err.response?.data?.error || err.response?.data?.message || err.message
+        error: extractErrorMessage(err, 'Validation failed')
       };
     }
   },
@@ -1154,8 +1271,8 @@ export const beetleApi = {
       });
       const reqId = response.data?.data?.reqId || response.headers['x-request-id'];
       return { success: true, reqId, data: response.data };
-    } catch (err: any) {
-      return { success: false, error: err.response?.data?.error || err.message };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
     }
   },
 
@@ -1180,19 +1297,20 @@ export const beetleApi = {
         data,
         message: response.data?.message || data?.message
       };
-    } catch (err: any) {
-      if (err.response?.status === 429) {
-        const retryHeader = err.response?.headers?.['retry-after'];
-        const retrySec = retryHeader ? parseInt(String(retryHeader), 10) : 30;
+    } catch (err: unknown) {
+      if (getHttpStatus(err) === 429) {
+        const retryHeader = getResponseHeader(err, 'retry-after');
+        const retrySec = retryHeader ? parseInt(retryHeader, 10) : 30;
+        const safeSec = isNaN(retrySec) ? 30 : retrySec;
         return {
           success: false,
-          retryAfterSeconds: isNaN(retrySec) ? 30 : retrySec,
-          error: err.response?.data?.error || err.response?.data?.message || `Rate limited (30s cooldown). Retry after ${isNaN(retrySec) ? 30 : retrySec}s.`
+          retryAfterSeconds: safeSec,
+          error: extractErrorMessage(err, `Rate limited (30s cooldown). Retry after ${safeSec}s.`)
         };
       }
       return {
         success: false,
-        error: err.response?.data?.error || err.response?.data?.message || err.message
+        error: extractErrorMessage(err, 'SSH readiness check failed')
       };
     }
   },
@@ -1216,10 +1334,10 @@ export const beetleApi = {
         data: response.data?.data || response.data,
         message: response.data?.message || 'Resource name aligned successfully'
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         success: false,
-        error: err.response?.data?.error || err.response?.data?.message || err.message
+        error: extractErrorMessage(err, 'Request failed')
       };
     }
   },
@@ -1235,11 +1353,11 @@ export const beetleApi = {
         valid: true,
         message: response.data?.data || response.data?.message || 'All resource names and references are valid'
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         success: false,
         valid: false,
-        error: err.response?.data?.error || err.response?.data?.message || err.message
+        error: extractErrorMessage(err, 'Naming validation failed')
       };
     }
   },
@@ -1256,10 +1374,10 @@ export const beetleApi = {
         data: response.data?.data || response.data,
         message: response.data?.message || 'NameSeed applied successfully'
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         success: false,
-        error: err.response?.data?.error || err.response?.data?.message || err.message
+        error: extractErrorMessage(err, 'Request failed')
       };
     }
   },
@@ -1268,9 +1386,9 @@ export const beetleApi = {
   migrateNlb: async (
     nsId: string,
     infraId: string,
-    targetNlbList: any[],
+    targetNlbList: (BeetleNlbReq | JsonRecord)[],
     useExisting: boolean = true
-  ): Promise<{ success: boolean; reqId?: string; data?: any; error?: string }> => {
+  ): Promise<{ success: boolean; reqId?: string; data?: unknown; error?: string }> => {
     try {
       const response = await api.post(
         `/beetle/migration/middleware/ns/${nsId}/infra/${infraId}/nlb?useExisting=${useExisting}`,
@@ -1283,8 +1401,8 @@ export const beetleApi = {
       );
       const reqId = response.data?.data?.reqId || response.headers['x-request-id'];
       return { success: true, reqId, data: response.data };
-    } catch (err: any) {
-      return { success: false, error: err.response?.data?.error || err.response?.data?.message || err.message };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
     }
   },
 
@@ -1293,14 +1411,14 @@ export const beetleApi = {
     nsId: string,
     infraId: string,
     nlbId: string
-  ): Promise<{ success: boolean; data?: any; error?: string }> => {
+  ): Promise<{ success: boolean; data?: { status?: string; [key: string]: unknown }; error?: string }> => {
     try {
       const response = await api.get(
         `/beetle/migration/middleware/ns/${nsId}/infra/${infraId}/nlb/${nlbId}/healthz`
       );
       return { success: true, data: response.data?.data || response.data };
-    } catch (err: any) {
-      return { success: false, error: err.response?.data?.error || err.response?.data?.message || err.message };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
     }
   },
 
@@ -1308,15 +1426,15 @@ export const beetleApi = {
   getNlbList: async (
     nsId: string,
     infraId: string
-  ): Promise<{ success: boolean; data?: any[]; error?: string }> => {
+  ): Promise<{ success: boolean; data?: (BeetleNlbInfo & JsonRecord)[]; error?: string }> => {
     try {
       const response = await api.get(
         `/beetle/migration/middleware/ns/${nsId}/infra/${infraId}/nlb`
       );
       const resData = response.data?.data || response.data;
       return { success: true, data: Array.isArray(resData) ? resData : [] };
-    } catch (err: any) {
-      return { success: false, error: err.response?.data?.error || err.response?.data?.message || err.message };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
     }
   },
 
@@ -1331,10 +1449,10 @@ export const beetleApi = {
         `/beetle/migration/middleware/ns/${nsId}/infra/${infraId}/nlb/${nlbId}`
       );
       return { success: true };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         success: false,
-        error: err.response?.data?.error || err.response?.data?.message || err.message
+        error: extractErrorMessage(err, 'Request failed')
       };
     }
   },
@@ -1395,12 +1513,12 @@ export const beetleApi = {
         subRequestSummary: normalizedSummary,
         subRequests: normalizedSubs
       };
-    } catch (err: any) {
-      const httpStatus = err?.response?.status;
+    } catch (err: unknown) {
+      const httpStatus = getHttpStatus(err);
       const errMsg =
         httpStatus === 404
           ? 'Request record not found (404)'
-          : (err?.response?.data?.error || err?.message || 'Polling request failed');
+          : extractErrorMessage(err, 'Polling request failed');
       return { status: 'Handling', pollError: true, httpStatus, errorResponse: errMsg };
     }
   },
@@ -1409,12 +1527,13 @@ export const beetleApi = {
   getSourceInfraSummary: async (
     sourceInfra: OnpremInfra,
     format: 'html' | 'md' | 'json' = 'html'
-  ): Promise<any> => {
+  ): Promise<string> => {
     const response = await api.post(`/beetle/summary/source?format=${format}`, {
       onpremiseInfraModel: sourceInfra
     });
     if (format === 'json') {
-      return response.data?.data || response.data;
+      const payload = response.data?.data ?? response.data;
+      return typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
     }
     return typeof response.data === 'string' ? response.data : JSON.stringify(response.data, null, 2);
   },
@@ -1424,10 +1543,11 @@ export const beetleApi = {
     nsId: string,
     infraId: string,
     format: 'html' | 'md' | 'json' = 'html'
-  ): Promise<any> => {
+  ): Promise<string> => {
     const response = await api.get(`/beetle/summary/target/ns/${nsId}/infra/${infraId}?format=${format}`);
     if (format === 'json') {
-      return response.data?.data || response.data;
+      const payload = response.data?.data ?? response.data;
+      return typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
     }
     return typeof response.data === 'string' ? response.data : JSON.stringify(response.data, null, 2);
   },
@@ -1436,7 +1556,7 @@ export const beetleApi = {
   getMigrationReport: async (
     nsId: string,
     infraId: string,
-    sourceInfra?: any,
+    sourceInfra?: OnpremInfra | null,
     format: 'html' | 'md' | 'json' = 'html'
   ): Promise<string> => {
     try {
@@ -1449,7 +1569,7 @@ export const beetleApi = {
       // Fallback to target summary when sourceInfra is not provided
       const response = await api.get(`/beetle/summary/target/ns/${nsId}/infra/${infraId}?format=${format}`);
       return typeof response.data === 'string' ? response.data : JSON.stringify(response.data, null, 2);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn('POST migration report failed, falling back to target summary:', err);
       const response = await api.get(`/beetle/summary/target/ns/${nsId}/infra/${infraId}?format=${format}`);
       return typeof response.data === 'string' ? response.data : JSON.stringify(response.data, null, 2);
@@ -1457,7 +1577,7 @@ export const beetleApi = {
   },
 
   // Fetch list of migrated multi-cloud infrastructures from Beetle API (GET /beetle/migration/ns/{nsId}/infra)
-  getMigratedInfraList: async (nsId: string): Promise<any[]> => {
+  getMigratedInfraList: async (nsId: string): Promise<(Partial<BeetleInfraInfo> & JsonRecord)[]> => {
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
         const response = await api.get(`/beetle/migration/ns/${nsId}/infra`);
@@ -1469,8 +1589,8 @@ export const beetleApi = {
           return data.infra;
         }
         return [];
-      } catch (err: any) {
-        const status = err?.response?.status;
+      } catch (err: unknown) {
+        const status = getHttpStatus(err);
         if (attempt < 2 && (status === 429 || status === 503)) {
           await new Promise((r) => setTimeout(r, 750));
           continue;
@@ -1500,20 +1620,23 @@ export const beetleApi = {
         return data.id;
       }
       return [];
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn(`getMigratedInfraIdList failed for ns ${nsId}:`, err);
       return [];
     }
   },
 
   // Fetch detailed migrated infrastructure by ID (GET /beetle/migration/ns/{nsId}/infra/{infraId})
-  getMigratedInfraDetail: async (nsId: string, infraId: string): Promise<any | null> => {
+  getMigratedInfraDetail: async (
+    nsId: string,
+    infraId: string
+  ): Promise<(Partial<BeetleInfraInfo> & { node?: unknown[]; infraInfo?: { node?: unknown[] }; [key: string]: unknown }) | null> => {
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
         const response = await api.get(`/beetle/migration/ns/${nsId}/infra/${infraId}`);
         return response.data?.data || response.data;
-      } catch (err: any) {
-        const status = err?.response?.status;
+      } catch (err: unknown) {
+        const status = getHttpStatus(err);
         if (attempt < 2 && (status === 429 || status === 503)) {
           await new Promise((r) => setTimeout(r, 750));
           continue;
@@ -1525,28 +1648,30 @@ export const beetleApi = {
     return null;
   },
 
-  // Delete migrated infrastructure (DELETE /beetle/migration/ns/{nsId}/infra/{infraId}?option=terminate)
+  // Delete migrated infrastructure (DELETE /beetle/migration/ns/{nsId}/infra/{infraId}?option=terminate&deleteDataDisks=false)
   deleteMigratedInfra: async (
     nsId: string,
     infraId: string,
     option: string = 'terminate',
-    useAsync: boolean = true
+    useAsync: boolean = true,
+    deleteDataDisks: boolean = false
   ): Promise<{ success: boolean; reqId?: string; message?: string; error?: string }> => {
     try {
       const headers: Record<string, string> = {};
       if (useAsync) {
         headers['Prefer'] = 'respond-async';
       }
-      const response = await api.delete(`/beetle/migration/ns/${nsId}/infra/${infraId}?option=${option}`, {
-        headers
-      });
+      const response = await api.delete(
+        `/beetle/migration/ns/${nsId}/infra/${infraId}?option=${option}&deleteDataDisks=${deleteDataDisks}`,
+        { headers }
+      );
       const reqId = response.data?.data?.reqId || response.headers['x-request-id'];
       const message = response.data?.message || 'Infrastructure deletion initiated successfully.';
       return { success: true, reqId, message };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         success: false,
-        error: err.response?.data?.error || err.response?.data?.message || err.message
+        error: extractErrorMessage(err, 'Request failed')
       };
     }
   },
@@ -1561,7 +1686,7 @@ export const beetleApi = {
         sourceObjectStorages
       });
       return response.data?.data || response.data;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('recommendObjectStorage failed:', err);
       throw err;
     }
@@ -1577,8 +1702,8 @@ export const beetleApi = {
       });
       const reqId = response.data?.data?.reqId || response.headers['x-request-id'];
       return { success: true, reqId, data: response.data };
-    } catch (err: any) {
-      return { success: false, error: err.response?.data?.error || err.message };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
     }
   },
 
@@ -1593,7 +1718,7 @@ export const beetleApi = {
       if (Array.isArray(response.data?.objectStorage)) return response.data.objectStorage;
       if (Array.isArray(response.data?.data?.objectStorage)) return response.data.data.objectStorage;
       return [];
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn(`getMigratedObjectStorages failed for ns ${nsId}:`, err);
       return [];
     }
@@ -1604,7 +1729,7 @@ export const beetleApi = {
       const response = await api.get(`/beetle/migration/middleware/ns/${nsId}/objectStorage?option=id`);
       const data = response.data?.data || response.data;
       return Array.isArray(data?.idList) ? data.idList : (Array.isArray(data) ? data : []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn(`getMigratedObjectStorageIDs failed for ns ${nsId}:`, err);
       return [];
     }
@@ -1614,7 +1739,7 @@ export const beetleApi = {
     try {
       const response = await api.get(`/beetle/migration/middleware/ns/${nsId}/objectStorage/${osId}`);
       return response.data?.data || response.data;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn(`getMigratedObjectStorageDetail failed for ns ${nsId}, os ${osId}:`, err);
       return null;
     }
@@ -1637,8 +1762,8 @@ export const beetleApi = {
       });
       const reqId = response.data?.data?.reqId || response.headers['x-request-id'];
       return { success: true, reqId };
-    } catch (err: any) {
-      return { success: false, error: err.response?.data?.error || err.message };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
     }
   },
 
@@ -1659,8 +1784,8 @@ export const beetleApi = {
       const response = await api.post('/beetle/migration/data', dataMigrationModel, { headers });
       const reqId = response.data?.data?.reqId || response.headers['x-request-id'] || response.data?.reqId;
       return { success: true, reqId, data: response.data };
-    } catch (err: any) {
-      return { success: false, error: err.response?.data?.error || err.message };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
     }
   },
 
@@ -1671,8 +1796,8 @@ export const beetleApi = {
         model
       });
       return { success: true, data: response.data?.data || response.data };
-    } catch (err: any) {
-      return { success: false, error: err.response?.data?.error || err.message };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
     }
   },
 
@@ -1796,8 +1921,8 @@ export const beetleApi = {
         ? rawData.map((b: any) => typeof b === 'string' ? b : b.bucketName)
         : (response.data?.bucketNames || []);
       return { success: true, bucketNames, buckets: rawData };
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.error || err.response?.data?.message || err.message || 'Failed to scan buckets';
+    } catch (err: unknown) {
+      const errorMsg = extractErrorMessage(err, 'Failed to scan buckets');
       console.warn('Bucket scan warning:', errorMsg);
       return {
         success: false,
@@ -1842,8 +1967,8 @@ export const beetleApi = {
         sourceObjectStorage: sourceObjectStorage,
         inspectedBuckets: Array.isArray(rawBuckets) ? rawBuckets : []
       };
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.error || err.response?.data?.message || err.message || 'Failed to inspect bucket metadata';
+    } catch (err: unknown) {
+      const errorMsg = extractErrorMessage(err, 'Failed to inspect bucket metadata');
       console.warn('Bucket inspect failed:', errorMsg);
       return { success: false, inspectedBuckets: [], error: errorMsg };
     }
@@ -1866,8 +1991,8 @@ export const beetleApi = {
         return { success: true, reqId, data: response.data };
       }
       return { success: true, reqId: response.data?.reqId, data: response.data };
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.error || err.response?.data?.message || err.message || 'Object Storage migration execution failed';
+    } catch (err: unknown) {
+      const errorMsg = extractErrorMessage(err, 'Object Storage migration execution failed');
       return { success: false, error: errorMsg };
     }
   },
@@ -1887,6 +2012,156 @@ export const beetleApi = {
       }
     })();
     return objectStorageSupportCachePromise;
+  },
+
+  // --------------------------------------------------------------------------
+  // Disk Support, Spec Disk Options, Dependency Analysis & DataDisk APIs
+  // --------------------------------------------------------------------------
+  getDiskSupport: async (provider?: string, region?: string, view?: string): Promise<DiskSupportResponse | null> => {
+    try {
+      const params = new URLSearchParams();
+      if (provider) params.set('provider', provider);
+      if (region) params.set('region', region);
+      if (view) params.set('view', view);
+      const q = params.toString() ? `?${params.toString()}` : '';
+      const response = await api.get(`/beetle/recommendation/disk/support${q}`);
+      return response.data?.data || response.data || null;
+    } catch (err: unknown) {
+      console.warn('getDiskSupport warning:', extractErrorMessage(err, String(err)));
+      return null;
+    }
+  },
+
+  getSpecDiskOptions: async (
+    specId: string,
+    nsId: string = 'system',
+    imageId?: string,
+    osType?: string
+  ): Promise<SpecDiskOptionsResponse | null> => {
+    try {
+      const params = new URLSearchParams();
+      if (nsId) params.set('nsId', nsId);
+      if (imageId) params.set('imageId', imageId);
+      if (osType) params.set('osType', osType);
+      const q = params.toString() ? `?${params.toString()}` : '';
+      const response = await api.get(`/beetle/recommendation/disk/specs/${encodeURIComponent(specId)}/options${q}`);
+      return response.data?.data || response.data || null;
+    } catch (err: unknown) {
+      console.warn(`getSpecDiskOptions warning for ${specId}:`, extractErrorMessage(err, String(err)));
+      return null;
+    }
+  },
+
+  analyzeSourceDependencies: async (onpremiseInfraModel: OnpremInfra): Promise<DependencyAnalysisResult | null> => {
+    try {
+      const response = await api.post('/beetle/summary/source/dependencies', { onpremiseInfraModel });
+      return response.data?.data || response.data || null;
+    } catch (err: unknown) {
+      console.warn('analyzeSourceDependencies warning:', extractErrorMessage(err, String(err)));
+      return null;
+    }
+  },
+
+  listDataDisks: async (nsId: string): Promise<{ success: boolean; disks: DataDiskInfo[]; error?: string }> => {
+    try {
+      const response = await api.get(`/beetle/migration/ns/${nsId}/resources/dataDisk`);
+      const disks = response.data?.data || response.data || [];
+      return { success: true, disks: Array.isArray(disks) ? disks : [] };
+    } catch (err: unknown) {
+      return { success: false, disks: [], error: extractErrorMessage(err, 'Failed to list data disks') };
+    }
+  },
+
+  createDataDisk: async (
+    nsId: string,
+    req: TargetDataDiskReq,
+    option?: string
+  ): Promise<{ success: boolean; data?: DataDiskInfo; error?: string }> => {
+    try {
+      const q = option ? `?option=${encodeURIComponent(option)}` : '';
+      const response = await api.post(`/beetle/migration/ns/${nsId}/resources/dataDisk${q}`, req);
+      return { success: true, data: response.data?.data || response.data };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
+    }
+  },
+
+  getDataDisk: async (nsId: string, dataDiskId: string): Promise<DataDiskInfo | null> => {
+    try {
+      const response = await api.get(`/beetle/migration/ns/${nsId}/resources/dataDisk/${encodeURIComponent(dataDiskId)}`);
+      return response.data?.data || response.data || null;
+    } catch {
+      return null;
+    }
+  },
+
+  upsizeDataDisk: async (
+    nsId: string,
+    dataDiskId: string,
+    req: DataDiskUpsizeReq
+  ): Promise<{ success: boolean; data?: DataDiskInfo; error?: string }> => {
+    try {
+      const response = await api.put(`/beetle/migration/ns/${nsId}/resources/dataDisk/${encodeURIComponent(dataDiskId)}`, req);
+      return { success: true, data: response.data?.data || response.data };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
+    }
+  },
+
+  deleteDataDisk: async (
+    nsId: string,
+    dataDiskId: string,
+    force: boolean = false
+  ): Promise<{ success: boolean; message?: string; error?: string }> => {
+    try {
+      const response = await api.delete(`/beetle/migration/ns/${nsId}/resources/dataDisk/${encodeURIComponent(dataDiskId)}?force=${force}`);
+      return { success: true, message: response.data?.message || 'DataDisk deleted' };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
+    }
+  },
+
+  listAvailableNodeDataDisks: async (nsId: string, infraId: string, nodeId: string): Promise<DataDiskInfo[]> => {
+    try {
+      const response = await api.get(`/beetle/migration/ns/${nsId}/infra/${infraId}/node/${nodeId}/dataDisk`);
+      const items = response.data?.data || response.data || [];
+      return Array.isArray(items) ? items : [];
+    } catch {
+      return [];
+    }
+  },
+
+  provisionNodeDataDisk: async (
+    nsId: string,
+    infraId: string,
+    nodeId: string,
+    req: DataDiskNodeReq
+  ): Promise<{ success: boolean; data?: unknown; error?: string }> => {
+    try {
+      const response = await api.post(`/beetle/migration/ns/${nsId}/infra/${infraId}/node/${nodeId}/dataDisk`, req);
+      return { success: true, data: response.data?.data || response.data };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
+    }
+  },
+
+  attachDetachNodeDataDisk: async (
+    nsId: string,
+    infraId: string,
+    nodeId: string,
+    option: 'attach' | 'detach',
+    dataDiskId: string,
+    force: boolean = false
+  ): Promise<{ success: boolean; data?: unknown; error?: string }> => {
+    try {
+      const response = await api.put(
+        `/beetle/migration/ns/${nsId}/infra/${infraId}/node/${nodeId}/dataDisk?option=${option}&force=${force}`,
+        { dataDiskId }
+      );
+      return { success: true, data: response.data?.data || response.data };
+    } catch (err: unknown) {
+      return { success: false, error: extractErrorMessage(err, 'Request failed') };
+    }
   }
 };
 
@@ -1996,6 +2271,33 @@ export const tumblebugApi = {
     })();
 
     return providersCachePromise;
+  },
+
+  // Get namespaces list from CB-Tumblebug (GET /tumblebug/ns)
+  getNamespaces: async (): Promise<string[]> => {
+    const defaults = ['mig01', 'default'];
+    try {
+      const response = await api.get('/tumblebug/ns');
+      const nsList = response.data?.ns || response.data?.output || response.data;
+      if (Array.isArray(nsList) && nsList.length > 0) {
+        const ids = Array.from(
+          new Set(
+            nsList
+              .map((item: unknown) => {
+                if (typeof item === 'string') return item.trim();
+                const rec = item as { id?: unknown; name?: unknown } | null;
+                return String(rec?.id || rec?.name || '').trim();
+              })
+              .filter(Boolean)
+          )
+        );
+        return ids.length > 0 ? ids : defaults;
+      }
+      return defaults;
+    } catch (err) {
+      console.warn('Tumblebug getNamespaces failed, using default list', err);
+      return defaults;
+    }
   },
 
   // Get regions for a selected cloud provider (Memoized & Cached)
@@ -2113,8 +2415,8 @@ export const tumblebugApi = {
       try {
         const response = await api.get(`/tumblebug/ns/${nsId}/infra/${infraId}`);
         return response.data?.output || response.data;
-      } catch (err: any) {
-        const status = err?.response?.status;
+      } catch (err: unknown) {
+        const status = getHttpStatus(err);
         if (attempt < 2 && (status === 429 || status === 503)) {
           await new Promise((r) => setTimeout(r, 750));
           continue;
@@ -2132,8 +2434,8 @@ export const tumblebugApi = {
       try {
         const response = await api.get(`/tumblebug/ns/${nsId}/resources/sshKey/${sshKeyId}`);
         return response.data?.output || response.data;
-      } catch (err: any) {
-        const status = err?.response?.status;
+      } catch (err: unknown) {
+        const status = getHttpStatus(err);
         if (attempt < 3 && (status === 429 || status === 503)) {
           await new Promise((r) => setTimeout(r, 750 * attempt));
           continue;
@@ -2151,14 +2453,13 @@ export const tumblebugApi = {
       const command = 'hostname';
       await api.post(`/tumblebug/ns/${nsId}/cmd/infra/${infraId}`, { command: [command] });
       return { success: true, statusText: 'All Nodes Reachable (Connected)', reachable: true };
-    } catch (err: any) {
-      const status = err?.response?.status;
+    } catch (err: unknown) {
+      const status = getHttpStatus(err);
       if (status === 404) {
         return { success: false, statusText: 'Resource Not Found (404)', reachable: false };
       }
-      const detail = status
-        ? `HTTP ${status}: ${err?.response?.data?.error || err?.response?.data?.message || err?.message || 'Reachability check failed'}`
-        : (err?.message || 'Reachability check failed');
+      const msg = extractErrorMessage(err, 'Reachability check failed');
+      const detail = status ? `HTTP ${status}: ${msg}` : msg;
       return { success: false, statusText: detail, reachable: false };
     }
   },
@@ -2169,14 +2470,13 @@ export const tumblebugApi = {
       const command = 'hostname';
       await api.post(`/tumblebug/ns/${nsId}/cmd/infra/${infraId}?nodeId=${nodeName}`, { command: [command] });
       return { success: true, statusText: 'Reachable (Connected)', reachable: true };
-    } catch (err: any) {
-      const status = err?.response?.status;
+    } catch (err: unknown) {
+      const status = getHttpStatus(err);
       if (status === 404) {
         return { success: false, statusText: 'Resource Not Found (404)', reachable: false };
       }
-      const detail = status
-        ? `HTTP ${status}: ${err?.response?.data?.error || err?.response?.data?.message || err?.message || 'Node reachability check failed'}`
-        : (err?.message || 'Node reachability check failed');
+      const msg = extractErrorMessage(err, 'Node reachability check failed');
+      const detail = status ? `HTTP ${status}: ${msg}` : msg;
       return { success: false, statusText: detail, reachable: false };
     }
   }

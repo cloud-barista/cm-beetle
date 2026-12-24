@@ -14,8 +14,10 @@ type NodeProperty struct {
 	RoutingTable   []RouteProperty            `json:"routingTable"`
 	FirewallTable  []FirewallRuleProperty     `json:"firewallTable,omitempty"`
 	ListeningPorts []ListeningPortProperty    `json:"listeningPorts,omitempty"` // Listening TCP/UDP sockets on the node
+	OutboundPeers  []OutboundPeerProperty     `json:"outboundPeers,omitempty"`  // Outbound peer connections on the node
 	OS             OsProperty                 `json:"os"`
-	GPUCards       []GpuCardProperty          `json:"gpuCards,omitempty"` // Physical GPU cards installed on the node
+	GPUCards       []GpuCardProperty          `json:"gpuCards,omitempty"`    // Physical GPU cards installed on the node
+	Utilization    *UtilizationProperty       `json:"utilization,omitempty"` // Rolled-up OTel-aligned resource utilization summary
 }
 
 type CpuProperty struct {
@@ -110,4 +112,37 @@ type ListeningPortProperty struct {
 	BindAddress string `json:"bindAddress,omitempty" example:"0.0.0.0"` // Local bind address (e.g., "0.0.0.0", "::", "127.0.0.1")
 	Port        int    `json:"port" example:"8080"`                     // Listening port number
 	ProcessName string `json:"processName,omitempty" example:"nginx"`   // Owning process name if available
+}
+
+// OutboundPeerProperty represents an aggregated outbound network connection to a remote endpoint.
+type OutboundPeerProperty struct {
+	Protocol        string `json:"protocol" example:"tcp"`                // Transport protocol (e.g., "tcp", "udp")
+	ProcessName     string `json:"processName,omitempty" example:"java"`  // Owning process name if available
+	DstIP           string `json:"dstIP" example:"10.0.1.13"`             // Remote destination IP address
+	DstPort         int    `json:"dstPort" example:"3306"`                // Remote destination port number
+	ConnectionCount int    `json:"connectionCount" example:"42"`          // Number of active sockets to this endpoint
+}
+
+// UtilizationProperty summarizes rolled-up OTel-aligned node resource usage over a window.
+type UtilizationProperty struct {
+	Source               string                   `json:"source,omitempty" example:"otel"`
+	WindowDays           int                      `json:"windowDays,omitempty" example:"14"`
+	CPU                  *UtilizationStats        `json:"cpu,omitempty"`
+	Memory               *UtilizationStats        `json:"memory,omitempty"`
+	GPU                  *UtilizationStats        `json:"gpu,omitempty"`
+	Disk                 *DiskUtilizationProperty `json:"disk,omitempty"`
+	NetEgressGBPerMonth  *float64                 `json:"netEgressGBPerMonth,omitempty" example:"450"`
+}
+
+// UtilizationStats captures rolled-up statistics (0.0-1.0 ratios for CPU/Memory/GPU, or domain units for disk).
+type UtilizationStats struct {
+	Avg float64 `json:"avg,omitempty" example:"0.22"`
+	P95 float64 `json:"p95,omitempty" example:"0.68"`
+	Max float64 `json:"max,omitempty" example:"0.84"`
+}
+
+// DiskUtilizationProperty captures optional rolled-up disk IOPS and throughput utilization stats.
+type DiskUtilizationProperty struct {
+	Iops           *UtilizationStats `json:"iops,omitempty"`
+	ThroughputMBps *UtilizationStats `json:"throughputMBps,omitempty"`
 }

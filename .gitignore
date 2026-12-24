@@ -37,6 +37,11 @@ cmd/test-cli/infra/testconf/test-config.yaml
 cmd/test-cli/infra-with-nlb/test-infra-with-nlb
 cmd/test-cli/infra-with-nlb/testconf/auth-config.json
 cmd/test-cli/infra-with-nlb/testconf/test-config.yaml
+cmd/test-cli/infra-with-data-disk/test-infra-with-data-disk
+cmd/test-cli/infra-with-data-disk/testconf/auth-config.json
+cmd/test-cli/infra-with-data-disk/testconf/test-config.yaml
+cmd/test-cli/infra-with-data-disk/log/
+cmd/test-cli/infra-with-data-disk/testresult/
 cmd/test-cli/object-storage/test-os
 cmd/test-cli/object-storage/testconf/auth-config.json
 cmd/test-cli/object-storage/testconf/test-config.yaml
@@ -60,6 +65,11 @@ cmd/test-cli/gpu-recommendation/testconf/auth-config.json
 cmd/test-cli/gpu-recommendation/testconf/test-config.yaml
 cmd/test-cli/gpu-recommendation/testresult/
 cmd/test-cli/gpu-recommendation/log/
+cmd/test-cli/gpu-nlb-recommendation/gpu-nlb-bench
+cmd/test-cli/gpu-nlb-recommendation/testconf/auth-config.json
+cmd/test-cli/gpu-nlb-recommendation/testconf/test-config.yaml
+cmd/test-cli/gpu-nlb-recommendation/testresult/
+cmd/test-cli/gpu-nlb-recommendation/log/
 testresult/
 cmd/test-cli/k8s-infra/test-k8s-infra
 cmd/test-cli/k8s-infra/k8s-infra

@@ -1,16 +1,24 @@
 'use client';
 
 import React from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore } from '../../store/migrationStore';
 import { useGlobalJobPolling } from '../../hooks/useGlobalJobPolling';
-import { Database, Cpu, Compass, HardDrive, Sun, Moon, Maximize2, Sliders, Server, Key } from 'lucide-react';
+import { Database, Cpu, HardDrive, Sun, Moon, Maximize2, Server, Key, FlaskConical } from 'lucide-react';
 
 interface AppLayoutProps {
   children: React.ReactNode;
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
-  const { activeTab, setActiveTab, themeMode, toggleTheme } = useMigrationStore();
+  const { activeTab, setActiveTab, themeMode, toggleTheme } = useMigrationStore(
+    useShallow((s) => ({
+      activeTab: s.activeTab,
+      setActiveTab: s.setActiveTab,
+      themeMode: s.themeMode,
+      toggleTheme: s.toggleTheme,
+    }))
+  );
 
   // Global background polling for active migration jobs across all tabs
   useGlobalJobPolling();
@@ -29,10 +37,23 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   // Dynamic Page Width Controller State (Default 1920px - User preferred environment width)
   const [layoutWidth, setLayoutWidth] = React.useState<number>(1920);
+  const [isResizingLayout, setIsResizingLayout] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    if (!isResizingLayout) return;
+    const stopResizing = () => setIsResizingLayout(false);
+    window.addEventListener('pointerup', stopResizing);
+    window.addEventListener('pointercancel', stopResizing);
+    return () => {
+      window.removeEventListener('pointerup', stopResizing);
+      window.removeEventListener('pointercancel', stopResizing);
+    };
+  }, [isResizingLayout]);
 
   const dashboardNavItems = [
     { id: 'overview', label: 'Overview', icon: Server, desc: 'Multi-cloud topology & resource overview' },
     { id: 'credential', label: 'Credential', icon: Key, desc: 'Ephemeral session credentials (not stored)', badge: 'Volatile' },
+    { id: 'testing', label: 'VarifyX & Issues', icon: FlaskConical, desc: 'Diversity test runs & 5W1H issue triage' },
   ] as const;
 
   const migrationNavItems = [
@@ -48,9 +69,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-main text-text-main flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200 overflow-y-scroll">
+    <div className={`min-h-screen bg-bg-main text-text-main flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200 overflow-y-scroll ${isResizingLayout ? 'select-none' : ''}`}>
       {/* Premium Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-border-main bg-bg-main/80 backdrop-blur-md">
+      <header className="sticky top-0 z-40 w-full border-b border-border-main bg-bg-main/80 backdrop-blur-md select-none">
         <div className="w-full max-w-[1920px] mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-gradient-to-tr from-emerald-500 to-teal-500 rounded-lg shadow-lg shadow-emerald-500/20">
@@ -68,7 +89,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
           <div className="flex items-center space-x-4">
             {/* Dynamic Width Controller Slider */}
-            <div className="flex items-center space-x-2 bg-bg-panel border border-border-main px-2.5 py-1 rounded-xl">
+            <div
+              className="flex items-center space-x-2 bg-bg-panel border border-border-main px-2.5 py-1 rounded-xl"
+              onPointerDown={() => {
+                setIsResizingLayout(true);
+                window.getSelection()?.removeAllRanges();
+              }}
+            >
               <Maximize2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span className="text-xs font-bold text-text-muted font-mono whitespace-nowrap">{layoutWidth}px</span>
               <input
@@ -78,6 +105,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                 step="40"
                 value={layoutWidth}
                 onChange={(e) => setLayoutWidth(Number(e.target.value))}
+                onPointerDown={() => {
+                  setIsResizingLayout(true);
+                  window.getSelection()?.removeAllRanges();
+                }}
                 className="w-24 accent-emerald-500 cursor-pointer"
                 title="Adjust Dashboard Layout Container Width"
               />
@@ -108,17 +139,17 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       </header>
 
       {/* Main Tab Navigation bar - Grouped Structure (Dashboard Left, Migration Right) */}
-      <div className="bg-bg-panel border-b border-border-main">
+      <div className="bg-bg-panel border-b border-border-main select-none">
         <div className="mx-auto px-6 py-3 flex flex-wrap items-stretch gap-4" style={{ width: `${layoutWidth}px`, maxWidth: '100%' }}>
           
           {/* Group 1: Dashboard (Left Side) */}
-          <div className="flex-[2] min-w-[500px] border border-border-main rounded-2xl p-3 bg-bg-main/30 flex flex-col justify-between">
+          <div className="flex-[3] min-w-[600px] border border-border-main rounded-2xl p-3 bg-bg-main/30 flex flex-col justify-between">
             <div className="flex items-center mb-2 px-1">
               <span className="px-3 py-1 text-xs font-extrabold text-teal-600 dark:text-teal-400 bg-teal-500/10 border border-teal-500/20 rounded-md font-mono">
                 Dashboard
               </span>
             </div>
-            <nav className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <nav className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {dashboardNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = isTabActive(item.id);
@@ -145,9 +176,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                         ? 'text-teal-600 dark:text-teal-400'
                         : 'text-text-main group-hover:text-teal-600 dark:group-hover:text-teal-400'
                         }`}>
-                        <span>{item.label}</span>
+                        <span className="truncate">{item.label}</span>
                         {(item as any).badge && (
-                          <span className={`px-1.5 py-0.5 text-xs font-mono font-extrabold rounded-md border ${
+                          <span className={`px-1.5 py-0.5 text-xs font-mono font-extrabold rounded-md border shrink-0 whitespace-nowrap ${
                             (item as any).badge === 'WIP'
                               ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
                               : 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20'
@@ -200,9 +231,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                         ? 'text-emerald-600 dark:text-emerald-400'
                         : 'text-text-main group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
                         }`}>
-                        <span>{item.label}</span>
+                        <span className="truncate">{item.label}</span>
                         {(item as any).badge && (
-                          <span className={`px-1.5 py-0.5 text-xs font-mono font-extrabold rounded-md border ${
+                          <span className={`px-1.5 py-0.5 text-xs font-mono font-extrabold rounded-md border shrink-0 whitespace-nowrap ${
                             (item as any).badge === 'WIP'
                               ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
                               : 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20'

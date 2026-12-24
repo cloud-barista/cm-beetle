@@ -35,15 +35,15 @@ retry is what made removing an earlier adaptive-slowdown design safe.
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | [pkg/ratelimit/pacer.go](../pkg/ratelimit/pacer.go)                                         | Generic `Pacer`. Knows nothing about Tumblebug.                     |
 | [pkg/ratelimit/errors.go](../pkg/ratelimit/errors.go)                                       | `ErrLimited`, `RetryAfter`, `RetryAfterSeconds`                     |
-| [pkg/client/tumblebug/call-pacer.go](../pkg/client/tumblebug/call-pacer.go)                 | Tumblebug wiring: constants, singleton, wait budget, `Session.pace` |
+| [pkg/client/tumblebug/call_pacer.go](../pkg/client/tumblebug/call_pacer.go)                 | Tumblebug wiring: constants, singleton, wait budget, `Session.pace` |
 | [pkg/client/tumblebug/client.go](../pkg/client/tumblebug/client.go)                         | resty retry configuration for `429`                                 |
-| [pkg/client/tumblebug/infra-provisioning.go](../pkg/client/tumblebug/infra-provisioning.go) | The paced call sites                                                |
+| [pkg/client/tumblebug/infra_provisioning.go](../pkg/client/tumblebug/infra_provisioning.go) | The paced call sites                                                |
 | [pkg/config/config.go](../pkg/config/config.go)                                             | `RetrievalConfig`: the two operator knobs                           |
 | [pkg/api/rest/controller/migration.go](../pkg/api/rest/controller/migration.go)             | Translates `ErrLimited` into `503` + `Retry-After`                  |
 
 ## Constants
 
-Defined in [call-pacer.go](../pkg/client/tumblebug/call-pacer.go).
+Defined in [call_pacer.go](../pkg/client/tumblebug/call_pacer.go).
 
 | Constant                               | Value     | Why                                                                        |
 | -------------------------------------- | --------- | -------------------------------------------------------------------------- |

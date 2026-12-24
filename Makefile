@@ -9,7 +9,7 @@ GO := $(GOPROXY_OPTION) go
 GOPATH := $(shell go env GOPATH)
 SWAG := ~/go/bin/swag
 
-.PHONY: all dependency tidy lint update swag swagger build arm prod run stop clean help up up-no-cache compose compose-no-cache test-infra test-rdbms test-infra-with-nlb test-os test-data test-async test-rate-limiting test-multi-infra-recommendation test-gpu-recommendation test-k8s-infra-recommendation test-k8s-infra-migration test-aimx test-aimx-kotaemon
+.PHONY: all dependency tidy lint update swag swagger build arm prod run stop clean help up up-no-cache compose compose-no-cache test-infra test-rdbms test-infra-with-nlb test-os test-data test-async test-rate-limiting test-multi-infra-recommendation test-gpu-recommendation test-gpu-nlb-recommendation test-k8s-infra-recommendation test-k8s-infra-migration test-aimx test-aimx-kotaemon varifyx
 
 all: swag build ## Default target: build the project
 
@@ -32,12 +32,14 @@ tidy: ## Run go mod tidy for all modules (root, imdl, transx, analyzer, deepdiff
 	@cd deepdiffgo && $(GO) mod tidy
 	@echo "All modules tidied!"
 
+GOLANGCI_LINT_VERSION := v2.11.0
+
 lint: dependency ## Lint the files
 	@echo "Running linter..."
-	@if [ ! -f "$(GOPATH)/bin/golangci-lint" ] && [ ! -f "$(shell go env GOROOT)/bin/golangci-lint" ]; then \
-		$(GO) install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.60.2; \
+	@if ! command -v golangci-lint >/dev/null 2>&1 || ! golangci-lint --version 2>/dev/null | grep -qF '$(patsubst v%,%,$(GOLANGCI_LINT_VERSION))'; then \
+		GOPROXY=https://proxy.golang.org,direct go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION); \
 	fi
-	@golangci-lint run -E contextcheck -D unused
+	@golangci-lint run
 	@echo "Linter finished!"
 
 update: ## Update all module dependencies
@@ -101,6 +103,7 @@ clean: ## Remove previous build
 	@rm -f api/docs.go api/swagger.*
 	@cd cmd/$(MODULE_NAME) && $(GO) clean
 	@cd cmd/test-cli/infra && $(GO) clean
+	@cd cmd/test-cli/infra-with-data-disk && $(GO) clean
 	@cd cmd/test-cli/infra-with-nlb && $(GO) clean
 	@cd cmd/test-cli/object-storage && $(GO) clean
 	@cd cmd/test-cli/data && $(GO) clean
@@ -108,8 +111,10 @@ clean: ## Remove previous build
 	@cd cmd/test-cli/rate-limiting && $(GO) clean
 	@cd cmd/test-cli/multi-infra-recommendation && $(GO) clean
 	@cd cmd/test-cli/gpu-recommendation && $(GO) clean
+	@cd cmd/test-cli/gpu-nlb-recommendation && $(GO) clean
 	@cd cmd/test-cli/k8s-infra && $(GO) clean
 	@cd cmd/test-cli/rdbms && $(GO) clean
+	@cd cmd/test-cli/varifyx && $(GO) clean
 	@cd cmd/aimx && $(GO) clean
 	@echo "Cleaned!"
 
@@ -136,6 +141,33 @@ test-infra-with-nlb: ## Run the infra-with-nlb migration test CLI for all CSP-Re
 		echo "Created testconf/test-config.yaml from template. Edit it before running."; \
 	fi
 	@cd cmd/test-cli/infra-with-nlb && $(GO) run main.go -config testconf/test-config.yaml
+
+test-infra-with-data-disk-readonly: ## Run Stage 0 read-only disk checks across all configured CSPs
+	@echo "Running infra-with-data-disk read-only checks..."
+	@if [ ! -f cmd/test-cli/infra-with-data-disk/testconf/test-config.yaml ]; then \
+		cp cmd/test-cli/infra-with-data-disk/testconf/template-test-config.yaml cmd/test-cli/infra-with-data-disk/testconf/test-config.yaml; \
+		echo "Created testconf/test-config.yaml from template."; \
+	fi
+	@cd cmd/test-cli/infra-with-data-disk && $(GO) run . -config testconf/test-config.yaml -readonly -all
+
+test-infra-with-data-disk: ## Run the infra-with-data-disk migration E2E test CLI
+	@echo "Running infra-with-data-disk migration test CLI..."
+	@if [ ! -f cmd/test-cli/infra-with-data-disk/testconf/test-config.yaml ]; then \
+		cp cmd/test-cli/infra-with-data-disk/testconf/template-test-config.yaml cmd/test-cli/infra-with-data-disk/testconf/test-config.yaml; \
+		echo "Created testconf/test-config.yaml from template. Edit it before running."; \
+	fi
+	@cd cmd/test-cli/infra-with-data-disk && $(GO) run . -config testconf/test-config.yaml
+
+varifyx: ## Run VarifyX (variation-based test verifier: Fixed, Vertical, Horizontal, Random + 5W1H issue drafts)
+	@echo "Running VarifyX (variation-based test verifier)..."
+	@if [ ! -f cmd/test-cli/varifyx/testconf/test-config.yaml ]; then \
+		cp cmd/test-cli/varifyx/testconf/template-test-config.yaml cmd/test-cli/varifyx/testconf/test-config.yaml; \
+		echo "Created testconf/test-config.yaml from template. Edit it before running."; \
+	fi
+	@if [ ! -f cmd/test-cli/varifyx/testconf/auth-config.json ]; then \
+		cp cmd/test-cli/varifyx/testconf/template-auth-config.json cmd/test-cli/varifyx/testconf/auth-config.json; \
+	fi
+	@cd cmd/test-cli/varifyx && $(GO) run . -config testconf/test-config.yaml $(EXTRA_ARGS)
 
 test-os: ## Run the object storage migration test CLI for all CSP-Region pairs
 	@echo "Running object storage migration test CLI..."
@@ -192,6 +224,17 @@ test-gpu-recommendation: ## Run the GPU infrastructure recommendation test CLI f
 	fi
 	@cd cmd/test-cli/gpu-recommendation && $(GO) run main.go -config testconf/test-config.yaml
 
+test-gpu-nlb-recommendation: ## Run the SW-absent GPU+NLB recommendation benchmark CLI
+	@echo "Running GPU+NLB infrastructure recommendation benchmark CLI..."
+	@if [ ! -f cmd/test-cli/gpu-nlb-recommendation/testconf/test-config.yaml ]; then \
+		cp cmd/test-cli/gpu-nlb-recommendation/testconf/template-test-config.yaml cmd/test-cli/gpu-nlb-recommendation/testconf/test-config.yaml; \
+		echo "Created testconf/test-config.yaml from template. Edit it before running."; \
+	fi
+	@if [ ! -f cmd/test-cli/gpu-nlb-recommendation/testconf/auth-config.json ]; then \
+		cp cmd/test-cli/gpu-nlb-recommendation/testconf/template-auth-config.json cmd/test-cli/gpu-nlb-recommendation/testconf/auth-config.json; \
+	fi
+	@cd cmd/test-cli/gpu-nlb-recommendation && $(GO) run main.go -config testconf/test-config.yaml
+
 test-k8s-infra: ## Run the unified K8s infra test CLI (recommendation, validation, or migration mode)
 	@echo "Running K8s infra test CLI..."
 	@if [ ! -f cmd/test-cli/k8s-infra/testconf/test-config.yaml ]; then \
@@ -246,6 +289,7 @@ prepare-volumes: ## Create bind-mount directories with correct ownership
 		deployments/docker-compose/data/cm-honeybee-container/db \
 		deployments/docker-compose/data/mc-terrarium-container/.terrarium \
 		deployments/docker-compose/data/cm-beetle-container/db/artifacts \
+		deployments/docker-compose/data/cm-beetle-container/postgres \
 		deployments/docker-compose/data/cm-beetle-container/log \
 		2>/dev/null || \
 	sudo mkdir -p \
@@ -260,6 +304,7 @@ prepare-volumes: ## Create bind-mount directories with correct ownership
 		deployments/docker-compose/data/cm-honeybee-container/db \
 		deployments/docker-compose/data/mc-terrarium-container/.terrarium \
 		deployments/docker-compose/data/cm-beetle-container/db/artifacts \
+		deployments/docker-compose/data/cm-beetle-container/postgres \
 		deployments/docker-compose/data/cm-beetle-container/log
 	@# Fix ownership for mc-terrarium volume (container runs as appuser, uid 1000)
 	@if [ "$$(stat -c '%u' deployments/docker-compose/data/mc-terrarium-container/.terrarium 2>/dev/null)" != "$$(id -u)" ]; then \

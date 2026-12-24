@@ -59,4 +59,3 @@ Documentation site for CM-Beetle, computing infrastructure migration.
 - [10-CSP Zone & Availability-Aware Recommendation Plan](plan/zone-and-availability-aware-recommendation-plan.md) - Phased design for availability filtering, zonal/regional subnet mapping, and provisioning zone failover.
 - [Zone & Availability-Aware Recommendation Follow-Up Plan](plan/zone-and-availability-aware-recommendation-followup-plan.md) - Follow-up roadmap for Phase 1.5~3 (`tbclient` live availability enrichment, multi-zone failover, and UI zone diagnostics).
 - [Tumblebug Call Pacer](tumblebug-call-pacer.md) - How CM-Beetle stays under CB-Tumblebug's rate limit, and how to maintain it.
-- [AI Context](ai-context-for-us.md) - Context information for AI-assisted development.

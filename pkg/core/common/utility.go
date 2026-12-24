@@ -43,8 +43,6 @@ func GenUid() string {
 
 // GenRandomPassword is func to return a RandomPassword
 func GenRandomPassword(length int) string {
-	rand.Seed(time.Now().Unix())
-
 	charset := "A1!$"
 	shuff := []rune(charset)
 	rand.Shuffle(len(shuff), func(i, j int) {
@@ -75,7 +73,6 @@ func RandomSleep(from int, to int) {
 		to = tmp
 	}
 	t := to - from
-	rand.Seed(time.Now().UnixNano())
 	n := rand.Intn(t * 1000)
 	time.Sleep(time.Duration(n) * time.Millisecond)
 }

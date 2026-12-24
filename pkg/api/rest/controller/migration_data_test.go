@@ -13,7 +13,6 @@ import (
 	"github.com/cloud-barista/cm-beetle/pkg/api/rest/model"
 	"github.com/cloud-barista/cm-beetle/transx"
 	"github.com/labstack/echo/v4"
-	"github.com/stretchr/testify/assert"
 )
 
 func TestDecryptErrorMessage(t *testing.T) {
@@ -33,7 +32,9 @@ func TestDecryptErrorMessage(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.want, decryptErrorMessage(tt.err))
+			if got := decryptErrorMessage(tt.err); got != tt.want {
+				t.Errorf("decryptErrorMessage() = %q, want %q", got, tt.want)
+			}
 		})
 	}
 }

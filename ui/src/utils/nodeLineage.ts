@@ -5,6 +5,49 @@ export interface ResolvedNodeLineage {
   servicePorts?: number[];
 }
 
+interface LineageFirewallRule {
+  direction?: string;
+  protocol?: string;
+  dstPorts?: string | number;
+  fromPort?: string | number;
+  toPort?: string | number;
+}
+
+interface LineageSourceServer {
+  machineId?: string;
+  hostname?: string;
+  serviceUrl?: string;
+  firewallTable?: LineageFirewallRule[];
+}
+
+interface LineageSourceInfraLike {
+  onpremiseInfraModel?: {
+    servers?: LineageSourceServer[];
+    nodes?: LineageSourceServer[];
+  };
+  servers?: LineageSourceServer[];
+  nodes?: LineageSourceServer[];
+}
+
+interface LineageNodeLabel {
+  'cm-source-machine-ids'?: string;
+  sourceMachineIds?: string;
+  [key: string]: string | undefined;
+}
+
+interface LineageTargetNodeLike {
+  name?: string;
+  id?: string;
+  subGroupId?: string;
+  nodeGroupId?: string;
+  label?: LineageNodeLabel;
+}
+
+interface LineageNodeGroupLike {
+  name?: string;
+  label?: LineageNodeLabel;
+}
+
 export function parseDiscreteTcpPorts(rawPorts: string | number | undefined, toPort?: string | number): number[] {
   if (rawPorts === undefined || rawPorts === null) return [];
   const rawStr = String(rawPorts).trim();
@@ -29,7 +72,7 @@ export function parseDiscreteTcpPorts(rawPorts: string | number | undefined, toP
   return result;
 }
 
-function extractServicePortsFromServer(server: any): number[] {
+function extractServicePortsFromServer(server: LineageSourceServer | undefined): number[] {
   if (!server) return [];
   const ports = new Set<number>();
 
@@ -74,7 +117,7 @@ function parseVmOrdinalIndex(vmName: string): number {
   return Number.isNaN(n) || n < 1 ? -1 : n - 1;
 }
 
-function extractSourceServers(refinedSourceInfra: any): any[] {
+function extractSourceServers(refinedSourceInfra: LineageSourceInfraLike | null | undefined): LineageSourceServer[] {
   if (!refinedSourceInfra) return [];
   const root = refinedSourceInfra.onpremiseInfraModel || refinedSourceInfra;
   if (Array.isArray(root.servers)) return root.servers;
@@ -83,9 +126,9 @@ function extractSourceServers(refinedSourceInfra: any): any[] {
 }
 
 export function resolveTargetNodeLineage(
-  node: any,
-  nodeGroups?: any[],
-  refinedSourceInfra?: any
+  node: LineageTargetNodeLike | null | undefined,
+  nodeGroups?: LineageNodeGroupLike[] | null,
+  refinedSourceInfra?: LineageSourceInfraLike | null
 ): ResolvedNodeLineage | null {
   if (!node) return null;
 
@@ -99,7 +142,7 @@ export function resolveTargetNodeLineage(
 
   if (!rawLabelCsv && Array.isArray(nodeGroups)) {
     const matchedNg = nodeGroups.find(
-      (ng: any) =>
+      (ng) =>
         ng?.name &&
         (ng.name === subGroupId ||
           ng.name === nodeName ||
@@ -130,7 +173,7 @@ export function resolveTargetNodeLineage(
 
   if (sourceMachineId) {
     const matchedServer = servers.find(
-      (s: any) =>
+      (s) =>
         String(s.machineId || '').toLowerCase() === sourceMachineId.toLowerCase()
     );
     return {

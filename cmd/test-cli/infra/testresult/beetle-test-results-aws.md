@@ -7,19 +7,19 @@
 
 ### Environment
 
-- CM-Beetle: v0.5.11+ (5c4f2d9)
-- imdl: v0.1.12+ (5c4f2d9)
-- CB-Tumblebug: v0.12.30
-- CB-Spider: v0.12.42
-- CB-MapUI: v0.12.56
+- CM-Beetle: v0.6.8+ (747cf07)
+- imdl: v0.1.22+ (747cf07)
+- CB-Tumblebug: v0.14.1
+- CB-Spider: v0.14.1
+- CB-MapUI: v0.14.0
 - Target CSP: AWS
 - Target Region: ap-northeast-2
 - CM-Beetle URL: http://localhost:8056
 - Namespace: mig01
 - Test CLI: Custom automated testing tool
-- Test Date: August 18, 2026
-- Test Time: 14:33:14 KST
-- Test Execution: 2026-08-18 14:33:14 KST
+- Test Date: December 23, 2026
+- Test Time: 19:53:57 KST
+- Test Execution: 2026-12-23 19:53:57 KST
 
 ### Scenario
 
@@ -43,22 +43,22 @@
 
 | Test | Step (Endpoint / Description) | Status | Duration | Details |
 |------|-------------------------------|--------|----------|----------|
-| 1 | `POST /beetle/recommendation/infra` | ✅ **PASS** | 6.5s | Pass |
-| 2 | `POST /beetle/validation/ns/mig01/infra` | ✅ **PASS** | 529ms | Pass |
-| 3 | `POST /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 1m29.233s | Pass |
-| 4 | `GET /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 26ms | Pass |
-| 5 | `GET /beetle/migration/ns/mig01/infra?option=id` | ✅ **PASS** | 4ms | Pass |
-| 6 | `GET /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 18ms | Pass |
-| 7 | Remote Command Accessibility Check | ✅ **PASS** | 5.579s | Pass |
-| 8 | `GET /beetle/summary/target/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 5.297s | Pass |
-| 9 | `POST /beetle/report/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 5.351s | Pass |
-| 10 | `DELETE /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 44.275s | Pass |
+| 1 | `POST /beetle/recommendation/infra` | ✅ **PASS** | 2.897s | Pass |
+| 2 | `POST /beetle/validation/ns/mig01/infra` | ✅ **PASS** | 560ms | Pass |
+| 3 | `POST /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 55.028s | Pass |
+| 4 | `GET /beetle/migration/ns/mig01/infra` | ✅ **PASS** | 44ms | Pass |
+| 5 | `GET /beetle/migration/ns/mig01/infra?option=id` | ✅ **PASS** | 12ms | Pass |
+| 6 | `GET /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 31ms | Pass |
+| 7 | Remote Command Accessibility Check | ✅ **PASS** | 973ms | Pass |
+| 8 | `GET /beetle/summary/target/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 15.309s | Pass |
+| 9 | `POST /beetle/report/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 15.443s | Pass |
+| 10 | `DELETE /beetle/migration/ns/mig01/infra/{{infraId}}` | ✅ **PASS** | 54.899s | Pass |
 
 **Overall Result**: 10/10 tests passed ✅
 
-**Total Duration**: 3m42.084552869s
+**Total Duration**: 3m30.48428742s
 
-*Test executed on August 18, 2026 at 14:33:14 KST (2026-08-18 14:33:14 KST) using CM-Beetle automated test CLI*
+*Test executed on December 23, 2026 at 19:53:57 KST (2026-12-23 19:53:57 KST) using CM-Beetle automated test CLI*
 
 ---
 
@@ -82,6 +82,7 @@
 
 ```json
 {
+  "lineage": {},
   "desiredCspAndRegionPair": {
     "csp": "aws",
     "region": "ap-northeast-2"
@@ -1955,66 +1956,65 @@
       },
       "targetInfra": {
         "name": "infra101",
-        "installMonAgent": "",
         "label": null,
         "systemLabel": "",
         "description": "Recommended VMs comprising multi-cloud infrastructure",
         "nodeGroups": [
           {
-            "name": "vm-ec268ed7-821e-9d73-e79f-961262161624",
+            "name": "ng-ip-10-0-1-30-62161624",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec268ed7-821e-9d73-e79f-961262161624"
+              "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624"
             },
             "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "aws-ap-northeast-2",
             "specId": "aws+ap-northeast-2+t3.small",
-            "imageId": "ami-0afe1fd15675c3f15",
+            "imageId": "ami-046333f9ecafdf406",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-01"
             ],
             "sshKeyId": "sshkey-01",
-            "rootDiskSize": 10,
+            "rootDiskType": "gp3",
             "dataDiskIds": null
           },
           {
-            "name": "vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
+            "name": "ng-ip-10-0-1-221-1ec18932",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
+              "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
             },
             "description": "Recommended VM for ec2d32b5-98fb-5a96-7913-d3db1ec18932 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "aws-ap-northeast-2",
             "specId": "aws+ap-northeast-2+t3.xlarge",
-            "imageId": "ami-0afe1fd15675c3f15",
+            "imageId": "ami-046333f9ecafdf406",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-02"
             ],
             "sshKeyId": "sshkey-01",
-            "rootDiskSize": 10,
+            "rootDiskType": "gp3",
             "dataDiskIds": null
           },
           {
-            "name": "vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
+            "name": "ng-ip-10-0-1-138-8311febf",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
+              "cm-source-machine-ids": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
             },
             "description": "Recommended VM for ec288dd0-c6fa-8a49-2f60-bc898311febf | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "aws-ap-northeast-2",
             "specId": "aws+ap-northeast-2+t3.large",
-            "imageId": "ami-0afe1fd15675c3f15",
+            "imageId": "ami-046333f9ecafdf406",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-03"
             ],
             "sshKeyId": "sshkey-01",
-            "rootDiskSize": 10,
+            "rootDiskType": "gp3",
             "dataDiskIds": null
           }
         ],
@@ -2028,6 +2028,7 @@
           {
             "name": "subnet-01",
             "ipv4_CIDR": "10.0.1.0/24",
+            "zone": "ap-northeast-2a",
             "description": "a recommended subnet for migration"
           }
         ],
@@ -2047,7 +2048,7 @@
       "targetSpecList": [
         {
           "id": "aws+ap-northeast-2+t3.small",
-          "uid": "tbn2t1dq7f03abs1m54h",
+          "uid": "tbpb0jh7d27ttp8iu4i4",
           "cspSpecName": "t3.small",
           "name": "aws+ap-northeast-2+t3.small",
           "namespace": "system",
@@ -2062,6 +2063,7 @@
           "memoryGiB": 2,
           "diskSizeGB": -1,
           "costPerHour": 0.026,
+          "orderInFilteredResult": 10,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -2098,7 +2100,7 @@
             },
             {
               "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:174,BaselineIops:1000,BaselineThroughputInMBps:21.75,MaximumBandwidthInMbps:2085,MaximumIops:11800,MaximumThroughputInMBps:260.625},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+              "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:174,BaselineIops:1000,BaselineThroughputInMBps:21.75,MaximumBandwidthInMbps:2085,MaximumIops:11800,MaximumThroughputInMBps:260.625},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:27,MaximumEbsCards:null,NvmeSupport:required}"
             },
             {
               "key": "FreeTierEligible",
@@ -2126,7 +2128,23 @@
             },
             {
               "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:4,Ipv6AddressesPerInterface:4,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,NetworkCards:[{MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+              "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:4,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:4,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:0.128,DefaultEnaQueueCountPerInterface:2,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit,PeakBandwidthInGbps:5}],NetworkPerformance:Up to 5 Gigabit,SecondaryNetworkSupported:false}"
+            },
+            {
+              "key": "NitroEnclavesSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "NitroTpmInfo",
+              "value": "{SupportedVersions:[2.0]}"
+            },
+            {
+              "key": "NitroTpmSupport",
+              "value": "supported"
+            },
+            {
+              "key": "PhcSupport",
+              "value": "unsupported"
             },
             {
               "key": "PlacementGroupInfo",
@@ -2134,11 +2152,19 @@
             },
             {
               "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.5}"
+              "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.5}"
+            },
+            {
+              "key": "RebootMigrationSupport",
+              "value": "supported"
             },
             {
               "key": "SupportedBootModes",
               "value": "legacy-bios; uefi"
+            },
+            {
+              "key": "SupportedInRegion",
+              "value": "true"
             },
             {
               "key": "SupportedRootDeviceTypes",
@@ -2156,11 +2182,29 @@
               "key": "VCpuInfo",
               "value": "{DefaultCores:1,DefaultThreadsPerCore:2,DefaultVCpus:2,ValidCores:[1],ValidThreadsPerCore:[1,2]}"
             }
-          ]
+          ],
+          "availabilityStatus": "Available",
+          "availableZones": [
+            "ap-northeast-2a",
+            "ap-northeast-2b",
+            "ap-northeast-2c",
+            "ap-northeast-2d"
+          ],
+          "availabilityQuota": {
+            "name": "Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances",
+            "scope": "region",
+            "unit": "vCPU",
+            "limit": 2421,
+            "used": 32,
+            "perInstance": 2,
+            "fitCount": 1194
+          },
+          "availabilityCheckedAt": "2026-12-23T10:54:02.184334344Z",
+          "availabilityRefreshAfter": "2026-12-23T10:59:02.184334344Z"
         },
         {
           "id": "aws+ap-northeast-2+t3.xlarge",
-          "uid": "tb09l809e55le6fu9t5n",
+          "uid": "tbgkte3l83n06d4u71ap",
           "cspSpecName": "t3.xlarge",
           "name": "aws+ap-northeast-2+t3.xlarge",
           "namespace": "system",
@@ -2175,6 +2219,7 @@
           "memoryGiB": 16,
           "diskSizeGB": -1,
           "costPerHour": 0.208,
+          "orderInFilteredResult": 17,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -2211,7 +2256,7 @@
             },
             {
               "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+              "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:27,MaximumEbsCards:null,NvmeSupport:required}"
             },
             {
               "key": "FreeTierEligible",
@@ -2239,7 +2284,23 @@
             },
             {
               "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:15,Ipv6AddressesPerInterface:15,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:4,NetworkCards:[{MaximumNetworkInterfaces:4,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+              "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:15,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:15,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:4,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:1.024,DefaultEnaQueueCountPerInterface:4,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:4,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit,PeakBandwidthInGbps:5}],NetworkPerformance:Up to 5 Gigabit,SecondaryNetworkSupported:false}"
+            },
+            {
+              "key": "NitroEnclavesSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "NitroTpmInfo",
+              "value": "{SupportedVersions:[2.0]}"
+            },
+            {
+              "key": "NitroTpmSupport",
+              "value": "supported"
+            },
+            {
+              "key": "PhcSupport",
+              "value": "unsupported"
             },
             {
               "key": "PlacementGroupInfo",
@@ -2247,11 +2308,19 @@
             },
             {
               "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.5}"
+              "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.5}"
+            },
+            {
+              "key": "RebootMigrationSupport",
+              "value": "supported"
             },
             {
               "key": "SupportedBootModes",
               "value": "legacy-bios; uefi"
+            },
+            {
+              "key": "SupportedInRegion",
+              "value": "true"
             },
             {
               "key": "SupportedRootDeviceTypes",
@@ -2269,11 +2338,18 @@
               "key": "VCpuInfo",
               "value": "{DefaultCores:2,DefaultThreadsPerCore:2,DefaultVCpus:4,ValidCores:[2],ValidThreadsPerCore:[1,2]}"
             }
+          ],
+          "availabilityStatus": "Available",
+          "availableZones": [
+            "ap-northeast-2a",
+            "ap-northeast-2b",
+            "ap-northeast-2c",
+            "ap-northeast-2d"
           ]
         },
         {
           "id": "aws+ap-northeast-2+t3.large",
-          "uid": "tbv3la4robo4u35r57kn",
+          "uid": "tbdn4t6pjtnlcgl0df3i",
           "cspSpecName": "t3.large",
           "name": "aws+ap-northeast-2+t3.large",
           "namespace": "system",
@@ -2288,6 +2364,7 @@
           "memoryGiB": 8,
           "diskSizeGB": -1,
           "costPerHour": 0.104,
+          "orderInFilteredResult": 2,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -2324,7 +2401,7 @@
             },
             {
               "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+              "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:27,MaximumEbsCards:null,NvmeSupport:required}"
             },
             {
               "key": "FreeTierEligible",
@@ -2352,7 +2429,23 @@
             },
             {
               "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:12,Ipv6AddressesPerInterface:12,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,NetworkCards:[{MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+              "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:12,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:12,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:0.512,DefaultEnaQueueCountPerInterface:2,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit,PeakBandwidthInGbps:5}],NetworkPerformance:Up to 5 Gigabit,SecondaryNetworkSupported:false}"
+            },
+            {
+              "key": "NitroEnclavesSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "NitroTpmInfo",
+              "value": "{SupportedVersions:[2.0]}"
+            },
+            {
+              "key": "NitroTpmSupport",
+              "value": "supported"
+            },
+            {
+              "key": "PhcSupport",
+              "value": "unsupported"
             },
             {
               "key": "PlacementGroupInfo",
@@ -2360,11 +2453,19 @@
             },
             {
               "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.5}"
+              "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.5}"
+            },
+            {
+              "key": "RebootMigrationSupport",
+              "value": "supported"
             },
             {
               "key": "SupportedBootModes",
               "value": "legacy-bios; uefi"
+            },
+            {
+              "key": "SupportedInRegion",
+              "value": "true"
             },
             {
               "key": "SupportedRootDeviceTypes",
@@ -2382,7 +2483,25 @@
               "key": "VCpuInfo",
               "value": "{DefaultCores:1,DefaultThreadsPerCore:2,DefaultVCpus:2,ValidCores:[1],ValidThreadsPerCore:[1,2]}"
             }
-          ]
+          ],
+          "availabilityStatus": "Available",
+          "availableZones": [
+            "ap-northeast-2a",
+            "ap-northeast-2b",
+            "ap-northeast-2c",
+            "ap-northeast-2d"
+          ],
+          "availabilityQuota": {
+            "name": "Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances",
+            "scope": "region",
+            "unit": "vCPU",
+            "limit": 2421,
+            "used": 32,
+            "perInstance": 2,
+            "fitCount": 1194
+          },
+          "availabilityCheckedAt": "2026-12-23T10:54:02.883166434Z",
+          "availabilityRefreshAfter": "2026-12-23T10:59:02.883166434Z"
         }
       ],
       "targetOsImageList": [
@@ -2390,19 +2509,19 @@
           "resourceType": "image",
           "namespace": "system",
           "providerName": "aws",
-          "cspImageName": "ami-0afe1fd15675c3f15",
+          "cspImageName": "ami-046333f9ecafdf406",
           "regionList": [
             "ap-northeast-2"
           ],
-          "id": "ami-0afe1fd15675c3f15",
-          "uid": "tbpehspo42fvpin86adv",
-          "name": "ami-0afe1fd15675c3f15",
+          "id": "ami-046333f9ecafdf406",
+          "uid": "tbs0b7t23lhm1gte3fgt",
+          "name": "ami-046333f9ecafdf406",
           "sourceNodeUid": "",
           "sourceCspImageName": "",
           "connectionName": "aws-ap-northeast-2",
           "infraType": "",
-          "fetchedTime": "2026.06.29 18:05:23 Mon",
-          "creationDate": "2026-06-10T06:57:25.000Z",
+          "fetchedTime": "2026.10.29 04:25:17 Thu",
+          "creationDate": "2026-10-21T06:42:02.000Z",
           "isGPUImage": false,
           "isKubernetesImage": false,
           "isBasicImage": true,
@@ -2410,7 +2529,7 @@
           "osType": "Ubuntu 22.04",
           "osArchitecture": "x86_64",
           "osPlatform": "Linux/UNIX",
-          "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610",
+          "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021",
           "osDiskType": "ebs",
           "osDiskSizeGB": -1,
           "imageStatus": "Available",
@@ -2421,7 +2540,7 @@
             },
             {
               "key": "BlockDeviceMappings",
-              "value": "{DeviceName:/dev/sda1,Ebs:{DeleteOnTermination:true,Encrypted:false,Iops:null,KmsKeyId:null,OutpostArn:null,SnapshotId:snap-0060c8629d239ea6b,Throughput:null,VolumeSize:8,VolumeType:gp2},NoDevice:null,VirtualName:null}; {DeviceName:/dev/sdb,Ebs:null,NoDevice:null,VirtualName:ephemeral0}; {DeviceName:/dev/sdc,Ebs:null,NoDevice:null,VirtualName:ephemeral1}"
+              "value": "{DeviceName:/dev/sda1,Ebs:{DeleteOnTermination:true,Encrypted:false,Iops:null,KmsKeyId:null,OutpostArn:null,SnapshotId:snap-00e57b44018849846,Throughput:null,VolumeSize:8,VolumeType:gp2},NoDevice:null,VirtualName:null}; {DeviceName:/dev/sdb,Ebs:null,NoDevice:null,VirtualName:ephemeral0}; {DeviceName:/dev/sdc,Ebs:null,NoDevice:null,VirtualName:ephemeral1}"
             },
             {
               "key": "BootMode",
@@ -2429,11 +2548,11 @@
             },
             {
               "key": "CreationDate",
-              "value": "2026-06-10T06:57:25.000Z"
+              "value": "2026-10-21T06:42:02.000Z"
             },
             {
               "key": "DeprecationTime",
-              "value": "2028-06-10T06:57:25.000Z"
+              "value": "2028-10-21T06:42:02.000Z"
             },
             {
               "key": "Description",
@@ -2449,11 +2568,11 @@
             },
             {
               "key": "ImageId",
-              "value": "ami-0afe1fd15675c3f15"
+              "value": "ami-046333f9ecafdf406"
             },
             {
               "key": "ImageLocation",
-              "value": "amazon/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+              "value": "amazon/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
             },
             {
               "key": "ImageOwnerAlias",
@@ -2465,7 +2584,7 @@
             },
             {
               "key": "Name",
-              "value": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+              "value": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
             },
             {
               "key": "OwnerId",
@@ -2855,66 +2974,65 @@
       },
       "targetInfra": {
         "name": "infra101",
-        "installMonAgent": "",
         "label": null,
         "systemLabel": "",
         "description": "Recommended VMs comprising multi-cloud infrastructure",
         "nodeGroups": [
           {
-            "name": "vm-ec268ed7-821e-9d73-e79f-961262161624",
+            "name": "ng-ip-10-0-1-30-62161624",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec268ed7-821e-9d73-e79f-961262161624"
+              "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624"
             },
             "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "aws-ap-northeast-2",
-            "specId": "aws+ap-northeast-2+t3a.small",
-            "imageId": "ami-0afe1fd15675c3f15",
+            "specId": "aws+ap-northeast-2+t8i.small",
+            "imageId": "ami-046333f9ecafdf406",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-01"
             ],
             "sshKeyId": "sshkey-01",
-            "rootDiskSize": 10,
+            "rootDiskType": "gp3",
             "dataDiskIds": null
           },
           {
-            "name": "vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
+            "name": "ng-ip-10-0-1-221-1ec18932",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
+              "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
             },
             "description": "Recommended VM for ec2d32b5-98fb-5a96-7913-d3db1ec18932 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "aws-ap-northeast-2",
             "specId": "aws+ap-northeast-2+t2.xlarge",
-            "imageId": "ami-0afe1fd15675c3f15",
+            "imageId": "ami-046333f9ecafdf406",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-02"
             ],
             "sshKeyId": "sshkey-01",
-            "rootDiskSize": 10,
+            "rootDiskType": "gp3",
             "dataDiskIds": null
           },
           {
-            "name": "vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
+            "name": "ng-ip-10-0-1-138-8311febf",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
+              "cm-source-machine-ids": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
             },
             "description": "Recommended VM for ec288dd0-c6fa-8a49-2f60-bc898311febf | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "aws-ap-northeast-2",
             "specId": "aws+ap-northeast-2+t2.large",
-            "imageId": "ami-0afe1fd15675c3f15",
+            "imageId": "ami-046333f9ecafdf406",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-03"
             ],
             "sshKeyId": "sshkey-01",
-            "rootDiskSize": 10,
+            "rootDiskType": "gp3",
             "dataDiskIds": null
           }
         ],
@@ -2928,6 +3046,7 @@
           {
             "name": "subnet-01",
             "ipv4_CIDR": "10.0.1.0/24",
+            "zone": "ap-northeast-2a",
             "description": "a recommended subnet for migration"
           }
         ],
@@ -2946,10 +3065,10 @@
       },
       "targetSpecList": [
         {
-          "id": "aws+ap-northeast-2+t3.small",
-          "uid": "tbn2t1dq7f03abs1m54h",
-          "cspSpecName": "t3.small",
-          "name": "aws+ap-northeast-2+t3.small",
+          "id": "aws+ap-northeast-2+t8i.small",
+          "uid": "tbi5qnd02g2u28qp33t7",
+          "cspSpecName": "t8i.small",
+          "name": "aws+ap-northeast-2+t8i.small",
           "namespace": "system",
           "connectionName": "aws-ap-northeast-2",
           "providerName": "aws",
@@ -2961,7 +3080,8 @@
           "vCPU": 2,
           "memoryGiB": 2,
           "diskSizeGB": -1,
-          "costPerHour": 0.026,
+          "costPerHour": 0.0312,
+          "orderInFilteredResult": 12,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -2994,11 +3114,11 @@
             },
             {
               "key": "DedicatedHostsSupported",
-              "value": "true"
+              "value": "false"
             },
             {
               "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:174,BaselineIops:1000,BaselineThroughputInMBps:21.75,MaximumBandwidthInMbps:2085,MaximumIops:11800,MaximumThroughputInMBps:260.625},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+              "value": "{AttachmentLimitType:dedicated,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:174,BaselineIops:1500,BaselineThroughputInMBps:21.75,MaximumBandwidthInMbps:5000,MaximumIops:20000,MaximumThroughputInMBps:625},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:32,MaximumEbsCards:null,NvmeSupport:required}"
             },
             {
               "key": "FreeTierEligible",
@@ -3018,7 +3138,7 @@
             },
             {
               "key": "InstanceType",
-              "value": "t3.small"
+              "value": "t8i.small"
             },
             {
               "key": "MemoryInfo",
@@ -3026,7 +3146,23 @@
             },
             {
               "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:4,Ipv6AddressesPerInterface:4,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,NetworkCards:[{MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+              "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:350,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:true,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:4,Ipv4AddressesPerSecondaryInterface:0,Ipv6AddressesPerInterface:4,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:0.128,DefaultEnaQueueCountPerInterface:1,MaximumEnaQueueCount:2,MaximumEnaQueueCountPerInterface:1,MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 6.25 Gigabit,PeakBandwidthInGbps:6.25}],NetworkPerformance:Up to 6.25 Gigabit,SecondaryNetworkSupported:false}"
+            },
+            {
+              "key": "NitroEnclavesSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "NitroTpmInfo",
+              "value": "{SupportedVersions:[2.0]}"
+            },
+            {
+              "key": "NitroTpmSupport",
+              "value": "supported"
+            },
+            {
+              "key": "PhcSupport",
+              "value": "supported"
             },
             {
               "key": "PlacementGroupInfo",
@@ -3034,11 +3170,19 @@
             },
             {
               "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.5}"
+              "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:3.9}"
+            },
+            {
+              "key": "RebootMigrationSupport",
+              "value": "supported"
             },
             {
               "key": "SupportedBootModes",
               "value": "legacy-bios; uefi"
+            },
+            {
+              "key": "SupportedInRegion",
+              "value": "true"
             },
             {
               "key": "SupportedRootDeviceTypes",
@@ -3056,350 +3200,18 @@
               "key": "VCpuInfo",
               "value": "{DefaultCores:1,DefaultThreadsPerCore:2,DefaultVCpus:2,ValidCores:[1],ValidThreadsPerCore:[1,2]}"
             }
-          ]
-        },
-        {
-          "id": "aws+ap-northeast-2+t3.xlarge",
-          "uid": "tb09l809e55le6fu9t5n",
-          "cspSpecName": "t3.xlarge",
-          "name": "aws+ap-northeast-2+t3.xlarge",
-          "namespace": "system",
-          "connectionName": "aws-ap-northeast-2",
-          "providerName": "aws",
-          "regionName": "ap-northeast-2",
-          "regionLatitude": 37.36,
-          "regionLongitude": 126.78,
-          "infraType": "node",
-          "architecture": "x86_64",
-          "vCPU": 4,
-          "memoryGiB": 16,
-          "diskSizeGB": -1,
-          "costPerHour": 0.208,
-          "evaluationScore01": -1,
-          "evaluationScore02": -1,
-          "evaluationScore03": -1,
-          "evaluationScore04": -1,
-          "evaluationScore05": -1,
-          "evaluationScore06": -1,
-          "evaluationScore07": -1,
-          "evaluationScore08": -1,
-          "evaluationScore09": -1,
-          "evaluationScore10": -1,
-          "rootDiskType": "",
-          "rootDiskSize": -1,
-          "systemLabel": "auto-gen",
-          "details": [
-            {
-              "key": "AutoRecoverySupported",
-              "value": "true"
-            },
-            {
-              "key": "BareMetal",
-              "value": "false"
-            },
-            {
-              "key": "BurstablePerformanceSupported",
-              "value": "true"
-            },
-            {
-              "key": "CurrentGeneration",
-              "value": "true"
-            },
-            {
-              "key": "DedicatedHostsSupported",
-              "value": "true"
-            },
-            {
-              "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
-            },
-            {
-              "key": "FreeTierEligible",
-              "value": "false"
-            },
-            {
-              "key": "HibernationSupported",
-              "value": "true"
-            },
-            {
-              "key": "Hypervisor",
-              "value": "nitro"
-            },
-            {
-              "key": "InstanceStorageSupported",
-              "value": "false"
-            },
-            {
-              "key": "InstanceType",
-              "value": "t3.xlarge"
-            },
-            {
-              "key": "MemoryInfo",
-              "value": "{SizeInMiB:16384}"
-            },
-            {
-              "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:15,Ipv6AddressesPerInterface:15,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:4,NetworkCards:[{MaximumNetworkInterfaces:4,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
-            },
-            {
-              "key": "PlacementGroupInfo",
-              "value": "{SupportedStrategies:[partition,spread]}"
-            },
-            {
-              "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.5}"
-            },
-            {
-              "key": "SupportedBootModes",
-              "value": "legacy-bios; uefi"
-            },
-            {
-              "key": "SupportedRootDeviceTypes",
-              "value": "ebs"
-            },
-            {
-              "key": "SupportedUsageClasses",
-              "value": "on-demand; spot"
-            },
-            {
-              "key": "SupportedVirtualizationTypes",
-              "value": "hvm"
-            },
-            {
-              "key": "VCpuInfo",
-              "value": "{DefaultCores:2,DefaultThreadsPerCore:2,DefaultVCpus:4,ValidCores:[2],ValidThreadsPerCore:[1,2]}"
-            }
-          ]
-        },
-        {
-          "id": "aws+ap-northeast-2+t3.large",
-          "uid": "tbv3la4robo4u35r57kn",
-          "cspSpecName": "t3.large",
-          "name": "aws+ap-northeast-2+t3.large",
-          "namespace": "system",
-          "connectionName": "aws-ap-northeast-2",
-          "providerName": "aws",
-          "regionName": "ap-northeast-2",
-          "regionLatitude": 37.36,
-          "regionLongitude": 126.78,
-          "infraType": "node",
-          "architecture": "x86_64",
-          "vCPU": 2,
-          "memoryGiB": 8,
-          "diskSizeGB": -1,
-          "costPerHour": 0.104,
-          "evaluationScore01": -1,
-          "evaluationScore02": -1,
-          "evaluationScore03": -1,
-          "evaluationScore04": -1,
-          "evaluationScore05": -1,
-          "evaluationScore06": -1,
-          "evaluationScore07": -1,
-          "evaluationScore08": -1,
-          "evaluationScore09": -1,
-          "evaluationScore10": -1,
-          "rootDiskType": "",
-          "rootDiskSize": -1,
-          "systemLabel": "auto-gen",
-          "details": [
-            {
-              "key": "AutoRecoverySupported",
-              "value": "true"
-            },
-            {
-              "key": "BareMetal",
-              "value": "false"
-            },
-            {
-              "key": "BurstablePerformanceSupported",
-              "value": "true"
-            },
-            {
-              "key": "CurrentGeneration",
-              "value": "true"
-            },
-            {
-              "key": "DedicatedHostsSupported",
-              "value": "true"
-            },
-            {
-              "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
-            },
-            {
-              "key": "FreeTierEligible",
-              "value": "false"
-            },
-            {
-              "key": "HibernationSupported",
-              "value": "true"
-            },
-            {
-              "key": "Hypervisor",
-              "value": "nitro"
-            },
-            {
-              "key": "InstanceStorageSupported",
-              "value": "false"
-            },
-            {
-              "key": "InstanceType",
-              "value": "t3.large"
-            },
-            {
-              "key": "MemoryInfo",
-              "value": "{SizeInMiB:8192}"
-            },
-            {
-              "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:12,Ipv6AddressesPerInterface:12,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,NetworkCards:[{MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
-            },
-            {
-              "key": "PlacementGroupInfo",
-              "value": "{SupportedStrategies:[partition,spread]}"
-            },
-            {
-              "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.5}"
-            },
-            {
-              "key": "SupportedBootModes",
-              "value": "legacy-bios; uefi"
-            },
-            {
-              "key": "SupportedRootDeviceTypes",
-              "value": "ebs"
-            },
-            {
-              "key": "SupportedUsageClasses",
-              "value": "on-demand; spot"
-            },
-            {
-              "key": "SupportedVirtualizationTypes",
-              "value": "hvm"
-            },
-            {
-              "key": "VCpuInfo",
-              "value": "{DefaultCores:1,DefaultThreadsPerCore:2,DefaultVCpus:2,ValidCores:[1],ValidThreadsPerCore:[1,2]}"
-            }
-          ]
-        },
-        {
-          "id": "aws+ap-northeast-2+t3a.small",
-          "uid": "tbebd1j28q5o5ioi26d6",
-          "cspSpecName": "t3a.small",
-          "name": "aws+ap-northeast-2+t3a.small",
-          "namespace": "system",
-          "connectionName": "aws-ap-northeast-2",
-          "providerName": "aws",
-          "regionName": "ap-northeast-2",
-          "regionLatitude": 37.36,
-          "regionLongitude": 126.78,
-          "infraType": "node",
-          "architecture": "x86_64",
-          "vCPU": 2,
-          "memoryGiB": 2,
-          "diskSizeGB": -1,
-          "costPerHour": 0.0234,
-          "evaluationScore01": -1,
-          "evaluationScore02": -1,
-          "evaluationScore03": -1,
-          "evaluationScore04": -1,
-          "evaluationScore05": -1,
-          "evaluationScore06": -1,
-          "evaluationScore07": -1,
-          "evaluationScore08": -1,
-          "evaluationScore09": -1,
-          "evaluationScore10": -1,
-          "rootDiskType": "",
-          "rootDiskSize": -1,
-          "systemLabel": "auto-gen",
-          "details": [
-            {
-              "key": "AutoRecoverySupported",
-              "value": "true"
-            },
-            {
-              "key": "BareMetal",
-              "value": "false"
-            },
-            {
-              "key": "BurstablePerformanceSupported",
-              "value": "true"
-            },
-            {
-              "key": "CurrentGeneration",
-              "value": "true"
-            },
-            {
-              "key": "DedicatedHostsSupported",
-              "value": "false"
-            },
-            {
-              "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:175,BaselineIops:1000,BaselineThroughputInMBps:21.875,MaximumBandwidthInMbps:2085,MaximumIops:11800,MaximumThroughputInMBps:260.625},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
-            },
-            {
-              "key": "FreeTierEligible",
-              "value": "false"
-            },
-            {
-              "key": "HibernationSupported",
-              "value": "true"
-            },
-            {
-              "key": "Hypervisor",
-              "value": "nitro"
-            },
-            {
-              "key": "InstanceStorageSupported",
-              "value": "false"
-            },
-            {
-              "key": "InstanceType",
-              "value": "t3a.small"
-            },
-            {
-              "key": "MemoryInfo",
-              "value": "{SizeInMiB:2048}"
-            },
-            {
-              "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:4,Ipv6AddressesPerInterface:4,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:2,NetworkCards:[{MaximumNetworkInterfaces:2,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
-            },
-            {
-              "key": "PlacementGroupInfo",
-              "value": "{SupportedStrategies:[partition,spread]}"
-            },
-            {
-              "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.2}"
-            },
-            {
-              "key": "SupportedBootModes",
-              "value": "legacy-bios; uefi"
-            },
-            {
-              "key": "SupportedRootDeviceTypes",
-              "value": "ebs"
-            },
-            {
-              "key": "SupportedUsageClasses",
-              "value": "on-demand; spot"
-            },
-            {
-              "key": "SupportedVirtualizationTypes",
-              "value": "hvm"
-            },
-            {
-              "key": "VCpuInfo",
-              "value": "{DefaultCores:1,DefaultThreadsPerCore:2,DefaultVCpus:2,ValidCores:[1],ValidThreadsPerCore:[1,2]}"
-            }
+          ],
+          "availabilityStatus": "Available",
+          "availableZones": [
+            "ap-northeast-2a",
+            "ap-northeast-2b",
+            "ap-northeast-2c",
+            "ap-northeast-2d"
           ]
         },
         {
           "id": "aws+ap-northeast-2+t2.xlarge",
-          "uid": "tbeda2d012l6halvkm8i",
+          "uid": "tbpisfcrphiqaa3mms09",
           "cspSpecName": "t2.xlarge",
           "name": "aws+ap-northeast-2+t2.xlarge",
           "namespace": "system",
@@ -3414,6 +3226,7 @@
           "memoryGiB": 16,
           "diskSizeGB": -1,
           "costPerHour": 0.2304,
+          "orderInFilteredResult": 21,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -3450,7 +3263,7 @@
             },
             {
               "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:null,EbsOptimizedSupport:unsupported,EncryptionSupport:supported,NvmeSupport:unsupported}"
+              "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:null,EbsOptimizedSupport:unsupported,EncryptionSupport:supported,MaximumEbsAttachments:40,MaximumEbsCards:null,NvmeSupport:unsupported}"
             },
             {
               "key": "FreeTierEligible",
@@ -3478,7 +3291,19 @@
             },
             {
               "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:unsupported,Ipv4AddressesPerInterface:15,Ipv6AddressesPerInterface:15,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,NetworkCards:[{MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Moderate}],NetworkPerformance:Moderate}"
+              "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:unsupported,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:15,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:15,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:0.75,DefaultEnaQueueCountPerInterface:1,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Moderate,PeakBandwidthInGbps:1.024}],NetworkPerformance:Moderate,SecondaryNetworkSupported:false}"
+            },
+            {
+              "key": "NitroEnclavesSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "NitroTpmSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "PhcSupport",
+              "value": "unsupported"
             },
             {
               "key": "PlacementGroupInfo",
@@ -3486,11 +3311,19 @@
             },
             {
               "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.3}"
+              "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.3}"
+            },
+            {
+              "key": "RebootMigrationSupport",
+              "value": "supported"
             },
             {
               "key": "SupportedBootModes",
               "value": "legacy-bios"
+            },
+            {
+              "key": "SupportedInRegion",
+              "value": "true"
             },
             {
               "key": "SupportedRootDeviceTypes",
@@ -3508,11 +3341,21 @@
               "key": "VCpuInfo",
               "value": "{DefaultCores:4,DefaultThreadsPerCore:1,DefaultVCpus:4,ValidCores:null,ValidThreadsPerCore:null}"
             }
+          ],
+          "availabilityStatus": "Available",
+          "availabilityReason": "zone(s) [ap-northeast-2b, ap-northeast-2d] unavailable/SoldOut; available in [ap-northeast-2a, ap-northeast-2c]",
+          "availableZones": [
+            "ap-northeast-2a",
+            "ap-northeast-2c"
+          ],
+          "unavailableZones": [
+            "ap-northeast-2b",
+            "ap-northeast-2d"
           ]
         },
         {
           "id": "aws+ap-northeast-2+t2.large",
-          "uid": "tburviganukhaacai70l",
+          "uid": "tb2t9nce4nij3iic4hh2",
           "cspSpecName": "t2.large",
           "name": "aws+ap-northeast-2+t2.large",
           "namespace": "system",
@@ -3527,6 +3370,7 @@
           "memoryGiB": 8,
           "diskSizeGB": -1,
           "costPerHour": 0.1152,
+          "orderInFilteredResult": 4,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -3563,7 +3407,7 @@
             },
             {
               "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:null,EbsOptimizedSupport:unsupported,EncryptionSupport:supported,NvmeSupport:unsupported}"
+              "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:null,EbsOptimizedSupport:unsupported,EncryptionSupport:supported,MaximumEbsAttachments:40,MaximumEbsCards:null,NvmeSupport:unsupported}"
             },
             {
               "key": "FreeTierEligible",
@@ -3591,7 +3435,19 @@
             },
             {
               "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:unsupported,Ipv4AddressesPerInterface:12,Ipv6AddressesPerInterface:12,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,NetworkCards:[{MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Low to Moderate}],NetworkPerformance:Low to Moderate}"
+              "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:unsupported,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:12,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:12,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:0.512,DefaultEnaQueueCountPerInterface:1,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Low to Moderate,PeakBandwidthInGbps:1.024}],NetworkPerformance:Low to Moderate,SecondaryNetworkSupported:false}"
+            },
+            {
+              "key": "NitroEnclavesSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "NitroTpmSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "PhcSupport",
+              "value": "unsupported"
             },
             {
               "key": "PlacementGroupInfo",
@@ -3599,11 +3455,19 @@
             },
             {
               "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.3}"
+              "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.3}"
+            },
+            {
+              "key": "RebootMigrationSupport",
+              "value": "supported"
             },
             {
               "key": "SupportedBootModes",
               "value": "legacy-bios"
+            },
+            {
+              "key": "SupportedInRegion",
+              "value": "true"
             },
             {
               "key": "SupportedRootDeviceTypes",
@@ -3621,7 +3485,28 @@
               "key": "VCpuInfo",
               "value": "{DefaultCores:2,DefaultThreadsPerCore:1,DefaultVCpus:2,ValidCores:null,ValidThreadsPerCore:null}"
             }
-          ]
+          ],
+          "availabilityStatus": "Available",
+          "availabilityReason": "zone(s) [ap-northeast-2b, ap-northeast-2d] unavailable/SoldOut; available in [ap-northeast-2a, ap-northeast-2c]",
+          "availableZones": [
+            "ap-northeast-2a",
+            "ap-northeast-2c"
+          ],
+          "unavailableZones": [
+            "ap-northeast-2b",
+            "ap-northeast-2d"
+          ],
+          "availabilityQuota": {
+            "name": "Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances",
+            "scope": "region",
+            "unit": "vCPU",
+            "limit": 2421,
+            "used": 32,
+            "perInstance": 2,
+            "fitCount": 1194
+          },
+          "availabilityCheckedAt": "2026-12-23T10:54:02.872407664Z",
+          "availabilityRefreshAfter": "2026-12-23T10:59:02.872407664Z"
         }
       ],
       "targetOsImageList": [
@@ -3629,19 +3514,19 @@
           "resourceType": "image",
           "namespace": "system",
           "providerName": "aws",
-          "cspImageName": "ami-0afe1fd15675c3f15",
+          "cspImageName": "ami-046333f9ecafdf406",
           "regionList": [
             "ap-northeast-2"
           ],
-          "id": "ami-0afe1fd15675c3f15",
-          "uid": "tbpehspo42fvpin86adv",
-          "name": "ami-0afe1fd15675c3f15",
+          "id": "ami-046333f9ecafdf406",
+          "uid": "tbs0b7t23lhm1gte3fgt",
+          "name": "ami-046333f9ecafdf406",
           "sourceNodeUid": "",
           "sourceCspImageName": "",
           "connectionName": "aws-ap-northeast-2",
           "infraType": "",
-          "fetchedTime": "2026.06.29 18:05:23 Mon",
-          "creationDate": "2026-06-10T06:57:25.000Z",
+          "fetchedTime": "2026.10.29 04:25:17 Thu",
+          "creationDate": "2026-10-21T06:42:02.000Z",
           "isGPUImage": false,
           "isKubernetesImage": false,
           "isBasicImage": true,
@@ -3649,7 +3534,7 @@
           "osType": "Ubuntu 22.04",
           "osArchitecture": "x86_64",
           "osPlatform": "Linux/UNIX",
-          "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610",
+          "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021",
           "osDiskType": "ebs",
           "osDiskSizeGB": -1,
           "imageStatus": "Available",
@@ -3660,7 +3545,7 @@
             },
             {
               "key": "BlockDeviceMappings",
-              "value": "{DeviceName:/dev/sda1,Ebs:{DeleteOnTermination:true,Encrypted:false,Iops:null,KmsKeyId:null,OutpostArn:null,SnapshotId:snap-0060c8629d239ea6b,Throughput:null,VolumeSize:8,VolumeType:gp2},NoDevice:null,VirtualName:null}; {DeviceName:/dev/sdb,Ebs:null,NoDevice:null,VirtualName:ephemeral0}; {DeviceName:/dev/sdc,Ebs:null,NoDevice:null,VirtualName:ephemeral1}"
+              "value": "{DeviceName:/dev/sda1,Ebs:{DeleteOnTermination:true,Encrypted:false,Iops:null,KmsKeyId:null,OutpostArn:null,SnapshotId:snap-00e57b44018849846,Throughput:null,VolumeSize:8,VolumeType:gp2},NoDevice:null,VirtualName:null}; {DeviceName:/dev/sdb,Ebs:null,NoDevice:null,VirtualName:ephemeral0}; {DeviceName:/dev/sdc,Ebs:null,NoDevice:null,VirtualName:ephemeral1}"
             },
             {
               "key": "BootMode",
@@ -3668,11 +3553,11 @@
             },
             {
               "key": "CreationDate",
-              "value": "2026-06-10T06:57:25.000Z"
+              "value": "2026-10-21T06:42:02.000Z"
             },
             {
               "key": "DeprecationTime",
-              "value": "2028-06-10T06:57:25.000Z"
+              "value": "2028-10-21T06:42:02.000Z"
             },
             {
               "key": "Description",
@@ -3688,11 +3573,11 @@
             },
             {
               "key": "ImageId",
-              "value": "ami-0afe1fd15675c3f15"
+              "value": "ami-046333f9ecafdf406"
             },
             {
               "key": "ImageLocation",
-              "value": "amazon/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+              "value": "amazon/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
             },
             {
               "key": "ImageOwnerAlias",
@@ -3704,7 +3589,7 @@
             },
             {
               "key": "Name",
-              "value": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+              "value": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
             },
             {
               "key": "OwnerId",
@@ -4112,87 +3997,87 @@
     "region": "ap-northeast-2"
   },
   "targetInfra": {
-    "name": "infra101",
-    "installMonAgent": "",
+    "name": "my-infra101",
     "label": null,
     "systemLabel": "",
     "description": "Recommended VMs comprising multi-cloud infrastructure",
     "nodeGroups": [
       {
-        "name": "vm-ec268ed7-821e-9d73-e79f-961262161624",
+        "name": "my-ng-ip-10-0-1-30-62161624",
         "nodeGroupSize": 1,
         "label": {
-          "sourceMachineId": "ec268ed7-821e-9d73-e79f-961262161624"
+          "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624"
         },
         "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
         "connectionName": "aws-ap-northeast-2",
         "specId": "aws+ap-northeast-2+t3.small",
-        "imageId": "ami-0afe1fd15675c3f15",
-        "vNetId": "vnet-01",
-        "subnetId": "subnet-01",
+        "imageId": "ami-046333f9ecafdf406",
+        "vNetId": "my-vnet-01",
+        "subnetId": "my-subnet-01",
         "securityGroupIds": [
-          "sg-01"
+          "my-sg-01"
         ],
-        "sshKeyId": "sshkey-01",
-        "rootDiskSize": 10,
+        "sshKeyId": "my-sshkey-01",
+        "rootDiskType": "gp3",
         "dataDiskIds": null
       },
       {
-        "name": "vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
+        "name": "my-ng-ip-10-0-1-221-1ec18932",
         "nodeGroupSize": 1,
         "label": {
-          "sourceMachineId": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
+          "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
         },
         "description": "Recommended VM for ec2d32b5-98fb-5a96-7913-d3db1ec18932 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
         "connectionName": "aws-ap-northeast-2",
         "specId": "aws+ap-northeast-2+t3.xlarge",
-        "imageId": "ami-0afe1fd15675c3f15",
-        "vNetId": "vnet-01",
-        "subnetId": "subnet-01",
+        "imageId": "ami-046333f9ecafdf406",
+        "vNetId": "my-vnet-01",
+        "subnetId": "my-subnet-01",
         "securityGroupIds": [
-          "sg-02"
+          "my-sg-02"
         ],
-        "sshKeyId": "sshkey-01",
-        "rootDiskSize": 10,
+        "sshKeyId": "my-sshkey-01",
+        "rootDiskType": "gp3",
         "dataDiskIds": null
       },
       {
-        "name": "vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
+        "name": "my-ng-ip-10-0-1-138-8311febf",
         "nodeGroupSize": 1,
         "label": {
-          "sourceMachineId": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
+          "cm-source-machine-ids": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
         },
         "description": "Recommended VM for ec288dd0-c6fa-8a49-2f60-bc898311febf | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
         "connectionName": "aws-ap-northeast-2",
         "specId": "aws+ap-northeast-2+t3.large",
-        "imageId": "ami-0afe1fd15675c3f15",
-        "vNetId": "vnet-01",
-        "subnetId": "subnet-01",
+        "imageId": "ami-046333f9ecafdf406",
+        "vNetId": "my-vnet-01",
+        "subnetId": "my-subnet-01",
         "securityGroupIds": [
-          "sg-03"
+          "my-sg-03"
         ],
-        "sshKeyId": "sshkey-01",
-        "rootDiskSize": 10,
+        "sshKeyId": "my-sshkey-01",
+        "rootDiskType": "gp3",
         "dataDiskIds": null
       }
     ],
     "policyOnPartialFailure": ""
   },
   "targetVNet": {
-    "name": "vnet-01",
+    "name": "my-vnet-01",
     "connectionName": "aws-ap-northeast-2",
     "cidrBlock": "10.0.0.0/21",
     "subnetInfoList": [
       {
-        "name": "subnet-01",
+        "name": "my-subnet-01",
         "ipv4_CIDR": "10.0.1.0/24",
+        "zone": "ap-northeast-2a",
         "description": "a recommended subnet for migration"
       }
     ],
     "description": "a recommended vNet for migration"
   },
   "targetSshKey": {
-    "name": "sshkey-01",
+    "name": "my-sshkey-01",
     "connectionName": "aws-ap-northeast-2",
     "description": "a SSH Key pair for migration (Note - provided ONLY once, MUST be downloaded",
     "cspResourceId": "",
@@ -4205,7 +4090,7 @@
   "targetSpecList": [
     {
       "id": "aws+ap-northeast-2+t3.small",
-      "uid": "tbn2t1dq7f03abs1m54h",
+      "uid": "tbpb0jh7d27ttp8iu4i4",
       "cspSpecName": "t3.small",
       "name": "aws+ap-northeast-2+t3.small",
       "namespace": "system",
@@ -4220,6 +4105,7 @@
       "memoryGiB": 2,
       "diskSizeGB": -1,
       "costPerHour": 0.026,
+      "orderInFilteredResult": 10,
       "evaluationScore01": -1,
       "evaluationScore02": -1,
       "evaluationScore03": -1,
@@ -4256,7 +4142,7 @@
         },
         {
           "key": "EbsInfo",
-          "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:174,BaselineIops:1000,BaselineThroughputInMBps:21.75,MaximumBandwidthInMbps:2085,MaximumIops:11800,MaximumThroughputInMBps:260.625},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+          "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:174,BaselineIops:1000,BaselineThroughputInMBps:21.75,MaximumBandwidthInMbps:2085,MaximumIops:11800,MaximumThroughputInMBps:260.625},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:27,MaximumEbsCards:null,NvmeSupport:required}"
         },
         {
           "key": "FreeTierEligible",
@@ -4284,7 +4170,23 @@
         },
         {
           "key": "NetworkInfo",
-          "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:4,Ipv6AddressesPerInterface:4,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,NetworkCards:[{MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+          "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:4,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:4,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:0.128,DefaultEnaQueueCountPerInterface:2,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit,PeakBandwidthInGbps:5}],NetworkPerformance:Up to 5 Gigabit,SecondaryNetworkSupported:false}"
+        },
+        {
+          "key": "NitroEnclavesSupport",
+          "value": "unsupported"
+        },
+        {
+          "key": "NitroTpmInfo",
+          "value": "{SupportedVersions:[2.0]}"
+        },
+        {
+          "key": "NitroTpmSupport",
+          "value": "supported"
+        },
+        {
+          "key": "PhcSupport",
+          "value": "unsupported"
         },
         {
           "key": "PlacementGroupInfo",
@@ -4292,11 +4194,19 @@
         },
         {
           "key": "ProcessorInfo",
-          "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.5}"
+          "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.5}"
+        },
+        {
+          "key": "RebootMigrationSupport",
+          "value": "supported"
         },
         {
           "key": "SupportedBootModes",
           "value": "legacy-bios; uefi"
+        },
+        {
+          "key": "SupportedInRegion",
+          "value": "true"
         },
         {
           "key": "SupportedRootDeviceTypes",
@@ -4314,11 +4224,29 @@
           "key": "VCpuInfo",
           "value": "{DefaultCores:1,DefaultThreadsPerCore:2,DefaultVCpus:2,ValidCores:[1],ValidThreadsPerCore:[1,2]}"
         }
-      ]
+      ],
+      "availabilityStatus": "Available",
+      "availableZones": [
+        "ap-northeast-2a",
+        "ap-northeast-2b",
+        "ap-northeast-2c",
+        "ap-northeast-2d"
+      ],
+      "availabilityQuota": {
+        "name": "Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances",
+        "scope": "region",
+        "unit": "vCPU",
+        "limit": 2421,
+        "used": 32,
+        "perInstance": 2,
+        "fitCount": 1194
+      },
+      "availabilityCheckedAt": "2026-12-23T10:54:02.184334344Z",
+      "availabilityRefreshAfter": "2026-12-23T10:59:02.184334344Z"
     },
     {
       "id": "aws+ap-northeast-2+t3.xlarge",
-      "uid": "tb09l809e55le6fu9t5n",
+      "uid": "tbgkte3l83n06d4u71ap",
       "cspSpecName": "t3.xlarge",
       "name": "aws+ap-northeast-2+t3.xlarge",
       "namespace": "system",
@@ -4333,6 +4261,7 @@
       "memoryGiB": 16,
       "diskSizeGB": -1,
       "costPerHour": 0.208,
+      "orderInFilteredResult": 17,
       "evaluationScore01": -1,
       "evaluationScore02": -1,
       "evaluationScore03": -1,
@@ -4369,7 +4298,7 @@
         },
         {
           "key": "EbsInfo",
-          "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+          "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:27,MaximumEbsCards:null,NvmeSupport:required}"
         },
         {
           "key": "FreeTierEligible",
@@ -4397,7 +4326,23 @@
         },
         {
           "key": "NetworkInfo",
-          "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:15,Ipv6AddressesPerInterface:15,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:4,NetworkCards:[{MaximumNetworkInterfaces:4,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+          "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:15,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:15,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:4,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:1.024,DefaultEnaQueueCountPerInterface:4,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:4,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit,PeakBandwidthInGbps:5}],NetworkPerformance:Up to 5 Gigabit,SecondaryNetworkSupported:false}"
+        },
+        {
+          "key": "NitroEnclavesSupport",
+          "value": "unsupported"
+        },
+        {
+          "key": "NitroTpmInfo",
+          "value": "{SupportedVersions:[2.0]}"
+        },
+        {
+          "key": "NitroTpmSupport",
+          "value": "supported"
+        },
+        {
+          "key": "PhcSupport",
+          "value": "unsupported"
         },
         {
           "key": "PlacementGroupInfo",
@@ -4405,11 +4350,19 @@
         },
         {
           "key": "ProcessorInfo",
-          "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.5}"
+          "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.5}"
+        },
+        {
+          "key": "RebootMigrationSupport",
+          "value": "supported"
         },
         {
           "key": "SupportedBootModes",
           "value": "legacy-bios; uefi"
+        },
+        {
+          "key": "SupportedInRegion",
+          "value": "true"
         },
         {
           "key": "SupportedRootDeviceTypes",
@@ -4427,11 +4380,18 @@
           "key": "VCpuInfo",
           "value": "{DefaultCores:2,DefaultThreadsPerCore:2,DefaultVCpus:4,ValidCores:[2],ValidThreadsPerCore:[1,2]}"
         }
+      ],
+      "availabilityStatus": "Available",
+      "availableZones": [
+        "ap-northeast-2a",
+        "ap-northeast-2b",
+        "ap-northeast-2c",
+        "ap-northeast-2d"
       ]
     },
     {
       "id": "aws+ap-northeast-2+t3.large",
-      "uid": "tbv3la4robo4u35r57kn",
+      "uid": "tbdn4t6pjtnlcgl0df3i",
       "cspSpecName": "t3.large",
       "name": "aws+ap-northeast-2+t3.large",
       "namespace": "system",
@@ -4446,6 +4406,7 @@
       "memoryGiB": 8,
       "diskSizeGB": -1,
       "costPerHour": 0.104,
+      "orderInFilteredResult": 2,
       "evaluationScore01": -1,
       "evaluationScore02": -1,
       "evaluationScore03": -1,
@@ -4482,7 +4443,7 @@
         },
         {
           "key": "EbsInfo",
-          "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+          "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:27,MaximumEbsCards:null,NvmeSupport:required}"
         },
         {
           "key": "FreeTierEligible",
@@ -4510,7 +4471,23 @@
         },
         {
           "key": "NetworkInfo",
-          "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:12,Ipv6AddressesPerInterface:12,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,NetworkCards:[{MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+          "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:12,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:12,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:0.512,DefaultEnaQueueCountPerInterface:2,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit,PeakBandwidthInGbps:5}],NetworkPerformance:Up to 5 Gigabit,SecondaryNetworkSupported:false}"
+        },
+        {
+          "key": "NitroEnclavesSupport",
+          "value": "unsupported"
+        },
+        {
+          "key": "NitroTpmInfo",
+          "value": "{SupportedVersions:[2.0]}"
+        },
+        {
+          "key": "NitroTpmSupport",
+          "value": "supported"
+        },
+        {
+          "key": "PhcSupport",
+          "value": "unsupported"
         },
         {
           "key": "PlacementGroupInfo",
@@ -4518,11 +4495,19 @@
         },
         {
           "key": "ProcessorInfo",
-          "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.5}"
+          "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.5}"
+        },
+        {
+          "key": "RebootMigrationSupport",
+          "value": "supported"
         },
         {
           "key": "SupportedBootModes",
           "value": "legacy-bios; uefi"
+        },
+        {
+          "key": "SupportedInRegion",
+          "value": "true"
         },
         {
           "key": "SupportedRootDeviceTypes",
@@ -4540,7 +4525,25 @@
           "key": "VCpuInfo",
           "value": "{DefaultCores:1,DefaultThreadsPerCore:2,DefaultVCpus:2,ValidCores:[1],ValidThreadsPerCore:[1,2]}"
         }
-      ]
+      ],
+      "availabilityStatus": "Available",
+      "availableZones": [
+        "ap-northeast-2a",
+        "ap-northeast-2b",
+        "ap-northeast-2c",
+        "ap-northeast-2d"
+      ],
+      "availabilityQuota": {
+        "name": "Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances",
+        "scope": "region",
+        "unit": "vCPU",
+        "limit": 2421,
+        "used": 32,
+        "perInstance": 2,
+        "fitCount": 1194
+      },
+      "availabilityCheckedAt": "2026-12-23T10:54:02.883166434Z",
+      "availabilityRefreshAfter": "2026-12-23T10:59:02.883166434Z"
     }
   ],
   "targetOsImageList": [
@@ -4548,19 +4551,19 @@
       "resourceType": "image",
       "namespace": "system",
       "providerName": "aws",
-      "cspImageName": "ami-0afe1fd15675c3f15",
+      "cspImageName": "ami-046333f9ecafdf406",
       "regionList": [
         "ap-northeast-2"
       ],
-      "id": "ami-0afe1fd15675c3f15",
-      "uid": "tbpehspo42fvpin86adv",
-      "name": "ami-0afe1fd15675c3f15",
+      "id": "ami-046333f9ecafdf406",
+      "uid": "tbs0b7t23lhm1gte3fgt",
+      "name": "ami-046333f9ecafdf406",
       "sourceNodeUid": "",
       "sourceCspImageName": "",
       "connectionName": "aws-ap-northeast-2",
       "infraType": "",
-      "fetchedTime": "2026.06.29 18:05:23 Mon",
-      "creationDate": "2026-06-10T06:57:25.000Z",
+      "fetchedTime": "2026.10.29 04:25:17 Thu",
+      "creationDate": "2026-10-21T06:42:02.000Z",
       "isGPUImage": false,
       "isKubernetesImage": false,
       "isBasicImage": true,
@@ -4568,7 +4571,7 @@
       "osType": "Ubuntu 22.04",
       "osArchitecture": "x86_64",
       "osPlatform": "Linux/UNIX",
-      "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610",
+      "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021",
       "osDiskType": "ebs",
       "osDiskSizeGB": -1,
       "imageStatus": "Available",
@@ -4579,7 +4582,7 @@
         },
         {
           "key": "BlockDeviceMappings",
-          "value": "{DeviceName:/dev/sda1,Ebs:{DeleteOnTermination:true,Encrypted:false,Iops:null,KmsKeyId:null,OutpostArn:null,SnapshotId:snap-0060c8629d239ea6b,Throughput:null,VolumeSize:8,VolumeType:gp2},NoDevice:null,VirtualName:null}; {DeviceName:/dev/sdb,Ebs:null,NoDevice:null,VirtualName:ephemeral0}; {DeviceName:/dev/sdc,Ebs:null,NoDevice:null,VirtualName:ephemeral1}"
+          "value": "{DeviceName:/dev/sda1,Ebs:{DeleteOnTermination:true,Encrypted:false,Iops:null,KmsKeyId:null,OutpostArn:null,SnapshotId:snap-00e57b44018849846,Throughput:null,VolumeSize:8,VolumeType:gp2},NoDevice:null,VirtualName:null}; {DeviceName:/dev/sdb,Ebs:null,NoDevice:null,VirtualName:ephemeral0}; {DeviceName:/dev/sdc,Ebs:null,NoDevice:null,VirtualName:ephemeral1}"
         },
         {
           "key": "BootMode",
@@ -4587,11 +4590,11 @@
         },
         {
           "key": "CreationDate",
-          "value": "2026-06-10T06:57:25.000Z"
+          "value": "2026-10-21T06:42:02.000Z"
         },
         {
           "key": "DeprecationTime",
-          "value": "2028-06-10T06:57:25.000Z"
+          "value": "2028-10-21T06:42:02.000Z"
         },
         {
           "key": "Description",
@@ -4607,11 +4610,11 @@
         },
         {
           "key": "ImageId",
-          "value": "ami-0afe1fd15675c3f15"
+          "value": "ami-046333f9ecafdf406"
         },
         {
           "key": "ImageLocation",
-          "value": "amazon/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+          "value": "amazon/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
         },
         {
           "key": "ImageOwnerAlias",
@@ -4623,7 +4626,7 @@
         },
         {
           "key": "Name",
-          "value": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+          "value": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
         },
         {
           "key": "OwnerId",
@@ -4669,9 +4672,9 @@
   ],
   "targetSecurityGroupList": [
     {
-      "name": "sg-01",
+      "name": "my-sg-01",
       "connectionName": "aws-ap-northeast-2",
-      "vNetId": "vnet-01",
+      "vNetId": "my-vnet-01",
       "description": "Recommended security group for ec268ed7-821e-9d73-e79f-961262161624",
       "firewallRules": [
         {
@@ -4756,9 +4759,9 @@
       "cspResourceId": ""
     },
     {
-      "name": "sg-02",
+      "name": "my-sg-02",
       "connectionName": "aws-ap-northeast-2",
-      "vNetId": "vnet-01",
+      "vNetId": "my-vnet-01",
       "description": "Recommended security group for ec2d32b5-98fb-5a96-7913-d3db1ec18932",
       "firewallRules": [
         {
@@ -4873,9 +4876,9 @@
       "cspResourceId": ""
     },
     {
-      "name": "sg-03",
+      "name": "my-sg-03",
       "connectionName": "aws-ap-northeast-2",
-      "vNetId": "vnet-01",
+      "vNetId": "my-vnet-01",
       "description": "Recommended security group for ec288dd0-c6fa-8a49-2f60-bc898311febf",
       "firewallRules": [
         {
@@ -5050,7 +5053,7 @@
 {
   "resourceType": "infra",
   "id": "my-infra101",
-  "uid": "tbvnu8q4n6i6pg9j9s61",
+  "uid": "tb6r2v8js5ubkft4nbkd",
   "name": "my-infra101",
   "status": "Running:3 (R:3/3)",
   "statusCount": {
@@ -5070,16 +5073,16 @@
   },
   "targetStatus": "None",
   "targetAction": "None",
-  "installMonAgent": "",
   "configureCloudAdaptiveNetwork": "",
   "label": {
+    "cm-migrated-at": "2026-12-23T10:54:21Z",
     "sys.description": "Recommended VMs comprising multi-cloud infrastructure",
     "sys.id": "my-infra101",
     "sys.labelType": "infra",
     "sys.manager": "cb-tumblebug",
     "sys.name": "my-infra101",
     "sys.namespace": "mig01",
-    "sys.uid": "tbvnu8q4n6i6pg9j9s61"
+    "sys.uid": "tb6r2v8js5ubkft4nbkd"
   },
   "systemLabel": "",
   "systemMessage": null,
@@ -5087,12 +5090,12 @@
   "node": [
     {
       "resourceType": "node",
-      "id": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-      "uid": "tbas8kgcrnkeotsk81no",
-      "cspResourceName": "tbas8kgcrnkeotsk81no",
-      "cspResourceId": "i-07f05aa99fcb96804",
-      "name": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-      "nodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
+      "id": "my-ng-ip-10-0-1-138-8311febf-1",
+      "uid": "tbhjt8v8pbeq6b24nk5i",
+      "cspResourceName": "tbhjt8v8pbeq6b24nk5i",
+      "cspResourceId": "i-080054403c6a0ca7a",
+      "name": "my-ng-ip-10-0-1-138-8311febf-1",
+      "nodeGroupId": "my-ng-ip-10-0-1-138-8311febf",
       "location": {
         "display": "South Korea (Seoul)",
         "latitude": 37.36,
@@ -5101,320 +5104,26 @@
       "status": "Running",
       "targetStatus": "None",
       "targetAction": "None",
-      "monAgentStatus": "notInstalled",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-08-18 05:34:19",
+      "createdTime": "2026-12-23 10:54:41",
       "label": {
-        "Name": "tbas8kgcrnkeotsk81no",
-        "sourceMachineId": "ec268ed7-821e-9d73-e79f-961262161624",
-        "sys.connectionName": "aws-ap-northeast-2",
-        "sys.createdTime": "2026-08-18 05:34:19",
-        "sys.cspResourceId": "i-07f05aa99fcb96804",
-        "sys.cspResourceName": "tbas8kgcrnkeotsk81no",
-        "sys.id": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-        "sys.infraId": "my-infra101",
-        "sys.labelType": "node",
-        "sys.manager": "cb-tumblebug",
-        "sys.name": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-        "sys.namespace": "mig01",
-        "sys.nodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-        "sys.subnetId": "my-subnet-01",
-        "sys.uid": "tbas8kgcrnkeotsk81no",
-        "sys.vNetId": "my-vnet-01"
-      },
-      "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
-      "region": {
-        "region": "ap-northeast-2",
-        "zone": "ap-northeast-2a"
-      },
-      "publicIP": "13.125.4.81",
-      "sshPort": 22,
-      "publicDNS": "",
-      "privateIP": "10.0.1.80",
-      "privateDNS": "ip-10-0-1-80.ap-northeast-2.compute.internal",
-      "rootDiskType": "gp2",
-      "rootDiskSize": 10,
-      "RootDeviceName": "/dev/sda1",
-      "connectionName": "aws-ap-northeast-2",
-      "connectionConfig": {
-        "configName": "aws-ap-northeast-2",
-        "providerName": "aws",
-        "driverName": "aws-driver-v1.0.so",
-        "credentialName": "aws",
-        "credentialHolder": "admin",
-        "regionZoneInfoName": "aws-ap-northeast-2",
-        "regionZoneInfo": {
-          "assignedRegion": "ap-northeast-2",
-          "assignedZone": "ap-northeast-2a"
-        },
-        "regionDetail": {
-          "regionId": "ap-northeast-2",
-          "regionName": "ap-northeast-2",
-          "description": "Asia Pacific (Seoul)",
-          "location": {
-            "display": "South Korea (Seoul)",
-            "latitude": 37.36,
-            "longitude": 126.78
-          },
-          "zones": [
-            "ap-northeast-2a",
-            "ap-northeast-2b",
-            "ap-northeast-2c",
-            "ap-northeast-2d"
-          ]
-        },
-        "regionRepresentative": true,
-        "verified": true
-      },
-      "specId": "aws+ap-northeast-2+t3.small",
-      "cspSpecName": "t3.small",
-      "spec": {
-        "cspSpecName": "t3.small",
-        "vCPU": 2,
-        "memoryGiB": 2,
-        "costPerHour": 0.026
-      },
-      "imageId": "ami-0afe1fd15675c3f15",
-      "cspImageName": "ami-0afe1fd15675c3f15",
-      "image": {
-        "resourceType": "image",
-        "cspImageName": "ami-0afe1fd15675c3f15",
-        "osType": "Ubuntu 22.04",
-        "osArchitecture": "x86_64",
-        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
-      },
-      "vNetId": "my-vnet-01",
-      "cspVNetId": "vpc-08201eaaada1f8bdb",
-      "subnetId": "my-subnet-01",
-      "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-      "networkInterface": "eni-0f373a760030c8629",
-      "securityGroupIds": [
-        "my-sg-01"
-      ],
-      "dataDiskIds": null,
-      "sshKeyId": "my-sshkey-01",
-      "cspSshKeyId": "tba9h45uci687i1p2c5e",
-      "nodeUserName": "cb-user",
-      "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHwGPd9lGWnxTxB88LqpbC8yZKpXEhMGjf0w9H3qc8UOH0GW989b2MJ9wKOQhnvMLArFCM5YY0OoGYo4LGMYSwA=",
-        "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:PKhDouw81hMRkNYmcTnKjWW5pbHjWw9XnRyF+97CJkU",
-        "firstUsedAt": "2026-08-18T05:34:21Z"
-      },
-      "commandStatus": [
-        {
-          "index": 1,
-          "commandRequested": "true",
-          "commandExecuted": "true",
-          "status": "Completed",
-          "startedTime": "2026-08-18T05:34:21Z",
-          "completedTime": "2026-08-18T05:34:45Z",
-          "elapsedTime": 24,
-          "resultSummary": "Command executed successfully",
-          "stdout": "\n",
-          "stderr": "\n"
-        },
-        {
-          "index": 2,
-          "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749",
-          "commandRequested": "uname -a",
-          "commandExecuted": "uname -a",
-          "status": "Completed",
-          "startedTime": "2026-08-18T05:34:47Z",
-          "completedTime": "2026-08-18T05:34:50Z",
-          "elapsedTime": 3,
-          "resultSummary": "Command executed successfully",
-          "stdout": "Linux ip-10-0-1-80 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
-          "stderr": "\n"
-        }
-      ],
-      "addtionalDetails": [
-        {
-          "key": "AmiLaunchIndex",
-          "value": "0"
-        },
-        {
-          "key": "Architecture",
-          "value": "x86_64"
-        },
-        {
-          "key": "BlockDeviceMappings",
-          "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:57Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-006b10748dacbe5d2}}"
-        },
-        {
-          "key": "BootMode",
-          "value": "uefi-preferred"
-        },
-        {
-          "key": "CapacityReservationSpecification",
-          "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-        },
-        {
-          "key": "ClientToken",
-          "value": "9065FBA1-D4E6-4BC7-9F33-14D64ED20E96"
-        },
-        {
-          "key": "CpuOptions",
-          "value": "{CoreCount:1,ThreadsPerCore:2}"
-        },
-        {
-          "key": "EbsOptimized",
-          "value": "false"
-        },
-        {
-          "key": "EnaSupport",
-          "value": "true"
-        },
-        {
-          "key": "EnclaveOptions",
-          "value": "{Enabled:false}"
-        },
-        {
-          "key": "HibernationOptions",
-          "value": "{Configured:false}"
-        },
-        {
-          "key": "Hypervisor",
-          "value": "xen"
-        },
-        {
-          "key": "ImageId",
-          "value": "ami-0afe1fd15675c3f15"
-        },
-        {
-          "key": "InstanceId",
-          "value": "i-07f05aa99fcb96804"
-        },
-        {
-          "key": "InstanceType",
-          "value": "t3.small"
-        },
-        {
-          "key": "KeyName",
-          "value": "tba9h45uci687i1p2c5e"
-        },
-        {
-          "key": "LaunchTime",
-          "value": "2026-08-18T05:33:56Z"
-        },
-        {
-          "key": "MetadataOptions",
-          "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-        },
-        {
-          "key": "Monitoring",
-          "value": "{State:disabled}"
-        },
-        {
-          "key": "NetworkInterfaces",
-          "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:13.125.4.81},Attachment:{AttachTime:2026-08-18T05:33:56Z,AttachmentId:eni-attach-0255e52cca1933ccb,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0782ef50dd82c3b02,GroupName:tbkn2j4h0h13tojhjg3c}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:1b:92:65:ce:69,NetworkInterfaceId:eni-0f373a760030c8629,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.80,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:13.125.4.81},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.80}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-        },
-        {
-          "key": "Placement",
-          "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-        },
-        {
-          "key": "PrivateDnsName",
-          "value": "ip-10-0-1-80.ap-northeast-2.compute.internal"
-        },
-        {
-          "key": "PrivateIpAddress",
-          "value": "10.0.1.80"
-        },
-        {
-          "key": "PublicIpAddress",
-          "value": "13.125.4.81"
-        },
-        {
-          "key": "RootDeviceName",
-          "value": "/dev/sda1"
-        },
-        {
-          "key": "RootDeviceType",
-          "value": "ebs"
-        },
-        {
-          "key": "SecurityGroups",
-          "value": "{GroupId:sg-0782ef50dd82c3b02,GroupName:tbkn2j4h0h13tojhjg3c}"
-        },
-        {
-          "key": "SourceDestCheck",
-          "value": "true"
-        },
-        {
-          "key": "State",
-          "value": "{Code:16,Name:running}"
-        },
-        {
-          "key": "SubnetId",
-          "value": "subnet-01ee0f62b4a1a9203"
-        },
-        {
-          "key": "Tags",
-          "value": "{Key:Name,Value:tbas8kgcrnkeotsk81no}"
-        },
-        {
-          "key": "VirtualizationType",
-          "value": "hvm"
-        },
-        {
-          "key": "VpcId",
-          "value": "vpc-08201eaaada1f8bdb"
-        }
-      ]
-    },
-    {
-      "resourceType": "node",
-      "id": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-      "uid": "tbgj92tvbcpt1eg77iek",
-      "cspResourceName": "tbgj92tvbcpt1eg77iek",
-      "cspResourceId": "i-04c3afcd53f21205d",
-      "name": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-      "nodeGroupId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-      "location": {
-        "display": "South Korea (Seoul)",
-        "latitude": 37.36,
-        "longitude": 126.78
-      },
-      "status": "Running",
-      "targetStatus": "None",
-      "targetAction": "None",
-      "monAgentStatus": "notInstalled",
-      "networkAgentStatus": "notInstalled",
-      "systemMessage": "",
-      "createdTime": "2026-08-18 05:34:17",
-      "label": {
-        "Name": "tbgj92tvbcpt1eg77iek",
-        "sourceMachineId": "ec288dd0-c6fa-8a49-2f60-bc898311febf",
-        "sys.connectionName": "aws-ap-northeast-2",
-        "sys.createdTime": "2026-08-18 05:34:17",
-        "sys.cspResourceId": "i-04c3afcd53f21205d",
-        "sys.cspResourceName": "tbgj92tvbcpt1eg77iek",
-        "sys.id": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-        "sys.infraId": "my-infra101",
-        "sys.labelType": "node",
-        "sys.manager": "cb-tumblebug",
-        "sys.name": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-        "sys.namespace": "mig01",
-        "sys.nodeGroupId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-        "sys.subnetId": "my-subnet-01",
-        "sys.uid": "tbgj92tvbcpt1eg77iek",
-        "sys.vNetId": "my-vnet-01"
+        "Name": "tbhjt8v8pbeq6b24nk5i",
+        "cm-source-machine-ids": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
       },
       "description": "Recommended VM for ec288dd0-c6fa-8a49-2f60-bc898311febf | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
       "region": {
         "region": "ap-northeast-2",
         "zone": "ap-northeast-2a"
       },
-      "publicIP": "15.165.17.159",
+      "publicIP": "52.78.112.31",
       "sshPort": 22,
       "publicDNS": "",
-      "privateIP": "10.0.1.251",
-      "privateDNS": "ip-10-0-1-251.ap-northeast-2.compute.internal",
-      "rootDiskType": "gp2",
-      "rootDiskSize": 10,
-      "RootDeviceName": "/dev/sda1",
+      "privateIP": "10.0.1.40",
+      "privateDNS": "ip-10-0-1-40.ap-northeast-2.compute.internal",
+      "rootDiskType": "gp3",
+      "rootDiskSize": 8,
+      "rootDeviceName": "/dev/sda1",
       "connectionName": "aws-ap-northeast-2",
       "connectionConfig": {
         "configName": "aws-ap-northeast-2",
@@ -5454,32 +5163,32 @@
         "memoryGiB": 8,
         "costPerHour": 0.104
       },
-      "imageId": "ami-0afe1fd15675c3f15",
-      "cspImageName": "ami-0afe1fd15675c3f15",
+      "imageId": "ami-046333f9ecafdf406",
+      "cspImageName": "ami-046333f9ecafdf406",
       "image": {
         "resourceType": "image",
-        "cspImageName": "ami-0afe1fd15675c3f15",
+        "cspImageName": "ami-046333f9ecafdf406",
         "osType": "Ubuntu 22.04",
         "osArchitecture": "x86_64",
-        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
       },
       "vNetId": "my-vnet-01",
-      "cspVNetId": "vpc-08201eaaada1f8bdb",
+      "cspVNetId": "vpc-02e36dd2f9788c22d",
       "subnetId": "my-subnet-01",
-      "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-      "networkInterface": "eni-05270c3fbb6577065",
+      "cspSubnetId": "subnet-0f20f5ad42e0f2bdf",
+      "networkInterface": "eni-04923061f68c0a203",
       "securityGroupIds": [
         "my-sg-03"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my-sshkey-01",
-      "cspSshKeyId": "tba9h45uci687i1p2c5e",
+      "cspSshKeyId": "tbqaij763od9kcnq4b9h",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBD8WME1tji8mdTlosMlvJ9LOKL+86//5BsahYNTpPjrjdnjEP4/xyX5IIIXn+mM3kO7N8Qsf3k1rhrntk8LPwNc=",
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBCOr+lV7BLrk4mO1VPZq7DtugoiLFNAznGaE5zlPv9bC37HVM2+ZNymIPvARk6YEf9nhwaq78tq2v0+PtnKzrgY=",
         "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:z1FqtGWIej7fBJn/GClATT5IoE7Mq7lUj3c8Yi2k5f4",
-        "firstUsedAt": "2026-08-18T05:34:22Z"
+        "fingerprint": "SHA256:VliRBYCm12pwfYClckppecgzy8MsIr7Tv8lyIvyvuZc",
+        "firstUsedAt": "2026-12-23T10:54:52Z"
       },
       "commandStatus": [
         {
@@ -5487,170 +5196,36 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-08-18T05:34:21Z",
-          "completedTime": "2026-08-18T05:34:23Z",
-          "elapsedTime": 2,
+          "startedTime": "2026-12-23T10:54:41Z",
+          "completedTime": "2026-12-23T10:54:53Z",
+          "elapsedTime": 12,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749",
+          "xRequestId": "ps-my-infra101-tbj6jo0o5kklpcqg7b9j",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-08-18T05:34:47Z",
-          "completedTime": "2026-08-18T05:34:50Z",
-          "elapsedTime": 3,
+          "startedTime": "2026-12-23T10:54:56Z",
+          "completedTime": "2026-12-23T10:54:57Z",
+          "elapsedTime": 1,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux ip-10-0-1-251 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux ip-10-0-1-40 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
-        }
-      ],
-      "addtionalDetails": [
-        {
-          "key": "AmiLaunchIndex",
-          "value": "0"
-        },
-        {
-          "key": "Architecture",
-          "value": "x86_64"
-        },
-        {
-          "key": "BlockDeviceMappings",
-          "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:57Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-004d6283b59bba136}}"
-        },
-        {
-          "key": "BootMode",
-          "value": "uefi-preferred"
-        },
-        {
-          "key": "CapacityReservationSpecification",
-          "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-        },
-        {
-          "key": "ClientToken",
-          "value": "0D54F53B-561E-4087-B597-AEDBB9203978"
-        },
-        {
-          "key": "CpuOptions",
-          "value": "{CoreCount:1,ThreadsPerCore:2}"
-        },
-        {
-          "key": "EbsOptimized",
-          "value": "false"
-        },
-        {
-          "key": "EnaSupport",
-          "value": "true"
-        },
-        {
-          "key": "EnclaveOptions",
-          "value": "{Enabled:false}"
-        },
-        {
-          "key": "HibernationOptions",
-          "value": "{Configured:false}"
-        },
-        {
-          "key": "Hypervisor",
-          "value": "xen"
-        },
-        {
-          "key": "ImageId",
-          "value": "ami-0afe1fd15675c3f15"
-        },
-        {
-          "key": "InstanceId",
-          "value": "i-04c3afcd53f21205d"
-        },
-        {
-          "key": "InstanceType",
-          "value": "t3.large"
-        },
-        {
-          "key": "KeyName",
-          "value": "tba9h45uci687i1p2c5e"
-        },
-        {
-          "key": "LaunchTime",
-          "value": "2026-08-18T05:33:56Z"
-        },
-        {
-          "key": "MetadataOptions",
-          "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-        },
-        {
-          "key": "Monitoring",
-          "value": "{State:disabled}"
-        },
-        {
-          "key": "NetworkInterfaces",
-          "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:15.165.17.159},Attachment:{AttachTime:2026-08-18T05:33:56Z,AttachmentId:eni-attach-0e7b83097df353f6f,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0ce3f6d3e7e62fb28,GroupName:tbqs3tpjhfkbdouiv0uh}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:37:f5:13:57:67,NetworkInterfaceId:eni-05270c3fbb6577065,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.251,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:15.165.17.159},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.251}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-        },
-        {
-          "key": "Placement",
-          "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-        },
-        {
-          "key": "PrivateDnsName",
-          "value": "ip-10-0-1-251.ap-northeast-2.compute.internal"
-        },
-        {
-          "key": "PrivateIpAddress",
-          "value": "10.0.1.251"
-        },
-        {
-          "key": "PublicIpAddress",
-          "value": "15.165.17.159"
-        },
-        {
-          "key": "RootDeviceName",
-          "value": "/dev/sda1"
-        },
-        {
-          "key": "RootDeviceType",
-          "value": "ebs"
-        },
-        {
-          "key": "SecurityGroups",
-          "value": "{GroupId:sg-0ce3f6d3e7e62fb28,GroupName:tbqs3tpjhfkbdouiv0uh}"
-        },
-        {
-          "key": "SourceDestCheck",
-          "value": "true"
-        },
-        {
-          "key": "State",
-          "value": "{Code:16,Name:running}"
-        },
-        {
-          "key": "SubnetId",
-          "value": "subnet-01ee0f62b4a1a9203"
-        },
-        {
-          "key": "Tags",
-          "value": "{Key:Name,Value:tbgj92tvbcpt1eg77iek}"
-        },
-        {
-          "key": "VirtualizationType",
-          "value": "hvm"
-        },
-        {
-          "key": "VpcId",
-          "value": "vpc-08201eaaada1f8bdb"
         }
       ]
     },
     {
       "resourceType": "node",
-      "id": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-      "uid": "tbcev8m8vd9qvl7jf54j",
-      "cspResourceName": "tbcev8m8vd9qvl7jf54j",
-      "cspResourceId": "i-0036128095af6be9f",
-      "name": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-      "nodeGroupId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
+      "id": "my-ng-ip-10-0-1-221-1ec18932-1",
+      "uid": "tb0ovt00fr5keeh5q06v",
+      "cspResourceName": "tb0ovt00fr5keeh5q06v",
+      "cspResourceId": "i-00745e7138f8aa763",
+      "name": "my-ng-ip-10-0-1-221-1ec18932-1",
+      "nodeGroupId": "my-ng-ip-10-0-1-221-1ec18932",
       "location": {
         "display": "South Korea (Seoul)",
         "latitude": 37.36,
@@ -5659,41 +5234,26 @@
       "status": "Running",
       "targetStatus": "None",
       "targetAction": "None",
-      "monAgentStatus": "notInstalled",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-08-18 05:34:12",
+      "createdTime": "2026-12-23 10:54:40",
       "label": {
-        "Name": "tbcev8m8vd9qvl7jf54j",
-        "sourceMachineId": "ec2d32b5-98fb-5a96-7913-d3db1ec18932",
-        "sys.connectionName": "aws-ap-northeast-2",
-        "sys.createdTime": "2026-08-18 05:34:12",
-        "sys.cspResourceId": "i-0036128095af6be9f",
-        "sys.cspResourceName": "tbcev8m8vd9qvl7jf54j",
-        "sys.id": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-        "sys.infraId": "my-infra101",
-        "sys.labelType": "node",
-        "sys.manager": "cb-tumblebug",
-        "sys.name": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-        "sys.namespace": "mig01",
-        "sys.nodeGroupId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
-        "sys.subnetId": "my-subnet-01",
-        "sys.uid": "tbcev8m8vd9qvl7jf54j",
-        "sys.vNetId": "my-vnet-01"
+        "Name": "tb0ovt00fr5keeh5q06v",
+        "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
       },
       "description": "Recommended VM for ec2d32b5-98fb-5a96-7913-d3db1ec18932 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
       "region": {
         "region": "ap-northeast-2",
         "zone": "ap-northeast-2a"
       },
-      "publicIP": "43.201.54.18",
+      "publicIP": "13.125.215.145",
       "sshPort": 22,
       "publicDNS": "",
-      "privateIP": "10.0.1.241",
-      "privateDNS": "ip-10-0-1-241.ap-northeast-2.compute.internal",
-      "rootDiskType": "gp2",
-      "rootDiskSize": 10,
-      "RootDeviceName": "/dev/sda1",
+      "privateIP": "10.0.1.75",
+      "privateDNS": "ip-10-0-1-75.ap-northeast-2.compute.internal",
+      "rootDiskType": "gp3",
+      "rootDiskSize": 8,
+      "rootDeviceName": "/dev/sda1",
       "connectionName": "aws-ap-northeast-2",
       "connectionConfig": {
         "configName": "aws-ap-northeast-2",
@@ -5733,32 +5293,32 @@
         "memoryGiB": 16,
         "costPerHour": 0.208
       },
-      "imageId": "ami-0afe1fd15675c3f15",
-      "cspImageName": "ami-0afe1fd15675c3f15",
+      "imageId": "ami-046333f9ecafdf406",
+      "cspImageName": "ami-046333f9ecafdf406",
       "image": {
         "resourceType": "image",
-        "cspImageName": "ami-0afe1fd15675c3f15",
+        "cspImageName": "ami-046333f9ecafdf406",
         "osType": "Ubuntu 22.04",
         "osArchitecture": "x86_64",
-        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
       },
       "vNetId": "my-vnet-01",
-      "cspVNetId": "vpc-08201eaaada1f8bdb",
+      "cspVNetId": "vpc-02e36dd2f9788c22d",
       "subnetId": "my-subnet-01",
-      "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-      "networkInterface": "eni-0efd3cda18520b05d",
+      "cspSubnetId": "subnet-0f20f5ad42e0f2bdf",
+      "networkInterface": "eni-038fce81bf6fe4275",
       "securityGroupIds": [
         "my-sg-02"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my-sshkey-01",
-      "cspSshKeyId": "tba9h45uci687i1p2c5e",
+      "cspSshKeyId": "tbqaij763od9kcnq4b9h",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBLwaKG7Vz+xTHhGAoJsW1F020x75KwlaKXfYrZhgnybg9FHVyWrhV3Dl5UaAbS8MTiv8jv6jPrJaXssOV8gUjMA=",
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBO4ZuRMAmbgIr+pUlrZodDiOkICwMv0rUsFekF+55UA37qn/xooQe5jjefXd1pw5fwPmV2uEU1Y3Ud0HtV3mxWs=",
         "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:dVGRg0wjiZOBjPm4uJVa+deDWaCuy0vCifN525x7CfU",
-        "firstUsedAt": "2026-08-18T05:34:22Z"
+        "fingerprint": "SHA256:FHTTwAqg9r6nyXcejgz77LNKvHP9hrNkaFve3j5EKoE",
+        "firstUsedAt": "2026-12-23T10:54:50Z"
       },
       "commandStatus": [
         {
@@ -5766,159 +5326,154 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-08-18T05:34:21Z",
-          "completedTime": "2026-08-18T05:34:47Z",
-          "elapsedTime": 26,
+          "startedTime": "2026-12-23T10:54:41Z",
+          "completedTime": "2026-12-23T10:54:52Z",
+          "elapsedTime": 11,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749",
+          "xRequestId": "ps-my-infra101-tbj6jo0o5kklpcqg7b9j",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-08-18T05:34:47Z",
-          "completedTime": "2026-08-18T05:34:50Z",
-          "elapsedTime": 3,
+          "startedTime": "2026-12-23T10:54:56Z",
+          "completedTime": "2026-12-23T10:54:56Z",
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux ip-10-0-1-241 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux ip-10-0-1-75 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
+      ]
+    },
+    {
+      "resourceType": "node",
+      "id": "my-ng-ip-10-0-1-30-62161624-1",
+      "uid": "tbou4bfieqhejkq1am88",
+      "cspResourceName": "tbou4bfieqhejkq1am88",
+      "cspResourceId": "i-0d422429f0a834273",
+      "name": "my-ng-ip-10-0-1-30-62161624-1",
+      "nodeGroupId": "my-ng-ip-10-0-1-30-62161624",
+      "location": {
+        "display": "South Korea (Seoul)",
+        "latitude": 37.36,
+        "longitude": 126.78
+      },
+      "status": "Running",
+      "targetStatus": "None",
+      "targetAction": "None",
+      "networkAgentStatus": "notInstalled",
+      "systemMessage": "",
+      "createdTime": "2026-12-23 10:54:40",
+      "label": {
+        "Name": "tbou4bfieqhejkq1am88",
+        "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624"
+      },
+      "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
+      "region": {
+        "region": "ap-northeast-2",
+        "zone": "ap-northeast-2a"
+      },
+      "publicIP": "3.35.216.149",
+      "sshPort": 22,
+      "publicDNS": "",
+      "privateIP": "10.0.1.65",
+      "privateDNS": "ip-10-0-1-65.ap-northeast-2.compute.internal",
+      "rootDiskType": "gp3",
+      "rootDiskSize": 8,
+      "rootDeviceName": "/dev/sda1",
+      "connectionName": "aws-ap-northeast-2",
+      "connectionConfig": {
+        "configName": "aws-ap-northeast-2",
+        "providerName": "aws",
+        "driverName": "aws-driver-v1.0.so",
+        "credentialName": "aws",
+        "credentialHolder": "admin",
+        "regionZoneInfoName": "aws-ap-northeast-2",
+        "regionZoneInfo": {
+          "assignedRegion": "ap-northeast-2",
+          "assignedZone": "ap-northeast-2a"
+        },
+        "regionDetail": {
+          "regionId": "ap-northeast-2",
+          "regionName": "ap-northeast-2",
+          "description": "Asia Pacific (Seoul)",
+          "location": {
+            "display": "South Korea (Seoul)",
+            "latitude": 37.36,
+            "longitude": 126.78
+          },
+          "zones": [
+            "ap-northeast-2a",
+            "ap-northeast-2b",
+            "ap-northeast-2c",
+            "ap-northeast-2d"
+          ]
+        },
+        "regionRepresentative": true,
+        "verified": true
+      },
+      "specId": "aws+ap-northeast-2+t3.small",
+      "cspSpecName": "t3.small",
+      "spec": {
+        "cspSpecName": "t3.small",
+        "vCPU": 2,
+        "memoryGiB": 2,
+        "costPerHour": 0.026
+      },
+      "imageId": "ami-046333f9ecafdf406",
+      "cspImageName": "ami-046333f9ecafdf406",
+      "image": {
+        "resourceType": "image",
+        "cspImageName": "ami-046333f9ecafdf406",
+        "osType": "Ubuntu 22.04",
+        "osArchitecture": "x86_64",
+        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
+      },
+      "vNetId": "my-vnet-01",
+      "cspVNetId": "vpc-02e36dd2f9788c22d",
+      "subnetId": "my-subnet-01",
+      "cspSubnetId": "subnet-0f20f5ad42e0f2bdf",
+      "networkInterface": "eni-034acbbe10e1d8eba",
+      "securityGroupIds": [
+        "my-sg-01"
       ],
-      "addtionalDetails": [
+      "dataDiskIds": null,
+      "sshKeyId": "my-sshkey-01",
+      "cspSshKeyId": "tbqaij763od9kcnq4b9h",
+      "nodeUserName": "cb-user",
+      "sshHostKeyInfo": {
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBAVlpEcWG3K8bu4FpFo3hhbAOJD9tfhbaivGqwyfIqcTUsnqCZW4SgPWPowrw9Z0sgxdcBhD+LV2FYZLt7W120I=",
+        "keyType": "ecdsa-sha2-nistp256",
+        "fingerprint": "SHA256:CFjNM5Vj2JEwBV4pyTeFDsQso648n9ef3pzgzSAT11Y",
+        "firstUsedAt": "2026-12-23T10:54:42Z"
+      },
+      "commandStatus": [
         {
-          "key": "AmiLaunchIndex",
-          "value": "0"
+          "index": 1,
+          "commandRequested": "true",
+          "commandExecuted": "true",
+          "status": "Completed",
+          "startedTime": "2026-12-23T10:54:41Z",
+          "completedTime": "2026-12-23T10:54:56Z",
+          "elapsedTime": 15,
+          "resultSummary": "Command executed successfully",
+          "stdout": "\n",
+          "stderr": "\n"
         },
         {
-          "key": "Architecture",
-          "value": "x86_64"
-        },
-        {
-          "key": "BlockDeviceMappings",
-          "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:53Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-0d5f456a5bb84c149}}"
-        },
-        {
-          "key": "BootMode",
-          "value": "uefi-preferred"
-        },
-        {
-          "key": "CapacityReservationSpecification",
-          "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-        },
-        {
-          "key": "ClientToken",
-          "value": "C789F406-CC06-4D47-A9CF-59784FBE34F3"
-        },
-        {
-          "key": "CpuOptions",
-          "value": "{CoreCount:2,ThreadsPerCore:2}"
-        },
-        {
-          "key": "EbsOptimized",
-          "value": "false"
-        },
-        {
-          "key": "EnaSupport",
-          "value": "true"
-        },
-        {
-          "key": "EnclaveOptions",
-          "value": "{Enabled:false}"
-        },
-        {
-          "key": "HibernationOptions",
-          "value": "{Configured:false}"
-        },
-        {
-          "key": "Hypervisor",
-          "value": "xen"
-        },
-        {
-          "key": "ImageId",
-          "value": "ami-0afe1fd15675c3f15"
-        },
-        {
-          "key": "InstanceId",
-          "value": "i-0036128095af6be9f"
-        },
-        {
-          "key": "InstanceType",
-          "value": "t3.xlarge"
-        },
-        {
-          "key": "KeyName",
-          "value": "tba9h45uci687i1p2c5e"
-        },
-        {
-          "key": "LaunchTime",
-          "value": "2026-08-18T05:33:52Z"
-        },
-        {
-          "key": "MetadataOptions",
-          "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-        },
-        {
-          "key": "Monitoring",
-          "value": "{State:disabled}"
-        },
-        {
-          "key": "NetworkInterfaces",
-          "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:43.201.54.18},Attachment:{AttachTime:2026-08-18T05:33:52Z,AttachmentId:eni-attach-09cdb7ac36998509c,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0dfd5bd8a22a9d5c2,GroupName:tbi8m053hilqr0lpjebl}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:ca:b1:3f:35:61,NetworkInterfaceId:eni-0efd3cda18520b05d,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.241,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:43.201.54.18},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.241}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-        },
-        {
-          "key": "Placement",
-          "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-        },
-        {
-          "key": "PrivateDnsName",
-          "value": "ip-10-0-1-241.ap-northeast-2.compute.internal"
-        },
-        {
-          "key": "PrivateIpAddress",
-          "value": "10.0.1.241"
-        },
-        {
-          "key": "PublicIpAddress",
-          "value": "43.201.54.18"
-        },
-        {
-          "key": "RootDeviceName",
-          "value": "/dev/sda1"
-        },
-        {
-          "key": "RootDeviceType",
-          "value": "ebs"
-        },
-        {
-          "key": "SecurityGroups",
-          "value": "{GroupId:sg-0dfd5bd8a22a9d5c2,GroupName:tbi8m053hilqr0lpjebl}"
-        },
-        {
-          "key": "SourceDestCheck",
-          "value": "true"
-        },
-        {
-          "key": "State",
-          "value": "{Code:16,Name:running}"
-        },
-        {
-          "key": "SubnetId",
-          "value": "subnet-01ee0f62b4a1a9203"
-        },
-        {
-          "key": "Tags",
-          "value": "{Key:Name,Value:tbcev8m8vd9qvl7jf54j}"
-        },
-        {
-          "key": "VirtualizationType",
-          "value": "hvm"
-        },
-        {
-          "key": "VpcId",
-          "value": "vpc-08201eaaada1f8bdb"
+          "index": 2,
+          "xRequestId": "ps-my-infra101-tbj6jo0o5kklpcqg7b9j",
+          "commandRequested": "uname -a",
+          "commandExecuted": "uname -a",
+          "status": "Completed",
+          "startedTime": "2026-12-23T10:54:56Z",
+          "completedTime": "2026-12-23T10:54:59Z",
+          "elapsedTime": 3,
+          "resultSummary": "Command executed successfully",
+          "stdout": "Linux ip-10-0-1-65 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stderr": "\n"
         }
       ]
     }
@@ -5939,31 +5494,33 @@
         "ap-northeast-2"
       ],
       "nodeGroupIds": [
-        "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-        "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-        "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932"
+        "my-ng-ip-10-0-1-138-8311febf",
+        "my-ng-ip-10-0-1-221-1ec18932",
+        "my-ng-ip-10-0-1-30-62161624"
       ],
       "nodeIds": [
-        "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-        "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-        "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1"
+        "my-ng-ip-10-0-1-138-8311febf-1",
+        "my-ng-ip-10-0-1-221-1ec18932-1",
+        "my-ng-ip-10-0-1-30-62161624-1"
       ],
       "nodeGroupCount": 3,
       "nodeCount": 3,
-      "representativeNodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-      "representativeNodeId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1"
+      "representativeNodeGroupId": "my-ng-ip-10-0-1-138-8311febf",
+      "representativeNodeId": "my-ng-ip-10-0-1-138-8311febf-1"
     }
   ],
   "newNodeList": null,
-  "postCommands": [
-    {
-      "userName": "cb-user",
-      "command": [
-        "uname -a"
-      ]
-    }
-  ],
-  "postCommandResults": [
+  "postScript": {
+    "phases": [
+      {
+        "userName": "cb-user",
+        "command": [
+          "uname -a"
+        ]
+      }
+    ]
+  },
+  "postScriptResults": [
     {
       "phase": 1,
       "target": "all nodes",
@@ -5972,13 +5529,13 @@
         "results": [
           {
             "infraId": "my-infra101",
-            "nodeId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-            "nodeIp": "13.125.4.81",
+            "nodeId": "my-ng-ip-10-0-1-221-1ec18932-1",
+            "nodeIp": "13.125.215.145",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux ip-10-0-1-80 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux ip-10-0-1-75 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -5987,13 +5544,13 @@
           },
           {
             "infraId": "my-infra101",
-            "nodeId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-            "nodeIp": "15.165.17.159",
+            "nodeId": "my-ng-ip-10-0-1-138-8311febf-1",
+            "nodeIp": "52.78.112.31",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux ip-10-0-1-251 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux ip-10-0-1-40 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -6002,13 +5559,13 @@
           },
           {
             "infraId": "my-infra101",
-            "nodeId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-            "nodeIp": "43.201.54.18",
+            "nodeId": "my-ng-ip-10-0-1-30-62161624-1",
+            "nodeIp": "3.35.216.149",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux ip-10-0-1-241 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux ip-10-0-1-65 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -6019,8 +5576,8 @@
       }
     }
   ],
-  "postCommandStatus": "Completed",
-  "postCommandRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749"
+  "postScriptStatus": "Completed",
+  "postScriptRequestId": "ps-my-infra101-tbj6jo0o5kklpcqg7b9j"
 }
 ```
 
@@ -6048,7 +5605,7 @@
     {
       "resourceType": "infra",
       "id": "my-infra101",
-      "uid": "tbvnu8q4n6i6pg9j9s61",
+      "uid": "tb6r2v8js5ubkft4nbkd",
       "name": "my-infra101",
       "status": "Running:3 (R:3/3)",
       "statusCount": {
@@ -6068,16 +5625,16 @@
       },
       "targetStatus": "None",
       "targetAction": "None",
-      "installMonAgent": "",
       "configureCloudAdaptiveNetwork": "",
       "label": {
+        "cm-migrated-at": "2026-12-23T10:54:21Z",
         "sys.description": "Recommended VMs comprising multi-cloud infrastructure",
         "sys.id": "my-infra101",
         "sys.labelType": "infra",
         "sys.manager": "cb-tumblebug",
         "sys.name": "my-infra101",
         "sys.namespace": "mig01",
-        "sys.uid": "tbvnu8q4n6i6pg9j9s61"
+        "sys.uid": "tb6r2v8js5ubkft4nbkd"
       },
       "systemLabel": "",
       "systemMessage": null,
@@ -6085,12 +5642,12 @@
       "node": [
         {
           "resourceType": "node",
-          "id": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-          "uid": "tbas8kgcrnkeotsk81no",
-          "cspResourceName": "tbas8kgcrnkeotsk81no",
-          "cspResourceId": "i-07f05aa99fcb96804",
-          "name": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-          "nodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
+          "id": "my-ng-ip-10-0-1-138-8311febf-1",
+          "uid": "tbhjt8v8pbeq6b24nk5i",
+          "cspResourceName": "tbhjt8v8pbeq6b24nk5i",
+          "cspResourceId": "i-080054403c6a0ca7a",
+          "name": "my-ng-ip-10-0-1-138-8311febf-1",
+          "nodeGroupId": "my-ng-ip-10-0-1-138-8311febf",
           "location": {
             "display": "South Korea (Seoul)",
             "latitude": 37.36,
@@ -6099,320 +5656,40 @@
           "status": "Running",
           "targetStatus": "None",
           "targetAction": "None",
-          "monAgentStatus": "notInstalled",
-          "networkAgentStatus": "notInstalled",
-          "systemMessage": "",
-          "createdTime": "2026-08-18 05:34:19",
+          "networkAgentStatus": "",
+          "systemMessage": "Running==Running",
+          "createdTime": "2026-12-23 10:54:41",
           "label": {
-            "Name": "tbas8kgcrnkeotsk81no",
-            "sourceMachineId": "ec268ed7-821e-9d73-e79f-961262161624",
+            "Name": "tbhjt8v8pbeq6b24nk5i",
+            "cm-source-machine-ids": "ec288dd0-c6fa-8a49-2f60-bc898311febf",
             "sys.connectionName": "aws-ap-northeast-2",
-            "sys.createdTime": "2026-08-18 05:34:19",
-            "sys.cspResourceId": "i-07f05aa99fcb96804",
-            "sys.cspResourceName": "tbas8kgcrnkeotsk81no",
-            "sys.id": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
+            "sys.createdTime": "2026-12-23 10:54:41",
+            "sys.cspResourceId": "i-080054403c6a0ca7a",
+            "sys.cspResourceName": "tbhjt8v8pbeq6b24nk5i",
+            "sys.id": "my-ng-ip-10-0-1-138-8311febf-1",
             "sys.infraId": "my-infra101",
             "sys.labelType": "node",
             "sys.manager": "cb-tumblebug",
-            "sys.name": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
+            "sys.name": "my-ng-ip-10-0-1-138-8311febf-1",
             "sys.namespace": "mig01",
-            "sys.nodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
+            "sys.nodeGroupId": "my-ng-ip-10-0-1-138-8311febf",
             "sys.subnetId": "my-subnet-01",
-            "sys.uid": "tbas8kgcrnkeotsk81no",
+            "sys.uid": "tbhjt8v8pbeq6b24nk5i",
             "sys.vNetId": "my-vnet-01"
           },
-          "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
+          "description": "",
           "region": {
             "region": "ap-northeast-2",
             "zone": "ap-northeast-2a"
           },
-          "publicIP": "13.125.4.81",
+          "publicIP": "52.78.112.31",
           "sshPort": 22,
           "publicDNS": "",
-          "privateIP": "10.0.1.80",
-          "privateDNS": "ip-10-0-1-80.ap-northeast-2.compute.internal",
-          "rootDiskType": "gp2",
-          "rootDiskSize": 10,
-          "RootDeviceName": "/dev/sda1",
-          "connectionName": "aws-ap-northeast-2",
-          "connectionConfig": {
-            "configName": "aws-ap-northeast-2",
-            "providerName": "aws",
-            "driverName": "aws-driver-v1.0.so",
-            "credentialName": "aws",
-            "credentialHolder": "admin",
-            "regionZoneInfoName": "aws-ap-northeast-2",
-            "regionZoneInfo": {
-              "assignedRegion": "ap-northeast-2",
-              "assignedZone": "ap-northeast-2a"
-            },
-            "regionDetail": {
-              "regionId": "ap-northeast-2",
-              "regionName": "ap-northeast-2",
-              "description": "Asia Pacific (Seoul)",
-              "location": {
-                "display": "South Korea (Seoul)",
-                "latitude": 37.36,
-                "longitude": 126.78
-              },
-              "zones": [
-                "ap-northeast-2a",
-                "ap-northeast-2b",
-                "ap-northeast-2c",
-                "ap-northeast-2d"
-              ]
-            },
-            "regionRepresentative": true,
-            "verified": true
-          },
-          "specId": "aws+ap-northeast-2+t3.small",
-          "cspSpecName": "t3.small",
-          "spec": {
-            "cspSpecName": "t3.small",
-            "vCPU": 2,
-            "memoryGiB": 2,
-            "costPerHour": 0.026
-          },
-          "imageId": "ami-0afe1fd15675c3f15",
-          "cspImageName": "ami-0afe1fd15675c3f15",
-          "image": {
-            "resourceType": "image",
-            "cspImageName": "ami-0afe1fd15675c3f15",
-            "osType": "Ubuntu 22.04",
-            "osArchitecture": "x86_64",
-            "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
-          },
-          "vNetId": "my-vnet-01",
-          "cspVNetId": "vpc-08201eaaada1f8bdb",
-          "subnetId": "my-subnet-01",
-          "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-          "networkInterface": "eni-0f373a760030c8629",
-          "securityGroupIds": [
-            "my-sg-01"
-          ],
-          "dataDiskIds": null,
-          "sshKeyId": "my-sshkey-01",
-          "cspSshKeyId": "tba9h45uci687i1p2c5e",
-          "nodeUserName": "cb-user",
-          "sshHostKeyInfo": {
-            "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHwGPd9lGWnxTxB88LqpbC8yZKpXEhMGjf0w9H3qc8UOH0GW989b2MJ9wKOQhnvMLArFCM5YY0OoGYo4LGMYSwA=",
-            "keyType": "ecdsa-sha2-nistp256",
-            "fingerprint": "SHA256:PKhDouw81hMRkNYmcTnKjWW5pbHjWw9XnRyF+97CJkU",
-            "firstUsedAt": "2026-08-18T05:34:21Z"
-          },
-          "commandStatus": [
-            {
-              "index": 1,
-              "commandRequested": "true",
-              "commandExecuted": "true",
-              "status": "Completed",
-              "startedTime": "2026-08-18T05:34:21Z",
-              "completedTime": "2026-08-18T05:34:45Z",
-              "elapsedTime": 24,
-              "resultSummary": "Command executed successfully",
-              "stdout": "\n",
-              "stderr": "\n"
-            },
-            {
-              "index": 2,
-              "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749",
-              "commandRequested": "uname -a",
-              "commandExecuted": "uname -a",
-              "status": "Completed",
-              "startedTime": "2026-08-18T05:34:47Z",
-              "completedTime": "2026-08-18T05:34:50Z",
-              "elapsedTime": 3,
-              "resultSummary": "Command executed successfully",
-              "stdout": "Linux ip-10-0-1-80 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
-              "stderr": "\n"
-            }
-          ],
-          "addtionalDetails": [
-            {
-              "key": "AmiLaunchIndex",
-              "value": "0"
-            },
-            {
-              "key": "Architecture",
-              "value": "x86_64"
-            },
-            {
-              "key": "BlockDeviceMappings",
-              "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:57Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-006b10748dacbe5d2}}"
-            },
-            {
-              "key": "BootMode",
-              "value": "uefi-preferred"
-            },
-            {
-              "key": "CapacityReservationSpecification",
-              "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-            },
-            {
-              "key": "ClientToken",
-              "value": "9065FBA1-D4E6-4BC7-9F33-14D64ED20E96"
-            },
-            {
-              "key": "CpuOptions",
-              "value": "{CoreCount:1,ThreadsPerCore:2}"
-            },
-            {
-              "key": "EbsOptimized",
-              "value": "false"
-            },
-            {
-              "key": "EnaSupport",
-              "value": "true"
-            },
-            {
-              "key": "EnclaveOptions",
-              "value": "{Enabled:false}"
-            },
-            {
-              "key": "HibernationOptions",
-              "value": "{Configured:false}"
-            },
-            {
-              "key": "Hypervisor",
-              "value": "xen"
-            },
-            {
-              "key": "ImageId",
-              "value": "ami-0afe1fd15675c3f15"
-            },
-            {
-              "key": "InstanceId",
-              "value": "i-07f05aa99fcb96804"
-            },
-            {
-              "key": "InstanceType",
-              "value": "t3.small"
-            },
-            {
-              "key": "KeyName",
-              "value": "tba9h45uci687i1p2c5e"
-            },
-            {
-              "key": "LaunchTime",
-              "value": "2026-08-18T05:33:56Z"
-            },
-            {
-              "key": "MetadataOptions",
-              "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-            },
-            {
-              "key": "Monitoring",
-              "value": "{State:disabled}"
-            },
-            {
-              "key": "NetworkInterfaces",
-              "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:13.125.4.81},Attachment:{AttachTime:2026-08-18T05:33:56Z,AttachmentId:eni-attach-0255e52cca1933ccb,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0782ef50dd82c3b02,GroupName:tbkn2j4h0h13tojhjg3c}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:1b:92:65:ce:69,NetworkInterfaceId:eni-0f373a760030c8629,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.80,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:13.125.4.81},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.80}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-            },
-            {
-              "key": "Placement",
-              "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-            },
-            {
-              "key": "PrivateDnsName",
-              "value": "ip-10-0-1-80.ap-northeast-2.compute.internal"
-            },
-            {
-              "key": "PrivateIpAddress",
-              "value": "10.0.1.80"
-            },
-            {
-              "key": "PublicIpAddress",
-              "value": "13.125.4.81"
-            },
-            {
-              "key": "RootDeviceName",
-              "value": "/dev/sda1"
-            },
-            {
-              "key": "RootDeviceType",
-              "value": "ebs"
-            },
-            {
-              "key": "SecurityGroups",
-              "value": "{GroupId:sg-0782ef50dd82c3b02,GroupName:tbkn2j4h0h13tojhjg3c}"
-            },
-            {
-              "key": "SourceDestCheck",
-              "value": "true"
-            },
-            {
-              "key": "State",
-              "value": "{Code:16,Name:running}"
-            },
-            {
-              "key": "SubnetId",
-              "value": "subnet-01ee0f62b4a1a9203"
-            },
-            {
-              "key": "Tags",
-              "value": "{Key:Name,Value:tbas8kgcrnkeotsk81no}"
-            },
-            {
-              "key": "VirtualizationType",
-              "value": "hvm"
-            },
-            {
-              "key": "VpcId",
-              "value": "vpc-08201eaaada1f8bdb"
-            }
-          ]
-        },
-        {
-          "resourceType": "node",
-          "id": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-          "uid": "tbgj92tvbcpt1eg77iek",
-          "cspResourceName": "tbgj92tvbcpt1eg77iek",
-          "cspResourceId": "i-04c3afcd53f21205d",
-          "name": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-          "nodeGroupId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-          "location": {
-            "display": "South Korea (Seoul)",
-            "latitude": 37.36,
-            "longitude": 126.78
-          },
-          "status": "Running",
-          "targetStatus": "None",
-          "targetAction": "None",
-          "monAgentStatus": "notInstalled",
-          "networkAgentStatus": "notInstalled",
-          "systemMessage": "",
-          "createdTime": "2026-08-18 05:34:17",
-          "label": {
-            "Name": "tbgj92tvbcpt1eg77iek",
-            "sourceMachineId": "ec288dd0-c6fa-8a49-2f60-bc898311febf",
-            "sys.connectionName": "aws-ap-northeast-2",
-            "sys.createdTime": "2026-08-18 05:34:17",
-            "sys.cspResourceId": "i-04c3afcd53f21205d",
-            "sys.cspResourceName": "tbgj92tvbcpt1eg77iek",
-            "sys.id": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-            "sys.infraId": "my-infra101",
-            "sys.labelType": "node",
-            "sys.manager": "cb-tumblebug",
-            "sys.name": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-            "sys.namespace": "mig01",
-            "sys.nodeGroupId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-            "sys.subnetId": "my-subnet-01",
-            "sys.uid": "tbgj92tvbcpt1eg77iek",
-            "sys.vNetId": "my-vnet-01"
-          },
-          "description": "Recommended VM for ec288dd0-c6fa-8a49-2f60-bc898311febf | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
-          "region": {
-            "region": "ap-northeast-2",
-            "zone": "ap-northeast-2a"
-          },
-          "publicIP": "15.165.17.159",
-          "sshPort": 22,
-          "publicDNS": "",
-          "privateIP": "10.0.1.251",
-          "privateDNS": "ip-10-0-1-251.ap-northeast-2.compute.internal",
-          "rootDiskType": "gp2",
-          "rootDiskSize": 10,
-          "RootDeviceName": "/dev/sda1",
+          "privateIP": "10.0.1.40",
+          "privateDNS": "ip-10-0-1-40.ap-northeast-2.compute.internal",
+          "rootDiskType": "gp3",
+          "rootDiskSize": 8,
+          "rootDeviceName": "",
           "connectionName": "aws-ap-northeast-2",
           "connectionConfig": {
             "configName": "aws-ap-northeast-2",
@@ -6452,203 +5729,35 @@
             "memoryGiB": 8,
             "costPerHour": 0.104
           },
-          "imageId": "ami-0afe1fd15675c3f15",
-          "cspImageName": "ami-0afe1fd15675c3f15",
+          "imageId": "ami-046333f9ecafdf406",
+          "cspImageName": "ami-046333f9ecafdf406",
           "image": {
             "resourceType": "image",
-            "cspImageName": "ami-0afe1fd15675c3f15",
+            "cspImageName": "ami-046333f9ecafdf406",
             "osType": "Ubuntu 22.04",
             "osArchitecture": "x86_64",
-            "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+            "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
           },
           "vNetId": "my-vnet-01",
-          "cspVNetId": "vpc-08201eaaada1f8bdb",
+          "cspVNetId": "vpc-02e36dd2f9788c22d",
           "subnetId": "my-subnet-01",
-          "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-          "networkInterface": "eni-05270c3fbb6577065",
+          "cspSubnetId": "subnet-0f20f5ad42e0f2bdf",
+          "networkInterface": "eni-04923061f68c0a203",
           "securityGroupIds": [
             "my-sg-03"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my-sshkey-01",
-          "cspSshKeyId": "tba9h45uci687i1p2c5e",
-          "nodeUserName": "cb-user",
-          "sshHostKeyInfo": {
-            "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBD8WME1tji8mdTlosMlvJ9LOKL+86//5BsahYNTpPjrjdnjEP4/xyX5IIIXn+mM3kO7N8Qsf3k1rhrntk8LPwNc=",
-            "keyType": "ecdsa-sha2-nistp256",
-            "fingerprint": "SHA256:z1FqtGWIej7fBJn/GClATT5IoE7Mq7lUj3c8Yi2k5f4",
-            "firstUsedAt": "2026-08-18T05:34:22Z"
-          },
-          "commandStatus": [
-            {
-              "index": 1,
-              "commandRequested": "true",
-              "commandExecuted": "true",
-              "status": "Completed",
-              "startedTime": "2026-08-18T05:34:21Z",
-              "completedTime": "2026-08-18T05:34:23Z",
-              "elapsedTime": 2,
-              "resultSummary": "Command executed successfully",
-              "stdout": "\n",
-              "stderr": "\n"
-            },
-            {
-              "index": 2,
-              "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749",
-              "commandRequested": "uname -a",
-              "commandExecuted": "uname -a",
-              "status": "Completed",
-              "startedTime": "2026-08-18T05:34:47Z",
-              "completedTime": "2026-08-18T05:34:50Z",
-              "elapsedTime": 3,
-              "resultSummary": "Command executed successfully",
-              "stdout": "Linux ip-10-0-1-251 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
-              "stderr": "\n"
-            }
-          ],
-          "addtionalDetails": [
-            {
-              "key": "AmiLaunchIndex",
-              "value": "0"
-            },
-            {
-              "key": "Architecture",
-              "value": "x86_64"
-            },
-            {
-              "key": "BlockDeviceMappings",
-              "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:57Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-004d6283b59bba136}}"
-            },
-            {
-              "key": "BootMode",
-              "value": "uefi-preferred"
-            },
-            {
-              "key": "CapacityReservationSpecification",
-              "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-            },
-            {
-              "key": "ClientToken",
-              "value": "0D54F53B-561E-4087-B597-AEDBB9203978"
-            },
-            {
-              "key": "CpuOptions",
-              "value": "{CoreCount:1,ThreadsPerCore:2}"
-            },
-            {
-              "key": "EbsOptimized",
-              "value": "false"
-            },
-            {
-              "key": "EnaSupport",
-              "value": "true"
-            },
-            {
-              "key": "EnclaveOptions",
-              "value": "{Enabled:false}"
-            },
-            {
-              "key": "HibernationOptions",
-              "value": "{Configured:false}"
-            },
-            {
-              "key": "Hypervisor",
-              "value": "xen"
-            },
-            {
-              "key": "ImageId",
-              "value": "ami-0afe1fd15675c3f15"
-            },
-            {
-              "key": "InstanceId",
-              "value": "i-04c3afcd53f21205d"
-            },
-            {
-              "key": "InstanceType",
-              "value": "t3.large"
-            },
-            {
-              "key": "KeyName",
-              "value": "tba9h45uci687i1p2c5e"
-            },
-            {
-              "key": "LaunchTime",
-              "value": "2026-08-18T05:33:56Z"
-            },
-            {
-              "key": "MetadataOptions",
-              "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-            },
-            {
-              "key": "Monitoring",
-              "value": "{State:disabled}"
-            },
-            {
-              "key": "NetworkInterfaces",
-              "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:15.165.17.159},Attachment:{AttachTime:2026-08-18T05:33:56Z,AttachmentId:eni-attach-0e7b83097df353f6f,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0ce3f6d3e7e62fb28,GroupName:tbqs3tpjhfkbdouiv0uh}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:37:f5:13:57:67,NetworkInterfaceId:eni-05270c3fbb6577065,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.251,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:15.165.17.159},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.251}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-            },
-            {
-              "key": "Placement",
-              "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-            },
-            {
-              "key": "PrivateDnsName",
-              "value": "ip-10-0-1-251.ap-northeast-2.compute.internal"
-            },
-            {
-              "key": "PrivateIpAddress",
-              "value": "10.0.1.251"
-            },
-            {
-              "key": "PublicIpAddress",
-              "value": "15.165.17.159"
-            },
-            {
-              "key": "RootDeviceName",
-              "value": "/dev/sda1"
-            },
-            {
-              "key": "RootDeviceType",
-              "value": "ebs"
-            },
-            {
-              "key": "SecurityGroups",
-              "value": "{GroupId:sg-0ce3f6d3e7e62fb28,GroupName:tbqs3tpjhfkbdouiv0uh}"
-            },
-            {
-              "key": "SourceDestCheck",
-              "value": "true"
-            },
-            {
-              "key": "State",
-              "value": "{Code:16,Name:running}"
-            },
-            {
-              "key": "SubnetId",
-              "value": "subnet-01ee0f62b4a1a9203"
-            },
-            {
-              "key": "Tags",
-              "value": "{Key:Name,Value:tbgj92tvbcpt1eg77iek}"
-            },
-            {
-              "key": "VirtualizationType",
-              "value": "hvm"
-            },
-            {
-              "key": "VpcId",
-              "value": "vpc-08201eaaada1f8bdb"
-            }
-          ]
+          "cspSshKeyId": "tbqaij763od9kcnq4b9h"
         },
         {
           "resourceType": "node",
-          "id": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-          "uid": "tbcev8m8vd9qvl7jf54j",
-          "cspResourceName": "tbcev8m8vd9qvl7jf54j",
-          "cspResourceId": "i-0036128095af6be9f",
-          "name": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-          "nodeGroupId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
+          "id": "my-ng-ip-10-0-1-221-1ec18932-1",
+          "uid": "tb0ovt00fr5keeh5q06v",
+          "cspResourceName": "tb0ovt00fr5keeh5q06v",
+          "cspResourceId": "i-00745e7138f8aa763",
+          "name": "my-ng-ip-10-0-1-221-1ec18932-1",
+          "nodeGroupId": "my-ng-ip-10-0-1-221-1ec18932",
           "location": {
             "display": "South Korea (Seoul)",
             "latitude": 37.36,
@@ -6657,41 +5766,40 @@
           "status": "Running",
           "targetStatus": "None",
           "targetAction": "None",
-          "monAgentStatus": "notInstalled",
-          "networkAgentStatus": "notInstalled",
-          "systemMessage": "",
-          "createdTime": "2026-08-18 05:34:12",
+          "networkAgentStatus": "",
+          "systemMessage": "Running==Running",
+          "createdTime": "2026-12-23 10:54:40",
           "label": {
-            "Name": "tbcev8m8vd9qvl7jf54j",
-            "sourceMachineId": "ec2d32b5-98fb-5a96-7913-d3db1ec18932",
+            "Name": "tb0ovt00fr5keeh5q06v",
+            "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932",
             "sys.connectionName": "aws-ap-northeast-2",
-            "sys.createdTime": "2026-08-18 05:34:12",
-            "sys.cspResourceId": "i-0036128095af6be9f",
-            "sys.cspResourceName": "tbcev8m8vd9qvl7jf54j",
-            "sys.id": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
+            "sys.createdTime": "2026-12-23 10:54:40",
+            "sys.cspResourceId": "i-00745e7138f8aa763",
+            "sys.cspResourceName": "tb0ovt00fr5keeh5q06v",
+            "sys.id": "my-ng-ip-10-0-1-221-1ec18932-1",
             "sys.infraId": "my-infra101",
             "sys.labelType": "node",
             "sys.manager": "cb-tumblebug",
-            "sys.name": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
+            "sys.name": "my-ng-ip-10-0-1-221-1ec18932-1",
             "sys.namespace": "mig01",
-            "sys.nodeGroupId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
+            "sys.nodeGroupId": "my-ng-ip-10-0-1-221-1ec18932",
             "sys.subnetId": "my-subnet-01",
-            "sys.uid": "tbcev8m8vd9qvl7jf54j",
+            "sys.uid": "tb0ovt00fr5keeh5q06v",
             "sys.vNetId": "my-vnet-01"
           },
-          "description": "Recommended VM for ec2d32b5-98fb-5a96-7913-d3db1ec18932 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
+          "description": "",
           "region": {
             "region": "ap-northeast-2",
             "zone": "ap-northeast-2a"
           },
-          "publicIP": "43.201.54.18",
+          "publicIP": "13.125.215.145",
           "sshPort": 22,
           "publicDNS": "",
-          "privateIP": "10.0.1.241",
-          "privateDNS": "ip-10-0-1-241.ap-northeast-2.compute.internal",
-          "rootDiskType": "gp2",
-          "rootDiskSize": 10,
-          "RootDeviceName": "/dev/sda1",
+          "privateIP": "10.0.1.75",
+          "privateDNS": "ip-10-0-1-75.ap-northeast-2.compute.internal",
+          "rootDiskType": "gp3",
+          "rootDiskSize": 8,
+          "rootDeviceName": "",
           "connectionName": "aws-ap-northeast-2",
           "connectionConfig": {
             "configName": "aws-ap-northeast-2",
@@ -6731,294 +5839,139 @@
             "memoryGiB": 16,
             "costPerHour": 0.208
           },
-          "imageId": "ami-0afe1fd15675c3f15",
-          "cspImageName": "ami-0afe1fd15675c3f15",
+          "imageId": "ami-046333f9ecafdf406",
+          "cspImageName": "ami-046333f9ecafdf406",
           "image": {
             "resourceType": "image",
-            "cspImageName": "ami-0afe1fd15675c3f15",
+            "cspImageName": "ami-046333f9ecafdf406",
             "osType": "Ubuntu 22.04",
             "osArchitecture": "x86_64",
-            "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+            "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
           },
           "vNetId": "my-vnet-01",
-          "cspVNetId": "vpc-08201eaaada1f8bdb",
+          "cspVNetId": "vpc-02e36dd2f9788c22d",
           "subnetId": "my-subnet-01",
-          "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-          "networkInterface": "eni-0efd3cda18520b05d",
+          "cspSubnetId": "subnet-0f20f5ad42e0f2bdf",
+          "networkInterface": "eni-038fce81bf6fe4275",
           "securityGroupIds": [
             "my-sg-02"
           ],
           "dataDiskIds": null,
           "sshKeyId": "my-sshkey-01",
-          "cspSshKeyId": "tba9h45uci687i1p2c5e",
-          "nodeUserName": "cb-user",
-          "sshHostKeyInfo": {
-            "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBLwaKG7Vz+xTHhGAoJsW1F020x75KwlaKXfYrZhgnybg9FHVyWrhV3Dl5UaAbS8MTiv8jv6jPrJaXssOV8gUjMA=",
-            "keyType": "ecdsa-sha2-nistp256",
-            "fingerprint": "SHA256:dVGRg0wjiZOBjPm4uJVa+deDWaCuy0vCifN525x7CfU",
-            "firstUsedAt": "2026-08-18T05:34:22Z"
+          "cspSshKeyId": "tbqaij763od9kcnq4b9h"
+        },
+        {
+          "resourceType": "node",
+          "id": "my-ng-ip-10-0-1-30-62161624-1",
+          "uid": "tbou4bfieqhejkq1am88",
+          "cspResourceName": "tbou4bfieqhejkq1am88",
+          "cspResourceId": "i-0d422429f0a834273",
+          "name": "my-ng-ip-10-0-1-30-62161624-1",
+          "nodeGroupId": "my-ng-ip-10-0-1-30-62161624",
+          "location": {
+            "display": "South Korea (Seoul)",
+            "latitude": 37.36,
+            "longitude": 126.78
           },
-          "commandStatus": [
-            {
-              "index": 1,
-              "commandRequested": "true",
-              "commandExecuted": "true",
-              "status": "Completed",
-              "startedTime": "2026-08-18T05:34:21Z",
-              "completedTime": "2026-08-18T05:34:47Z",
-              "elapsedTime": 26,
-              "resultSummary": "Command executed successfully",
-              "stdout": "\n",
-              "stderr": "\n"
+          "status": "Running",
+          "targetStatus": "None",
+          "targetAction": "None",
+          "networkAgentStatus": "",
+          "systemMessage": "Running==Running",
+          "createdTime": "2026-12-23 10:54:40",
+          "label": {
+            "Name": "tbou4bfieqhejkq1am88",
+            "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624",
+            "sys.connectionName": "aws-ap-northeast-2",
+            "sys.createdTime": "2026-12-23 10:54:40",
+            "sys.cspResourceId": "i-0d422429f0a834273",
+            "sys.cspResourceName": "tbou4bfieqhejkq1am88",
+            "sys.id": "my-ng-ip-10-0-1-30-62161624-1",
+            "sys.infraId": "my-infra101",
+            "sys.labelType": "node",
+            "sys.manager": "cb-tumblebug",
+            "sys.name": "my-ng-ip-10-0-1-30-62161624-1",
+            "sys.namespace": "mig01",
+            "sys.nodeGroupId": "my-ng-ip-10-0-1-30-62161624",
+            "sys.subnetId": "my-subnet-01",
+            "sys.uid": "tbou4bfieqhejkq1am88",
+            "sys.vNetId": "my-vnet-01"
+          },
+          "description": "",
+          "region": {
+            "region": "ap-northeast-2",
+            "zone": "ap-northeast-2a"
+          },
+          "publicIP": "3.35.216.149",
+          "sshPort": 22,
+          "publicDNS": "",
+          "privateIP": "10.0.1.65",
+          "privateDNS": "ip-10-0-1-65.ap-northeast-2.compute.internal",
+          "rootDiskType": "gp3",
+          "rootDiskSize": 8,
+          "rootDeviceName": "",
+          "connectionName": "aws-ap-northeast-2",
+          "connectionConfig": {
+            "configName": "aws-ap-northeast-2",
+            "providerName": "aws",
+            "driverName": "aws-driver-v1.0.so",
+            "credentialName": "aws",
+            "credentialHolder": "admin",
+            "regionZoneInfoName": "aws-ap-northeast-2",
+            "regionZoneInfo": {
+              "assignedRegion": "ap-northeast-2",
+              "assignedZone": "ap-northeast-2a"
             },
-            {
-              "index": 2,
-              "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749",
-              "commandRequested": "uname -a",
-              "commandExecuted": "uname -a",
-              "status": "Completed",
-              "startedTime": "2026-08-18T05:34:47Z",
-              "completedTime": "2026-08-18T05:34:50Z",
-              "elapsedTime": 3,
-              "resultSummary": "Command executed successfully",
-              "stdout": "Linux ip-10-0-1-241 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
-              "stderr": "\n"
-            }
-          ],
-          "addtionalDetails": [
-            {
-              "key": "AmiLaunchIndex",
-              "value": "0"
+            "regionDetail": {
+              "regionId": "ap-northeast-2",
+              "regionName": "ap-northeast-2",
+              "description": "Asia Pacific (Seoul)",
+              "location": {
+                "display": "South Korea (Seoul)",
+                "latitude": 37.36,
+                "longitude": 126.78
+              },
+              "zones": [
+                "ap-northeast-2a",
+                "ap-northeast-2b",
+                "ap-northeast-2c",
+                "ap-northeast-2d"
+              ]
             },
-            {
-              "key": "Architecture",
-              "value": "x86_64"
-            },
-            {
-              "key": "BlockDeviceMappings",
-              "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:53Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-0d5f456a5bb84c149}}"
-            },
-            {
-              "key": "BootMode",
-              "value": "uefi-preferred"
-            },
-            {
-              "key": "CapacityReservationSpecification",
-              "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-            },
-            {
-              "key": "ClientToken",
-              "value": "C789F406-CC06-4D47-A9CF-59784FBE34F3"
-            },
-            {
-              "key": "CpuOptions",
-              "value": "{CoreCount:2,ThreadsPerCore:2}"
-            },
-            {
-              "key": "EbsOptimized",
-              "value": "false"
-            },
-            {
-              "key": "EnaSupport",
-              "value": "true"
-            },
-            {
-              "key": "EnclaveOptions",
-              "value": "{Enabled:false}"
-            },
-            {
-              "key": "HibernationOptions",
-              "value": "{Configured:false}"
-            },
-            {
-              "key": "Hypervisor",
-              "value": "xen"
-            },
-            {
-              "key": "ImageId",
-              "value": "ami-0afe1fd15675c3f15"
-            },
-            {
-              "key": "InstanceId",
-              "value": "i-0036128095af6be9f"
-            },
-            {
-              "key": "InstanceType",
-              "value": "t3.xlarge"
-            },
-            {
-              "key": "KeyName",
-              "value": "tba9h45uci687i1p2c5e"
-            },
-            {
-              "key": "LaunchTime",
-              "value": "2026-08-18T05:33:52Z"
-            },
-            {
-              "key": "MetadataOptions",
-              "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-            },
-            {
-              "key": "Monitoring",
-              "value": "{State:disabled}"
-            },
-            {
-              "key": "NetworkInterfaces",
-              "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:43.201.54.18},Attachment:{AttachTime:2026-08-18T05:33:52Z,AttachmentId:eni-attach-09cdb7ac36998509c,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0dfd5bd8a22a9d5c2,GroupName:tbi8m053hilqr0lpjebl}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:ca:b1:3f:35:61,NetworkInterfaceId:eni-0efd3cda18520b05d,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.241,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:43.201.54.18},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.241}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-            },
-            {
-              "key": "Placement",
-              "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-            },
-            {
-              "key": "PrivateDnsName",
-              "value": "ip-10-0-1-241.ap-northeast-2.compute.internal"
-            },
-            {
-              "key": "PrivateIpAddress",
-              "value": "10.0.1.241"
-            },
-            {
-              "key": "PublicIpAddress",
-              "value": "43.201.54.18"
-            },
-            {
-              "key": "RootDeviceName",
-              "value": "/dev/sda1"
-            },
-            {
-              "key": "RootDeviceType",
-              "value": "ebs"
-            },
-            {
-              "key": "SecurityGroups",
-              "value": "{GroupId:sg-0dfd5bd8a22a9d5c2,GroupName:tbi8m053hilqr0lpjebl}"
-            },
-            {
-              "key": "SourceDestCheck",
-              "value": "true"
-            },
-            {
-              "key": "State",
-              "value": "{Code:16,Name:running}"
-            },
-            {
-              "key": "SubnetId",
-              "value": "subnet-01ee0f62b4a1a9203"
-            },
-            {
-              "key": "Tags",
-              "value": "{Key:Name,Value:tbcev8m8vd9qvl7jf54j}"
-            },
-            {
-              "key": "VirtualizationType",
-              "value": "hvm"
-            },
-            {
-              "key": "VpcId",
-              "value": "vpc-08201eaaada1f8bdb"
-            }
-          ]
-        }
-      ],
-      "cluster": [
-        {
-          "id": "my-vnet-01",
-          "name": "my-vnet-01",
-          "infraId": "my-infra101",
+            "regionRepresentative": true,
+            "verified": true
+          },
+          "specId": "aws+ap-northeast-2+t3.small",
+          "cspSpecName": "t3.small",
+          "spec": {
+            "cspSpecName": "t3.small",
+            "vCPU": 2,
+            "memoryGiB": 2,
+            "costPerHour": 0.026
+          },
+          "imageId": "ami-046333f9ecafdf406",
+          "cspImageName": "ami-046333f9ecafdf406",
+          "image": {
+            "resourceType": "image",
+            "cspImageName": "ami-046333f9ecafdf406",
+            "osType": "Ubuntu 22.04",
+            "osArchitecture": "x86_64",
+            "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
+          },
           "vNetId": "my-vnet-01",
-          "connectionNames": [
-            "aws-ap-northeast-2"
+          "cspVNetId": "vpc-02e36dd2f9788c22d",
+          "subnetId": "my-subnet-01",
+          "cspSubnetId": "subnet-0f20f5ad42e0f2bdf",
+          "networkInterface": "eni-034acbbe10e1d8eba",
+          "securityGroupIds": [
+            "my-sg-01"
           ],
-          "providerNames": [
-            "aws"
-          ],
-          "regionNames": [
-            "ap-northeast-2"
-          ],
-          "nodeGroupIds": [
-            "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-            "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-            "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932"
-          ],
-          "nodeIds": [
-            "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-            "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-            "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1"
-          ],
-          "nodeGroupCount": 3,
-          "nodeCount": 3,
-          "representativeNodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-          "representativeNodeId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1"
+          "dataDiskIds": null,
+          "sshKeyId": "my-sshkey-01",
+          "cspSshKeyId": "tbqaij763od9kcnq4b9h"
         }
       ],
-      "newNodeList": null,
-      "postCommands": [
-        {
-          "userName": "cb-user",
-          "command": [
-            "uname -a"
-          ]
-        }
-      ],
-      "postCommandResults": [
-        {
-          "phase": 1,
-          "target": "all nodes",
-          "status": "Completed",
-          "results": {
-            "results": [
-              {
-                "infraId": "my-infra101",
-                "nodeId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-                "nodeIp": "13.125.4.81",
-                "command": {
-                  "0": "uname -a"
-                },
-                "stdout": {
-                  "0": "Linux ip-10-0-1-80 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
-                },
-                "stderr": {
-                  "0": ""
-                },
-                "error": ""
-              },
-              {
-                "infraId": "my-infra101",
-                "nodeId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-                "nodeIp": "15.165.17.159",
-                "command": {
-                  "0": "uname -a"
-                },
-                "stdout": {
-                  "0": "Linux ip-10-0-1-251 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
-                },
-                "stderr": {
-                  "0": ""
-                },
-                "error": ""
-              },
-              {
-                "infraId": "my-infra101",
-                "nodeId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-                "nodeIp": "43.201.54.18",
-                "command": {
-                  "0": "uname -a"
-                },
-                "stdout": {
-                  "0": "Linux ip-10-0-1-241 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
-                },
-                "stderr": {
-                  "0": ""
-                },
-                "error": ""
-              }
-            ]
-          }
-        }
-      ],
-      "postCommandStatus": "Completed",
-      "postCommandRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749"
+      "newNodeList": null
     }
   ]
 }
@@ -7073,7 +6026,7 @@
 {
   "resourceType": "infra",
   "id": "my-infra101",
-  "uid": "tbvnu8q4n6i6pg9j9s61",
+  "uid": "tb6r2v8js5ubkft4nbkd",
   "name": "my-infra101",
   "status": "Running:3 (R:3/3)",
   "statusCount": {
@@ -7093,16 +6046,16 @@
   },
   "targetStatus": "None",
   "targetAction": "None",
-  "installMonAgent": "",
   "configureCloudAdaptiveNetwork": "",
   "label": {
+    "cm-migrated-at": "2026-12-23T10:54:21Z",
     "sys.description": "Recommended VMs comprising multi-cloud infrastructure",
     "sys.id": "my-infra101",
     "sys.labelType": "infra",
     "sys.manager": "cb-tumblebug",
     "sys.name": "my-infra101",
     "sys.namespace": "mig01",
-    "sys.uid": "tbvnu8q4n6i6pg9j9s61"
+    "sys.uid": "tb6r2v8js5ubkft4nbkd"
   },
   "systemLabel": "",
   "systemMessage": null,
@@ -7110,12 +6063,12 @@
   "node": [
     {
       "resourceType": "node",
-      "id": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-      "uid": "tbas8kgcrnkeotsk81no",
-      "cspResourceName": "tbas8kgcrnkeotsk81no",
-      "cspResourceId": "i-07f05aa99fcb96804",
-      "name": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-      "nodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
+      "id": "my-ng-ip-10-0-1-138-8311febf-1",
+      "uid": "tbhjt8v8pbeq6b24nk5i",
+      "cspResourceName": "tbhjt8v8pbeq6b24nk5i",
+      "cspResourceId": "i-080054403c6a0ca7a",
+      "name": "my-ng-ip-10-0-1-138-8311febf-1",
+      "nodeGroupId": "my-ng-ip-10-0-1-138-8311febf",
       "location": {
         "display": "South Korea (Seoul)",
         "latitude": 37.36,
@@ -7124,320 +6077,26 @@
       "status": "Running",
       "targetStatus": "None",
       "targetAction": "None",
-      "monAgentStatus": "notInstalled",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-08-18 05:34:19",
+      "createdTime": "2026-12-23 10:54:41",
       "label": {
-        "Name": "tbas8kgcrnkeotsk81no",
-        "sourceMachineId": "ec268ed7-821e-9d73-e79f-961262161624",
-        "sys.connectionName": "aws-ap-northeast-2",
-        "sys.createdTime": "2026-08-18 05:34:19",
-        "sys.cspResourceId": "i-07f05aa99fcb96804",
-        "sys.cspResourceName": "tbas8kgcrnkeotsk81no",
-        "sys.id": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-        "sys.infraId": "my-infra101",
-        "sys.labelType": "node",
-        "sys.manager": "cb-tumblebug",
-        "sys.name": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-        "sys.namespace": "mig01",
-        "sys.nodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-        "sys.subnetId": "my-subnet-01",
-        "sys.uid": "tbas8kgcrnkeotsk81no",
-        "sys.vNetId": "my-vnet-01"
-      },
-      "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
-      "region": {
-        "region": "ap-northeast-2",
-        "zone": "ap-northeast-2a"
-      },
-      "publicIP": "13.125.4.81",
-      "sshPort": 22,
-      "publicDNS": "",
-      "privateIP": "10.0.1.80",
-      "privateDNS": "ip-10-0-1-80.ap-northeast-2.compute.internal",
-      "rootDiskType": "gp2",
-      "rootDiskSize": 10,
-      "RootDeviceName": "/dev/sda1",
-      "connectionName": "aws-ap-northeast-2",
-      "connectionConfig": {
-        "configName": "aws-ap-northeast-2",
-        "providerName": "aws",
-        "driverName": "aws-driver-v1.0.so",
-        "credentialName": "aws",
-        "credentialHolder": "admin",
-        "regionZoneInfoName": "aws-ap-northeast-2",
-        "regionZoneInfo": {
-          "assignedRegion": "ap-northeast-2",
-          "assignedZone": "ap-northeast-2a"
-        },
-        "regionDetail": {
-          "regionId": "ap-northeast-2",
-          "regionName": "ap-northeast-2",
-          "description": "Asia Pacific (Seoul)",
-          "location": {
-            "display": "South Korea (Seoul)",
-            "latitude": 37.36,
-            "longitude": 126.78
-          },
-          "zones": [
-            "ap-northeast-2a",
-            "ap-northeast-2b",
-            "ap-northeast-2c",
-            "ap-northeast-2d"
-          ]
-        },
-        "regionRepresentative": true,
-        "verified": true
-      },
-      "specId": "aws+ap-northeast-2+t3.small",
-      "cspSpecName": "t3.small",
-      "spec": {
-        "cspSpecName": "t3.small",
-        "vCPU": 2,
-        "memoryGiB": 2,
-        "costPerHour": 0.026
-      },
-      "imageId": "ami-0afe1fd15675c3f15",
-      "cspImageName": "ami-0afe1fd15675c3f15",
-      "image": {
-        "resourceType": "image",
-        "cspImageName": "ami-0afe1fd15675c3f15",
-        "osType": "Ubuntu 22.04",
-        "osArchitecture": "x86_64",
-        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
-      },
-      "vNetId": "my-vnet-01",
-      "cspVNetId": "vpc-08201eaaada1f8bdb",
-      "subnetId": "my-subnet-01",
-      "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-      "networkInterface": "eni-0f373a760030c8629",
-      "securityGroupIds": [
-        "my-sg-01"
-      ],
-      "dataDiskIds": null,
-      "sshKeyId": "my-sshkey-01",
-      "cspSshKeyId": "tba9h45uci687i1p2c5e",
-      "nodeUserName": "cb-user",
-      "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHwGPd9lGWnxTxB88LqpbC8yZKpXEhMGjf0w9H3qc8UOH0GW989b2MJ9wKOQhnvMLArFCM5YY0OoGYo4LGMYSwA=",
-        "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:PKhDouw81hMRkNYmcTnKjWW5pbHjWw9XnRyF+97CJkU",
-        "firstUsedAt": "2026-08-18T05:34:21Z"
-      },
-      "commandStatus": [
-        {
-          "index": 1,
-          "commandRequested": "true",
-          "commandExecuted": "true",
-          "status": "Completed",
-          "startedTime": "2026-08-18T05:34:21Z",
-          "completedTime": "2026-08-18T05:34:45Z",
-          "elapsedTime": 24,
-          "resultSummary": "Command executed successfully",
-          "stdout": "\n",
-          "stderr": "\n"
-        },
-        {
-          "index": 2,
-          "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749",
-          "commandRequested": "uname -a",
-          "commandExecuted": "uname -a",
-          "status": "Completed",
-          "startedTime": "2026-08-18T05:34:47Z",
-          "completedTime": "2026-08-18T05:34:50Z",
-          "elapsedTime": 3,
-          "resultSummary": "Command executed successfully",
-          "stdout": "Linux ip-10-0-1-80 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
-          "stderr": "\n"
-        }
-      ],
-      "addtionalDetails": [
-        {
-          "key": "AmiLaunchIndex",
-          "value": "0"
-        },
-        {
-          "key": "Architecture",
-          "value": "x86_64"
-        },
-        {
-          "key": "BlockDeviceMappings",
-          "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:57Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-006b10748dacbe5d2}}"
-        },
-        {
-          "key": "BootMode",
-          "value": "uefi-preferred"
-        },
-        {
-          "key": "CapacityReservationSpecification",
-          "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-        },
-        {
-          "key": "ClientToken",
-          "value": "9065FBA1-D4E6-4BC7-9F33-14D64ED20E96"
-        },
-        {
-          "key": "CpuOptions",
-          "value": "{CoreCount:1,ThreadsPerCore:2}"
-        },
-        {
-          "key": "EbsOptimized",
-          "value": "false"
-        },
-        {
-          "key": "EnaSupport",
-          "value": "true"
-        },
-        {
-          "key": "EnclaveOptions",
-          "value": "{Enabled:false}"
-        },
-        {
-          "key": "HibernationOptions",
-          "value": "{Configured:false}"
-        },
-        {
-          "key": "Hypervisor",
-          "value": "xen"
-        },
-        {
-          "key": "ImageId",
-          "value": "ami-0afe1fd15675c3f15"
-        },
-        {
-          "key": "InstanceId",
-          "value": "i-07f05aa99fcb96804"
-        },
-        {
-          "key": "InstanceType",
-          "value": "t3.small"
-        },
-        {
-          "key": "KeyName",
-          "value": "tba9h45uci687i1p2c5e"
-        },
-        {
-          "key": "LaunchTime",
-          "value": "2026-08-18T05:33:56Z"
-        },
-        {
-          "key": "MetadataOptions",
-          "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-        },
-        {
-          "key": "Monitoring",
-          "value": "{State:disabled}"
-        },
-        {
-          "key": "NetworkInterfaces",
-          "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:13.125.4.81},Attachment:{AttachTime:2026-08-18T05:33:56Z,AttachmentId:eni-attach-0255e52cca1933ccb,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0782ef50dd82c3b02,GroupName:tbkn2j4h0h13tojhjg3c}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:1b:92:65:ce:69,NetworkInterfaceId:eni-0f373a760030c8629,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.80,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:13.125.4.81},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.80}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-        },
-        {
-          "key": "Placement",
-          "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-        },
-        {
-          "key": "PrivateDnsName",
-          "value": "ip-10-0-1-80.ap-northeast-2.compute.internal"
-        },
-        {
-          "key": "PrivateIpAddress",
-          "value": "10.0.1.80"
-        },
-        {
-          "key": "PublicIpAddress",
-          "value": "13.125.4.81"
-        },
-        {
-          "key": "RootDeviceName",
-          "value": "/dev/sda1"
-        },
-        {
-          "key": "RootDeviceType",
-          "value": "ebs"
-        },
-        {
-          "key": "SecurityGroups",
-          "value": "{GroupId:sg-0782ef50dd82c3b02,GroupName:tbkn2j4h0h13tojhjg3c}"
-        },
-        {
-          "key": "SourceDestCheck",
-          "value": "true"
-        },
-        {
-          "key": "State",
-          "value": "{Code:16,Name:running}"
-        },
-        {
-          "key": "SubnetId",
-          "value": "subnet-01ee0f62b4a1a9203"
-        },
-        {
-          "key": "Tags",
-          "value": "{Key:Name,Value:tbas8kgcrnkeotsk81no}"
-        },
-        {
-          "key": "VirtualizationType",
-          "value": "hvm"
-        },
-        {
-          "key": "VpcId",
-          "value": "vpc-08201eaaada1f8bdb"
-        }
-      ]
-    },
-    {
-      "resourceType": "node",
-      "id": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-      "uid": "tbgj92tvbcpt1eg77iek",
-      "cspResourceName": "tbgj92tvbcpt1eg77iek",
-      "cspResourceId": "i-04c3afcd53f21205d",
-      "name": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-      "nodeGroupId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-      "location": {
-        "display": "South Korea (Seoul)",
-        "latitude": 37.36,
-        "longitude": 126.78
-      },
-      "status": "Running",
-      "targetStatus": "None",
-      "targetAction": "None",
-      "monAgentStatus": "notInstalled",
-      "networkAgentStatus": "notInstalled",
-      "systemMessage": "",
-      "createdTime": "2026-08-18 05:34:17",
-      "label": {
-        "Name": "tbgj92tvbcpt1eg77iek",
-        "sourceMachineId": "ec288dd0-c6fa-8a49-2f60-bc898311febf",
-        "sys.connectionName": "aws-ap-northeast-2",
-        "sys.createdTime": "2026-08-18 05:34:17",
-        "sys.cspResourceId": "i-04c3afcd53f21205d",
-        "sys.cspResourceName": "tbgj92tvbcpt1eg77iek",
-        "sys.id": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-        "sys.infraId": "my-infra101",
-        "sys.labelType": "node",
-        "sys.manager": "cb-tumblebug",
-        "sys.name": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-        "sys.namespace": "mig01",
-        "sys.nodeGroupId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-        "sys.subnetId": "my-subnet-01",
-        "sys.uid": "tbgj92tvbcpt1eg77iek",
-        "sys.vNetId": "my-vnet-01"
+        "Name": "tbhjt8v8pbeq6b24nk5i",
+        "cm-source-machine-ids": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
       },
       "description": "Recommended VM for ec288dd0-c6fa-8a49-2f60-bc898311febf | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
       "region": {
         "region": "ap-northeast-2",
         "zone": "ap-northeast-2a"
       },
-      "publicIP": "15.165.17.159",
+      "publicIP": "52.78.112.31",
       "sshPort": 22,
       "publicDNS": "",
-      "privateIP": "10.0.1.251",
-      "privateDNS": "ip-10-0-1-251.ap-northeast-2.compute.internal",
-      "rootDiskType": "gp2",
-      "rootDiskSize": 10,
-      "RootDeviceName": "/dev/sda1",
+      "privateIP": "10.0.1.40",
+      "privateDNS": "ip-10-0-1-40.ap-northeast-2.compute.internal",
+      "rootDiskType": "gp3",
+      "rootDiskSize": 8,
+      "rootDeviceName": "/dev/sda1",
       "connectionName": "aws-ap-northeast-2",
       "connectionConfig": {
         "configName": "aws-ap-northeast-2",
@@ -7477,32 +6136,32 @@
         "memoryGiB": 8,
         "costPerHour": 0.104
       },
-      "imageId": "ami-0afe1fd15675c3f15",
-      "cspImageName": "ami-0afe1fd15675c3f15",
+      "imageId": "ami-046333f9ecafdf406",
+      "cspImageName": "ami-046333f9ecafdf406",
       "image": {
         "resourceType": "image",
-        "cspImageName": "ami-0afe1fd15675c3f15",
+        "cspImageName": "ami-046333f9ecafdf406",
         "osType": "Ubuntu 22.04",
         "osArchitecture": "x86_64",
-        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
       },
       "vNetId": "my-vnet-01",
-      "cspVNetId": "vpc-08201eaaada1f8bdb",
+      "cspVNetId": "vpc-02e36dd2f9788c22d",
       "subnetId": "my-subnet-01",
-      "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-      "networkInterface": "eni-05270c3fbb6577065",
+      "cspSubnetId": "subnet-0f20f5ad42e0f2bdf",
+      "networkInterface": "eni-04923061f68c0a203",
       "securityGroupIds": [
         "my-sg-03"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my-sshkey-01",
-      "cspSshKeyId": "tba9h45uci687i1p2c5e",
+      "cspSshKeyId": "tbqaij763od9kcnq4b9h",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBD8WME1tji8mdTlosMlvJ9LOKL+86//5BsahYNTpPjrjdnjEP4/xyX5IIIXn+mM3kO7N8Qsf3k1rhrntk8LPwNc=",
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBCOr+lV7BLrk4mO1VPZq7DtugoiLFNAznGaE5zlPv9bC37HVM2+ZNymIPvARk6YEf9nhwaq78tq2v0+PtnKzrgY=",
         "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:z1FqtGWIej7fBJn/GClATT5IoE7Mq7lUj3c8Yi2k5f4",
-        "firstUsedAt": "2026-08-18T05:34:22Z"
+        "fingerprint": "SHA256:VliRBYCm12pwfYClckppecgzy8MsIr7Tv8lyIvyvuZc",
+        "firstUsedAt": "2026-12-23T10:54:52Z"
       },
       "commandStatus": [
         {
@@ -7510,170 +6169,36 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-08-18T05:34:21Z",
-          "completedTime": "2026-08-18T05:34:23Z",
-          "elapsedTime": 2,
+          "startedTime": "2026-12-23T10:54:41Z",
+          "completedTime": "2026-12-23T10:54:53Z",
+          "elapsedTime": 12,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749",
+          "xRequestId": "ps-my-infra101-tbj6jo0o5kklpcqg7b9j",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-08-18T05:34:47Z",
-          "completedTime": "2026-08-18T05:34:50Z",
-          "elapsedTime": 3,
+          "startedTime": "2026-12-23T10:54:56Z",
+          "completedTime": "2026-12-23T10:54:57Z",
+          "elapsedTime": 1,
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux ip-10-0-1-251 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux ip-10-0-1-40 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
-        }
-      ],
-      "addtionalDetails": [
-        {
-          "key": "AmiLaunchIndex",
-          "value": "0"
-        },
-        {
-          "key": "Architecture",
-          "value": "x86_64"
-        },
-        {
-          "key": "BlockDeviceMappings",
-          "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:57Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-004d6283b59bba136}}"
-        },
-        {
-          "key": "BootMode",
-          "value": "uefi-preferred"
-        },
-        {
-          "key": "CapacityReservationSpecification",
-          "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-        },
-        {
-          "key": "ClientToken",
-          "value": "0D54F53B-561E-4087-B597-AEDBB9203978"
-        },
-        {
-          "key": "CpuOptions",
-          "value": "{CoreCount:1,ThreadsPerCore:2}"
-        },
-        {
-          "key": "EbsOptimized",
-          "value": "false"
-        },
-        {
-          "key": "EnaSupport",
-          "value": "true"
-        },
-        {
-          "key": "EnclaveOptions",
-          "value": "{Enabled:false}"
-        },
-        {
-          "key": "HibernationOptions",
-          "value": "{Configured:false}"
-        },
-        {
-          "key": "Hypervisor",
-          "value": "xen"
-        },
-        {
-          "key": "ImageId",
-          "value": "ami-0afe1fd15675c3f15"
-        },
-        {
-          "key": "InstanceId",
-          "value": "i-04c3afcd53f21205d"
-        },
-        {
-          "key": "InstanceType",
-          "value": "t3.large"
-        },
-        {
-          "key": "KeyName",
-          "value": "tba9h45uci687i1p2c5e"
-        },
-        {
-          "key": "LaunchTime",
-          "value": "2026-08-18T05:33:56Z"
-        },
-        {
-          "key": "MetadataOptions",
-          "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-        },
-        {
-          "key": "Monitoring",
-          "value": "{State:disabled}"
-        },
-        {
-          "key": "NetworkInterfaces",
-          "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:15.165.17.159},Attachment:{AttachTime:2026-08-18T05:33:56Z,AttachmentId:eni-attach-0e7b83097df353f6f,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0ce3f6d3e7e62fb28,GroupName:tbqs3tpjhfkbdouiv0uh}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:37:f5:13:57:67,NetworkInterfaceId:eni-05270c3fbb6577065,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.251,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:15.165.17.159},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.251}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-        },
-        {
-          "key": "Placement",
-          "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-        },
-        {
-          "key": "PrivateDnsName",
-          "value": "ip-10-0-1-251.ap-northeast-2.compute.internal"
-        },
-        {
-          "key": "PrivateIpAddress",
-          "value": "10.0.1.251"
-        },
-        {
-          "key": "PublicIpAddress",
-          "value": "15.165.17.159"
-        },
-        {
-          "key": "RootDeviceName",
-          "value": "/dev/sda1"
-        },
-        {
-          "key": "RootDeviceType",
-          "value": "ebs"
-        },
-        {
-          "key": "SecurityGroups",
-          "value": "{GroupId:sg-0ce3f6d3e7e62fb28,GroupName:tbqs3tpjhfkbdouiv0uh}"
-        },
-        {
-          "key": "SourceDestCheck",
-          "value": "true"
-        },
-        {
-          "key": "State",
-          "value": "{Code:16,Name:running}"
-        },
-        {
-          "key": "SubnetId",
-          "value": "subnet-01ee0f62b4a1a9203"
-        },
-        {
-          "key": "Tags",
-          "value": "{Key:Name,Value:tbgj92tvbcpt1eg77iek}"
-        },
-        {
-          "key": "VirtualizationType",
-          "value": "hvm"
-        },
-        {
-          "key": "VpcId",
-          "value": "vpc-08201eaaada1f8bdb"
         }
       ]
     },
     {
       "resourceType": "node",
-      "id": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-      "uid": "tbcev8m8vd9qvl7jf54j",
-      "cspResourceName": "tbcev8m8vd9qvl7jf54j",
-      "cspResourceId": "i-0036128095af6be9f",
-      "name": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-      "nodeGroupId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
+      "id": "my-ng-ip-10-0-1-221-1ec18932-1",
+      "uid": "tb0ovt00fr5keeh5q06v",
+      "cspResourceName": "tb0ovt00fr5keeh5q06v",
+      "cspResourceId": "i-00745e7138f8aa763",
+      "name": "my-ng-ip-10-0-1-221-1ec18932-1",
+      "nodeGroupId": "my-ng-ip-10-0-1-221-1ec18932",
       "location": {
         "display": "South Korea (Seoul)",
         "latitude": 37.36,
@@ -7682,41 +6207,26 @@
       "status": "Running",
       "targetStatus": "None",
       "targetAction": "None",
-      "monAgentStatus": "notInstalled",
       "networkAgentStatus": "notInstalled",
       "systemMessage": "",
-      "createdTime": "2026-08-18 05:34:12",
+      "createdTime": "2026-12-23 10:54:40",
       "label": {
-        "Name": "tbcev8m8vd9qvl7jf54j",
-        "sourceMachineId": "ec2d32b5-98fb-5a96-7913-d3db1ec18932",
-        "sys.connectionName": "aws-ap-northeast-2",
-        "sys.createdTime": "2026-08-18 05:34:12",
-        "sys.cspResourceId": "i-0036128095af6be9f",
-        "sys.cspResourceName": "tbcev8m8vd9qvl7jf54j",
-        "sys.id": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-        "sys.infraId": "my-infra101",
-        "sys.labelType": "node",
-        "sys.manager": "cb-tumblebug",
-        "sys.name": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-        "sys.namespace": "mig01",
-        "sys.nodeGroupId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
-        "sys.subnetId": "my-subnet-01",
-        "sys.uid": "tbcev8m8vd9qvl7jf54j",
-        "sys.vNetId": "my-vnet-01"
+        "Name": "tb0ovt00fr5keeh5q06v",
+        "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
       },
       "description": "Recommended VM for ec2d32b5-98fb-5a96-7913-d3db1ec18932 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
       "region": {
         "region": "ap-northeast-2",
         "zone": "ap-northeast-2a"
       },
-      "publicIP": "43.201.54.18",
+      "publicIP": "13.125.215.145",
       "sshPort": 22,
       "publicDNS": "",
-      "privateIP": "10.0.1.241",
-      "privateDNS": "ip-10-0-1-241.ap-northeast-2.compute.internal",
-      "rootDiskType": "gp2",
-      "rootDiskSize": 10,
-      "RootDeviceName": "/dev/sda1",
+      "privateIP": "10.0.1.75",
+      "privateDNS": "ip-10-0-1-75.ap-northeast-2.compute.internal",
+      "rootDiskType": "gp3",
+      "rootDiskSize": 8,
+      "rootDeviceName": "/dev/sda1",
       "connectionName": "aws-ap-northeast-2",
       "connectionConfig": {
         "configName": "aws-ap-northeast-2",
@@ -7756,32 +6266,32 @@
         "memoryGiB": 16,
         "costPerHour": 0.208
       },
-      "imageId": "ami-0afe1fd15675c3f15",
-      "cspImageName": "ami-0afe1fd15675c3f15",
+      "imageId": "ami-046333f9ecafdf406",
+      "cspImageName": "ami-046333f9ecafdf406",
       "image": {
         "resourceType": "image",
-        "cspImageName": "ami-0afe1fd15675c3f15",
+        "cspImageName": "ami-046333f9ecafdf406",
         "osType": "Ubuntu 22.04",
         "osArchitecture": "x86_64",
-        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
       },
       "vNetId": "my-vnet-01",
-      "cspVNetId": "vpc-08201eaaada1f8bdb",
+      "cspVNetId": "vpc-02e36dd2f9788c22d",
       "subnetId": "my-subnet-01",
-      "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-      "networkInterface": "eni-0efd3cda18520b05d",
+      "cspSubnetId": "subnet-0f20f5ad42e0f2bdf",
+      "networkInterface": "eni-038fce81bf6fe4275",
       "securityGroupIds": [
         "my-sg-02"
       ],
       "dataDiskIds": null,
       "sshKeyId": "my-sshkey-01",
-      "cspSshKeyId": "tba9h45uci687i1p2c5e",
+      "cspSshKeyId": "tbqaij763od9kcnq4b9h",
       "nodeUserName": "cb-user",
       "sshHostKeyInfo": {
-        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBLwaKG7Vz+xTHhGAoJsW1F020x75KwlaKXfYrZhgnybg9FHVyWrhV3Dl5UaAbS8MTiv8jv6jPrJaXssOV8gUjMA=",
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBO4ZuRMAmbgIr+pUlrZodDiOkICwMv0rUsFekF+55UA37qn/xooQe5jjefXd1pw5fwPmV2uEU1Y3Ud0HtV3mxWs=",
         "keyType": "ecdsa-sha2-nistp256",
-        "fingerprint": "SHA256:dVGRg0wjiZOBjPm4uJVa+deDWaCuy0vCifN525x7CfU",
-        "firstUsedAt": "2026-08-18T05:34:22Z"
+        "fingerprint": "SHA256:FHTTwAqg9r6nyXcejgz77LNKvHP9hrNkaFve3j5EKoE",
+        "firstUsedAt": "2026-12-23T10:54:50Z"
       },
       "commandStatus": [
         {
@@ -7789,159 +6299,154 @@
           "commandRequested": "true",
           "commandExecuted": "true",
           "status": "Completed",
-          "startedTime": "2026-08-18T05:34:21Z",
-          "completedTime": "2026-08-18T05:34:47Z",
-          "elapsedTime": 26,
+          "startedTime": "2026-12-23T10:54:41Z",
+          "completedTime": "2026-12-23T10:54:52Z",
+          "elapsedTime": 11,
           "resultSummary": "Command executed successfully",
           "stdout": "\n",
           "stderr": "\n"
         },
         {
           "index": 2,
-          "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749",
+          "xRequestId": "ps-my-infra101-tbj6jo0o5kklpcqg7b9j",
           "commandRequested": "uname -a",
           "commandExecuted": "uname -a",
           "status": "Completed",
-          "startedTime": "2026-08-18T05:34:47Z",
-          "completedTime": "2026-08-18T05:34:50Z",
-          "elapsedTime": 3,
+          "startedTime": "2026-12-23T10:54:56Z",
+          "completedTime": "2026-12-23T10:54:56Z",
           "resultSummary": "Command executed successfully",
-          "stdout": "Linux ip-10-0-1-241 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stdout": "Linux ip-10-0-1-75 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
           "stderr": "\n"
         }
+      ]
+    },
+    {
+      "resourceType": "node",
+      "id": "my-ng-ip-10-0-1-30-62161624-1",
+      "uid": "tbou4bfieqhejkq1am88",
+      "cspResourceName": "tbou4bfieqhejkq1am88",
+      "cspResourceId": "i-0d422429f0a834273",
+      "name": "my-ng-ip-10-0-1-30-62161624-1",
+      "nodeGroupId": "my-ng-ip-10-0-1-30-62161624",
+      "location": {
+        "display": "South Korea (Seoul)",
+        "latitude": 37.36,
+        "longitude": 126.78
+      },
+      "status": "Running",
+      "targetStatus": "None",
+      "targetAction": "None",
+      "networkAgentStatus": "notInstalled",
+      "systemMessage": "",
+      "createdTime": "2026-12-23 10:54:40",
+      "label": {
+        "Name": "tbou4bfieqhejkq1am88",
+        "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624"
+      },
+      "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
+      "region": {
+        "region": "ap-northeast-2",
+        "zone": "ap-northeast-2a"
+      },
+      "publicIP": "3.35.216.149",
+      "sshPort": 22,
+      "publicDNS": "",
+      "privateIP": "10.0.1.65",
+      "privateDNS": "ip-10-0-1-65.ap-northeast-2.compute.internal",
+      "rootDiskType": "gp3",
+      "rootDiskSize": 8,
+      "rootDeviceName": "/dev/sda1",
+      "connectionName": "aws-ap-northeast-2",
+      "connectionConfig": {
+        "configName": "aws-ap-northeast-2",
+        "providerName": "aws",
+        "driverName": "aws-driver-v1.0.so",
+        "credentialName": "aws",
+        "credentialHolder": "admin",
+        "regionZoneInfoName": "aws-ap-northeast-2",
+        "regionZoneInfo": {
+          "assignedRegion": "ap-northeast-2",
+          "assignedZone": "ap-northeast-2a"
+        },
+        "regionDetail": {
+          "regionId": "ap-northeast-2",
+          "regionName": "ap-northeast-2",
+          "description": "Asia Pacific (Seoul)",
+          "location": {
+            "display": "South Korea (Seoul)",
+            "latitude": 37.36,
+            "longitude": 126.78
+          },
+          "zones": [
+            "ap-northeast-2a",
+            "ap-northeast-2b",
+            "ap-northeast-2c",
+            "ap-northeast-2d"
+          ]
+        },
+        "regionRepresentative": true,
+        "verified": true
+      },
+      "specId": "aws+ap-northeast-2+t3.small",
+      "cspSpecName": "t3.small",
+      "spec": {
+        "cspSpecName": "t3.small",
+        "vCPU": 2,
+        "memoryGiB": 2,
+        "costPerHour": 0.026
+      },
+      "imageId": "ami-046333f9ecafdf406",
+      "cspImageName": "ami-046333f9ecafdf406",
+      "image": {
+        "resourceType": "image",
+        "cspImageName": "ami-046333f9ecafdf406",
+        "osType": "Ubuntu 22.04",
+        "osArchitecture": "x86_64",
+        "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
+      },
+      "vNetId": "my-vnet-01",
+      "cspVNetId": "vpc-02e36dd2f9788c22d",
+      "subnetId": "my-subnet-01",
+      "cspSubnetId": "subnet-0f20f5ad42e0f2bdf",
+      "networkInterface": "eni-034acbbe10e1d8eba",
+      "securityGroupIds": [
+        "my-sg-01"
       ],
-      "addtionalDetails": [
+      "dataDiskIds": null,
+      "sshKeyId": "my-sshkey-01",
+      "cspSshKeyId": "tbqaij763od9kcnq4b9h",
+      "nodeUserName": "cb-user",
+      "sshHostKeyInfo": {
+        "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBAVlpEcWG3K8bu4FpFo3hhbAOJD9tfhbaivGqwyfIqcTUsnqCZW4SgPWPowrw9Z0sgxdcBhD+LV2FYZLt7W120I=",
+        "keyType": "ecdsa-sha2-nistp256",
+        "fingerprint": "SHA256:CFjNM5Vj2JEwBV4pyTeFDsQso648n9ef3pzgzSAT11Y",
+        "firstUsedAt": "2026-12-23T10:54:42Z"
+      },
+      "commandStatus": [
         {
-          "key": "AmiLaunchIndex",
-          "value": "0"
+          "index": 1,
+          "commandRequested": "true",
+          "commandExecuted": "true",
+          "status": "Completed",
+          "startedTime": "2026-12-23T10:54:41Z",
+          "completedTime": "2026-12-23T10:54:56Z",
+          "elapsedTime": 15,
+          "resultSummary": "Command executed successfully",
+          "stdout": "\n",
+          "stderr": "\n"
         },
         {
-          "key": "Architecture",
-          "value": "x86_64"
-        },
-        {
-          "key": "BlockDeviceMappings",
-          "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:53Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-0d5f456a5bb84c149}}"
-        },
-        {
-          "key": "BootMode",
-          "value": "uefi-preferred"
-        },
-        {
-          "key": "CapacityReservationSpecification",
-          "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-        },
-        {
-          "key": "ClientToken",
-          "value": "C789F406-CC06-4D47-A9CF-59784FBE34F3"
-        },
-        {
-          "key": "CpuOptions",
-          "value": "{CoreCount:2,ThreadsPerCore:2}"
-        },
-        {
-          "key": "EbsOptimized",
-          "value": "false"
-        },
-        {
-          "key": "EnaSupport",
-          "value": "true"
-        },
-        {
-          "key": "EnclaveOptions",
-          "value": "{Enabled:false}"
-        },
-        {
-          "key": "HibernationOptions",
-          "value": "{Configured:false}"
-        },
-        {
-          "key": "Hypervisor",
-          "value": "xen"
-        },
-        {
-          "key": "ImageId",
-          "value": "ami-0afe1fd15675c3f15"
-        },
-        {
-          "key": "InstanceId",
-          "value": "i-0036128095af6be9f"
-        },
-        {
-          "key": "InstanceType",
-          "value": "t3.xlarge"
-        },
-        {
-          "key": "KeyName",
-          "value": "tba9h45uci687i1p2c5e"
-        },
-        {
-          "key": "LaunchTime",
-          "value": "2026-08-18T05:33:52Z"
-        },
-        {
-          "key": "MetadataOptions",
-          "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-        },
-        {
-          "key": "Monitoring",
-          "value": "{State:disabled}"
-        },
-        {
-          "key": "NetworkInterfaces",
-          "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:43.201.54.18},Attachment:{AttachTime:2026-08-18T05:33:52Z,AttachmentId:eni-attach-09cdb7ac36998509c,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0dfd5bd8a22a9d5c2,GroupName:tbi8m053hilqr0lpjebl}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:ca:b1:3f:35:61,NetworkInterfaceId:eni-0efd3cda18520b05d,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.241,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:43.201.54.18},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.241}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-        },
-        {
-          "key": "Placement",
-          "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-        },
-        {
-          "key": "PrivateDnsName",
-          "value": "ip-10-0-1-241.ap-northeast-2.compute.internal"
-        },
-        {
-          "key": "PrivateIpAddress",
-          "value": "10.0.1.241"
-        },
-        {
-          "key": "PublicIpAddress",
-          "value": "43.201.54.18"
-        },
-        {
-          "key": "RootDeviceName",
-          "value": "/dev/sda1"
-        },
-        {
-          "key": "RootDeviceType",
-          "value": "ebs"
-        },
-        {
-          "key": "SecurityGroups",
-          "value": "{GroupId:sg-0dfd5bd8a22a9d5c2,GroupName:tbi8m053hilqr0lpjebl}"
-        },
-        {
-          "key": "SourceDestCheck",
-          "value": "true"
-        },
-        {
-          "key": "State",
-          "value": "{Code:16,Name:running}"
-        },
-        {
-          "key": "SubnetId",
-          "value": "subnet-01ee0f62b4a1a9203"
-        },
-        {
-          "key": "Tags",
-          "value": "{Key:Name,Value:tbcev8m8vd9qvl7jf54j}"
-        },
-        {
-          "key": "VirtualizationType",
-          "value": "hvm"
-        },
-        {
-          "key": "VpcId",
-          "value": "vpc-08201eaaada1f8bdb"
+          "index": 2,
+          "xRequestId": "ps-my-infra101-tbj6jo0o5kklpcqg7b9j",
+          "commandRequested": "uname -a",
+          "commandExecuted": "uname -a",
+          "status": "Completed",
+          "startedTime": "2026-12-23T10:54:56Z",
+          "completedTime": "2026-12-23T10:54:59Z",
+          "elapsedTime": 3,
+          "resultSummary": "Command executed successfully",
+          "stdout": "Linux ip-10-0-1-65 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
+          "stderr": "\n"
         }
       ]
     }
@@ -7962,31 +6467,33 @@
         "ap-northeast-2"
       ],
       "nodeGroupIds": [
-        "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-        "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-        "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932"
+        "my-ng-ip-10-0-1-138-8311febf",
+        "my-ng-ip-10-0-1-221-1ec18932",
+        "my-ng-ip-10-0-1-30-62161624"
       ],
       "nodeIds": [
-        "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-        "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-        "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1"
+        "my-ng-ip-10-0-1-138-8311febf-1",
+        "my-ng-ip-10-0-1-221-1ec18932-1",
+        "my-ng-ip-10-0-1-30-62161624-1"
       ],
       "nodeGroupCount": 3,
       "nodeCount": 3,
-      "representativeNodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-      "representativeNodeId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1"
+      "representativeNodeGroupId": "my-ng-ip-10-0-1-138-8311febf",
+      "representativeNodeId": "my-ng-ip-10-0-1-138-8311febf-1"
     }
   ],
   "newNodeList": null,
-  "postCommands": [
-    {
-      "userName": "cb-user",
-      "command": [
-        "uname -a"
-      ]
-    }
-  ],
-  "postCommandResults": [
+  "postScript": {
+    "phases": [
+      {
+        "userName": "cb-user",
+        "command": [
+          "uname -a"
+        ]
+      }
+    ]
+  },
+  "postScriptResults": [
     {
       "phase": 1,
       "target": "all nodes",
@@ -7995,13 +6502,13 @@
         "results": [
           {
             "infraId": "my-infra101",
-            "nodeId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-            "nodeIp": "13.125.4.81",
+            "nodeId": "my-ng-ip-10-0-1-221-1ec18932-1",
+            "nodeIp": "13.125.215.145",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux ip-10-0-1-80 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux ip-10-0-1-75 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -8010,13 +6517,13 @@
           },
           {
             "infraId": "my-infra101",
-            "nodeId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-            "nodeIp": "15.165.17.159",
+            "nodeId": "my-ng-ip-10-0-1-138-8311febf-1",
+            "nodeIp": "52.78.112.31",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux ip-10-0-1-251 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux ip-10-0-1-40 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -8025,13 +6532,13 @@
           },
           {
             "infraId": "my-infra101",
-            "nodeId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-            "nodeIp": "43.201.54.18",
+            "nodeId": "my-ng-ip-10-0-1-30-62161624-1",
+            "nodeIp": "3.35.216.149",
             "command": {
               "0": "uname -a"
             },
             "stdout": {
-              "0": "Linux ip-10-0-1-241 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
+              "0": "Linux ip-10-0-1-65 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
             },
             "stderr": {
               "0": ""
@@ -8042,8 +6549,8 @@
       }
     }
   ],
-  "postCommandStatus": "Completed",
-  "postCommandRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749"
+  "postScriptStatus": "Completed",
+  "postScriptRequestId": "ps-my-infra101-tbj6jo0o5kklpcqg7b9j"
 }
 ```
 
@@ -8065,6 +6572,14 @@
 - **Status**: ✅ **SUCCESS**
 - **Result**: All VMs are accessible via SSH
 
+**Summary**: 3/3 VMs accessible via SSH
+
+**Test Statistics**:
+
+- Total VMs: 3
+- Successful Tests: 3
+- Failed Tests: 0
+
 **Complete Test Details**:
 
 <details>
@@ -8072,982 +6587,51 @@
 
 ```json
 {
-  "data": {
-    "cluster": [
-      {
-        "connectionNames": [
-          "aws-ap-northeast-2"
-        ],
-        "id": "my-vnet-01",
-        "infraId": "my-infra101",
-        "name": "my-vnet-01",
-        "nodeCount": 3,
-        "nodeGroupCount": 3,
-        "nodeGroupIds": [
-          "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-          "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-          "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932"
-        ],
-        "nodeIds": [
-          "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-          "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-          "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1"
-        ],
-        "providerNames": [
-          "aws"
-        ],
-        "regionNames": [
-          "ap-northeast-2"
-        ],
-        "representativeNodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-        "representativeNodeId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-        "vNetId": "my-vnet-01"
-      }
-    ],
-    "configureCloudAdaptiveNetwork": "",
-    "description": "Recommended VMs comprising multi-cloud infrastructure",
-    "id": "my-infra101",
-    "installMonAgent": "",
-    "label": {
-      "sys.description": "Recommended VMs comprising multi-cloud infrastructure",
-      "sys.id": "my-infra101",
-      "sys.labelType": "infra",
-      "sys.manager": "cb-tumblebug",
-      "sys.name": "my-infra101",
-      "sys.namespace": "mig01",
-      "sys.uid": "tbvnu8q4n6i6pg9j9s61"
-    },
-    "name": "my-infra101",
-    "newNodeList": null,
-    "node": [
-      {
-        "RootDeviceName": "/dev/sda1",
-        "addtionalDetails": [
-          {
-            "key": "AmiLaunchIndex",
-            "value": "0"
-          },
-          {
-            "key": "Architecture",
-            "value": "x86_64"
-          },
-          {
-            "key": "BlockDeviceMappings",
-            "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:57Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-006b10748dacbe5d2}}"
-          },
-          {
-            "key": "BootMode",
-            "value": "uefi-preferred"
-          },
-          {
-            "key": "CapacityReservationSpecification",
-            "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-          },
-          {
-            "key": "ClientToken",
-            "value": "9065FBA1-D4E6-4BC7-9F33-14D64ED20E96"
-          },
-          {
-            "key": "CpuOptions",
-            "value": "{CoreCount:1,ThreadsPerCore:2}"
-          },
-          {
-            "key": "EbsOptimized",
-            "value": "false"
-          },
-          {
-            "key": "EnaSupport",
-            "value": "true"
-          },
-          {
-            "key": "EnclaveOptions",
-            "value": "{Enabled:false}"
-          },
-          {
-            "key": "HibernationOptions",
-            "value": "{Configured:false}"
-          },
-          {
-            "key": "Hypervisor",
-            "value": "xen"
-          },
-          {
-            "key": "ImageId",
-            "value": "ami-0afe1fd15675c3f15"
-          },
-          {
-            "key": "InstanceId",
-            "value": "i-07f05aa99fcb96804"
-          },
-          {
-            "key": "InstanceType",
-            "value": "t3.small"
-          },
-          {
-            "key": "KeyName",
-            "value": "tba9h45uci687i1p2c5e"
-          },
-          {
-            "key": "LaunchTime",
-            "value": "2026-08-18T05:33:56Z"
-          },
-          {
-            "key": "MetadataOptions",
-            "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-          },
-          {
-            "key": "Monitoring",
-            "value": "{State:disabled}"
-          },
-          {
-            "key": "NetworkInterfaces",
-            "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:13.125.4.81},Attachment:{AttachTime:2026-08-18T05:33:56Z,AttachmentId:eni-attach-0255e52cca1933ccb,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0782ef50dd82c3b02,GroupName:tbkn2j4h0h13tojhjg3c}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:1b:92:65:ce:69,NetworkInterfaceId:eni-0f373a760030c8629,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.80,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:13.125.4.81},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.80}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-          },
-          {
-            "key": "Placement",
-            "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-          },
-          {
-            "key": "PrivateDnsName",
-            "value": "ip-10-0-1-80.ap-northeast-2.compute.internal"
-          },
-          {
-            "key": "PrivateIpAddress",
-            "value": "10.0.1.80"
-          },
-          {
-            "key": "PublicIpAddress",
-            "value": "13.125.4.81"
-          },
-          {
-            "key": "RootDeviceName",
-            "value": "/dev/sda1"
-          },
-          {
-            "key": "RootDeviceType",
-            "value": "ebs"
-          },
-          {
-            "key": "SecurityGroups",
-            "value": "{GroupId:sg-0782ef50dd82c3b02,GroupName:tbkn2j4h0h13tojhjg3c}"
-          },
-          {
-            "key": "SourceDestCheck",
-            "value": "true"
-          },
-          {
-            "key": "State",
-            "value": "{Code:16,Name:running}"
-          },
-          {
-            "key": "SubnetId",
-            "value": "subnet-01ee0f62b4a1a9203"
-          },
-          {
-            "key": "Tags",
-            "value": "{Key:Name,Value:tbas8kgcrnkeotsk81no}"
-          },
-          {
-            "key": "VirtualizationType",
-            "value": "hvm"
-          },
-          {
-            "key": "VpcId",
-            "value": "vpc-08201eaaada1f8bdb"
-          }
-        ],
-        "commandStatus": [
-          {
-            "commandExecuted": "true",
-            "commandRequested": "true",
-            "completedTime": "2026-08-18T05:34:45Z",
-            "elapsedTime": 24,
-            "index": 1,
-            "resultSummary": "Command executed successfully",
-            "startedTime": "2026-08-18T05:34:21Z",
-            "status": "Completed",
-            "stderr": "\n",
-            "stdout": "\n"
-          },
-          {
-            "commandExecuted": "uname -a",
-            "commandRequested": "uname -a",
-            "completedTime": "2026-08-18T05:34:50Z",
-            "elapsedTime": 3,
-            "index": 2,
-            "resultSummary": "Command executed successfully",
-            "startedTime": "2026-08-18T05:34:47Z",
-            "status": "Completed",
-            "stderr": "\n",
-            "stdout": "Linux ip-10-0-1-80 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
-            "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749"
-          }
-        ],
-        "connectionConfig": {
-          "configName": "aws-ap-northeast-2",
-          "credentialHolder": "admin",
-          "credentialName": "aws",
-          "driverName": "aws-driver-v1.0.so",
-          "providerName": "aws",
-          "regionDetail": {
-            "description": "Asia Pacific (Seoul)",
-            "location": {
-              "display": "South Korea (Seoul)",
-              "latitude": 37.36,
-              "longitude": 126.78
-            },
-            "regionId": "ap-northeast-2",
-            "regionName": "ap-northeast-2",
-            "zones": [
-              "ap-northeast-2a",
-              "ap-northeast-2b",
-              "ap-northeast-2c",
-              "ap-northeast-2d"
-            ]
-          },
-          "regionRepresentative": true,
-          "regionZoneInfo": {
-            "assignedRegion": "ap-northeast-2",
-            "assignedZone": "ap-northeast-2a"
-          },
-          "regionZoneInfoName": "aws-ap-northeast-2",
-          "verified": true
-        },
-        "connectionName": "aws-ap-northeast-2",
-        "createdTime": "2026-08-18 05:34:19",
-        "cspImageName": "ami-0afe1fd15675c3f15",
-        "cspResourceId": "i-07f05aa99fcb96804",
-        "cspResourceName": "tbas8kgcrnkeotsk81no",
-        "cspSpecName": "t3.small",
-        "cspSshKeyId": "tba9h45uci687i1p2c5e",
-        "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-        "cspVNetId": "vpc-08201eaaada1f8bdb",
-        "dataDiskIds": null,
-        "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
-        "id": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-        "image": {
-          "cspImageName": "ami-0afe1fd15675c3f15",
-          "osArchitecture": "x86_64",
-          "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610",
-          "osType": "Ubuntu 22.04",
-          "resourceType": "image"
-        },
-        "imageId": "ami-0afe1fd15675c3f15",
-        "label": {
-          "Name": "tbas8kgcrnkeotsk81no",
-          "sourceMachineId": "ec268ed7-821e-9d73-e79f-961262161624",
-          "sys.connectionName": "aws-ap-northeast-2",
-          "sys.createdTime": "2026-08-18 05:34:19",
-          "sys.cspResourceId": "i-07f05aa99fcb96804",
-          "sys.cspResourceName": "tbas8kgcrnkeotsk81no",
-          "sys.id": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-          "sys.infraId": "my-infra101",
-          "sys.labelType": "node",
-          "sys.manager": "cb-tumblebug",
-          "sys.name": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-          "sys.namespace": "mig01",
-          "sys.nodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-          "sys.subnetId": "my-subnet-01",
-          "sys.uid": "tbas8kgcrnkeotsk81no",
-          "sys.vNetId": "my-vnet-01"
-        },
-        "location": {
-          "display": "South Korea (Seoul)",
-          "latitude": 37.36,
-          "longitude": 126.78
-        },
-        "monAgentStatus": "notInstalled",
-        "name": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-        "networkAgentStatus": "notInstalled",
-        "networkInterface": "eni-0f373a760030c8629",
-        "nodeGroupId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624",
-        "nodeUserName": "cb-user",
-        "privateDNS": "ip-10-0-1-80.ap-northeast-2.compute.internal",
-        "privateIP": "10.0.1.80",
-        "publicDNS": "",
-        "publicIP": "13.125.4.81",
-        "region": {
-          "region": "ap-northeast-2",
-          "zone": "ap-northeast-2a"
-        },
-        "resourceType": "node",
-        "rootDiskSize": 10,
-        "rootDiskType": "gp2",
-        "securityGroupIds": [
-          "my-sg-01"
-        ],
-        "spec": {
-          "costPerHour": 0.026,
-          "cspSpecName": "t3.small",
-          "memoryGiB": 2,
-          "vCPU": 2
-        },
-        "specId": "aws+ap-northeast-2+t3.small",
-        "sshHostKeyInfo": {
-          "fingerprint": "SHA256:PKhDouw81hMRkNYmcTnKjWW5pbHjWw9XnRyF+97CJkU",
-          "firstUsedAt": "2026-08-18T05:34:21Z",
-          "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBHwGPd9lGWnxTxB88LqpbC8yZKpXEhMGjf0w9H3qc8UOH0GW989b2MJ9wKOQhnvMLArFCM5YY0OoGYo4LGMYSwA=",
-          "keyType": "ecdsa-sha2-nistp256"
-        },
-        "sshKeyId": "my-sshkey-01",
-        "sshPort": 22,
-        "status": "Running",
-        "subnetId": "my-subnet-01",
-        "systemMessage": "",
-        "targetAction": "None",
-        "targetStatus": "None",
-        "uid": "tbas8kgcrnkeotsk81no",
-        "vNetId": "my-vnet-01"
-      },
-      {
-        "RootDeviceName": "/dev/sda1",
-        "addtionalDetails": [
-          {
-            "key": "AmiLaunchIndex",
-            "value": "0"
-          },
-          {
-            "key": "Architecture",
-            "value": "x86_64"
-          },
-          {
-            "key": "BlockDeviceMappings",
-            "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:57Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-004d6283b59bba136}}"
-          },
-          {
-            "key": "BootMode",
-            "value": "uefi-preferred"
-          },
-          {
-            "key": "CapacityReservationSpecification",
-            "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-          },
-          {
-            "key": "ClientToken",
-            "value": "0D54F53B-561E-4087-B597-AEDBB9203978"
-          },
-          {
-            "key": "CpuOptions",
-            "value": "{CoreCount:1,ThreadsPerCore:2}"
-          },
-          {
-            "key": "EbsOptimized",
-            "value": "false"
-          },
-          {
-            "key": "EnaSupport",
-            "value": "true"
-          },
-          {
-            "key": "EnclaveOptions",
-            "value": "{Enabled:false}"
-          },
-          {
-            "key": "HibernationOptions",
-            "value": "{Configured:false}"
-          },
-          {
-            "key": "Hypervisor",
-            "value": "xen"
-          },
-          {
-            "key": "ImageId",
-            "value": "ami-0afe1fd15675c3f15"
-          },
-          {
-            "key": "InstanceId",
-            "value": "i-04c3afcd53f21205d"
-          },
-          {
-            "key": "InstanceType",
-            "value": "t3.large"
-          },
-          {
-            "key": "KeyName",
-            "value": "tba9h45uci687i1p2c5e"
-          },
-          {
-            "key": "LaunchTime",
-            "value": "2026-08-18T05:33:56Z"
-          },
-          {
-            "key": "MetadataOptions",
-            "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-          },
-          {
-            "key": "Monitoring",
-            "value": "{State:disabled}"
-          },
-          {
-            "key": "NetworkInterfaces",
-            "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:15.165.17.159},Attachment:{AttachTime:2026-08-18T05:33:56Z,AttachmentId:eni-attach-0e7b83097df353f6f,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0ce3f6d3e7e62fb28,GroupName:tbqs3tpjhfkbdouiv0uh}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:37:f5:13:57:67,NetworkInterfaceId:eni-05270c3fbb6577065,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.251,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:15.165.17.159},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.251}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-          },
-          {
-            "key": "Placement",
-            "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-          },
-          {
-            "key": "PrivateDnsName",
-            "value": "ip-10-0-1-251.ap-northeast-2.compute.internal"
-          },
-          {
-            "key": "PrivateIpAddress",
-            "value": "10.0.1.251"
-          },
-          {
-            "key": "PublicIpAddress",
-            "value": "15.165.17.159"
-          },
-          {
-            "key": "RootDeviceName",
-            "value": "/dev/sda1"
-          },
-          {
-            "key": "RootDeviceType",
-            "value": "ebs"
-          },
-          {
-            "key": "SecurityGroups",
-            "value": "{GroupId:sg-0ce3f6d3e7e62fb28,GroupName:tbqs3tpjhfkbdouiv0uh}"
-          },
-          {
-            "key": "SourceDestCheck",
-            "value": "true"
-          },
-          {
-            "key": "State",
-            "value": "{Code:16,Name:running}"
-          },
-          {
-            "key": "SubnetId",
-            "value": "subnet-01ee0f62b4a1a9203"
-          },
-          {
-            "key": "Tags",
-            "value": "{Key:Name,Value:tbgj92tvbcpt1eg77iek}"
-          },
-          {
-            "key": "VirtualizationType",
-            "value": "hvm"
-          },
-          {
-            "key": "VpcId",
-            "value": "vpc-08201eaaada1f8bdb"
-          }
-        ],
-        "commandStatus": [
-          {
-            "commandExecuted": "true",
-            "commandRequested": "true",
-            "completedTime": "2026-08-18T05:34:23Z",
-            "elapsedTime": 2,
-            "index": 1,
-            "resultSummary": "Command executed successfully",
-            "startedTime": "2026-08-18T05:34:21Z",
-            "status": "Completed",
-            "stderr": "\n",
-            "stdout": "\n"
-          },
-          {
-            "commandExecuted": "uname -a",
-            "commandRequested": "uname -a",
-            "completedTime": "2026-08-18T05:34:50Z",
-            "elapsedTime": 3,
-            "index": 2,
-            "resultSummary": "Command executed successfully",
-            "startedTime": "2026-08-18T05:34:47Z",
-            "status": "Completed",
-            "stderr": "\n",
-            "stdout": "Linux ip-10-0-1-251 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
-            "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749"
-          }
-        ],
-        "connectionConfig": {
-          "configName": "aws-ap-northeast-2",
-          "credentialHolder": "admin",
-          "credentialName": "aws",
-          "driverName": "aws-driver-v1.0.so",
-          "providerName": "aws",
-          "regionDetail": {
-            "description": "Asia Pacific (Seoul)",
-            "location": {
-              "display": "South Korea (Seoul)",
-              "latitude": 37.36,
-              "longitude": 126.78
-            },
-            "regionId": "ap-northeast-2",
-            "regionName": "ap-northeast-2",
-            "zones": [
-              "ap-northeast-2a",
-              "ap-northeast-2b",
-              "ap-northeast-2c",
-              "ap-northeast-2d"
-            ]
-          },
-          "regionRepresentative": true,
-          "regionZoneInfo": {
-            "assignedRegion": "ap-northeast-2",
-            "assignedZone": "ap-northeast-2a"
-          },
-          "regionZoneInfoName": "aws-ap-northeast-2",
-          "verified": true
-        },
-        "connectionName": "aws-ap-northeast-2",
-        "createdTime": "2026-08-18 05:34:17",
-        "cspImageName": "ami-0afe1fd15675c3f15",
-        "cspResourceId": "i-04c3afcd53f21205d",
-        "cspResourceName": "tbgj92tvbcpt1eg77iek",
-        "cspSpecName": "t3.large",
-        "cspSshKeyId": "tba9h45uci687i1p2c5e",
-        "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-        "cspVNetId": "vpc-08201eaaada1f8bdb",
-        "dataDiskIds": null,
-        "description": "Recommended VM for ec288dd0-c6fa-8a49-2f60-bc898311febf | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
-        "id": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-        "image": {
-          "cspImageName": "ami-0afe1fd15675c3f15",
-          "osArchitecture": "x86_64",
-          "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610",
-          "osType": "Ubuntu 22.04",
-          "resourceType": "image"
-        },
-        "imageId": "ami-0afe1fd15675c3f15",
-        "label": {
-          "Name": "tbgj92tvbcpt1eg77iek",
-          "sourceMachineId": "ec288dd0-c6fa-8a49-2f60-bc898311febf",
-          "sys.connectionName": "aws-ap-northeast-2",
-          "sys.createdTime": "2026-08-18 05:34:17",
-          "sys.cspResourceId": "i-04c3afcd53f21205d",
-          "sys.cspResourceName": "tbgj92tvbcpt1eg77iek",
-          "sys.id": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-          "sys.infraId": "my-infra101",
-          "sys.labelType": "node",
-          "sys.manager": "cb-tumblebug",
-          "sys.name": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-          "sys.namespace": "mig01",
-          "sys.nodeGroupId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-          "sys.subnetId": "my-subnet-01",
-          "sys.uid": "tbgj92tvbcpt1eg77iek",
-          "sys.vNetId": "my-vnet-01"
-        },
-        "location": {
-          "display": "South Korea (Seoul)",
-          "latitude": 37.36,
-          "longitude": 126.78
-        },
-        "monAgentStatus": "notInstalled",
-        "name": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-        "networkAgentStatus": "notInstalled",
-        "networkInterface": "eni-05270c3fbb6577065",
-        "nodeGroupId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
-        "nodeUserName": "cb-user",
-        "privateDNS": "ip-10-0-1-251.ap-northeast-2.compute.internal",
-        "privateIP": "10.0.1.251",
-        "publicDNS": "",
-        "publicIP": "15.165.17.159",
-        "region": {
-          "region": "ap-northeast-2",
-          "zone": "ap-northeast-2a"
-        },
-        "resourceType": "node",
-        "rootDiskSize": 10,
-        "rootDiskType": "gp2",
-        "securityGroupIds": [
-          "my-sg-03"
-        ],
-        "spec": {
-          "costPerHour": 0.104,
-          "cspSpecName": "t3.large",
-          "memoryGiB": 8,
-          "vCPU": 2
-        },
-        "specId": "aws+ap-northeast-2+t3.large",
-        "sshHostKeyInfo": {
-          "fingerprint": "SHA256:z1FqtGWIej7fBJn/GClATT5IoE7Mq7lUj3c8Yi2k5f4",
-          "firstUsedAt": "2026-08-18T05:34:22Z",
-          "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBD8WME1tji8mdTlosMlvJ9LOKL+86//5BsahYNTpPjrjdnjEP4/xyX5IIIXn+mM3kO7N8Qsf3k1rhrntk8LPwNc=",
-          "keyType": "ecdsa-sha2-nistp256"
-        },
-        "sshKeyId": "my-sshkey-01",
-        "sshPort": 22,
-        "status": "Running",
-        "subnetId": "my-subnet-01",
-        "systemMessage": "",
-        "targetAction": "None",
-        "targetStatus": "None",
-        "uid": "tbgj92tvbcpt1eg77iek",
-        "vNetId": "my-vnet-01"
-      },
-      {
-        "RootDeviceName": "/dev/sda1",
-        "addtionalDetails": [
-          {
-            "key": "AmiLaunchIndex",
-            "value": "0"
-          },
-          {
-            "key": "Architecture",
-            "value": "x86_64"
-          },
-          {
-            "key": "BlockDeviceMappings",
-            "value": "{DeviceName:/dev/sda1,Ebs:{AttachTime:2026-08-18T05:33:53Z,DeleteOnTermination:true,Status:attached,VolumeId:vol-0d5f456a5bb84c149}}"
-          },
-          {
-            "key": "BootMode",
-            "value": "uefi-preferred"
-          },
-          {
-            "key": "CapacityReservationSpecification",
-            "value": "{CapacityReservationPreference:open,CapacityReservationTarget:null}"
-          },
-          {
-            "key": "ClientToken",
-            "value": "C789F406-CC06-4D47-A9CF-59784FBE34F3"
-          },
-          {
-            "key": "CpuOptions",
-            "value": "{CoreCount:2,ThreadsPerCore:2}"
-          },
-          {
-            "key": "EbsOptimized",
-            "value": "false"
-          },
-          {
-            "key": "EnaSupport",
-            "value": "true"
-          },
-          {
-            "key": "EnclaveOptions",
-            "value": "{Enabled:false}"
-          },
-          {
-            "key": "HibernationOptions",
-            "value": "{Configured:false}"
-          },
-          {
-            "key": "Hypervisor",
-            "value": "xen"
-          },
-          {
-            "key": "ImageId",
-            "value": "ami-0afe1fd15675c3f15"
-          },
-          {
-            "key": "InstanceId",
-            "value": "i-0036128095af6be9f"
-          },
-          {
-            "key": "InstanceType",
-            "value": "t3.xlarge"
-          },
-          {
-            "key": "KeyName",
-            "value": "tba9h45uci687i1p2c5e"
-          },
-          {
-            "key": "LaunchTime",
-            "value": "2026-08-18T05:33:52Z"
-          },
-          {
-            "key": "MetadataOptions",
-            "value": "{HttpEndpoint:enabled,HttpPutResponseHopLimit:1,HttpTokens:optional,State:applied}"
-          },
-          {
-            "key": "Monitoring",
-            "value": "{State:disabled}"
-          },
-          {
-            "key": "NetworkInterfaces",
-            "value": "{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:43.201.54.18},Attachment:{AttachTime:2026-08-18T05:33:52Z,AttachmentId:eni-attach-09cdb7ac36998509c,DeleteOnTermination:true,DeviceIndex:0,NetworkCardIndex:0,Status:attached},Description:,Groups:[{GroupId:sg-0dfd5bd8a22a9d5c2,GroupName:tbi8m053hilqr0lpjebl}],InterfaceType:interface,Ipv6Addresses:null,MacAddress:02:ca:b1:3f:35:61,NetworkInterfaceId:eni-0efd3cda18520b05d,OwnerId:635484366616,PrivateDnsName:null,PrivateIpAddress:10.0.1.241,PrivateIpAddresses:[{Association:{CarrierIp:null,IpOwnerId:amazon,PublicDnsName:,PublicIp:43.201.54.18},Primary:true,PrivateDnsName:null,PrivateIpAddress:10.0.1.241}],SourceDestCheck:true,Status:in-use,SubnetId:subnet-01ee0f62b4a1a9203,VpcId:vpc-08201eaaada1f8bdb}"
-          },
-          {
-            "key": "Placement",
-            "value": "{Affinity:null,AvailabilityZone:ap-northeast-2a,GroupName:,HostId:null,HostResourceGroupArn:null,PartitionNumber:null,SpreadDomain:null,Tenancy:default}"
-          },
-          {
-            "key": "PrivateDnsName",
-            "value": "ip-10-0-1-241.ap-northeast-2.compute.internal"
-          },
-          {
-            "key": "PrivateIpAddress",
-            "value": "10.0.1.241"
-          },
-          {
-            "key": "PublicIpAddress",
-            "value": "43.201.54.18"
-          },
-          {
-            "key": "RootDeviceName",
-            "value": "/dev/sda1"
-          },
-          {
-            "key": "RootDeviceType",
-            "value": "ebs"
-          },
-          {
-            "key": "SecurityGroups",
-            "value": "{GroupId:sg-0dfd5bd8a22a9d5c2,GroupName:tbi8m053hilqr0lpjebl}"
-          },
-          {
-            "key": "SourceDestCheck",
-            "value": "true"
-          },
-          {
-            "key": "State",
-            "value": "{Code:16,Name:running}"
-          },
-          {
-            "key": "SubnetId",
-            "value": "subnet-01ee0f62b4a1a9203"
-          },
-          {
-            "key": "Tags",
-            "value": "{Key:Name,Value:tbcev8m8vd9qvl7jf54j}"
-          },
-          {
-            "key": "VirtualizationType",
-            "value": "hvm"
-          },
-          {
-            "key": "VpcId",
-            "value": "vpc-08201eaaada1f8bdb"
-          }
-        ],
-        "commandStatus": [
-          {
-            "commandExecuted": "true",
-            "commandRequested": "true",
-            "completedTime": "2026-08-18T05:34:47Z",
-            "elapsedTime": 26,
-            "index": 1,
-            "resultSummary": "Command executed successfully",
-            "startedTime": "2026-08-18T05:34:21Z",
-            "status": "Completed",
-            "stderr": "\n",
-            "stdout": "\n"
-          },
-          {
-            "commandExecuted": "uname -a",
-            "commandRequested": "uname -a",
-            "completedTime": "2026-08-18T05:34:50Z",
-            "elapsedTime": 3,
-            "index": 2,
-            "resultSummary": "Command executed successfully",
-            "startedTime": "2026-08-18T05:34:47Z",
-            "status": "Completed",
-            "stderr": "\n",
-            "stdout": "Linux ip-10-0-1-241 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\n",
-            "xRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749"
-          }
-        ],
-        "connectionConfig": {
-          "configName": "aws-ap-northeast-2",
-          "credentialHolder": "admin",
-          "credentialName": "aws",
-          "driverName": "aws-driver-v1.0.so",
-          "providerName": "aws",
-          "regionDetail": {
-            "description": "Asia Pacific (Seoul)",
-            "location": {
-              "display": "South Korea (Seoul)",
-              "latitude": 37.36,
-              "longitude": 126.78
-            },
-            "regionId": "ap-northeast-2",
-            "regionName": "ap-northeast-2",
-            "zones": [
-              "ap-northeast-2a",
-              "ap-northeast-2b",
-              "ap-northeast-2c",
-              "ap-northeast-2d"
-            ]
-          },
-          "regionRepresentative": true,
-          "regionZoneInfo": {
-            "assignedRegion": "ap-northeast-2",
-            "assignedZone": "ap-northeast-2a"
-          },
-          "regionZoneInfoName": "aws-ap-northeast-2",
-          "verified": true
-        },
-        "connectionName": "aws-ap-northeast-2",
-        "createdTime": "2026-08-18 05:34:12",
-        "cspImageName": "ami-0afe1fd15675c3f15",
-        "cspResourceId": "i-0036128095af6be9f",
-        "cspResourceName": "tbcev8m8vd9qvl7jf54j",
-        "cspSpecName": "t3.xlarge",
-        "cspSshKeyId": "tba9h45uci687i1p2c5e",
-        "cspSubnetId": "subnet-01ee0f62b4a1a9203",
-        "cspVNetId": "vpc-08201eaaada1f8bdb",
-        "dataDiskIds": null,
-        "description": "Recommended VM for ec2d32b5-98fb-5a96-7913-d3db1ec18932 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
-        "id": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-        "image": {
-          "cspImageName": "ami-0afe1fd15675c3f15",
-          "osArchitecture": "x86_64",
-          "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610",
-          "osType": "Ubuntu 22.04",
-          "resourceType": "image"
-        },
-        "imageId": "ami-0afe1fd15675c3f15",
-        "label": {
-          "Name": "tbcev8m8vd9qvl7jf54j",
-          "sourceMachineId": "ec2d32b5-98fb-5a96-7913-d3db1ec18932",
-          "sys.connectionName": "aws-ap-northeast-2",
-          "sys.createdTime": "2026-08-18 05:34:12",
-          "sys.cspResourceId": "i-0036128095af6be9f",
-          "sys.cspResourceName": "tbcev8m8vd9qvl7jf54j",
-          "sys.id": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-          "sys.infraId": "my-infra101",
-          "sys.labelType": "node",
-          "sys.manager": "cb-tumblebug",
-          "sys.name": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-          "sys.namespace": "mig01",
-          "sys.nodeGroupId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
-          "sys.subnetId": "my-subnet-01",
-          "sys.uid": "tbcev8m8vd9qvl7jf54j",
-          "sys.vNetId": "my-vnet-01"
-        },
-        "location": {
-          "display": "South Korea (Seoul)",
-          "latitude": 37.36,
-          "longitude": 126.78
-        },
-        "monAgentStatus": "notInstalled",
-        "name": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-        "networkAgentStatus": "notInstalled",
-        "networkInterface": "eni-0efd3cda18520b05d",
-        "nodeGroupId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
-        "nodeUserName": "cb-user",
-        "privateDNS": "ip-10-0-1-241.ap-northeast-2.compute.internal",
-        "privateIP": "10.0.1.241",
-        "publicDNS": "",
-        "publicIP": "43.201.54.18",
-        "region": {
-          "region": "ap-northeast-2",
-          "zone": "ap-northeast-2a"
-        },
-        "resourceType": "node",
-        "rootDiskSize": 10,
-        "rootDiskType": "gp2",
-        "securityGroupIds": [
-          "my-sg-02"
-        ],
-        "spec": {
-          "costPerHour": 0.208,
-          "cspSpecName": "t3.xlarge",
-          "memoryGiB": 16,
-          "vCPU": 4
-        },
-        "specId": "aws+ap-northeast-2+t3.xlarge",
-        "sshHostKeyInfo": {
-          "fingerprint": "SHA256:dVGRg0wjiZOBjPm4uJVa+deDWaCuy0vCifN525x7CfU",
-          "firstUsedAt": "2026-08-18T05:34:22Z",
-          "hostKey": "AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBLwaKG7Vz+xTHhGAoJsW1F020x75KwlaKXfYrZhgnybg9FHVyWrhV3Dl5UaAbS8MTiv8jv6jPrJaXssOV8gUjMA=",
-          "keyType": "ecdsa-sha2-nistp256"
-        },
-        "sshKeyId": "my-sshkey-01",
-        "sshPort": 22,
-        "status": "Running",
-        "subnetId": "my-subnet-01",
-        "systemMessage": "",
-        "targetAction": "None",
-        "targetStatus": "None",
-        "uid": "tbcev8m8vd9qvl7jf54j",
-        "vNetId": "my-vnet-01"
-      }
-    ],
-    "postCommandRequestId": "pc-my-infra101-tbp6d13pfdstgpldu749",
-    "postCommandResults": [
-      {
-        "phase": 1,
-        "results": {
-          "results": [
-            {
-              "command": {
-                "0": "uname -a"
-              },
-              "error": "",
-              "infraId": "my-infra101",
-              "nodeId": "my-vm-ec268ed7-821e-9d73-e79f-961262161624-1",
-              "nodeIp": "13.125.4.81",
-              "stderr": {
-                "0": ""
-              },
-              "stdout": {
-                "0": "Linux ip-10-0-1-80 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
-              }
-            },
-            {
-              "command": {
-                "0": "uname -a"
-              },
-              "error": "",
-              "infraId": "my-infra101",
-              "nodeId": "my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1",
-              "nodeIp": "15.165.17.159",
-              "stderr": {
-                "0": ""
-              },
-              "stdout": {
-                "0": "Linux ip-10-0-1-251 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
-              }
-            },
-            {
-              "command": {
-                "0": "uname -a"
-              },
-              "error": "",
-              "infraId": "my-infra101",
-              "nodeId": "my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1",
-              "nodeIp": "43.201.54.18",
-              "stderr": {
-                "0": ""
-              },
-              "stdout": {
-                "0": "Linux ip-10-0-1-241 6.8.0-1057-aws #60~22.04.1-Ubuntu SMP Wed May 27 08:16:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n"
-              }
-            }
-          ]
-        },
-        "status": "Completed",
-        "target": "all nodes"
-      }
-    ],
-    "postCommandStatus": "Completed",
-    "postCommands": [
-      {
-        "command": [
-          "uname -a"
-        ],
-        "userName": "cb-user"
-      }
-    ],
-    "resourceType": "infra",
-    "status": "Running:3 (R:3/3)",
-    "statusCount": {
-      "countCreating": 0,
-      "countFailed": 0,
-      "countRebooting": 0,
-      "countReconciling": 0,
-      "countRegistering": 0,
-      "countResuming": 0,
-      "countRunning": 3,
-      "countSuspended": 0,
-      "countSuspending": 0,
-      "countTerminated": 0,
-      "countTerminating": 0,
-      "countTotal": 3,
-      "countUndefined": 0
-    },
-    "systemLabel": "",
-    "systemMessage": null,
-    "targetAction": "None",
-    "targetStatus": "None",
-    "uid": "tbvnu8q4n6i6pg9j9s61"
+  "failedTests": 0,
+  "overallStatus": {
+    "message": "3/3 VMs accessible via SSH",
+    "success": true
   },
-  "success": true
+  "successfulTests": 3,
+  "totalVMs": 3,
+  "vmResults": [
+    {
+      "attempts": 1,
+      "command": "uname -a",
+      "nodeGroup": "my-ng-ip-10-0-1-138-8311febf",
+      "nodeId": "my-ng-ip-10-0-1-138-8311febf-1",
+      "output": "Linux ip-10-0-1-40 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+      "publicIP": "52.78.112.31",
+      "sshTest": "successful",
+      "status": "success",
+      "testOrder": 1,
+      "userName": "cb-user"
+    },
+    {
+      "attempts": 1,
+      "command": "uname -a",
+      "nodeGroup": "my-ng-ip-10-0-1-221-1ec18932",
+      "nodeId": "my-ng-ip-10-0-1-221-1ec18932-1",
+      "output": "Linux ip-10-0-1-75 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+      "publicIP": "13.125.215.145",
+      "sshTest": "successful",
+      "status": "success",
+      "testOrder": 2,
+      "userName": "cb-user"
+    },
+    {
+      "attempts": 1,
+      "command": "uname -a",
+      "nodeGroup": "my-ng-ip-10-0-1-30-62161624",
+      "nodeId": "my-ng-ip-10-0-1-30-62161624-1",
+      "output": "Linux ip-10-0-1-65 6.8.0-1066-aws #69~22.04.1-Ubuntu SMP Mon Sep 21 16:20:15 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+      "publicIP": "3.35.216.149",
+      "sshTest": "successful",
+      "status": "success",
+      "testOrder": 3,
+      "userName": "cb-user"
+    }
+  ]
 }
 ```
 
@@ -9067,24 +6651,11 @@
 
 - **Status**: ✅ **SUCCESS**
 
-### Test Case 9: Migration Report
-
-#### 9.1 API Request Information
-
-- **API Endpoint**: `POST /beetle/report/migration/ns/mig01/infra/{{infraId}}`
-- **Purpose**: Generate a comprehensive migration report matching source to target
-- **Namespace ID**: `mig01`
-- **Path Parameter**: `{{infraId}}` - The infra identifier
-
-#### 9.2 API Response Information
-
-- **Status**: ✅ **SUCCESS**
-
-**Migration Report**:
+**Target Infrastructure Summary**:
 
 # Target Cloud Infrastructure Summary
 
-**Generated At:** 2026-08-18 05:35:24
+**Generated At:** 2026-12-23 10:55:37
 
 **Namespace:** mig01
 
@@ -9104,7 +6675,6 @@
 | **Total VMs** | 3 |
 | **Running VMs** | 3 |
 | **Stopped VMs** | 0 |
-| **Monitoring Agent** |  |
 
 ## Compute Resources
 
@@ -9112,23 +6682,23 @@
 
 | Name | vCPUs | Memory (GiB) | GPU | Architecture | Disk Type | Cost/Hour (USD) | VMs Using This Spec |
 |------|-------|--------------|-----|--------------|-----------|-----------------|---------------------|
+| t3.large | 2 | 8.0 | - | x86_64 |  | $0.1040 | 1 |
 | t3.xlarge | 4 | 16.0 | - | x86_64 |  | $0.2080 | 1 |
 | t3.small | 2 | 2.0 | - | x86_64 |  | $0.0260 | 1 |
-| t3.large | 2 | 8.0 | - | x86_64 |  | $0.1040 | 1 |
 
 ### VM Images
 
 | Name | Distribution | OS Type | OS Platform | Architecture | Root Disk Type | Root Disk Size | VMs Using This Image |
 |------|--------------|---------|-------------|--------------|----------------|----------------|----------------------|
-| ami-0afe1fd15675c3f15 | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610 | Ubuntu 22.04 | Linux/UNIX | x86_64 | ebs | - | 3 |
+| ami-046333f9ecafdf406 | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 | Ubuntu 22.04 | Linux/UNIX | x86_64 | ebs | - | 3 |
 
 ### Virtual Machines
 
 | VM Name | CSP VM ID | Status | Spec (vCPU, Memory GiB) | Image | Misc |
 |---------|-----------|--------|-------------------------|-------|------|
-| my-vm-ec268ed7-821e-9d73-e79f-961262161624-1 | i-07f05aa99fcb96804 | Running | 2 vCPU, 2.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610) | **VNet:** my-vnet-01<br>**Subnet:** my-subnet-01<br>**Public IP:** 13.125.4.81<br>**Private IP:** 10.0.1.80<br>**SGs:** my-sg-01<br>**SSH:** my-sshkey-01 |
-| my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1 | i-04c3afcd53f21205d | Running | 2 vCPU, 8.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610) | **VNet:** my-vnet-01<br>**Subnet:** my-subnet-01<br>**Public IP:** 15.165.17.159<br>**Private IP:** 10.0.1.251<br>**SGs:** my-sg-03<br>**SSH:** my-sshkey-01 |
-| my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1 | i-0036128095af6be9f | Running | 4 vCPU, 16.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610) | **VNet:** my-vnet-01<br>**Subnet:** my-subnet-01<br>**Public IP:** 43.201.54.18<br>**Private IP:** 10.0.1.241<br>**SGs:** my-sg-02<br>**SSH:** my-sshkey-01 |
+| my-ng-ip-10-0-1-138-8311febf-1 | i-080054403c6a0ca7a | Running | 2 vCPU, 8.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021) | **VNet:** my-vnet-01<br>**Subnet:** my-subnet-01<br>**Public IP:** 52.78.112.31<br>**Private IP:** 10.0.1.40<br>**SGs:** my-sg-03<br>**SSH:** my-sshkey-01 |
+| my-ng-ip-10-0-1-221-1ec18932-1 | i-00745e7138f8aa763 | Running | 4 vCPU, 16.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021) | **VNet:** my-vnet-01<br>**Subnet:** my-subnet-01<br>**Public IP:** 13.125.215.145<br>**Private IP:** 10.0.1.75<br>**SGs:** my-sg-02<br>**SSH:** my-sshkey-01 |
+| my-ng-ip-10-0-1-30-62161624-1 | i-0d422429f0a834273 | Running | 2 vCPU, 2.0 GiB | ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 (ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021) | **VNet:** my-vnet-01<br>**Subnet:** my-subnet-01<br>**Public IP:** 3.35.216.149<br>**Private IP:** 10.0.1.65<br>**SGs:** my-sg-01<br>**SSH:** my-sshkey-01 |
 
 
 ## Network Resources
@@ -9140,7 +6710,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my-vnet-01 |
-| **CSP VNet ID** | vpc-08201eaaada1f8bdb |
+| **CSP VNet ID** | vpc-02e36dd2f9788c22d |
 | **CIDR Block** | 10.0.0.0/21 |
 | **Connection** | aws-ap-northeast-2 |
 | **Subnet Count** | 1 |
@@ -9149,7 +6719,7 @@
 
 | Name | CSP Subnet ID | CIDR Block | Zone |
 |------|---------------|------------|------|
-| my-subnet-01 | subnet-01ee0f62b4a1a9203 | 10.0.1.0/24 | ap-northeast-2a |
+| my-subnet-01 | subnet-0f20f5ad42e0f2bdf | 10.0.1.0/24 | ap-northeast-2a |
 
 
 ## Security Resources
@@ -9158,7 +6728,7 @@
 
 | Name | CSP SSH Key ID | Username | Fingerprint |
 |------|----------------|----------|-------------|
-| my-sshkey-01 | tba9h45uci687i1p2c5e |  | c9:2e:65:df:7c:77:3a:fb:85:b7:24:e4:65:65:d3:a7:b1:9e:f4:5b |
+| my-sshkey-01 | tbqaij763od9kcnq4b9h |  | 5c:cd:68:58:1f:75:ca:63:f2:25:fa:91:41:8f:93:9c:bc:30:97:04 |
 
 ### Security Groups
 
@@ -9167,7 +6737,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my-sg-01 |
-| **CSP Security Group ID** | sg-0782ef50dd82c3b02 |
+| **CSP Security Group ID** | sg-0e997168e21876b84 |
 | **VNet** | my-vnet-01 |
 | **Rule Count** | 14 rules |
 
@@ -9195,7 +6765,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my-sg-02 |
-| **CSP Security Group ID** | sg-0dfd5bd8a22a9d5c2 |
+| **CSP Security Group ID** | sg-09a443264f3d1b927 |
 | **VNet** | my-vnet-01 |
 | **Rule Count** | 19 rules |
 
@@ -9228,7 +6798,7 @@
 | Property | Value |
 |----------|-------|
 | **Name** | my-sg-03 |
-| **CSP Security Group ID** | sg-0ce3f6d3e7e62fb28 |
+| **CSP Security Group ID** | sg-0b5715c954182ec65 |
 | **VNet** | my-vnet-01 |
 | **Rule Count** | 19 rules |
 
@@ -9277,11 +6847,321 @@
 
 | VM Name | Spec | Cost/Hour (USD) | Cost/Month (USD) |
 |---------|------|-----------------|------------------|
-| my-vm-ec268ed7-821e-9d73-e79f-961262161624-1 | t3.small | $0.0260 | $18.72 |
-| my-vm-ec288dd0-c6fa-8a49-2f60-bc898311febf-1 | t3.large | $0.1040 | $74.88 |
-| my-vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932-1 | t3.xlarge | $0.2080 | $149.76 |
+| my-ng-ip-10-0-1-138-8311febf-1 | t3.large | $0.1040 | $74.88 |
+| my-ng-ip-10-0-1-221-1ec18932-1 | t3.xlarge | $0.2080 | $149.76 |
+| my-ng-ip-10-0-1-30-62161624-1 | t3.small | $0.0260 | $18.72 |
 
 
+
+
+### Test Case 9: Migration Report
+
+#### 9.1 API Request Information
+
+- **API Endpoint**: `POST /beetle/report/migration/ns/mig01/infra/{{infraId}}`
+- **Purpose**: Generate a comprehensive migration report matching source to target
+- **Namespace ID**: `mig01`
+- **Path Parameter**: `{{infraId}}` - The infra identifier
+
+#### 9.2 API Response Information
+
+- **Status**: ✅ **SUCCESS**
+
+**Migration Report**:
+
+# 🚀 Infrastructure Migration Report
+
+This report provides a comprehensive summary of the infrastructure migration from on-premise to cloud environment, including detailed information about migrated resources, costs, and configurations.
+
+*Report generated: 2026-12-23 10:55:51*
+
+---
+
+## 📊 Migration Summary
+
+**Target Cloud:** AWS
+
+**Target Region:** ap-northeast-2
+
+**Namespace:** mig01 | **Infra ID:** my-infra101
+
+**Migration Status:** Completed
+
+**Total Servers:** 3
+
+**Migrated Servers:** 3
+
+**💰 Estimated Monthly Cost:** $243.36 USD
+
+---
+
+## 📦 Migrated Resources Overview
+
+Summary of key infrastructure resources created or configured in the target cloud:
+
+| # | Resource Type | Count | Status | Details |
+|---|---------------|-------|--------|----------|
+| 1 | **Virtual Machine** | 3 | ✅ Created | 3 running, 3 total |
+| 2 | **VM Spec** | 3 | ✅ Selected | t3.large, t3.xlarge, t3.small |
+| 3 | **VM OS Image** | 1 | ✅ Selected | Ubuntu 22.04 |
+| 4 | **VNet (VPC)** | 1 | ✅ Created | my-vnet-01, CIDR: 10.0.0.0/21 |
+| 5 | **Subnet** | 1 | ✅ Created | 10.0.1.0/24 (in my-vnet-01) |
+| 6 | **Security Group** | 3 security groups | ✅ Created | Total 52 rules in 3 sgs |
+| 7 | **SSH Key** | 1 keys | ✅ Created | For VM access control |
+
+---
+
+## 💻 Virtual Machines (VMs)
+
+**Summary:** 3 VM(s) have been successfully created in the target cloud, migrated from 3 source node(s) in the on-premise infrastructure.
+
+| No. | Migrated VM | Source Server |
+|-----|-------------|---------------|
+| 1 | **VM Name:** my-ng-ip-10-0-1-138-8311febf-1<br>**VM ID:** i-080054403c6a0ca7a<br>**Label(sourceMachineId):** ec288dd0-c6fa-8a49-2f60-bc898311febf | **Hostname:** ip-10-0-1-138<br>**Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf |
+| 2 | **VM Name:** my-ng-ip-10-0-1-221-1ec18932-1<br>**VM ID:** i-00745e7138f8aa763<br>**Label(sourceMachineId):** ec2d32b5-98fb-5a96-7913-d3db1ec18932 | **Hostname:** ip-10-0-1-221<br>**Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932 |
+| 3 | **VM Name:** my-ng-ip-10-0-1-30-62161624-1<br>**VM ID:** i-0d422429f0a834273<br>**Label(sourceMachineId):** ec268ed7-821e-9d73-e79f-961262161624 | **Hostname:** ip-10-0-1-30<br>**Machine ID:** ec268ed7-821e-9d73-e79f-961262161624 |
+
+---
+
+## ⚙️ VM Specs
+
+**Summary:** 3 VM specification(s) have been selected and used for the migrated VMs.
+
+| No. | Migrated VM | VM Spec | Source Server | Source Server Spec |
+|-----|-------------|---------|---------------|--------------------|
+| 1 | my-ng-ip-10-0-1-138-8311febf-1 | **Spec ID:** t3.large<br>**vCPUs:** 2<br>**Memory:** 8.0 GB<br>**Root Disk:** 8 GB | **Hostname:** ip-10-0-1-138<br>**Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf | **CPUs:** 1<br>**Threads:** 2<br>**Memory:** 8 GB<br>**Root Disk:** 0 GB |
+| 2 | my-ng-ip-10-0-1-221-1ec18932-1 | **Spec ID:** t3.xlarge<br>**vCPUs:** 4<br>**Memory:** 16.0 GB<br>**Root Disk:** 8 GB | **Hostname:** ip-10-0-1-221<br>**Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932 | **CPUs:** 1<br>**Threads:** 4<br>**Memory:** 16 GB<br>**Root Disk:** 0 GB |
+| 3 | my-ng-ip-10-0-1-30-62161624-1 | **Spec ID:** t3.small<br>**vCPUs:** 2<br>**Memory:** 2.0 GB<br>**Root Disk:** 8 GB | **Hostname:** ip-10-0-1-30<br>**Machine ID:** ec268ed7-821e-9d73-e79f-961262161624 | **CPUs:** 1<br>**Threads:** 2<br>**Memory:** 2 GB<br>**Root Disk:** 0 GB |
+
+---
+
+## 💿 VM OS Images
+
+**Summary:** 1 OS image(s) have been selected and used for the migrated VMs.
+
+| No. | Migrated VM | VM OS Image Info | Source Server | Source OS |
+|-----|-------------|------------------|---------------|-----------|
+| 1 | my-ng-ip-10-0-1-138-8311febf-1 | **Image ID:** ami-046333f9ecafdf406<br>**OS Type:** Ubuntu 22.04<br>**OS Distribution:** ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 | **Hostname:** ip-10-0-1-138<br>**Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf | **PrettyName:** Ubuntu 22.04.3 LTS<br>**Name:** Ubuntu<br>**Version:** 22.04.3 LTS (Jammy Jellyfish) |
+| 2 | my-ng-ip-10-0-1-221-1ec18932-1 | **Image ID:** ami-046333f9ecafdf406<br>**OS Type:** Ubuntu 22.04<br>**OS Distribution:** ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 | **Hostname:** ip-10-0-1-221<br>**Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932 | **PrettyName:** Ubuntu 22.04.3 LTS<br>**Name:** Ubuntu<br>**Version:** 22.04.3 LTS (Jammy Jellyfish) |
+| 3 | my-ng-ip-10-0-1-30-62161624-1 | **Image ID:** ami-046333f9ecafdf406<br>**OS Type:** Ubuntu 22.04<br>**OS Distribution:** ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021 | **Hostname:** ip-10-0-1-30<br>**Machine ID:** ec268ed7-821e-9d73-e79f-961262161624 | **PrettyName:** Ubuntu 22.04.3 LTS<br>**Name:** Ubuntu<br>**Version:** 22.04.3 LTS (Jammy Jellyfish) |
+
+---
+
+## 🔒 Security Groups
+
+**Summary:** 3 security group(s) with 52 security rule(s) have been created and configured for the migrated VMs.
+
+### Security Group: my-sg-01
+
+**CSP ID:** sg-0e997168e21876b84 | **VNet:** my-vnet-01 | **Rules:** 14
+
+**Assigned VMs:**
+
+- **VM:** my-ng-ip-10-0-1-30-62161624-1
+  - **Source Server:** **Hostname:** ip-10-0-1-30, **Machine ID:** ec268ed7-821e-9d73-e79f-961262161624
+
+**Security Rules:**
+
+| No. | Direction | Protocol | Port | CIDR | Source Firewall Rule | Note |
+|-----|-----------|----------|------|------|----------------------|------|
+| 1 | inbound | TCP | 80 | 0.0.0.0/0 | inbound tcp 80 | Migrated from source |
+| 2 | inbound | TCP | 8080 | 0.0.0.0/0 | inbound tcp 8080 | Migrated from source |
+| 3 | inbound | ALL |  | 10.0.0.0/16 | inbound tcp 9113 from 10.0.0.0/16 | Migrated from source |
+| 4 | inbound | UDP | 9113 | 10.0.0.0/16 | inbound udp 9113 from 10.0.0.0/16 | Migrated from source |
+| 5 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
+| 6 | inbound | UDP | 1900 | 0.0.0.0/0 | inbound udp 1900 | Migrated from source |
+| 7 | inbound | TCP | 9113 | 10.0.0.0/16 | inbound tcp 9113 from 10.0.0.0/16 | Migrated from source |
+| 8 | inbound | UDP | 68 | 0.0.0.0/0 | inbound udp 68 | Migrated from source |
+| 9 | inbound | UDP | 5353 | 0.0.0.0/0 | inbound udp 5353 | Migrated from source |
+| 10 | inbound | TCP | 443 | 0.0.0.0/0 | inbound tcp 443 | Migrated from source |
+| 11 | inbound | ICMP |  | 0.0.0.0/0 | inbound icmp * | Migrated from source |
+| 12 | outbound | ALL |  | 0.0.0.0/0 | outbound * * | Migrated from source |
+| 13 | outbound | UDP | 1-65535 | 0.0.0.0/0 | - | Created by system |
+| 14 | outbound | TCP | 1-65535 | 0.0.0.0/0 | - | Created by system |
+
+### Security Group: my-sg-02
+
+**CSP ID:** sg-09a443264f3d1b927 | **VNet:** my-vnet-01 | **Rules:** 19
+
+**Assigned VMs:**
+
+- **VM:** my-ng-ip-10-0-1-221-1ec18932-1
+  - **Source Server:** **Hostname:** ip-10-0-1-221, **Machine ID:** ec2d32b5-98fb-5a96-7913-d3db1ec18932
+
+**Security Rules:**
+
+| No. | Direction | Protocol | Port | CIDR | Source Firewall Rule | Note |
+|-----|-----------|----------|------|------|----------------------|------|
+| 1 | inbound | UDP | 9100 | 10.0.0.0/16 | inbound udp 9100 from 10.0.0.0/16 | Migrated from source |
+| 2 | inbound | ICMP |  | 0.0.0.0/0 | inbound icmp * | Migrated from source |
+| 3 | inbound | UDP | 20048 | 10.0.0.0/16 | inbound udp 20048 from 10.0.0.0/16 | Migrated from source |
+| 4 | inbound | TCP | 2049 | 0.0.0.0/0 | inbound tcp 2049 | Migrated from source |
+| 5 | inbound | TCP | 32803 | 10.0.0.0/16 | inbound tcp 32803 from 10.0.0.0/16 | Migrated from source |
+| 6 | inbound | ALL |  | 10.0.0.0/16 | inbound tcp 20048 from 10.0.0.0/16 | Migrated from source |
+| 7 | inbound | TCP | 20048 | 10.0.0.0/16 | inbound tcp 20048 from 10.0.0.0/16 | Migrated from source |
+| 8 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
+| 9 | inbound | UDP | 1900 | 0.0.0.0/0 | inbound udp 1900 | Migrated from source |
+| 10 | inbound | UDP | 2049 | 0.0.0.0/0 | inbound udp 2049 | Migrated from source |
+| 11 | inbound | TCP | 111 | 0.0.0.0/0 | inbound tcp 111 | Migrated from source |
+| 12 | inbound | UDP | 68 | 0.0.0.0/0 | inbound udp 68 | Migrated from source |
+| 13 | inbound | UDP | 5353 | 0.0.0.0/0 | inbound udp 5353 | Migrated from source |
+| 14 | inbound | UDP | 32803 | 10.0.0.0/16 | inbound udp 32803 from 10.0.0.0/16 | Migrated from source |
+| 15 | inbound | TCP | 9100 | 10.0.0.0/16 | inbound tcp 9100 from 10.0.0.0/16 | Migrated from source |
+| 16 | inbound | UDP | 111 | 0.0.0.0/0 | inbound udp 111 | Migrated from source |
+| 17 | outbound | ALL |  | 0.0.0.0/0 | outbound * * | Migrated from source |
+| 18 | outbound | UDP | 1-65535 | 0.0.0.0/0 | - | Created by system |
+| 19 | outbound | TCP | 1-65535 | 0.0.0.0/0 | - | Created by system |
+
+### Security Group: my-sg-03
+
+**CSP ID:** sg-0b5715c954182ec65 | **VNet:** my-vnet-01 | **Rules:** 19
+
+**Assigned VMs:**
+
+- **VM:** my-ng-ip-10-0-1-138-8311febf-1
+  - **Source Server:** **Hostname:** ip-10-0-1-138, **Machine ID:** ec288dd0-c6fa-8a49-2f60-bc898311febf
+
+**Security Rules:**
+
+| No. | Direction | Protocol | Port | CIDR | Source Firewall Rule | Note |
+|-----|-----------|----------|------|------|----------------------|------|
+| 1 | inbound | UDP | 4568 | 10.0.0.0/16 | inbound udp 4568 from 10.0.0.0/16 | Migrated from source |
+| 2 | inbound | UDP | 4444 | 10.0.0.0/16 | inbound udp 4444 from 10.0.0.0/16 | Migrated from source |
+| 3 | inbound | UDP | 9104 | 10.0.0.0/16 | inbound udp 9104 from 10.0.0.0/16 | Migrated from source |
+| 4 | inbound | TCP | 9104 | 10.0.0.0/16 | inbound tcp 9104 from 10.0.0.0/16 | Migrated from source |
+| 5 | inbound | ICMP |  | 0.0.0.0/0 | inbound icmp * | Migrated from source |
+| 6 | inbound | ALL |  | 10.0.0.0/16 | inbound tcp 3306 from 10.0.0.0/16 | Migrated from source |
+| 7 | inbound | TCP | 22 | 0.0.0.0/0 | inbound tcp 22 | Migrated from source |
+| 8 | inbound | TCP | 4444 | 10.0.0.0/16 | inbound tcp 4444 from 10.0.0.0/16 | Migrated from source |
+| 9 | inbound | UDP | 3306 | 10.0.0.0/16 | inbound udp 3306 from 10.0.0.0/16 | Migrated from source |
+| 10 | inbound | UDP | 1900 | 0.0.0.0/0 | inbound udp 1900 | Migrated from source |
+| 11 | inbound | TCP | 4568 | 10.0.0.0/16 | inbound tcp 4568 from 10.0.0.0/16 | Migrated from source |
+| 12 | inbound | UDP | 4567 | 10.0.0.0/16 | inbound udp 4567 from 10.0.0.0/16 | Migrated from source |
+| 13 | inbound | TCP | 4567 | 10.0.0.0/16 | inbound tcp 4567 from 10.0.0.0/16 | Migrated from source |
+| 14 | inbound | UDP | 68 | 0.0.0.0/0 | inbound udp 68 | Migrated from source |
+| 15 | inbound | TCP | 3306 | 10.0.0.0/16 | inbound tcp 3306 from 10.0.0.0/16 | Migrated from source |
+| 16 | inbound | UDP | 5353 | 0.0.0.0/0 | inbound udp 5353 | Migrated from source |
+| 17 | outbound | ALL |  | 0.0.0.0/0 | outbound * * | Migrated from source |
+| 18 | outbound | UDP | 1-65535 | 0.0.0.0/0 | - | Created by system |
+| 19 | outbound | TCP | 1-65535 | 0.0.0.0/0 | - | Created by system |
+
+---
+
+## 🌐 VPC(VNet) and Subnets
+
+**Summary:** Virtual Private Cloud (VPC) and subnet infrastructure have been created based on the source node network information.
+
+### VPC(VNet)
+
+| No. | VPC(VNet) | CIDR Block |
+|-----|-----------|------------|
+| 1 | **Name:** my-vnet-01<br>**ID:** vpc-02e36dd2f9788c22d | 10.0.0.0/21 |
+
+### Subnets
+
+| No. | Subnet | CIDR Block | Associated VPC(VNet) |
+|-----|--------|------------|----------------------|
+| 1 | **Name:** my-subnet-01<br>**ID:** subnet-0f20f5ad42e0f2bdf | 10.0.1.0/24 | my-vnet-01 |
+
+### Source Network Information
+
+**CIDR:** 10.0.1.0/24 | **Gateway:** 10.0.1.1 | **Connected Servers:** 3
+
+### Network Details by Server (3 servers)
+
+#### 1. ip-10-0-1-30
+
+**Active Interfaces:**
+
+| Interface | IP Address | State |
+|-----------|------------|-------|
+| lo | 127.0.0.1/8 | up |
+| ens5 | 10.0.1.30/24 | up |
+
+**Main Routes:**
+
+| Destination | Gateway | Interface |
+|-------------|---------|-----------|
+| 0.0.0.0/0 | 10.0.1.1 | ens5 |
+| 10.0.0.2/32 | 10.0.1.1 | ens5 |
+| 10.0.1.0/24 | 10.0.1.1 | ens5 |
+| 10.0.1.1/32 | 10.0.1.1 | ens5 |
+
+#### 2. ip-10-0-1-221
+
+**Active Interfaces:**
+
+| Interface | IP Address | State |
+|-----------|------------|-------|
+| lo | 127.0.0.1/8 | up |
+| ens5 | 10.0.1.221/24 | up |
+
+**Main Routes:**
+
+| Destination | Gateway | Interface |
+|-------------|---------|-----------|
+| 0.0.0.0/0 | 10.0.1.1 | ens5 |
+| 10.0.0.2/32 | 10.0.1.1 | ens5 |
+| 10.0.1.0/24 | 10.0.1.1 | ens5 |
+| 10.0.1.1/32 | 10.0.1.1 | ens5 |
+
+#### 3. ip-10-0-1-138
+
+**Active Interfaces:**
+
+| Interface | IP Address | State |
+|-----------|------------|-------|
+| lo | 127.0.0.1/8 | up |
+| ens5 | 10.0.1.138/24 | up |
+
+**Main Routes:**
+
+| Destination | Gateway | Interface |
+|-------------|---------|-----------|
+| 0.0.0.0/0 | 10.0.1.1 | ens5 |
+| 10.0.0.2/32 | 10.0.1.1 | ens5 |
+| 10.0.1.0/24 | 10.0.1.1 | ens5 |
+| 10.0.1.1/32 | 10.0.1.1 | ens5 |
+
+---
+
+## 🔑 SSH Keys
+
+**Summary:** 1 SSH key(s) have been created for secure access to the migrated VMs.
+
+> **Note:** Due to security constraints and operational efficiency, it is challenging to transfer existing SSH keys from the source infrastructure. Therefore, new SSH key(s) have been generated and are commonly used across all migrated VMs. This approach ensures secure access while simplifying key management in the cloud environment.
+
+| No. | SSH Key Name | CSP Key ID | Fingerprint | Usage |
+|-----|--------------|------------|-------------|-------|
+| 1 | my-sshkey-01 | tbqaij763od9kcnq4b9h | 5c:cd:68:58:1f:75:ca:63:f2:25:fa:91:41:8f:93:9c:bc:30:97:04 | Used by all 3 VMs |
+
+---
+
+## 💰 Cost Summary
+
+### Total Estimated Costs
+
+| Period | Cost (USD) |
+|--------|------------|
+| Hourly | $0.3380 |
+| Daily | $8.11 |
+| Monthly | $243.36 |
+| Yearly | $2920.32 |
+
+### Cost Breakdown by Component
+
+| Component | Spec | Monthly Cost | Percentage |
+|-----------|------|--------------|------------|
+| ip-10-0-1-30 (migrated) | t3.small | $18.72 | 7.7% |
+| ip-10-0-1-221 (migrated) | t3.xlarge | $149.76 | 61.5% |
+| ip-10-0-1-138 (migrated) | t3.large | $74.88 | 30.8% |
+
+---
+
+
+---
+
+*Report generated by CM-Beetle*
 
 
 ### Test Case 10: Delete the migrated computing infra

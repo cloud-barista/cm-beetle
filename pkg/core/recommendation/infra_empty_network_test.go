@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	onpremmodel "github.com/cloud-barista/cm-beetle/imdl/on-premise-model"
-	"github.com/stretchr/testify/assert"
 )
 
 func TestRecommendVNet_EmptyNetworkInfo(t *testing.T) {
@@ -33,13 +32,25 @@ func TestRecommendVNet_EmptyNetworkInfo(t *testing.T) {
 				t.Skipf("Skipping live Tumblebug region check (daemon not reachable): %v", err)
 				return
 			}
-			assert.NoError(t, err)
-			assert.NotEmpty(t, vnets)
+			if err != nil {
+				t.Errorf("RecommendVNet failed: %v", err)
+			}
+			if len(vnets) == 0 {
+				t.Errorf("expected non-empty vnets")
+			}
 			if len(vnets) > 0 {
-				assert.Equal(t, DefaultTargetVNetCidr, vnets[0].CidrBlock)
-				assert.NotEmpty(t, vnets[0].SubnetInfoList)
-				assert.Equal(t, DefaultTargetSubnetCidr, vnets[0].SubnetInfoList[0].IPv4_CIDR)
-				assert.Contains(t, vnets[0].Description, "Default target virtual network")
+				if vnets[0].CidrBlock != DefaultTargetVNetCidr {
+					t.Errorf("expected CidrBlock %q, got %q", DefaultTargetVNetCidr, vnets[0].CidrBlock)
+				}
+				if len(vnets[0].SubnetInfoList) == 0 {
+					t.Errorf("expected non-empty SubnetInfoList")
+				}
+				if len(vnets[0].SubnetInfoList) > 0 && vnets[0].SubnetInfoList[0].IPv4_CIDR != DefaultTargetSubnetCidr {
+					t.Errorf("expected IPv4_CIDR %q, got %q", DefaultTargetSubnetCidr, vnets[0].SubnetInfoList[0].IPv4_CIDR)
+				}
+				if !strings.Contains(vnets[0].Description, "Default target virtual network") {
+					t.Errorf("expected Description to contain %q, got %q", "Default target virtual network", vnets[0].Description)
+				}
 			}
 		})
 	}
@@ -66,7 +77,10 @@ func TestRecommendInfraCandidates_NoPanicOnEmptyNetwork(t *testing.T) {
 		},
 	}
 
-	assert.NotPanics(t, func() {
-		_, _ = RecommendInfraCandidates(context.Background(), "aws", "ap-northeast-2", srcInfra, 1, 0.0)
-	})
+	defer func() {
+		if r := recover(); r != nil {
+			t.Fatalf("unexpected panic: %v", r)
+		}
+	}()
+	_, _ = RecommendInfraCandidates(context.Background(), "aws", "ap-northeast-2", srcInfra, 1, 0.0)
 }

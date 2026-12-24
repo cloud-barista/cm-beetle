@@ -7,7 +7,7 @@
 ## Environment
 
 - CM-Beetle URL: http://localhost:8056
-- Test Date: 2026-08-06 15:56:15
+- Test Date: 2026-12-23 18:52:22
 - Target Count: 2
 - Targets: aws/ap-northeast-2, azure/koreasouth
 
@@ -15,14 +15,14 @@
 
 | Test | Step (Endpoint / Description) | Status | Duration | Details |
 |------|-------------------------------|--------|----------|----------|
-| 1 | `POST /beetle/recommendation/multiInfra` | ✅ **PASS** | 6.568s | Pass |
-| 2 | `POST /beetle/recommendation/multiInfraWithNlb` | ✅ **PASS** | 2.932s | Pass |
+| 1 | `POST /beetle/recommendation/multiInfra` | ✅ **PASS** | 13.753s | Pass |
+| 2 | `POST /beetle/recommendation/multiInfraWithNlb` | ✅ **PASS** | 911ms | Pass |
 
 **Overall Result**: 2/2 tests passed ✅
 
-**Total Duration**: 9.50110182s
+**Total Duration**: 14.66486681s
 
-*Test executed on August 6, 2026 at 15:56:15 KST using CM-Beetle automated test CLI*
+*Test executed on December 23, 2026 at 18:52:22 KST using CM-Beetle automated test CLI*
 
 ---
 
@@ -1899,7 +1899,7 @@
 #### 1.2 API Response Information
 
 - **Status**: ✅ **PASS**
-- **Duration**: 6.568s
+- **Duration**: 13.753s
 
 **Response Body**:
 
@@ -1919,73 +1919,71 @@
       },
       "targetInfra": {
         "name": "infra101",
-        "installMonAgent": "",
         "label": null,
         "systemLabel": "",
         "description": "Recommended VMs comprising multi-cloud infrastructure",
         "nodeGroups": [
           {
-            "name": "vm-ec268ed7-821e-9d73-e79f-961262161624",
+            "name": "ng-ip-10-0-1-30-62161624",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec268ed7-821e-9d73-e79f-961262161624"
+              "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624"
             },
             "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "aws-ap-northeast-2",
-            "specId": "aws+ap-northeast-2+t3a.small",
-            "imageId": "ami-0afe1fd15675c3f15",
+            "specId": "aws+ap-northeast-2+t3.small",
+            "imageId": "ami-046333f9ecafdf406",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-01"
             ],
             "sshKeyId": "sshkey-01",
-            "rootDiskSize": 10,
+            "rootDiskType": "gp3",
+            "rootDiskSize": 1,
             "dataDiskIds": null
           },
           {
-            "name": "vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
+            "name": "ng-ip-10-0-1-221-1ec18932",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
+              "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
             },
             "description": "Recommended VM for ec2d32b5-98fb-5a96-7913-d3db1ec18932 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "aws-ap-northeast-2",
-            "specId": "aws+ap-northeast-2+t3a.xlarge",
-            "imageId": "ami-0afe1fd15675c3f15",
+            "specId": "aws+ap-northeast-2+t3.xlarge",
+            "imageId": "ami-046333f9ecafdf406",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-02"
             ],
             "sshKeyId": "sshkey-01",
-            "rootDiskSize": 10,
+            "rootDiskType": "gp3",
+            "rootDiskSize": 1,
             "dataDiskIds": null
           },
           {
-            "name": "vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
+            "name": "ng-ip-10-0-1-138-8311febf",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
+              "cm-source-machine-ids": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
             },
             "description": "Recommended VM for ec288dd0-c6fa-8a49-2f60-bc898311febf | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "aws-ap-northeast-2",
-            "specId": "aws+ap-northeast-2+t3a.large",
-            "imageId": "ami-0afe1fd15675c3f15",
+            "specId": "aws+ap-northeast-2+t3.large",
+            "imageId": "ami-046333f9ecafdf406",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-03"
             ],
             "sshKeyId": "sshkey-01",
-            "rootDiskSize": 10,
+            "rootDiskType": "gp3",
+            "rootDiskSize": 1,
             "dataDiskIds": null
           }
         ],
-        "postCommand": {
-          "userName": "",
-          "command": null
-        },
         "policyOnPartialFailure": ""
       },
       "targetVNet": {
@@ -1996,6 +1994,7 @@
           {
             "name": "subnet-01",
             "ipv4_CIDR": "10.0.1.0/24",
+            "zone": "ap-northeast-2a",
             "description": "a recommended subnet for migration"
           }
         ],
@@ -2014,10 +2013,10 @@
       },
       "targetSpecList": [
         {
-          "id": "aws+ap-northeast-2+t3a.small",
-          "uid": "tbebd1j28q5o5ioi26d6",
-          "cspSpecName": "t3a.small",
-          "name": "aws+ap-northeast-2+t3a.small",
+          "id": "aws+ap-northeast-2+t3.small",
+          "uid": "tbpb0jh7d27ttp8iu4i4",
+          "cspSpecName": "t3.small",
+          "name": "aws+ap-northeast-2+t3.small",
           "namespace": "system",
           "connectionName": "aws-ap-northeast-2",
           "providerName": "aws",
@@ -2029,7 +2028,8 @@
           "vCPU": 2,
           "memoryGiB": 2,
           "diskSizeGB": -1,
-          "costPerHour": 0.0234,
+          "costPerHour": 0.026,
+          "orderInFilteredResult": 10,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -2062,15 +2062,15 @@
             },
             {
               "key": "DedicatedHostsSupported",
-              "value": "false"
+              "value": "true"
             },
             {
               "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:175,BaselineIops:1000,BaselineThroughputInMBps:21.875,MaximumBandwidthInMbps:2085,MaximumIops:11800,MaximumThroughputInMBps:260.625},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+              "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:174,BaselineIops:1000,BaselineThroughputInMBps:21.75,MaximumBandwidthInMbps:2085,MaximumIops:11800,MaximumThroughputInMBps:260.625},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:27,MaximumEbsCards:null,NvmeSupport:required}"
             },
             {
               "key": "FreeTierEligible",
-              "value": "false"
+              "value": "true"
             },
             {
               "key": "HibernationSupported",
@@ -2086,7 +2086,7 @@
             },
             {
               "key": "InstanceType",
-              "value": "t3a.small"
+              "value": "t3.small"
             },
             {
               "key": "MemoryInfo",
@@ -2094,7 +2094,23 @@
             },
             {
               "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:4,Ipv6AddressesPerInterface:4,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:2,NetworkCards:[{MaximumNetworkInterfaces:2,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+              "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:4,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:4,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:0.128,DefaultEnaQueueCountPerInterface:2,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit,PeakBandwidthInGbps:5}],NetworkPerformance:Up to 5 Gigabit,SecondaryNetworkSupported:false}"
+            },
+            {
+              "key": "NitroEnclavesSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "NitroTpmInfo",
+              "value": "{SupportedVersions:[2.0]}"
+            },
+            {
+              "key": "NitroTpmSupport",
+              "value": "supported"
+            },
+            {
+              "key": "PhcSupport",
+              "value": "unsupported"
             },
             {
               "key": "PlacementGroupInfo",
@@ -2102,11 +2118,19 @@
             },
             {
               "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.2}"
+              "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.5}"
+            },
+            {
+              "key": "RebootMigrationSupport",
+              "value": "supported"
             },
             {
               "key": "SupportedBootModes",
               "value": "legacy-bios; uefi"
+            },
+            {
+              "key": "SupportedInRegion",
+              "value": "true"
             },
             {
               "key": "SupportedRootDeviceTypes",
@@ -2124,13 +2148,31 @@
               "key": "VCpuInfo",
               "value": "{DefaultCores:1,DefaultThreadsPerCore:2,DefaultVCpus:2,ValidCores:[1],ValidThreadsPerCore:[1,2]}"
             }
-          ]
+          ],
+          "availabilityStatus": "Available",
+          "availableZones": [
+            "ap-northeast-2a",
+            "ap-northeast-2b",
+            "ap-northeast-2c",
+            "ap-northeast-2d"
+          ],
+          "availabilityQuota": {
+            "name": "Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances",
+            "scope": "region",
+            "unit": "vCPU",
+            "limit": 2421,
+            "used": 32,
+            "perInstance": 2,
+            "fitCount": 1194
+          },
+          "availabilityCheckedAt": "2026-12-23T09:52:24.483008559Z",
+          "availabilityRefreshAfter": "2026-12-23T09:57:24.483008559Z"
         },
         {
-          "id": "aws+ap-northeast-2+t3a.xlarge",
-          "uid": "tbssh2pg8r7mima22oe2",
-          "cspSpecName": "t3a.xlarge",
-          "name": "aws+ap-northeast-2+t3a.xlarge",
+          "id": "aws+ap-northeast-2+t3.xlarge",
+          "uid": "tbgkte3l83n06d4u71ap",
+          "cspSpecName": "t3.xlarge",
+          "name": "aws+ap-northeast-2+t3.xlarge",
           "namespace": "system",
           "connectionName": "aws-ap-northeast-2",
           "providerName": "aws",
@@ -2142,7 +2184,8 @@
           "vCPU": 4,
           "memoryGiB": 16,
           "diskSizeGB": -1,
-          "costPerHour": 0.1872,
+          "costPerHour": 0.208,
+          "orderInFilteredResult": 17,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -2175,11 +2218,11 @@
             },
             {
               "key": "DedicatedHostsSupported",
-              "value": "false"
+              "value": "true"
             },
             {
               "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+              "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:27,MaximumEbsCards:null,NvmeSupport:required}"
             },
             {
               "key": "FreeTierEligible",
@@ -2199,7 +2242,7 @@
             },
             {
               "key": "InstanceType",
-              "value": "t3a.xlarge"
+              "value": "t3.xlarge"
             },
             {
               "key": "MemoryInfo",
@@ -2207,7 +2250,23 @@
             },
             {
               "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:15,Ipv6AddressesPerInterface:15,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:4,NetworkCards:[{MaximumNetworkInterfaces:4,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+              "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:15,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:15,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:4,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:1.024,DefaultEnaQueueCountPerInterface:4,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:4,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit,PeakBandwidthInGbps:5}],NetworkPerformance:Up to 5 Gigabit,SecondaryNetworkSupported:false}"
+            },
+            {
+              "key": "NitroEnclavesSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "NitroTpmInfo",
+              "value": "{SupportedVersions:[2.0]}"
+            },
+            {
+              "key": "NitroTpmSupport",
+              "value": "supported"
+            },
+            {
+              "key": "PhcSupport",
+              "value": "unsupported"
             },
             {
               "key": "PlacementGroupInfo",
@@ -2215,11 +2274,19 @@
             },
             {
               "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.2}"
+              "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.5}"
+            },
+            {
+              "key": "RebootMigrationSupport",
+              "value": "supported"
             },
             {
               "key": "SupportedBootModes",
               "value": "legacy-bios; uefi"
+            },
+            {
+              "key": "SupportedInRegion",
+              "value": "true"
             },
             {
               "key": "SupportedRootDeviceTypes",
@@ -2237,13 +2304,20 @@
               "key": "VCpuInfo",
               "value": "{DefaultCores:2,DefaultThreadsPerCore:2,DefaultVCpus:4,ValidCores:[2],ValidThreadsPerCore:[1,2]}"
             }
+          ],
+          "availabilityStatus": "Available",
+          "availableZones": [
+            "ap-northeast-2a",
+            "ap-northeast-2b",
+            "ap-northeast-2c",
+            "ap-northeast-2d"
           ]
         },
         {
-          "id": "aws+ap-northeast-2+t3a.large",
-          "uid": "tb5nrtauv13slltbplo8",
-          "cspSpecName": "t3a.large",
-          "name": "aws+ap-northeast-2+t3a.large",
+          "id": "aws+ap-northeast-2+t3.large",
+          "uid": "tbdn4t6pjtnlcgl0df3i",
+          "cspSpecName": "t3.large",
+          "name": "aws+ap-northeast-2+t3.large",
           "namespace": "system",
           "connectionName": "aws-ap-northeast-2",
           "providerName": "aws",
@@ -2255,7 +2329,8 @@
           "vCPU": 2,
           "memoryGiB": 8,
           "diskSizeGB": -1,
-          "costPerHour": 0.0936,
+          "costPerHour": 0.104,
+          "orderInFilteredResult": 2,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -2288,11 +2363,11 @@
             },
             {
               "key": "DedicatedHostsSupported",
-              "value": "false"
+              "value": "true"
             },
             {
               "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+              "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:27,MaximumEbsCards:null,NvmeSupport:required}"
             },
             {
               "key": "FreeTierEligible",
@@ -2312,7 +2387,7 @@
             },
             {
               "key": "InstanceType",
-              "value": "t3a.large"
+              "value": "t3.large"
             },
             {
               "key": "MemoryInfo",
@@ -2320,7 +2395,23 @@
             },
             {
               "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:12,Ipv6AddressesPerInterface:12,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,NetworkCards:[{MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+              "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:12,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:12,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:0.512,DefaultEnaQueueCountPerInterface:2,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit,PeakBandwidthInGbps:5}],NetworkPerformance:Up to 5 Gigabit,SecondaryNetworkSupported:false}"
+            },
+            {
+              "key": "NitroEnclavesSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "NitroTpmInfo",
+              "value": "{SupportedVersions:[2.0]}"
+            },
+            {
+              "key": "NitroTpmSupport",
+              "value": "supported"
+            },
+            {
+              "key": "PhcSupport",
+              "value": "unsupported"
             },
             {
               "key": "PlacementGroupInfo",
@@ -2328,11 +2419,19 @@
             },
             {
               "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.2}"
+              "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.5}"
+            },
+            {
+              "key": "RebootMigrationSupport",
+              "value": "supported"
             },
             {
               "key": "SupportedBootModes",
               "value": "legacy-bios; uefi"
+            },
+            {
+              "key": "SupportedInRegion",
+              "value": "true"
             },
             {
               "key": "SupportedRootDeviceTypes",
@@ -2350,7 +2449,25 @@
               "key": "VCpuInfo",
               "value": "{DefaultCores:1,DefaultThreadsPerCore:2,DefaultVCpus:2,ValidCores:[1],ValidThreadsPerCore:[1,2]}"
             }
-          ]
+          ],
+          "availabilityStatus": "Available",
+          "availableZones": [
+            "ap-northeast-2a",
+            "ap-northeast-2b",
+            "ap-northeast-2c",
+            "ap-northeast-2d"
+          ],
+          "availabilityQuota": {
+            "name": "Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances",
+            "scope": "region",
+            "unit": "vCPU",
+            "limit": 2421,
+            "used": 32,
+            "perInstance": 2,
+            "fitCount": 1194
+          },
+          "availabilityCheckedAt": "2026-12-23T09:52:27.820433089Z",
+          "availabilityRefreshAfter": "2026-12-23T09:57:27.820433089Z"
         }
       ],
       "targetOsImageList": [
@@ -2358,19 +2475,19 @@
           "resourceType": "image",
           "namespace": "system",
           "providerName": "aws",
-          "cspImageName": "ami-0afe1fd15675c3f15",
+          "cspImageName": "ami-046333f9ecafdf406",
           "regionList": [
             "ap-northeast-2"
           ],
-          "id": "ami-0afe1fd15675c3f15",
-          "uid": "tbpehspo42fvpin86adv",
-          "name": "ami-0afe1fd15675c3f15",
+          "id": "ami-046333f9ecafdf406",
+          "uid": "tbs0b7t23lhm1gte3fgt",
+          "name": "ami-046333f9ecafdf406",
           "sourceNodeUid": "",
           "sourceCspImageName": "",
           "connectionName": "aws-ap-northeast-2",
           "infraType": "",
-          "fetchedTime": "2026.06.29 18:05:23 Mon",
-          "creationDate": "2026-06-10T06:57:25.000Z",
+          "fetchedTime": "2026.10.29 04:25:17 Thu",
+          "creationDate": "2026-10-21T06:42:02.000Z",
           "isGPUImage": false,
           "isKubernetesImage": false,
           "isBasicImage": true,
@@ -2378,7 +2495,7 @@
           "osType": "Ubuntu 22.04",
           "osArchitecture": "x86_64",
           "osPlatform": "Linux/UNIX",
-          "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610",
+          "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021",
           "osDiskType": "ebs",
           "osDiskSizeGB": -1,
           "imageStatus": "Available",
@@ -2389,7 +2506,7 @@
             },
             {
               "key": "BlockDeviceMappings",
-              "value": "{DeviceName:/dev/sda1,Ebs:{DeleteOnTermination:true,Encrypted:false,Iops:null,KmsKeyId:null,OutpostArn:null,SnapshotId:snap-0060c8629d239ea6b,Throughput:null,VolumeSize:8,VolumeType:gp2},NoDevice:null,VirtualName:null}; {DeviceName:/dev/sdb,Ebs:null,NoDevice:null,VirtualName:ephemeral0}; {DeviceName:/dev/sdc,Ebs:null,NoDevice:null,VirtualName:ephemeral1}"
+              "value": "{DeviceName:/dev/sda1,Ebs:{DeleteOnTermination:true,Encrypted:false,Iops:null,KmsKeyId:null,OutpostArn:null,SnapshotId:snap-00e57b44018849846,Throughput:null,VolumeSize:8,VolumeType:gp2},NoDevice:null,VirtualName:null}; {DeviceName:/dev/sdb,Ebs:null,NoDevice:null,VirtualName:ephemeral0}; {DeviceName:/dev/sdc,Ebs:null,NoDevice:null,VirtualName:ephemeral1}"
             },
             {
               "key": "BootMode",
@@ -2397,11 +2514,11 @@
             },
             {
               "key": "CreationDate",
-              "value": "2026-06-10T06:57:25.000Z"
+              "value": "2026-10-21T06:42:02.000Z"
             },
             {
               "key": "DeprecationTime",
-              "value": "2028-06-10T06:57:25.000Z"
+              "value": "2028-10-21T06:42:02.000Z"
             },
             {
               "key": "Description",
@@ -2417,11 +2534,11 @@
             },
             {
               "key": "ImageId",
-              "value": "ami-0afe1fd15675c3f15"
+              "value": "ami-046333f9ecafdf406"
             },
             {
               "key": "ImageLocation",
-              "value": "amazon/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+              "value": "amazon/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
             },
             {
               "key": "ImageOwnerAlias",
@@ -2433,7 +2550,7 @@
             },
             {
               "key": "Name",
-              "value": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+              "value": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
             },
             {
               "key": "OwnerId",
@@ -2799,87 +2916,98 @@
           ],
           "cspResourceId": ""
         }
-      ]
+      ],
+      "targetK8sCluster": {
+        "connectionName": "",
+        "description": "",
+        "name": "",
+        "version": "",
+        "vNetId": "",
+        "subnetIds": null,
+        "securityGroupIds": null,
+        "k8sNodeGroupList": null,
+        "cspResourceId": "",
+        "label": null,
+        "systemLabel": ""
+      }
     },
     {
       "status": "partially-matched",
-      "description": "Candidate #1 | partially-matched | Overall Match Rate: Min=51.2% Max=100.0% Avg=94.1% | VMs: 3 total, 2 matched, 1 acceptable",
+      "description": "Candidate #1 | partially-matched | Overall Match Rate: Min=50.0% Max=100.0% Avg=94.4% | VMs: 3 total, 2 matched, 1 acceptable",
       "targetCloud": {
         "csp": "azure",
         "region": "koreasouth"
       },
       "targetInfra": {
         "name": "infra101",
-        "installMonAgent": "",
         "label": null,
         "systemLabel": "",
         "description": "Recommended VMs comprising multi-cloud infrastructure",
         "nodeGroups": [
           {
-            "name": "vm-ec268ed7-821e-9d73-e79f-961262161624",
+            "name": "ng-ip-10-0-1-30-62161624",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec268ed7-821e-9d73-e79f-961262161624"
+              "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624"
             },
-            "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=51.2% Image=100.0%",
+            "description": "Recommended VM for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=50.0% Image=100.0%",
             "connectionName": "azure-koreasouth",
-            "specId": "azure+koreasouth+standard_b2als_v2",
-            "imageId": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
-            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202607300",
+            "specId": "azure+koreasouth+standard_f2s_v2",
+            "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-01"
             ],
             "sshKeyId": "sshkey-01",
+            "rootDiskType": "Premium_LRS",
             "rootDiskSize": 30,
             "dataDiskIds": null
           },
           {
-            "name": "vm-ec2d32b5-98fb-5a96-7913-d3db1ec18932",
+            "name": "ng-ip-10-0-1-221-1ec18932",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
+              "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932"
             },
-            "description": "Recommended VM for ec2d32b5-98fb-5a96-7913-d3db1ec18932 | Match Rate: CPU=100.0% Memory=97.7% Image=100.0%",
+            "description": "Recommended VM for ec2d32b5-98fb-5a96-7913-d3db1ec18932 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "azure-koreasouth",
-            "specId": "azure+koreasouth+standard_b4as_v2",
-            "imageId": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
-            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202607300",
+            "specId": "azure+koreasouth+standard_d4_v4",
+            "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-02"
             ],
             "sshKeyId": "sshkey-01",
+            "rootDiskType": "Premium_LRS",
             "rootDiskSize": 30,
             "dataDiskIds": null
           },
           {
-            "name": "vm-ec288dd0-c6fa-8a49-2f60-bc898311febf",
+            "name": "ng-ip-10-0-1-138-8311febf",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineId": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
+              "cm-source-machine-ids": "ec288dd0-c6fa-8a49-2f60-bc898311febf"
             },
-            "description": "Recommended VM for ec288dd0-c6fa-8a49-2f60-bc898311febf | Match Rate: CPU=100.0% Memory=97.7% Image=100.0%",
+            "description": "Recommended VM for ec288dd0-c6fa-8a49-2f60-bc898311febf | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "azure-koreasouth",
-            "specId": "azure+koreasouth+standard_b2as_v2",
-            "imageId": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
-            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202607300",
+            "specId": "azure+koreasouth+standard_d2_v5",
+            "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
             "vNetId": "vnet-01",
             "subnetId": "subnet-01",
             "securityGroupIds": [
               "sg-03"
             ],
             "sshKeyId": "sshkey-01",
+            "rootDiskType": "Premium_LRS",
             "rootDiskSize": 30,
             "dataDiskIds": null
           }
         ],
-        "postCommand": {
-          "userName": "",
-          "command": null
-        },
         "policyOnPartialFailure": ""
       },
       "targetVNet": {
@@ -2908,10 +3036,10 @@
       },
       "targetSpecList": [
         {
-          "id": "azure+koreasouth+standard_b2als_v2",
-          "uid": "tbp2modtn0bgras2hitq",
-          "cspSpecName": "Standard_B2als_v2",
-          "name": "azure+koreasouth+standard_b2als_v2",
+          "id": "azure+koreasouth+standard_f2s_v2",
+          "uid": "tbr3k3hgqboa0n905jlg",
+          "cspSpecName": "Standard_F2s_v2",
+          "name": "azure+koreasouth+standard_f2s_v2",
           "namespace": "system",
           "connectionName": "azure-koreasouth",
           "providerName": "azure",
@@ -2921,8 +3049,10 @@
           "infraType": "node",
           "architecture": "x86_64",
           "vCPU": 2,
-          "memoryGiB": 3.90625,
-          "costPerHour": 0.0432,
+          "memoryGiB": 4,
+          "diskSizeGB": 17,
+          "costPerHour": 0.0961,
+          "orderInFilteredResult": 14,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -2934,7 +3064,7 @@
           "evaluationScore09": -1,
           "evaluationScore10": -1,
           "rootDiskType": "",
-          "rootDiskSize": 0,
+          "rootDiskSize": 17,
           "systemLabel": "auto-gen",
           "details": [
             {
@@ -2947,7 +3077,7 @@
             },
             {
               "key": "Name",
-              "value": "Standard_B2als_v2"
+              "value": "Standard_F2s_v2"
             },
             {
               "key": "NumberOfCores",
@@ -2959,11 +3089,11 @@
             },
             {
               "key": "ResourceDiskSizeInMB",
-              "value": "0"
+              "value": "16384"
             },
             {
               "key": "MaxResourceVolumeMB",
-              "value": "0"
+              "value": "16384"
             },
             {
               "key": "OSVhdSizeMB",
@@ -2986,6 +3116,10 @@
               "value": "Open,Targeted"
             },
             {
+              "key": "SupportedEphemeralOSDiskPlacements",
+              "value": "ResourceDisk,CacheDisk"
+            },
+            {
               "key": "MemoryGB",
               "value": "4"
             },
@@ -2999,10 +3133,6 @@
             },
             {
               "key": "LowPriorityCapable",
-              "value": "True"
-            },
-            {
-              "key": "HibernationSupported",
               "value": "True"
             },
             {
@@ -3022,32 +3152,44 @@
               "value": "2"
             },
             {
+              "key": "ACUs",
+              "value": "195"
+            },
+            {
               "key": "vCPUsPerCore",
               "value": "2"
             },
             {
               "key": "CombinedTempDiskAndCachedIOPS",
-              "value": "9000"
+              "value": "4000"
             },
             {
               "key": "CombinedTempDiskAndCachedReadBytesPerSecond",
-              "value": "125000000"
+              "value": "32768000"
             },
             {
               "key": "CombinedTempDiskAndCachedWriteBytesPerSecond",
-              "value": "125000000"
+              "value": "32768000"
+            },
+            {
+              "key": "CachedDiskBytes",
+              "value": "34359738368"
             },
             {
               "key": "UncachedDiskIOPS",
-              "value": "3750"
+              "value": "3200"
             },
             {
               "key": "UncachedDiskBytesPerSecond",
-              "value": "85000000"
+              "value": "48000000"
+            },
+            {
+              "key": "RetirementDateUtc",
+              "value": "11/15/2028"
             },
             {
               "key": "EphemeralOSDiskSupported",
-              "value": "False"
+              "value": "True"
             },
             {
               "key": "EncryptionAtHostSupported",
@@ -3071,7 +3213,7 @@
             },
             {
               "key": "UltraSSDAvailable",
-              "value": "False"
+              "value": "True"
             },
             {
               "key": "LocationInfo_0_Location",
@@ -3079,7 +3221,7 @@
             },
             {
               "key": "Family",
-              "value": "standardBasv2Family"
+              "value": "standardFSv2Family"
             },
             {
               "key": "Tier",
@@ -3087,19 +3229,20 @@
             },
             {
               "key": "Size",
-              "value": "B2als_v2"
+              "value": "F2s_v2"
             },
             {
               "key": "ResourceType",
               "value": "virtualMachines"
             }
-          ]
+          ],
+          "availabilityStatus": "Unverified"
         },
         {
-          "id": "azure+koreasouth+standard_b4as_v2",
-          "uid": "tbsncjt92f4d837mfelh",
-          "cspSpecName": "Standard_B4as_v2",
-          "name": "azure+koreasouth+standard_b4as_v2",
+          "id": "azure+koreasouth+standard_d4_v4",
+          "uid": "tb2f522bo2kgbr6t0n9g",
+          "cspSpecName": "Standard_D4_v4",
+          "name": "azure+koreasouth+standard_d4_v4",
           "namespace": "system",
           "connectionName": "azure-koreasouth",
           "providerName": "azure",
@@ -3109,8 +3252,9 @@
           "infraType": "node",
           "architecture": "x86_64",
           "vCPU": 4,
-          "memoryGiB": 15.625,
-          "costPerHour": 0.173,
+          "memoryGiB": 16,
+          "costPerHour": 0.221,
+          "orderInFilteredResult": 30,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -3135,7 +3279,7 @@
             },
             {
               "key": "Name",
-              "value": "Standard_B4as_v2"
+              "value": "Standard_D4_v4"
             },
             {
               "key": "NumberOfCores",
@@ -3190,12 +3334,8 @@
               "value": "True"
             },
             {
-              "key": "HibernationSupported",
-              "value": "True"
-            },
-            {
               "key": "PremiumIO",
-              "value": "True"
+              "value": "False"
             },
             {
               "key": "VMDeploymentTypes",
@@ -3210,20 +3350,24 @@
               "value": "4"
             },
             {
+              "key": "ACUs",
+              "value": "195"
+            },
+            {
               "key": "vCPUsPerCore",
               "value": "2"
             },
             {
               "key": "CombinedTempDiskAndCachedIOPS",
-              "value": "19000"
+              "value": "38500"
             },
             {
               "key": "CombinedTempDiskAndCachedReadBytesPerSecond",
-              "value": "250000000"
+              "value": "242221056"
             },
             {
               "key": "CombinedTempDiskAndCachedWriteBytesPerSecond",
-              "value": "250000000"
+              "value": "242221056"
             },
             {
               "key": "UncachedDiskIOPS",
@@ -3231,7 +3375,7 @@
             },
             {
               "key": "UncachedDiskBytesPerSecond",
-              "value": "145000000"
+              "value": "96000000"
             },
             {
               "key": "EphemeralOSDiskSupported",
@@ -3239,7 +3383,7 @@
             },
             {
               "key": "EncryptionAtHostSupported",
-              "value": "True"
+              "value": "False"
             },
             {
               "key": "CapacityReservationSupported",
@@ -3255,11 +3399,7 @@
             },
             {
               "key": "MaxNetworkInterfaces",
-              "value": "3"
-            },
-            {
-              "key": "UltraSSDAvailable",
-              "value": "False"
+              "value": "2"
             },
             {
               "key": "LocationInfo_0_Location",
@@ -3267,7 +3407,7 @@
             },
             {
               "key": "Family",
-              "value": "standardBasv2Family"
+              "value": "standardDv4Family"
             },
             {
               "key": "Tier",
@@ -3275,19 +3415,20 @@
             },
             {
               "key": "Size",
-              "value": "B4as_v2"
+              "value": "D4_v4"
             },
             {
               "key": "ResourceType",
               "value": "virtualMachines"
             }
-          ]
+          ],
+          "availabilityStatus": "Unverified"
         },
         {
-          "id": "azure+koreasouth+standard_b2as_v2",
-          "uid": "tbe881brd6rbogviosto",
-          "cspSpecName": "Standard_B2as_v2",
-          "name": "azure+koreasouth+standard_b2as_v2",
+          "id": "azure+koreasouth+standard_d2_v5",
+          "uid": "tbt145k3cn5i4f8veqtm",
+          "cspSpecName": "Standard_D2_v5",
+          "name": "azure+koreasouth+standard_d2_v5",
           "namespace": "system",
           "connectionName": "azure-koreasouth",
           "providerName": "azure",
@@ -3297,8 +3438,9 @@
           "infraType": "node",
           "architecture": "x86_64",
           "vCPU": 2,
-          "memoryGiB": 7.8125,
-          "costPerHour": 0.0865,
+          "memoryGiB": 8,
+          "costPerHour": 0.11,
+          "orderInFilteredResult": 6,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -3323,7 +3465,7 @@
             },
             {
               "key": "Name",
-              "value": "Standard_B2as_v2"
+              "value": "Standard_D2_v5"
             },
             {
               "key": "NumberOfCores",
@@ -3378,12 +3520,8 @@
               "value": "True"
             },
             {
-              "key": "HibernationSupported",
-              "value": "True"
-            },
-            {
               "key": "PremiumIO",
-              "value": "True"
+              "value": "False"
             },
             {
               "key": "VMDeploymentTypes",
@@ -3447,7 +3585,7 @@
             },
             {
               "key": "UltraSSDAvailable",
-              "value": "False"
+              "value": "True"
             },
             {
               "key": "LocationInfo_0_Location",
@@ -3455,7 +3593,7 @@
             },
             {
               "key": "Family",
-              "value": "standardBasv2Family"
+              "value": "standardDv5Family"
             },
             {
               "key": "Tier",
@@ -3463,13 +3601,25 @@
             },
             {
               "key": "Size",
-              "value": "B2as_v2"
+              "value": "D2_v5"
             },
             {
               "key": "ResourceType",
               "value": "virtualMachines"
             }
-          ]
+          ],
+          "availabilityStatus": "Available",
+          "availabilityQuota": {
+            "name": "standardDv5Family",
+            "scope": "region",
+            "unit": "vCPU",
+            "limit": 50,
+            "used": 0,
+            "perInstance": 2,
+            "fitCount": 25
+          },
+          "availabilityCheckedAt": "2026-12-23T09:52:33.745112804Z",
+          "availabilityRefreshAfter": "2026-12-23T09:57:33.745112804Z"
         }
       ],
       "targetOsImageList": [
@@ -3477,27 +3627,27 @@
           "resourceType": "image",
           "namespace": "system",
           "providerName": "azure",
-          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
+          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
           "regionList": [
             "common"
           ],
-          "id": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
-          "uid": "tb1s10b0f3hlee1uavl0",
-          "name": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
+          "id": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+          "uid": "tbmm9857u5pvqm24elb2",
+          "name": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
           "sourceNodeUid": "",
           "sourceCspImageName": "",
           "connectionName": "azure-australiacentral",
           "infraType": "",
-          "fetchedTime": "2026.06.29 18:09:29 Mon",
+          "fetchedTime": "2026.10.29 04:34:25 Thu",
           "creationDate": "",
           "isGPUImage": false,
           "isKubernetesImage": false,
-          "isBasicImage": false,
+          "isBasicImage": true,
           "isBasicGpuImage": false,
           "osType": "Ubuntu 22.04",
           "osArchitecture": "x86_64",
           "osPlatform": "Linux/UNIX",
-          "osDistribution": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
+          "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
           "osDiskType": "default",
           "osDiskSizeGB": -1,
           "imageStatus": "Available",
@@ -3512,19 +3662,19 @@
             },
             {
               "key": "Offer",
-              "value": "0001-com-ubuntu-server-jammy-daily"
+              "value": "0001-com-ubuntu-server-jammy"
             },
             {
               "key": "SKU",
-              "value": "22_04-daily-lts-gen2"
+              "value": "22_04-lts-gen2"
             },
             {
               "key": "Version",
-              "value": "22.04.202606270"
+              "value": "22.04.202610220"
             },
             {
               "key": "ID",
-              "value": "/Subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/Providers/Microsoft.Compute/Locations/AustraliaCentral/Publishers/Canonical/ArtifactTypes/VMImage/Offers/0001-com-ubuntu-server-jammy-daily/Skus/22_04-daily-lts-gen2/Versions/22.04.202606270"
+              "value": "/Subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/Providers/Microsoft.Compute/Locations/AustraliaCentral/Publishers/Canonical/ArtifactTypes/VMImage/Offers/0001-com-ubuntu-server-jammy/Skus/22_04-lts-gen2/Versions/22.04.202610220"
             },
             {
               "key": "HyperVGeneration",
@@ -3543,8 +3693,8 @@
               "value": "Active"
             }
           ],
-          "systemLabel": "",
-          "description": "",
+          "systemLabel": "from-assets",
+          "description": "Server LTS Gen2",
           "commandHistory": null
         }
       ],
@@ -3870,7 +4020,20 @@
           ],
           "cspResourceId": ""
         }
-      ]
+      ],
+      "targetK8sCluster": {
+        "connectionName": "",
+        "description": "",
+        "name": "",
+        "version": "",
+        "vNetId": "",
+        "subnetIds": null,
+        "securityGroupIds": null,
+        "k8sNodeGroupList": null,
+        "cspResourceId": "",
+        "label": null,
+        "systemLabel": ""
+      }
     }
   ],
   "message": "Recommended infrastructure for 2 target(s)"
@@ -4324,7 +4487,7 @@
 #### 2.2 API Response Information
 
 - **Status**: ✅ **PASS**
-- **Duration**: 2.932s
+- **Duration**: 911ms
 
 **Response Body**:
 
@@ -4337,14 +4500,13 @@
   "data": [
     {
       "status": "highly-matched",
-      "description": "Candidate #1 | highly-matched | 1 NLB(s) | Overall Match Rate: Min=100.0% Max=100.0% Avg=100.0% | VMs: 2 total, 2 matched, 0 acceptable | 1 NLB warning(s): NLB backend 'influxdb_back': load-balancing algorithm 'roundrobin' cannot be directly mapped to cloud NLB. CSP default algorithm will be used.",
+      "description": "Candidate #1 | highly-matched | 1 NLB(s) | Overall Match Rate: Min=100.0% Max=100.0% Avg=100.0% | VMs: 3 total, 3 matched, 0 acceptable | 1 NLB warning(s): NLB backend 'influxdb_back': load-balancing algorithm 'roundrobin' cannot be directly mapped to cloud NLB. CSP default algorithm will be used.",
       "targetCloud": {
         "csp": "aws",
         "region": "ap-northeast-2"
       },
       "targetInfra": {
         "name": "infra101",
-        "installMonAgent": "",
         "label": null,
         "systemLabel": "",
         "description": "NLB-aware recommended infrastructure for cloud migration",
@@ -4353,46 +4515,44 @@
             "name": "ng-influxdb-back",
             "nodeGroupSize": 2,
             "label": {
-              "nlbBackend": "influxdb_back",
-              "sourceMachineIds": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf"
+              "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
+              "nlbBackend": "influxdb_back"
             },
             "description": "Recommended VM for NLB backend influxdb_back (2 nodes) | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "aws-ap-northeast-2",
-            "specId": "aws+ap-northeast-2+t3a.xlarge",
-            "imageId": "ami-0afe1fd15675c3f15",
+            "specId": "aws+ap-northeast-2+t3.xlarge",
+            "imageId": "ami-046333f9ecafdf406",
             "vNetId": "mig-vnet-01",
             "subnetId": "mig-subnet-01",
             "securityGroupIds": [
               "mig-sg-01"
             ],
             "sshKeyId": "mig-sshkey-01",
+            "rootDiskType": "gp3",
             "rootDiskSize": 30,
             "dataDiskIds": null
           },
           {
-            "name": "ng-ec268ed7-821e-9d73-e79f-961262161624",
+            "name": "ng-ip-10-0-1-30-62161624",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineIds": "ec268ed7-821e-9d73-e79f-961262161624"
+              "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624"
             },
             "description": "Recommended VM 01 for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=100.0% Image=100.0%",
             "connectionName": "aws-ap-northeast-2",
-            "specId": "aws+ap-northeast-2+t3a.small",
-            "imageId": "ami-0afe1fd15675c3f15",
+            "specId": "aws+ap-northeast-2+t3.small",
+            "imageId": "ami-046333f9ecafdf406",
             "vNetId": "mig-vnet-01",
             "subnetId": "mig-subnet-01",
             "securityGroupIds": [
               "mig-sg-02"
             ],
             "sshKeyId": "mig-sshkey-01",
-            "rootDiskSize": 10,
+            "rootDiskType": "gp3",
+            "rootDiskSize": 8,
             "dataDiskIds": null
           }
         ],
-        "postCommand": {
-          "userName": "",
-          "command": null
-        },
         "policyOnPartialFailure": ""
       },
       "targetVNet": {
@@ -4403,6 +4563,7 @@
           {
             "name": "mig-subnet-01",
             "ipv4_CIDR": "10.0.1.0/24",
+            "zone": "ap-northeast-2a",
             "description": "a recommended subnet for migration"
           }
         ],
@@ -4421,10 +4582,10 @@
       },
       "targetSpecList": [
         {
-          "id": "aws+ap-northeast-2+t3a.xlarge",
-          "uid": "tbssh2pg8r7mima22oe2",
-          "cspSpecName": "t3a.xlarge",
-          "name": "aws+ap-northeast-2+t3a.xlarge",
+          "id": "aws+ap-northeast-2+t3.xlarge",
+          "uid": "tbgkte3l83n06d4u71ap",
+          "cspSpecName": "t3.xlarge",
+          "name": "aws+ap-northeast-2+t3.xlarge",
           "namespace": "system",
           "connectionName": "aws-ap-northeast-2",
           "providerName": "aws",
@@ -4436,7 +4597,8 @@
           "vCPU": 4,
           "memoryGiB": 16,
           "diskSizeGB": -1,
-          "costPerHour": 0.1872,
+          "costPerHour": 0.208,
+          "orderInFilteredResult": 17,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -4469,11 +4631,11 @@
             },
             {
               "key": "DedicatedHostsSupported",
-              "value": "false"
+              "value": "true"
             },
             {
               "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+              "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:695,BaselineIops:4000,BaselineThroughputInMBps:86.875,MaximumBandwidthInMbps:2780,MaximumIops:15700,MaximumThroughputInMBps:347.5},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:27,MaximumEbsCards:null,NvmeSupport:required}"
             },
             {
               "key": "FreeTierEligible",
@@ -4493,7 +4655,7 @@
             },
             {
               "key": "InstanceType",
-              "value": "t3a.xlarge"
+              "value": "t3.xlarge"
             },
             {
               "key": "MemoryInfo",
@@ -4501,7 +4663,23 @@
             },
             {
               "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:15,Ipv6AddressesPerInterface:15,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:4,NetworkCards:[{MaximumNetworkInterfaces:4,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+              "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:15,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:15,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:4,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:1.024,DefaultEnaQueueCountPerInterface:4,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:4,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit,PeakBandwidthInGbps:5}],NetworkPerformance:Up to 5 Gigabit,SecondaryNetworkSupported:false}"
+            },
+            {
+              "key": "NitroEnclavesSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "NitroTpmInfo",
+              "value": "{SupportedVersions:[2.0]}"
+            },
+            {
+              "key": "NitroTpmSupport",
+              "value": "supported"
+            },
+            {
+              "key": "PhcSupport",
+              "value": "unsupported"
             },
             {
               "key": "PlacementGroupInfo",
@@ -4509,11 +4687,19 @@
             },
             {
               "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.2}"
+              "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.5}"
+            },
+            {
+              "key": "RebootMigrationSupport",
+              "value": "supported"
             },
             {
               "key": "SupportedBootModes",
               "value": "legacy-bios; uefi"
+            },
+            {
+              "key": "SupportedInRegion",
+              "value": "true"
             },
             {
               "key": "SupportedRootDeviceTypes",
@@ -4531,13 +4717,31 @@
               "key": "VCpuInfo",
               "value": "{DefaultCores:2,DefaultThreadsPerCore:2,DefaultVCpus:4,ValidCores:[2],ValidThreadsPerCore:[1,2]}"
             }
-          ]
+          ],
+          "availabilityStatus": "Available",
+          "availableZones": [
+            "ap-northeast-2a",
+            "ap-northeast-2b",
+            "ap-northeast-2c",
+            "ap-northeast-2d"
+          ],
+          "availabilityQuota": {
+            "name": "Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances",
+            "scope": "region",
+            "unit": "vCPU",
+            "limit": 2421,
+            "used": 32,
+            "perInstance": 4,
+            "fitCount": 597
+          },
+          "availabilityCheckedAt": "2026-12-23T09:52:28.50464433Z",
+          "availabilityRefreshAfter": "2026-12-23T09:57:28.50464433Z"
         },
         {
-          "id": "aws+ap-northeast-2+t3a.small",
-          "uid": "tbebd1j28q5o5ioi26d6",
-          "cspSpecName": "t3a.small",
-          "name": "aws+ap-northeast-2+t3a.small",
+          "id": "aws+ap-northeast-2+t3.small",
+          "uid": "tbpb0jh7d27ttp8iu4i4",
+          "cspSpecName": "t3.small",
+          "name": "aws+ap-northeast-2+t3.small",
           "namespace": "system",
           "connectionName": "aws-ap-northeast-2",
           "providerName": "aws",
@@ -4549,7 +4753,8 @@
           "vCPU": 2,
           "memoryGiB": 2,
           "diskSizeGB": -1,
-          "costPerHour": 0.0234,
+          "costPerHour": 0.026,
+          "orderInFilteredResult": 10,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -4582,15 +4787,15 @@
             },
             {
               "key": "DedicatedHostsSupported",
-              "value": "false"
+              "value": "true"
             },
             {
               "key": "EbsInfo",
-              "value": "{EbsOptimizedInfo:{BaselineBandwidthInMbps:175,BaselineIops:1000,BaselineThroughputInMBps:21.875,MaximumBandwidthInMbps:2085,MaximumIops:11800,MaximumThroughputInMBps:260.625},EbsOptimizedSupport:default,EncryptionSupport:supported,NvmeSupport:required}"
+              "value": "{AttachmentLimitType:shared,EbsCards:null,EbsOptimizedInfo:{BaselineBandwidthInMbps:174,BaselineIops:1000,BaselineThroughputInMBps:21.75,MaximumBandwidthInMbps:2085,MaximumIops:11800,MaximumThroughputInMBps:260.625},EbsOptimizedSupport:default,EncryptionSupport:supported,MaximumEbsAttachments:27,MaximumEbsCards:null,NvmeSupport:required}"
             },
             {
               "key": "FreeTierEligible",
-              "value": "false"
+              "value": "true"
             },
             {
               "key": "HibernationSupported",
@@ -4606,7 +4811,7 @@
             },
             {
               "key": "InstanceType",
-              "value": "t3a.small"
+              "value": "t3.small"
             },
             {
               "key": "MemoryInfo",
@@ -4614,7 +4819,23 @@
             },
             {
               "key": "NetworkInfo",
-              "value": "{DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSupport:required,Ipv4AddressesPerInterface:4,Ipv6AddressesPerInterface:4,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:2,NetworkCards:[{MaximumNetworkInterfaces:2,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit}],NetworkPerformance:Up to 5 Gigabit}"
+              "value": "{BandwidthWeightings:null,ConnectionTrackingConfiguration:{DefaultTcpEstablishedTimeout:432000,DefaultUdpStreamTimeout:180,DefaultUdpTimeout:30},DefaultNetworkCardIndex:0,EfaInfo:null,EfaSupported:false,EnaSrdSupported:false,EnaSupport:required,EncryptionInTransitSupported:false,FlexibleEnaQueuesSupport:unsupported,Ipv4AddressesPerInterface:4,Ipv4AddressesPerSecondaryInterface:null,Ipv6AddressesPerInterface:4,Ipv6Supported:true,MaximumNetworkCards:1,MaximumNetworkInterfaces:3,MaximumSecondaryNetworkInterfaces:null,NetworkCards:[{AdditionalFlexibleNetworkInterfaces:null,BaselineBandwidthInGbps:0.128,DefaultEnaQueueCountPerInterface:2,MaximumEnaQueueCount:null,MaximumEnaQueueCountPerInterface:null,MaximumNetworkInterfaces:3,NetworkCardIndex:0,NetworkPerformance:Up to 5 Gigabit,PeakBandwidthInGbps:5}],NetworkPerformance:Up to 5 Gigabit,SecondaryNetworkSupported:false}"
+            },
+            {
+              "key": "NitroEnclavesSupport",
+              "value": "unsupported"
+            },
+            {
+              "key": "NitroTpmInfo",
+              "value": "{SupportedVersions:[2.0]}"
+            },
+            {
+              "key": "NitroTpmSupport",
+              "value": "supported"
+            },
+            {
+              "key": "PhcSupport",
+              "value": "unsupported"
             },
             {
               "key": "PlacementGroupInfo",
@@ -4622,11 +4843,19 @@
             },
             {
               "key": "ProcessorInfo",
-              "value": "{SupportedArchitectures:[x86_64],SustainedClockSpeedInGhz:2.2}"
+              "value": "{Manufacturer:Intel,SupportedArchitectures:[x86_64],SupportedFeatures:null,SustainedClockSpeedInGhz:2.5}"
+            },
+            {
+              "key": "RebootMigrationSupport",
+              "value": "supported"
             },
             {
               "key": "SupportedBootModes",
               "value": "legacy-bios; uefi"
+            },
+            {
+              "key": "SupportedInRegion",
+              "value": "true"
             },
             {
               "key": "SupportedRootDeviceTypes",
@@ -4644,7 +4873,25 @@
               "key": "VCpuInfo",
               "value": "{DefaultCores:1,DefaultThreadsPerCore:2,DefaultVCpus:2,ValidCores:[1],ValidThreadsPerCore:[1,2]}"
             }
-          ]
+          ],
+          "availabilityStatus": "Available",
+          "availableZones": [
+            "ap-northeast-2a",
+            "ap-northeast-2b",
+            "ap-northeast-2c",
+            "ap-northeast-2d"
+          ],
+          "availabilityQuota": {
+            "name": "Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances",
+            "scope": "region",
+            "unit": "vCPU",
+            "limit": 2421,
+            "used": 32,
+            "perInstance": 2,
+            "fitCount": 1194
+          },
+          "availabilityCheckedAt": "2026-12-23T09:52:24.483008559Z",
+          "availabilityRefreshAfter": "2026-12-23T09:57:24.483008559Z"
         }
       ],
       "targetOsImageList": [
@@ -4652,19 +4899,19 @@
           "resourceType": "image",
           "namespace": "system",
           "providerName": "aws",
-          "cspImageName": "ami-0afe1fd15675c3f15",
+          "cspImageName": "ami-046333f9ecafdf406",
           "regionList": [
             "ap-northeast-2"
           ],
-          "id": "ami-0afe1fd15675c3f15",
-          "uid": "tbpehspo42fvpin86adv",
-          "name": "ami-0afe1fd15675c3f15",
+          "id": "ami-046333f9ecafdf406",
+          "uid": "tbs0b7t23lhm1gte3fgt",
+          "name": "ami-046333f9ecafdf406",
           "sourceNodeUid": "",
           "sourceCspImageName": "",
           "connectionName": "aws-ap-northeast-2",
           "infraType": "",
-          "fetchedTime": "2026.06.29 18:05:23 Mon",
-          "creationDate": "2026-06-10T06:57:25.000Z",
+          "fetchedTime": "2026.10.29 04:25:17 Thu",
+          "creationDate": "2026-10-21T06:42:02.000Z",
           "isGPUImage": false,
           "isKubernetesImage": false,
           "isBasicImage": true,
@@ -4672,7 +4919,7 @@
           "osType": "Ubuntu 22.04",
           "osArchitecture": "x86_64",
           "osPlatform": "Linux/UNIX",
-          "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610",
+          "osDistribution": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021",
           "osDiskType": "ebs",
           "osDiskSizeGB": -1,
           "imageStatus": "Available",
@@ -4683,7 +4930,7 @@
             },
             {
               "key": "BlockDeviceMappings",
-              "value": "{DeviceName:/dev/sda1,Ebs:{DeleteOnTermination:true,Encrypted:false,Iops:null,KmsKeyId:null,OutpostArn:null,SnapshotId:snap-0060c8629d239ea6b,Throughput:null,VolumeSize:8,VolumeType:gp2},NoDevice:null,VirtualName:null}; {DeviceName:/dev/sdb,Ebs:null,NoDevice:null,VirtualName:ephemeral0}; {DeviceName:/dev/sdc,Ebs:null,NoDevice:null,VirtualName:ephemeral1}"
+              "value": "{DeviceName:/dev/sda1,Ebs:{DeleteOnTermination:true,Encrypted:false,Iops:null,KmsKeyId:null,OutpostArn:null,SnapshotId:snap-00e57b44018849846,Throughput:null,VolumeSize:8,VolumeType:gp2},NoDevice:null,VirtualName:null}; {DeviceName:/dev/sdb,Ebs:null,NoDevice:null,VirtualName:ephemeral0}; {DeviceName:/dev/sdc,Ebs:null,NoDevice:null,VirtualName:ephemeral1}"
             },
             {
               "key": "BootMode",
@@ -4691,11 +4938,11 @@
             },
             {
               "key": "CreationDate",
-              "value": "2026-06-10T06:57:25.000Z"
+              "value": "2026-10-21T06:42:02.000Z"
             },
             {
               "key": "DeprecationTime",
-              "value": "2028-06-10T06:57:25.000Z"
+              "value": "2028-10-21T06:42:02.000Z"
             },
             {
               "key": "Description",
@@ -4711,11 +4958,11 @@
             },
             {
               "key": "ImageId",
-              "value": "ami-0afe1fd15675c3f15"
+              "value": "ami-046333f9ecafdf406"
             },
             {
               "key": "ImageLocation",
-              "value": "amazon/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+              "value": "amazon/ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
             },
             {
               "key": "ImageOwnerAlias",
@@ -4727,7 +4974,7 @@
             },
             {
               "key": "Name",
-              "value": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20260610"
+              "value": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-20261021"
             },
             {
               "key": "OwnerId",
@@ -4779,6 +5026,12 @@
           "description": "Recommended security group for NLB backend influxdb_back",
           "firewallRules": [
             {
+              "Ports": "8086",
+              "Protocol": "tcp",
+              "Direction": "inbound",
+              "CIDR": "10.0.0.0/16"
+            },
+            {
               "Ports": "",
               "Protocol": "ALL",
               "Direction": "inbound",
@@ -4791,10 +5044,10 @@
               "CIDR": "0.0.0.0/0"
             },
             {
-              "Ports": "8086",
+              "Ports": "9999",
               "Protocol": "tcp",
               "Direction": "inbound",
-              "CIDR": "10.0.0.0/16"
+              "CIDR": "0.0.0.0/0"
             },
             {
               "Ports": "8086",
@@ -4853,18 +5106,30 @@
             "timeout": 10
           }
         }
-      ]
+      ],
+      "targetK8sCluster": {
+        "connectionName": "",
+        "description": "",
+        "name": "",
+        "version": "",
+        "vNetId": "",
+        "subnetIds": null,
+        "securityGroupIds": null,
+        "k8sNodeGroupList": null,
+        "cspResourceId": "",
+        "label": null,
+        "systemLabel": ""
+      }
     },
     {
       "status": "partially-matched",
-      "description": "Candidate #1 | partially-matched | 1 NLB(s) | Overall Match Rate: Min=51.2% Max=100.0% Avg=84.8% | VMs: 2 total, 0 matched, 2 acceptable | 1 NLB warning(s): NLB backend 'influxdb_back': load-balancing algorithm 'roundrobin' cannot be directly mapped to cloud NLB. CSP default algorithm will be used.",
+      "description": "Candidate #1 | partially-matched | 1 NLB(s) | Overall Match Rate: Min=50.0% Max=100.0% Avg=88.9% | VMs: 3 total, 0 matched, 3 acceptable | 1 NLB warning(s): NLB backend 'influxdb_back': load-balancing algorithm 'roundrobin' cannot be directly mapped to cloud NLB. CSP default algorithm will be used.",
       "targetCloud": {
         "csp": "azure",
         "region": "koreasouth"
       },
       "targetInfra": {
         "name": "infra101",
-        "installMonAgent": "",
         "label": null,
         "systemLabel": "",
         "description": "NLB-aware recommended infrastructure for cloud migration",
@@ -4873,48 +5138,46 @@
             "name": "ng-influxdb-back",
             "nodeGroupSize": 2,
             "label": {
-              "nlbBackend": "influxdb_back",
-              "sourceMachineIds": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf"
+              "cm-source-machine-ids": "ec2d32b5-98fb-5a96-7913-d3db1ec18932,ec288dd0-c6fa-8a49-2f60-bc898311febf",
+              "nlbBackend": "influxdb_back"
             },
-            "description": "Recommended VM for NLB backend influxdb_back (2 nodes) | Match Rate: CPU=100.0% Memory=97.7% Image=80.0%",
+            "description": "Recommended VM for NLB backend influxdb_back (2 nodes) | Match Rate: CPU=100.0% Memory=100.0% Image=83.3%",
             "connectionName": "azure-koreasouth",
-            "specId": "azure+koreasouth+standard_b4as_v2",
-            "imageId": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
-            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202607300",
+            "specId": "azure+koreasouth+standard_d4_v4",
+            "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
             "vNetId": "mig-vnet-01",
             "subnetId": "mig-subnet-01",
             "securityGroupIds": [
               "mig-sg-01"
             ],
             "sshKeyId": "mig-sshkey-01",
+            "rootDiskType": "Premium_LRS",
             "rootDiskSize": 30,
             "dataDiskIds": null
           },
           {
-            "name": "ng-ec268ed7-821e-9d73-e79f-961262161624",
+            "name": "ng-ip-10-0-1-30-62161624",
             "nodeGroupSize": 1,
             "label": {
-              "sourceMachineIds": "ec268ed7-821e-9d73-e79f-961262161624"
+              "cm-source-machine-ids": "ec268ed7-821e-9d73-e79f-961262161624"
             },
-            "description": "Recommended VM 01 for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=51.2% Image=80.0%",
+            "description": "Recommended VM 01 for ec268ed7-821e-9d73-e79f-961262161624 | Match Rate: CPU=100.0% Memory=50.0% Image=83.3%",
             "connectionName": "azure-koreasouth",
-            "specId": "azure+koreasouth+standard_b2als_v2",
-            "imageId": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
-            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202607300",
+            "specId": "azure+koreasouth+standard_f2s_v2",
+            "imageId": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+            "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202612120",
             "vNetId": "mig-vnet-01",
             "subnetId": "mig-subnet-01",
             "securityGroupIds": [
               "mig-sg-02"
             ],
             "sshKeyId": "mig-sshkey-01",
+            "rootDiskType": "Premium_LRS",
             "rootDiskSize": 30,
             "dataDiskIds": null
           }
         ],
-        "postCommand": {
-          "userName": "",
-          "command": null
-        },
         "policyOnPartialFailure": ""
       },
       "targetVNet": {
@@ -4943,10 +5206,10 @@
       },
       "targetSpecList": [
         {
-          "id": "azure+koreasouth+standard_b4as_v2",
-          "uid": "tbsncjt92f4d837mfelh",
-          "cspSpecName": "Standard_B4as_v2",
-          "name": "azure+koreasouth+standard_b4as_v2",
+          "id": "azure+koreasouth+standard_d4_v4",
+          "uid": "tb2f522bo2kgbr6t0n9g",
+          "cspSpecName": "Standard_D4_v4",
+          "name": "azure+koreasouth+standard_d4_v4",
           "namespace": "system",
           "connectionName": "azure-koreasouth",
           "providerName": "azure",
@@ -4956,8 +5219,9 @@
           "infraType": "node",
           "architecture": "x86_64",
           "vCPU": 4,
-          "memoryGiB": 15.625,
-          "costPerHour": 0.173,
+          "memoryGiB": 16,
+          "costPerHour": 0.221,
+          "orderInFilteredResult": 30,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -4982,7 +5246,7 @@
             },
             {
               "key": "Name",
-              "value": "Standard_B4as_v2"
+              "value": "Standard_D4_v4"
             },
             {
               "key": "NumberOfCores",
@@ -5037,12 +5301,8 @@
               "value": "True"
             },
             {
-              "key": "HibernationSupported",
-              "value": "True"
-            },
-            {
               "key": "PremiumIO",
-              "value": "True"
+              "value": "False"
             },
             {
               "key": "VMDeploymentTypes",
@@ -5057,20 +5317,24 @@
               "value": "4"
             },
             {
+              "key": "ACUs",
+              "value": "195"
+            },
+            {
               "key": "vCPUsPerCore",
               "value": "2"
             },
             {
               "key": "CombinedTempDiskAndCachedIOPS",
-              "value": "19000"
+              "value": "38500"
             },
             {
               "key": "CombinedTempDiskAndCachedReadBytesPerSecond",
-              "value": "250000000"
+              "value": "242221056"
             },
             {
               "key": "CombinedTempDiskAndCachedWriteBytesPerSecond",
-              "value": "250000000"
+              "value": "242221056"
             },
             {
               "key": "UncachedDiskIOPS",
@@ -5078,7 +5342,7 @@
             },
             {
               "key": "UncachedDiskBytesPerSecond",
-              "value": "145000000"
+              "value": "96000000"
             },
             {
               "key": "EphemeralOSDiskSupported",
@@ -5086,7 +5350,7 @@
             },
             {
               "key": "EncryptionAtHostSupported",
-              "value": "True"
+              "value": "False"
             },
             {
               "key": "CapacityReservationSupported",
@@ -5102,11 +5366,7 @@
             },
             {
               "key": "MaxNetworkInterfaces",
-              "value": "3"
-            },
-            {
-              "key": "UltraSSDAvailable",
-              "value": "False"
+              "value": "2"
             },
             {
               "key": "LocationInfo_0_Location",
@@ -5114,7 +5374,7 @@
             },
             {
               "key": "Family",
-              "value": "standardBasv2Family"
+              "value": "standardDv4Family"
             },
             {
               "key": "Tier",
@@ -5122,19 +5382,31 @@
             },
             {
               "key": "Size",
-              "value": "B4as_v2"
+              "value": "D4_v4"
             },
             {
               "key": "ResourceType",
               "value": "virtualMachines"
             }
-          ]
+          ],
+          "availabilityStatus": "Available",
+          "availabilityQuota": {
+            "name": "standardDv4Family",
+            "scope": "region",
+            "unit": "vCPU",
+            "limit": 50,
+            "used": 0,
+            "perInstance": 4,
+            "fitCount": 12
+          },
+          "availabilityCheckedAt": "2026-12-23T09:52:34.689548494Z",
+          "availabilityRefreshAfter": "2026-12-23T09:57:34.689548494Z"
         },
         {
-          "id": "azure+koreasouth+standard_b2als_v2",
-          "uid": "tbp2modtn0bgras2hitq",
-          "cspSpecName": "Standard_B2als_v2",
-          "name": "azure+koreasouth+standard_b2als_v2",
+          "id": "azure+koreasouth+standard_f2s_v2",
+          "uid": "tbr3k3hgqboa0n905jlg",
+          "cspSpecName": "Standard_F2s_v2",
+          "name": "azure+koreasouth+standard_f2s_v2",
           "namespace": "system",
           "connectionName": "azure-koreasouth",
           "providerName": "azure",
@@ -5144,8 +5416,10 @@
           "infraType": "node",
           "architecture": "x86_64",
           "vCPU": 2,
-          "memoryGiB": 3.90625,
-          "costPerHour": 0.0432,
+          "memoryGiB": 4,
+          "diskSizeGB": 17,
+          "costPerHour": 0.0961,
+          "orderInFilteredResult": 14,
           "evaluationScore01": -1,
           "evaluationScore02": -1,
           "evaluationScore03": -1,
@@ -5157,7 +5431,7 @@
           "evaluationScore09": -1,
           "evaluationScore10": -1,
           "rootDiskType": "",
-          "rootDiskSize": 0,
+          "rootDiskSize": 17,
           "systemLabel": "auto-gen",
           "details": [
             {
@@ -5170,7 +5444,7 @@
             },
             {
               "key": "Name",
-              "value": "Standard_B2als_v2"
+              "value": "Standard_F2s_v2"
             },
             {
               "key": "NumberOfCores",
@@ -5182,11 +5456,11 @@
             },
             {
               "key": "ResourceDiskSizeInMB",
-              "value": "0"
+              "value": "16384"
             },
             {
               "key": "MaxResourceVolumeMB",
-              "value": "0"
+              "value": "16384"
             },
             {
               "key": "OSVhdSizeMB",
@@ -5209,6 +5483,10 @@
               "value": "Open,Targeted"
             },
             {
+              "key": "SupportedEphemeralOSDiskPlacements",
+              "value": "ResourceDisk,CacheDisk"
+            },
+            {
               "key": "MemoryGB",
               "value": "4"
             },
@@ -5222,10 +5500,6 @@
             },
             {
               "key": "LowPriorityCapable",
-              "value": "True"
-            },
-            {
-              "key": "HibernationSupported",
               "value": "True"
             },
             {
@@ -5245,32 +5519,44 @@
               "value": "2"
             },
             {
+              "key": "ACUs",
+              "value": "195"
+            },
+            {
               "key": "vCPUsPerCore",
               "value": "2"
             },
             {
               "key": "CombinedTempDiskAndCachedIOPS",
-              "value": "9000"
+              "value": "4000"
             },
             {
               "key": "CombinedTempDiskAndCachedReadBytesPerSecond",
-              "value": "125000000"
+              "value": "32768000"
             },
             {
               "key": "CombinedTempDiskAndCachedWriteBytesPerSecond",
-              "value": "125000000"
+              "value": "32768000"
+            },
+            {
+              "key": "CachedDiskBytes",
+              "value": "34359738368"
             },
             {
               "key": "UncachedDiskIOPS",
-              "value": "3750"
+              "value": "3200"
             },
             {
               "key": "UncachedDiskBytesPerSecond",
-              "value": "85000000"
+              "value": "48000000"
+            },
+            {
+              "key": "RetirementDateUtc",
+              "value": "11/15/2028"
             },
             {
               "key": "EphemeralOSDiskSupported",
-              "value": "False"
+              "value": "True"
             },
             {
               "key": "EncryptionAtHostSupported",
@@ -5294,7 +5580,7 @@
             },
             {
               "key": "UltraSSDAvailable",
-              "value": "False"
+              "value": "True"
             },
             {
               "key": "LocationInfo_0_Location",
@@ -5302,7 +5588,7 @@
             },
             {
               "key": "Family",
-              "value": "standardBasv2Family"
+              "value": "standardFSv2Family"
             },
             {
               "key": "Tier",
@@ -5310,13 +5596,25 @@
             },
             {
               "key": "Size",
-              "value": "B2als_v2"
+              "value": "F2s_v2"
             },
             {
               "key": "ResourceType",
               "value": "virtualMachines"
             }
-          ]
+          ],
+          "availabilityStatus": "Available",
+          "availabilityQuota": {
+            "name": "standardFSv2Family",
+            "scope": "region",
+            "unit": "vCPU",
+            "limit": 50,
+            "used": 0,
+            "perInstance": 2,
+            "fitCount": 25
+          },
+          "availabilityCheckedAt": "2026-12-23T09:52:34.370378764Z",
+          "availabilityRefreshAfter": "2026-12-23T09:57:34.370378764Z"
         }
       ],
       "targetOsImageList": [
@@ -5324,27 +5622,27 @@
           "resourceType": "image",
           "namespace": "system",
           "providerName": "azure",
-          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
+          "cspImageName": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
           "regionList": [
             "common"
           ],
-          "id": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
-          "uid": "tb1s10b0f3hlee1uavl0",
-          "name": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
+          "id": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
+          "uid": "tbmm9857u5pvqm24elb2",
+          "name": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
           "sourceNodeUid": "",
           "sourceCspImageName": "",
           "connectionName": "azure-australiacentral",
           "infraType": "",
-          "fetchedTime": "2026.06.29 18:09:29 Mon",
+          "fetchedTime": "2026.10.29 04:34:25 Thu",
           "creationDate": "",
           "isGPUImage": false,
           "isKubernetesImage": false,
-          "isBasicImage": false,
+          "isBasicImage": true,
           "isBasicGpuImage": false,
           "osType": "Ubuntu 22.04",
           "osArchitecture": "x86_64",
           "osPlatform": "Linux/UNIX",
-          "osDistribution": "Canonical:0001-com-ubuntu-server-jammy-daily:22_04-daily-lts-gen2:22.04.202606270",
+          "osDistribution": "Canonical:0001-com-ubuntu-server-jammy:22_04-lts-gen2:22.04.202610220",
           "osDiskType": "default",
           "osDiskSizeGB": -1,
           "imageStatus": "Available",
@@ -5359,19 +5657,19 @@
             },
             {
               "key": "Offer",
-              "value": "0001-com-ubuntu-server-jammy-daily"
+              "value": "0001-com-ubuntu-server-jammy"
             },
             {
               "key": "SKU",
-              "value": "22_04-daily-lts-gen2"
+              "value": "22_04-lts-gen2"
             },
             {
               "key": "Version",
-              "value": "22.04.202606270"
+              "value": "22.04.202610220"
             },
             {
               "key": "ID",
-              "value": "/Subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/Providers/Microsoft.Compute/Locations/AustraliaCentral/Publishers/Canonical/ArtifactTypes/VMImage/Offers/0001-com-ubuntu-server-jammy-daily/Skus/22_04-daily-lts-gen2/Versions/22.04.202606270"
+              "value": "/Subscriptions/a20fed83-96bd-4480-92a9-140b8e3b7c3a/Providers/Microsoft.Compute/Locations/AustraliaCentral/Publishers/Canonical/ArtifactTypes/VMImage/Offers/0001-com-ubuntu-server-jammy/Skus/22_04-lts-gen2/Versions/22.04.202610220"
             },
             {
               "key": "HyperVGeneration",
@@ -5390,8 +5688,8 @@
               "value": "Active"
             }
           ],
-          "systemLabel": "",
-          "description": "",
+          "systemLabel": "from-assets",
+          "description": "Server LTS Gen2",
           "commandHistory": null
         }
       ],
@@ -5419,6 +5717,12 @@
               "Protocol": "ALL",
               "Direction": "inbound",
               "CIDR": "10.0.0.0/16"
+            },
+            {
+              "Ports": "9999",
+              "Protocol": "tcp",
+              "Direction": "inbound",
+              "CIDR": "0.0.0.0/0"
             },
             {
               "Ports": "8086",
@@ -5477,7 +5781,20 @@
             "timeout": -1
           }
         }
-      ]
+      ],
+      "targetK8sCluster": {
+        "connectionName": "",
+        "description": "",
+        "name": "",
+        "version": "",
+        "vNetId": "",
+        "subnetIds": null,
+        "securityGroupIds": null,
+        "k8sNodeGroupList": null,
+        "cspResourceId": "",
+        "label": null,
+        "systemLabel": ""
+      }
     }
   ],
   "message": "Recommended infrastructure for 2 target(s)"

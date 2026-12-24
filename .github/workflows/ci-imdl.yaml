@@ -1,0 +1,29 @@
+# This workflow performs continuous integration (CI) for the imdl module.
+# Triggered on pull requests that touch the imdl/ directory or this workflow.
+name: Continuous Integration - imdl (CI)
+
+on:
+  pull_request:
+    branches:
+      - main
+      - dev
+    paths:
+      - "imdl/**"
+      - ".github/workflows/ci-imdl.yaml"
+
+jobs:
+  test-imdl:
+    name: Test and vet imdl
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.2"
+
+      - name: Run unit tests and vet
+        run: cd imdl && GOWORK=off go test -race ./... && go vet ./...

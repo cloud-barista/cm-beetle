@@ -15,13 +15,13 @@ package common
 
 import (
 	"fmt"
+	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func sampleRecommendedInfra() cloudmodel.RecommendedInfra {
@@ -61,22 +61,48 @@ func TestApplyNameSeedDoesNotMutateInput(t *testing.T) {
 	second := ApplyNameSeed(orig, "my01")
 
 	// Verify original base names remain intact.
-	assert.Equal(t, "mig-vnet-01", orig.TargetVNet.Name)
-	assert.Equal(t, "mig-subnet-01", orig.TargetVNet.SubnetInfoList[0].Name)
-	assert.Equal(t, "mig-sshkey-01", orig.TargetSshKey.Name)
-	assert.Equal(t, "mig-sg-01", orig.TargetSecurityGroupList[0].Name)
-	assert.Equal(t, "mig-vnet-01", orig.TargetSecurityGroupList[0].VNetId)
-	assert.Equal(t, "infra101", orig.TargetInfra.Name)
-	assert.Equal(t, "ng-influxdb-back", orig.TargetInfra.NodeGroups[0].Name)
-	assert.Equal(t, "mig-vnet-01", orig.TargetInfra.NodeGroups[0].VNetId)
-	assert.Equal(t, "mig-subnet-01", orig.TargetInfra.NodeGroups[0].SubnetId)
-	assert.Equal(t, "mig-sshkey-01", orig.TargetInfra.NodeGroups[0].SshKeyId)
-	assert.Equal(t, []string{"mig-sg-01"}, orig.TargetInfra.NodeGroups[0].SecurityGroupIds)
+	if orig.TargetVNet.Name != "mig-vnet-01" {
+		t.Errorf("got %q, want %q", orig.TargetVNet.Name, "mig-vnet-01")
+	}
+	if orig.TargetVNet.SubnetInfoList[0].Name != "mig-subnet-01" {
+		t.Errorf("got %q, want %q", orig.TargetVNet.SubnetInfoList[0].Name, "mig-subnet-01")
+	}
+	if orig.TargetSshKey.Name != "mig-sshkey-01" {
+		t.Errorf("got %q, want %q", orig.TargetSshKey.Name, "mig-sshkey-01")
+	}
+	if orig.TargetSecurityGroupList[0].Name != "mig-sg-01" {
+		t.Errorf("got %q, want %q", orig.TargetSecurityGroupList[0].Name, "mig-sg-01")
+	}
+	if orig.TargetSecurityGroupList[0].VNetId != "mig-vnet-01" {
+		t.Errorf("got %q, want %q", orig.TargetSecurityGroupList[0].VNetId, "mig-vnet-01")
+	}
+	if orig.TargetInfra.Name != "infra101" {
+		t.Errorf("got %q, want %q", orig.TargetInfra.Name, "infra101")
+	}
+	if orig.TargetInfra.NodeGroups[0].Name != "ng-influxdb-back" {
+		t.Errorf("got %q, want %q", orig.TargetInfra.NodeGroups[0].Name, "ng-influxdb-back")
+	}
+	if orig.TargetInfra.NodeGroups[0].VNetId != "mig-vnet-01" {
+		t.Errorf("got %q, want %q", orig.TargetInfra.NodeGroups[0].VNetId, "mig-vnet-01")
+	}
+	if orig.TargetInfra.NodeGroups[0].SubnetId != "mig-subnet-01" {
+		t.Errorf("got %q, want %q", orig.TargetInfra.NodeGroups[0].SubnetId, "mig-subnet-01")
+	}
+	if orig.TargetInfra.NodeGroups[0].SshKeyId != "mig-sshkey-01" {
+		t.Errorf("got %q, want %q", orig.TargetInfra.NodeGroups[0].SshKeyId, "mig-sshkey-01")
+	}
+	if !reflect.DeepEqual(orig.TargetInfra.NodeGroups[0].SecurityGroupIds, []string{"mig-sg-01"}) {
+		t.Errorf("got %v, want %v", orig.TargetInfra.NodeGroups[0].SecurityGroupIds, []string{"mig-sg-01"})
+	}
 
 	// Verify both seeded copies match and pass composed name validation.
-	assert.Equal(t, first, second)
+	if !reflect.DeepEqual(first, second) {
+		t.Errorf("seeded copies differ: first=%+v second=%+v", first, second)
+	}
 	ok, detail := ValidateComposedNames(second)
-	require.True(t, ok, "expected valid composed names, got: %s", detail)
+	if !ok {
+		t.Fatalf("expected valid composed names, got: %s", detail)
+	}
 }
 
 func TestPropagateNameChangeDoesNotMutateInput(t *testing.T) {
@@ -86,14 +112,24 @@ func TestPropagateNameChangeDoesNotMutateInput(t *testing.T) {
 	updated = PropagateNameChange(updated, ResourceTypeSecurityGroup, "mig-sg-01", "custom-sg")
 
 	// Verify original model slices were not mutated.
-	assert.Equal(t, "mig-vnet-01", orig.TargetSecurityGroupList[0].VNetId)
-	assert.Equal(t, "mig-sg-01", orig.TargetSecurityGroupList[0].Name)
-	assert.Equal(t, "mig-vnet-01", orig.TargetInfra.NodeGroups[0].VNetId)
-	assert.Equal(t, []string{"mig-sg-01"}, orig.TargetInfra.NodeGroups[0].SecurityGroupIds)
+	if orig.TargetSecurityGroupList[0].VNetId != "mig-vnet-01" {
+		t.Errorf("got %q, want %q", orig.TargetSecurityGroupList[0].VNetId, "mig-vnet-01")
+	}
+	if orig.TargetSecurityGroupList[0].Name != "mig-sg-01" {
+		t.Errorf("got %q, want %q", orig.TargetSecurityGroupList[0].Name, "mig-sg-01")
+	}
+	if orig.TargetInfra.NodeGroups[0].VNetId != "mig-vnet-01" {
+		t.Errorf("got %q, want %q", orig.TargetInfra.NodeGroups[0].VNetId, "mig-vnet-01")
+	}
+	if !reflect.DeepEqual(orig.TargetInfra.NodeGroups[0].SecurityGroupIds, []string{"mig-sg-01"}) {
+		t.Errorf("got %v, want %v", orig.TargetInfra.NodeGroups[0].SecurityGroupIds, []string{"mig-sg-01"})
+	}
 
 	// Verify updated model passes referential integrity.
 	ok, detail := ValidateReferentialIntegrity(updated)
-	require.True(t, ok, "expected valid referential integrity, got: %s", detail)
+	if !ok {
+		t.Fatalf("expected valid referential integrity, got: %s", detail)
+	}
 }
 
 func TestApplyNameSeedConcurrentSafety(t *testing.T) {
@@ -117,22 +153,38 @@ func TestApplyNameSeedConcurrentSafety(t *testing.T) {
 			seed := fmt.Sprintf("user%02d", idx)
 			seeded := ApplyNameSeed(shared, seed)
 			ok, detail := ValidateComposedNames(seeded)
-			assert.True(t, ok, detail)
-			assert.Equal(t, seed+"-infra101", seeded.TargetInfra.Name)
-			assert.Equal(t, seed+"-ng-influxdb-back", seeded.TargetInfra.NodeGroups[0].Name)
-			assert.Equal(t, seed+"-k8s-cluster-01", seeded.TargetK8sCluster.Name)
+			if !ok {
+				t.Errorf("ValidateComposedNames failed: %s", detail)
+			}
+			if seeded.TargetInfra.Name != seed+"-infra101" {
+				t.Errorf("got %q, want %q", seeded.TargetInfra.Name, seed+"-infra101")
+			}
+			if seeded.TargetInfra.NodeGroups[0].Name != seed+"-ng-influxdb-back" {
+				t.Errorf("got %q, want %q", seeded.TargetInfra.NodeGroups[0].Name, seed+"-ng-influxdb-back")
+			}
+			if seeded.TargetK8sCluster.Name != seed+"-k8s-cluster-01" {
+				t.Errorf("got %q, want %q", seeded.TargetK8sCluster.Name, seed+"-k8s-cluster-01")
+			}
 
 			renamed := PropagateNameChange(shared, ResourceTypeVNet, "mig-vnet-01", seed+"-vnet")
 			ok, detail = ValidateReferentialIntegrity(renamed)
-			assert.True(t, ok, detail)
+			if !ok {
+				t.Errorf("ValidateReferentialIntegrity failed: %s", detail)
+			}
 		}(i)
 	}
 	wg.Wait()
 
 	// Ensure shared model remains untouched after concurrent calls.
-	assert.Equal(t, "mig-vnet-01", shared.TargetVNet.Name)
-	assert.Equal(t, "ng-influxdb-back", shared.TargetInfra.NodeGroups[0].Name)
-	assert.Equal(t, "mig-sshkey-01", shared.TargetK8sCluster.K8sNodeGroupList[0].SshKeyId)
+	if shared.TargetVNet.Name != "mig-vnet-01" {
+		t.Errorf("got %q, want %q", shared.TargetVNet.Name, "mig-vnet-01")
+	}
+	if shared.TargetInfra.NodeGroups[0].Name != "ng-influxdb-back" {
+		t.Errorf("got %q, want %q", shared.TargetInfra.NodeGroups[0].Name, "ng-influxdb-back")
+	}
+	if shared.TargetK8sCluster.K8sNodeGroupList[0].SshKeyId != "mig-sshkey-01" {
+		t.Errorf("got %q, want %q", shared.TargetK8sCluster.K8sNodeGroupList[0].SshKeyId, "mig-sshkey-01")
+	}
 }
 
 func TestDeepCopyRecommendedInfra(t *testing.T) {
@@ -183,7 +235,9 @@ func TestDeepCopyRecommendedInfra(t *testing.T) {
 	}
 
 	copied := DeepCopyRecommendedInfra(orig)
-	assert.Equal(t, orig, copied)
+	if !reflect.DeepEqual(orig, copied) {
+		t.Errorf("DeepCopyRecommendedInfra mismatch: orig=%+v copied=%+v", orig, copied)
+	}
 
 	// Mutate nested slices, maps, and pointers in copied and verify orig stays untouched.
 	copied.TargetInfra.Label["env"] = "dev"
@@ -201,31 +255,67 @@ func TestDeepCopyRecommendedInfra(t *testing.T) {
 	copied.TargetK8sCluster.K8sNodeGroupList[0].Label["tier"] = "mutated"
 	copied.TargetK8sCluster.Storage.StorageTypes[0] = "hdd"
 
-	assert.Equal(t, "prod", orig.TargetInfra.Label["env"])
-	assert.Equal(t, "db", orig.TargetInfra.NodeGroups[0].Label["role"])
-	assert.Equal(t, "mig-subnet-01", orig.TargetInfra.NodeGroups[0].SubnetIds[0])
-	assert.Equal(t, "disk-01", orig.TargetInfra.NodeGroups[0].DataDiskIds[0])
-	assert.Equal(t, "echo ok", orig.TargetInfra.PostScript.Phases[0].Command[0])
-	assert.Equal(t, "22", (*orig.TargetSecurityGroupList[0].FirewallRules)[0].Ports)
-	assert.Equal(t, "zone-a", orig.TargetSpecList[0].AvailableZones[0])
-	assert.Equal(t, checkedAt, *orig.TargetSpecList[0].AvailabilityCheckedAt)
-	assert.Equal(t, "ap-northeast-2", orig.TargetOsImageList[0].RegionList[0])
-	assert.Equal(t, "uname -a", orig.TargetOsImageList[0].CommandHistory[0].CommandExecuted)
-	assert.Equal(t, "PUBLIC", orig.TargetNlbList[0].Type)
-	assert.Equal(t, "main", orig.TargetK8sCluster.Label["cluster"])
-	assert.Equal(t, "worker", orig.TargetK8sCluster.K8sNodeGroupList[0].Label["tier"])
-	assert.Equal(t, "ssd-general", orig.TargetK8sCluster.Storage.StorageTypes[0])
+	if orig.TargetInfra.Label["env"] != "prod" {
+		t.Errorf("got %q, want %q", orig.TargetInfra.Label["env"], "prod")
+	}
+	if orig.TargetInfra.NodeGroups[0].Label["role"] != "db" {
+		t.Errorf("got %q, want %q", orig.TargetInfra.NodeGroups[0].Label["role"], "db")
+	}
+	if orig.TargetInfra.NodeGroups[0].SubnetIds[0] != "mig-subnet-01" {
+		t.Errorf("got %q, want %q", orig.TargetInfra.NodeGroups[0].SubnetIds[0], "mig-subnet-01")
+	}
+	if orig.TargetInfra.NodeGroups[0].DataDiskIds[0] != "disk-01" {
+		t.Errorf("got %q, want %q", orig.TargetInfra.NodeGroups[0].DataDiskIds[0], "disk-01")
+	}
+	if orig.TargetInfra.PostScript.Phases[0].Command[0] != "echo ok" {
+		t.Errorf("got %q, want %q", orig.TargetInfra.PostScript.Phases[0].Command[0], "echo ok")
+	}
+	if (*orig.TargetSecurityGroupList[0].FirewallRules)[0].Ports != "22" {
+		t.Errorf("got %q, want %q", (*orig.TargetSecurityGroupList[0].FirewallRules)[0].Ports, "22")
+	}
+	if orig.TargetSpecList[0].AvailableZones[0] != "zone-a" {
+		t.Errorf("got %q, want %q", orig.TargetSpecList[0].AvailableZones[0], "zone-a")
+	}
+	if !orig.TargetSpecList[0].AvailabilityCheckedAt.Equal(checkedAt) {
+		t.Errorf("got %v, want %v", *orig.TargetSpecList[0].AvailabilityCheckedAt, checkedAt)
+	}
+	if orig.TargetOsImageList[0].RegionList[0] != "ap-northeast-2" {
+		t.Errorf("got %q, want %q", orig.TargetOsImageList[0].RegionList[0], "ap-northeast-2")
+	}
+	if orig.TargetOsImageList[0].CommandHistory[0].CommandExecuted != "uname -a" {
+		t.Errorf("got %q, want %q", orig.TargetOsImageList[0].CommandHistory[0].CommandExecuted, "uname -a")
+	}
+	if orig.TargetNlbList[0].Type != "PUBLIC" {
+		t.Errorf("got %q, want %q", orig.TargetNlbList[0].Type, "PUBLIC")
+	}
+	if orig.TargetK8sCluster.Label["cluster"] != "main" {
+		t.Errorf("got %q, want %q", orig.TargetK8sCluster.Label["cluster"], "main")
+	}
+	if orig.TargetK8sCluster.K8sNodeGroupList[0].Label["tier"] != "worker" {
+		t.Errorf("got %q, want %q", orig.TargetK8sCluster.K8sNodeGroupList[0].Label["tier"], "worker")
+	}
+	if orig.TargetK8sCluster.Storage.StorageTypes[0] != "ssd-general" {
+		t.Errorf("got %q, want %q", orig.TargetK8sCluster.Storage.StorageTypes[0], "ssd-general")
+	}
 
 	// Empty seed should also return an isolated deep copy.
 	emptySeedCopy := ApplyNameSeed(orig, "")
 	emptySeedCopy.TargetVNet.SubnetInfoList[0].Name = "mutated-subnet"
-	assert.Equal(t, "mig-subnet-01", orig.TargetVNet.SubnetInfoList[0].Name)
+	if orig.TargetVNet.SubnetInfoList[0].Name != "mig-subnet-01" {
+		t.Errorf("got %q, want %q", orig.TargetVNet.SubnetInfoList[0].Name, "mig-subnet-01")
+	}
 }
 
 func TestComposeNameAndEmptyFieldsPreserved(t *testing.T) {
-	assert.Equal(t, "", ComposeName("", "blue"))
-	assert.Equal(t, "infra101", ComposeName("infra101", ""))
-	assert.Equal(t, "blue-infra101", ComposeName("infra101", "blue"))
+	if got := ComposeName("", "blue"); got != "" {
+		t.Errorf("got %q, want %q", got, "")
+	}
+	if got := ComposeName("infra101", ""); got != "infra101" {
+		t.Errorf("got %q, want %q", got, "infra101")
+	}
+	if got := ComposeName("infra101", "blue"); got != "blue-infra101" {
+		t.Errorf("got %q, want %q", got, "blue-infra101")
+	}
 
 	// K8s recommendation model leaves TargetInfra.Name, cluster VNetId, SG VNetId, and NG SshKeyId empty.
 	k8sModel := cloudmodel.RecommendedInfra{
@@ -238,8 +328,8 @@ func TestComposeNameAndEmptyFieldsPreserved(t *testing.T) {
 			{Name: "k8s-sg-01", VNetId: ""},
 		},
 		TargetK8sCluster: cloudmodel.K8sClusterReq{
-			Name:    "on-prem-k8s-cluster",
-			VNetId:  "",
+			Name:   "on-prem-k8s-cluster",
+			VNetId: "",
 			K8sNodeGroupList: []cloudmodel.K8sNodeGroupReq{
 				{Name: "workers1", SshKeyId: ""},
 			},
@@ -247,15 +337,33 @@ func TestComposeNameAndEmptyFieldsPreserved(t *testing.T) {
 	}
 
 	seeded := ApplyNameSeed(k8sModel, "blue")
-	assert.Equal(t, "blue-k8s-vpc", seeded.TargetVNet.Name)
-	assert.Equal(t, "blue-k8s-subnet-01", seeded.TargetVNet.SubnetInfoList[0].Name)
-	assert.Equal(t, "blue-k8s-sshkey", seeded.TargetSshKey.Name)
-	assert.Equal(t, "blue-k8s-sg-01", seeded.TargetSecurityGroupList[0].Name)
-	assert.Equal(t, "", seeded.TargetSecurityGroupList[0].VNetId)
-	assert.Equal(t, "", seeded.TargetInfra.Name)
-	assert.Equal(t, "blue-on-prem-k8s-cluster", seeded.TargetK8sCluster.Name)
-	assert.Equal(t, "", seeded.TargetK8sCluster.VNetId)
-	assert.Equal(t, "", seeded.TargetK8sCluster.K8sNodeGroupList[0].SshKeyId)
+	if seeded.TargetVNet.Name != "blue-k8s-vpc" {
+		t.Errorf("got %q, want %q", seeded.TargetVNet.Name, "blue-k8s-vpc")
+	}
+	if seeded.TargetVNet.SubnetInfoList[0].Name != "blue-k8s-subnet-01" {
+		t.Errorf("got %q, want %q", seeded.TargetVNet.SubnetInfoList[0].Name, "blue-k8s-subnet-01")
+	}
+	if seeded.TargetSshKey.Name != "blue-k8s-sshkey" {
+		t.Errorf("got %q, want %q", seeded.TargetSshKey.Name, "blue-k8s-sshkey")
+	}
+	if seeded.TargetSecurityGroupList[0].Name != "blue-k8s-sg-01" {
+		t.Errorf("got %q, want %q", seeded.TargetSecurityGroupList[0].Name, "blue-k8s-sg-01")
+	}
+	if seeded.TargetSecurityGroupList[0].VNetId != "" {
+		t.Errorf("got %q, want %q", seeded.TargetSecurityGroupList[0].VNetId, "")
+	}
+	if seeded.TargetInfra.Name != "" {
+		t.Errorf("got %q, want %q", seeded.TargetInfra.Name, "")
+	}
+	if seeded.TargetK8sCluster.Name != "blue-on-prem-k8s-cluster" {
+		t.Errorf("got %q, want %q", seeded.TargetK8sCluster.Name, "blue-on-prem-k8s-cluster")
+	}
+	if seeded.TargetK8sCluster.VNetId != "" {
+		t.Errorf("got %q, want %q", seeded.TargetK8sCluster.VNetId, "")
+	}
+	if seeded.TargetK8sCluster.K8sNodeGroupList[0].SshKeyId != "" {
+		t.Errorf("got %q, want %q", seeded.TargetK8sCluster.K8sNodeGroupList[0].SshKeyId, "")
+	}
 }
 
 func TestOptionalReferencesSeededAndPropagated(t *testing.T) {
@@ -273,29 +381,89 @@ func TestOptionalReferencesSeededAndPropagated(t *testing.T) {
 	}
 
 	seeded := ApplyNameSeed(infra, "prod")
-	assert.Equal(t, []string{"prod-mig-subnet-01", "prod-mig-subnet-02"}, seeded.TargetInfra.NodeGroups[0].SubnetIds)
-	assert.Equal(t, "prod-ng-influxdb-back", seeded.TargetInfra.PostScript.Phases[0].NodeGroupId)
-	assert.Equal(t, "", seeded.TargetInfra.PostScript.Phases[1].NodeGroupId)
-	assert.Equal(t, "prod-ng-influxdb-back", seeded.TargetNlbList[0].TargetGroup.NodeGroupId)
+	if !reflect.DeepEqual(seeded.TargetInfra.NodeGroups[0].SubnetIds, []string{"prod-mig-subnet-01", "prod-mig-subnet-02"}) {
+		t.Errorf("got %v, want %v", seeded.TargetInfra.NodeGroups[0].SubnetIds, []string{"prod-mig-subnet-01", "prod-mig-subnet-02"})
+	}
+	if seeded.TargetInfra.PostScript.Phases[0].NodeGroupId != "prod-ng-influxdb-back" {
+		t.Errorf("got %q, want %q", seeded.TargetInfra.PostScript.Phases[0].NodeGroupId, "prod-ng-influxdb-back")
+	}
+	if seeded.TargetInfra.PostScript.Phases[1].NodeGroupId != "" {
+		t.Errorf("got %q, want %q", seeded.TargetInfra.PostScript.Phases[1].NodeGroupId, "")
+	}
+	if seeded.TargetNlbList[0].TargetGroup.NodeGroupId != "prod-ng-influxdb-back" {
+		t.Errorf("got %q, want %q", seeded.TargetNlbList[0].TargetGroup.NodeGroupId, "prod-ng-influxdb-back")
+	}
 	ok, detail := ValidateComposedNames(seeded)
-	require.True(t, ok, detail)
+	if !ok {
+		t.Fatalf("ValidateComposedNames failed: %s", detail)
+	}
 
 	renamed := PropagateNameChange(infra, ResourceTypeSubnet, "mig-subnet-02", "custom-subnet-02")
-	assert.Equal(t, []string{"mig-subnet-01", "custom-subnet-02"}, renamed.TargetInfra.NodeGroups[0].SubnetIds)
+	if !reflect.DeepEqual(renamed.TargetInfra.NodeGroups[0].SubnetIds, []string{"mig-subnet-01", "custom-subnet-02"}) {
+		t.Errorf("got %v, want %v", renamed.TargetInfra.NodeGroups[0].SubnetIds, []string{"mig-subnet-01", "custom-subnet-02"})
+	}
 	ok, detail = ValidateReferentialIntegrity(renamed)
-	require.True(t, ok, detail)
+	if !ok {
+		t.Fatalf("ValidateReferentialIntegrity failed: %s", detail)
+	}
 
 	// Broken optional references must be rejected by referential integrity check.
 	brokenNlb := DeepCopyRecommendedInfra(infra)
 	brokenNlb.TargetNlbList[0].TargetGroup.NodeGroupId = "missing-ng"
 	ok, _ = ValidateReferentialIntegrity(brokenNlb)
-	assert.False(t, ok)
+	if ok {
+		t.Errorf("expected ValidateReferentialIntegrity to fail for broken NLB reference")
+	}
 
 	brokenPostScript := DeepCopyRecommendedInfra(infra)
 	brokenPostScript.TargetInfra.PostScript.Phases[0].NodeGroupId = "missing-ng"
 	ok, _ = ValidateReferentialIntegrity(brokenPostScript)
-	assert.False(t, ok)
+	if ok {
+		t.Errorf("expected ValidateReferentialIntegrity to fail for broken PostScript reference")
+	}
 }
 
+func TestDataDiskNamingSeedPropagateAndValidate(t *testing.T) {
+	infra := sampleRecommendedInfra()
+	infra.TargetDataDiskList = []cloudmodel.DataDiskReq{
+		{Name: "ng-influxdb-back-dd-1", ConnectionName: "aws-ap-northeast-2", DiskType: "gp3", DiskSize: 200},
+	}
+	infra.TargetInfra.NodeGroups[0].DataDiskIds = []string{"ng-influxdb-back-dd-1", "existing-ext-disk-01"}
 
+	seeded := ApplyNameSeed(infra, "blue")
+	if seeded.TargetDataDiskList[0].Name != "blue-ng-influxdb-back-dd-1" {
+		t.Errorf("got %q, want %q", seeded.TargetDataDiskList[0].Name, "blue-ng-influxdb-back-dd-1")
+	}
+	// Managed TargetDataDiskList entry gets seeded; pre-existing external disk ID stays unchanged.
+	if !reflect.DeepEqual(seeded.TargetInfra.NodeGroups[0].DataDiskIds, []string{"blue-ng-influxdb-back-dd-1", "existing-ext-disk-01"}) {
+		t.Errorf("got %v, want %v", seeded.TargetInfra.NodeGroups[0].DataDiskIds, []string{"blue-ng-influxdb-back-dd-1", "existing-ext-disk-01"})
+	}
+	if infra.TargetDataDiskList[0].Name != "ng-influxdb-back-dd-1" {
+		t.Errorf("got %q, want %q", infra.TargetDataDiskList[0].Name, "ng-influxdb-back-dd-1")
+	}
 
+	ok, detail := ValidateComposedNames(seeded)
+	if !ok {
+		t.Fatalf("ValidateComposedNames failed: %s", detail)
+	}
+
+	renamed := PropagateNameChange(infra, ResourceTypeDataDisk, "ng-influxdb-back-dd-1", "custom-disk-01")
+	if renamed.TargetDataDiskList[0].Name != "custom-disk-01" {
+		t.Errorf("got %q, want %q", renamed.TargetDataDiskList[0].Name, "custom-disk-01")
+	}
+	if !reflect.DeepEqual(renamed.TargetInfra.NodeGroups[0].DataDiskIds, []string{"custom-disk-01", "existing-ext-disk-01"}) {
+		t.Errorf("got %v, want %v", renamed.TargetInfra.NodeGroups[0].DataDiskIds, []string{"custom-disk-01", "existing-ext-disk-01"})
+	}
+
+	dup := DeepCopyRecommendedInfra(infra)
+	dup.TargetDataDiskList = append(dup.TargetDataDiskList, cloudmodel.DataDiskReq{
+		Name: "ng-influxdb-back-dd-1", ConnectionName: "aws-ap-northeast-2", DiskType: "gp3", DiskSize: 100,
+	})
+	ok, detail = ValidateComposedNames(dup)
+	if ok {
+		t.Errorf("expected ValidateComposedNames to fail for duplicate DataDisk name")
+	}
+	if !strings.Contains(detail, "duplicate DataDisk name") {
+		t.Errorf("got detail %q, want substring %q", detail, "duplicate DataDisk name")
+	}
+}

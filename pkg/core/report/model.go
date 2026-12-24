@@ -123,7 +123,9 @@ type TargetVMBrief struct {
 	VCPUs           int      `json:"vcpus" example:"8"`
 	MemoryGB        float32  `json:"memoryGb" example:"16.0"`
 	RootDiskGB      int      `json:"rootDiskGb" example:"50"`
-	RootDiskType    string   `json:"rootDiskType" example:"gp2"`
+	RootDiskType    string   `json:"rootDiskType" example:"gp3"`
+	DataDiskCount   int      `json:"dataDiskCount,omitempty" example:"2"`
+	DataDiskTotalGB int      `json:"dataDiskTotalGb,omitempty" example:"500"`
 	PublicIP        string   `json:"publicIp" example:"43.201.85.138"`
 	PrivateIP       string   `json:"privateIp" example:"192.168.110.167"`
 	SecurityGroups  []string `json:"securityGroups" example:"mig-sg-02"`

@@ -1,15 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { RecommendedInfra } from '../../types/migration';
-import { 
-  Network, 
-  Server, 
-  ChevronDown, 
-  Globe, 
-  Lock, 
-  ShieldCheck, 
-  Key, 
+import { OnpremInfra, RecommendedInfra } from '../../types/migration';
+import { HOURS_PER_MONTH } from '../../utils/costEstimate';
+import { TopologyFlowGraph } from './TopologyFlowGraph';
+import {
+  Network,
+  Server,
+  ChevronDown,
   Layers,
   HardDrive,
   Sliders,
@@ -18,6 +16,7 @@ import {
 
 interface TopologyMapProps {
   data: RecommendedInfra | null;
+  sourceInfra?: OnpremInfra | null;
 }
 
 const getSpecHourlyCost = (specId: string): number => {
@@ -32,7 +31,8 @@ const getSpecHourlyCost = (specId: string): number => {
   return 0.0416;
 };
 
-export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
+export const TopologyMap: React.FC<TopologyMapProps> = ({ data, sourceInfra }) => {
+  const [viewMode, setViewMode] = useState<'graph' | 'structured'>('graph');
   const [expandedNgCards, setExpandedNgCards] = useState<Record<string, boolean>>({});
 
   const toggleNgCard = (key: string) => {
@@ -90,7 +90,7 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
   const totalMonthlyCost = nodeGroups.reduce((sum, ng) => {
     const specId = ng.specId || '';
     const nodeCount = ng.nodeGroupSize || 1;
-    return sum + (getSpecHourlyCost(specId) * nodeCount * 720);
+    return sum + (getSpecHourlyCost(specId) * nodeCount * HOURS_PER_MONTH);
   }, 0).toFixed(2);
 
   const totalHourlyCost = nodeGroups.reduce((sum, ng) => {
@@ -102,13 +102,38 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
   return (
     <div className="w-full min-h-[300px] bg-slate-50 dark:bg-slate-950 border border-border-main rounded-xl overflow-hidden relative flex flex-col">
       {/* Topology Header Bar */}
-      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-5 py-3 border-b border-border-main flex justify-between items-center z-10 shrink-0">
+      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-5 py-3 border-b border-border-main flex flex-wrap justify-between items-center gap-3 z-10 shrink-0">
         <div className="flex items-center space-x-2">
           <Network className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
           <span className="font-extrabold text-sm text-text-main">Topology Visualization</span>
         </div>
 
-        <div className="flex items-center space-x-2 font-mono text-xs">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+          <div className="inline-flex items-center rounded-lg border border-border-main bg-bg-input p-0.5 font-sans">
+            <button
+              type="button"
+              onClick={() => setViewMode('graph')}
+              className={`px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${
+                viewMode === 'graph'
+                  ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                  : 'text-text-muted hover:text-text-main'
+              }`}
+            >
+              Interactive Graph
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('structured')}
+              className={`px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${
+                viewMode === 'structured'
+                  ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                  : 'text-text-muted hover:text-text-main'
+              }`}
+            >
+              Structured
+            </button>
+          </div>
+
           {/* Estimated Monthly Cost Badge */}
           <span className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 px-3 py-1 rounded-full font-bold flex items-center space-x-1">
             <DollarSign className="w-3.5 h-3.5" />
@@ -118,13 +143,18 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
           <span className="bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 px-2.5 py-1 rounded-full font-bold">
             {nodeGroups.length} NodeGroup(s)
           </span>
-          <span className="bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-400 px-2.5 py-1 rounded-full font-bold">
+          <span className="bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-400 px-2.5 py-1 rounded-full font-bold">
             {subnets.length} Subnet(s)
           </span>
         </div>
       </div>
 
-      {/* Main Structured Architecture Container View (Tab 3 NodeGroup List Style) */}
+      {viewMode === 'graph' ? (
+        <div className="p-4">
+          <TopologyFlowGraph data={data} sourceInfra={sourceInfra} />
+        </div>
+      ) : (
+      /* Main Structured Architecture Container View (Tab 3 NodeGroup List Style) */
       <div className="p-5 space-y-5 font-sans text-sm">
         {/* Outer VPC / VNet Box */}
         <div className="border-2 border-emerald-400 dark:border-emerald-800/40 bg-emerald-500/5 rounded-2xl p-5 space-y-5">
@@ -241,7 +271,7 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
                     const memGiB = (ng as any).memoryGiB || matchedSpec?.memoryGiB || (specId.includes('xlarge') ? 16 : 4);
                     const specHourlyCost = matchedSpec?.costPerHour > 0 ? matchedSpec.costPerHour : getSpecHourlyCost(specId);
                     const ngHourlyCost = specHourlyCost * nodeCount;
-                    const ngMonthlyCost = (ngHourlyCost * 720).toFixed(2);
+                    const ngMonthlyCost = (ngHourlyCost * HOURS_PER_MONTH).toFixed(2);
 
                     // Associated security groups
                     const ngSgs = (targetSecurityGroupList || []).filter((sg: any) => {
@@ -290,8 +320,19 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
                             {cspImageName || imageId}
                           </span>
 
-                          {/* Root Disk */}
-                          <span className="text-xs font-mono text-text-muted flex-shrink-0">{rootDiskSize} GB</span>
+                          {/* Root Disk & Data Disks */}
+                          <span className="text-xs font-mono text-text-muted flex-shrink-0">
+                            {ng.rootDiskType ? `${ng.rootDiskType} / ` : ''}{rootDiskSize} GB
+                          </span>
+                          {Array.isArray(ng.dataDiskIds) && ng.dataDiskIds.length > 0 && (() => {
+                            const ddMap = new Map((data.targetDataDiskList || []).map((d) => [d.name, d]));
+                            const ddTotal = ng.dataDiskIds.reduce((sum, id) => sum + (ddMap.get(id)?.diskSize || 0), 0);
+                            return (
+                              <span className="bg-teal-500/10 border border-teal-500/20 text-teal-600 dark:text-teal-400 text-xs font-extrabold px-1.5 py-0.5 rounded font-mono flex-shrink-0">
+                                +{ng.dataDiskIds.length} Data{ddTotal > 0 ? ` / ${ddTotal} GB` : ''}
+                              </span>
+                            );
+                          })()}
 
                           {/* Security Groups */}
                           {ngSgs.map((sg: any, sgIdx: number) => (
@@ -352,8 +393,19 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
 
                               {/* Root Disk Card */}
                               <div className="bg-bg-panel border border-border-main/30 rounded-lg px-3 py-2">
-                                <span className="block text-xs font-normal text-text-muted mb-1">Root Disk</span>
-                                <span className="text-sm font-extrabold text-text-main font-mono">{rootDiskSize} GB</span>
+                                <span className="block text-xs font-normal text-text-muted mb-1">Storage</span>
+                                <span className="text-sm font-extrabold text-text-main font-mono">
+                                  {ng.rootDiskType ? `${ng.rootDiskType} / ` : ''}{rootDiskSize} GB
+                                </span>
+                                {Array.isArray(ng.dataDiskIds) && ng.dataDiskIds.length > 0 && (() => {
+                                  const ddMap = new Map((data.targetDataDiskList || []).map((d) => [d.name, d]));
+                                  const ddTotal = ng.dataDiskIds.reduce((sum, id) => sum + (ddMap.get(id)?.diskSize || 0), 0);
+                                  return (
+                                    <span className="block text-xs font-mono text-teal-600 dark:text-teal-400 mt-0.5">
+                                      +{ng.dataDiskIds.length} Data Disk(s){ddTotal > 0 ? ` (${ddTotal} GB)` : ''}
+                                    </span>
+                                  );
+                                })()}
                               </div>
 
                               {/* Security Group Card */}
@@ -445,6 +497,7 @@ export const TopologyMap: React.FC<TopologyMapProps> = ({ data }) => {
           })}
         </div>
       </div>
+      )}
     </div>
   );
 };

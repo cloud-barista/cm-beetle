@@ -69,6 +69,11 @@ var fixtures = map[string]fixture{
 	"/ns/system/resources/spec/spec-x86": {http.StatusOK, tbmodel.SpecInfo{
 		Id: "spec-x86", Architecture: "x86_64",
 	}},
+	"/ns/system/resources/spec/spec-x86/diskOptions": {http.StatusOK, tbmodel.SpecDiskOptionsResponse{
+		SpecId:             "spec-x86",
+		ProviderName:       "testcsp",
+		DiskCSPSupportInfo: tbmodel.DiskCSPSupportInfo{Supported: false},
+	}},
 	"/ns/system/resources/image/testcsp+image-x86": {http.StatusOK, tbmodel.ImageInfo{
 		Id: "testcsp+image-x86", OSArchitecture: tbmodel.X86_64,
 	}},

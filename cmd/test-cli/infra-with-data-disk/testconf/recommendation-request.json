@@ -1,0 +1,413 @@
+{
+  "desiredCspAndRegionPair": {
+    "csp": "aws",
+    "region": "ap-northeast-2"
+  },
+  "nameSeed": "dd",
+  "onpremiseInfraModel": {
+    "network": {
+      "ipv4Networks": {
+        "defaultGateways": [
+          {
+            "interfaceName": "ens5",
+            "ip": "10.0.1.1",
+            "machineId": "11111111-1111-4111-8111-111111111101"
+          },
+          {
+            "interfaceName": "ens5",
+            "ip": "10.0.1.1",
+            "machineId": "22222222-2222-4222-8222-222222222202"
+          },
+          {
+            "interfaceName": "ens5",
+            "ip": "10.0.1.1",
+            "machineId": "33333333-3333-4333-8333-333333333303"
+          }
+        ]
+      },
+      "ipv6Networks": {}
+    },
+    "nodes": [
+      {
+        "hostname": "web-01",
+        "machineId": "11111111-1111-4111-8111-111111111101",
+        "role": "worker",
+        "cpu": {
+          "architecture": "x86_64",
+          "cpus": 1,
+          "cores": 2,
+          "threads": 2,
+          "maxSpeed": 2.5,
+          "vendor": "GenuineIntel",
+          "model": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz"
+        },
+        "memory": {
+          "type": "DDR4",
+          "totalSize": 4,
+          "available": 3,
+          "used": 1
+        },
+        "rootDisk": {
+          "label": "/dev/nvme0n1p1",
+          "type": "SSD",
+          "totalSize": 50,
+          "available": 35,
+          "used": 15
+        },
+        "interfaces": [
+          {
+            "name": "ens5",
+            "macAddress": "02:00:00:00:01:01",
+            "ipv4CidrBlocks": [
+              "10.0.1.11/24"
+            ],
+            "mtu": 9001,
+            "state": "UP"
+          }
+        ],
+        "routingTable": [
+          {
+            "destination": "0.0.0.0/0",
+            "gateway": "10.0.1.1",
+            "interface": "ens5",
+            "metric": 100,
+            "protocol": "dhcp",
+            "scope": "global",
+            "linkState": "UP"
+          }
+        ],
+        "firewallTable": [
+          {
+            "action": "allow",
+            "direction": "inbound",
+            "dstCIDR": "0.0.0.0/0",
+            "dstPorts": "22",
+            "protocol": "tcp",
+            "srcCIDR": "0.0.0.0/0",
+            "srcPorts": "*"
+          },
+          {
+            "action": "allow",
+            "direction": "inbound",
+            "dstCIDR": "0.0.0.0/0",
+            "dstPorts": "80",
+            "protocol": "tcp",
+            "srcCIDR": "0.0.0.0/0",
+            "srcPorts": "*"
+          },
+          {
+            "action": "allow",
+            "direction": "inbound",
+            "dstCIDR": "0.0.0.0/0",
+            "dstPorts": "443",
+            "protocol": "tcp",
+            "srcCIDR": "0.0.0.0/0",
+            "srcPorts": "*"
+          }
+        ],
+        "listeningPorts": [
+          {
+            "protocol": "tcp",
+            "bindAddress": "0.0.0.0",
+            "port": 80,
+            "processName": "nginx"
+          },
+          {
+            "protocol": "tcp",
+            "bindAddress": "0.0.0.0",
+            "port": 443,
+            "processName": "nginx"
+          }
+        ],
+        "outboundPeers": [
+          {
+            "protocol": "tcp",
+            "processName": "nginx",
+            "dstIP": "10.0.1.12",
+            "dstPort": 8080,
+            "connectionCount": 24
+          }
+        ],
+        "os": {
+          "prettyName": "Ubuntu 22.04.3 LTS",
+          "version": "22.04.3 LTS (Jammy Jellyfish)",
+          "name": "Ubuntu",
+          "versionId": "22.04",
+          "versionCodename": "jammy",
+          "id": "ubuntu",
+          "idLike": "debian"
+        },
+        "utilization": {
+          "source": "otel",
+          "windowDays": 14,
+          "cpu": {
+            "avg": 0.14,
+            "p95": 0.32,
+            "max": 0.48
+          },
+          "memory": {
+            "avg": 0.28,
+            "p95": 0.45,
+            "max": 0.52
+          },
+          "netEgressGBPerMonth": 180
+        }
+      },
+      {
+        "hostname": "app-01",
+        "machineId": "22222222-2222-4222-8222-222222222202",
+        "role": "worker",
+        "cpu": {
+          "architecture": "x86_64",
+          "cpus": 1,
+          "cores": 2,
+          "threads": 2,
+          "maxSpeed": 2.5,
+          "vendor": "GenuineIntel",
+          "model": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz"
+        },
+        "memory": {
+          "type": "DDR4",
+          "totalSize": 4,
+          "available": 2,
+          "used": 2
+        },
+        "rootDisk": {
+          "label": "/dev/nvme0n1p1",
+          "type": "SSD",
+          "totalSize": 50,
+          "available": 32,
+          "used": 18
+        },
+        "dataDisks": [
+          {
+            "label": "data-app",
+            "type": "SSD",
+            "totalSize": 50,
+            "available": 40,
+            "used": 10
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "ens5",
+            "macAddress": "02:00:00:00:01:02",
+            "ipv4CidrBlocks": [
+              "10.0.1.12/24"
+            ],
+            "mtu": 9001,
+            "state": "UP"
+          }
+        ],
+        "routingTable": [
+          {
+            "destination": "0.0.0.0/0",
+            "gateway": "10.0.1.1",
+            "interface": "ens5",
+            "metric": 100,
+            "protocol": "dhcp",
+            "scope": "global",
+            "linkState": "UP"
+          }
+        ],
+        "firewallTable": [
+          {
+            "action": "allow",
+            "direction": "inbound",
+            "dstCIDR": "0.0.0.0/0",
+            "dstPorts": "22",
+            "protocol": "tcp",
+            "srcCIDR": "0.0.0.0/0",
+            "srcPorts": "*"
+          },
+          {
+            "action": "allow",
+            "direction": "inbound",
+            "dstCIDR": "0.0.0.0/0",
+            "dstPorts": "8080",
+            "protocol": "tcp",
+            "srcCIDR": "10.0.1.0/24",
+            "srcPorts": "*"
+          }
+        ],
+        "listeningPorts": [
+          {
+            "protocol": "tcp",
+            "bindAddress": "0.0.0.0",
+            "port": 8080,
+            "processName": "java"
+          }
+        ],
+        "outboundPeers": [
+          {
+            "protocol": "tcp",
+            "processName": "java",
+            "dstIP": "10.0.1.13",
+            "dstPort": 5432,
+            "connectionCount": 42
+          },
+          {
+            "protocol": "tcp",
+            "processName": "java",
+            "dstIP": "203.0.113.10",
+            "dstPort": 443,
+            "connectionCount": 6
+          }
+        ],
+        "os": {
+          "prettyName": "Ubuntu 22.04.3 LTS",
+          "version": "22.04.3 LTS (Jammy Jellyfish)",
+          "name": "Ubuntu",
+          "versionId": "22.04",
+          "versionCodename": "jammy",
+          "id": "ubuntu",
+          "idLike": "debian"
+        },
+        "utilization": {
+          "source": "otel",
+          "windowDays": 14,
+          "cpu": {
+            "avg": 0.45,
+            "p95": 0.72,
+            "max": 0.88
+          },
+          "memory": {
+            "avg": 0.55,
+            "p95": 0.78,
+            "max": 0.85
+          },
+          "netEgressGBPerMonth": 420
+        }
+      },
+      {
+        "hostname": "db-01",
+        "machineId": "33333333-3333-4333-8333-333333333303",
+        "role": "worker",
+        "cpu": {
+          "architecture": "x86_64",
+          "cpus": 1,
+          "cores": 2,
+          "threads": 4,
+          "maxSpeed": 2.5,
+          "vendor": "GenuineIntel",
+          "model": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz"
+        },
+        "memory": {
+          "type": "DDR4",
+          "totalSize": 8,
+          "available": 3,
+          "used": 5
+        },
+        "rootDisk": {
+          "label": "/dev/nvme0n1p1",
+          "type": "SSD",
+          "totalSize": 50,
+          "available": 30,
+          "used": 20
+        },
+        "dataDisks": [
+          {
+            "label": "data-pg",
+            "type": "SSD",
+            "totalSize": 100,
+            "available": 70,
+            "used": 30
+          },
+          {
+            "label": "data-archive",
+            "type": "HDD",
+            "totalSize": 200,
+            "available": 160,
+            "used": 40
+          }
+        ],
+        "interfaces": [
+          {
+            "name": "ens5",
+            "macAddress": "02:00:00:00:01:03",
+            "ipv4CidrBlocks": [
+              "10.0.1.13/24"
+            ],
+            "mtu": 9001,
+            "state": "UP"
+          }
+        ],
+        "routingTable": [
+          {
+            "destination": "0.0.0.0/0",
+            "gateway": "10.0.1.1",
+            "interface": "ens5",
+            "metric": 100,
+            "protocol": "dhcp",
+            "scope": "global",
+            "linkState": "UP"
+          }
+        ],
+        "firewallTable": [
+          {
+            "action": "allow",
+            "direction": "inbound",
+            "dstCIDR": "0.0.0.0/0",
+            "dstPorts": "22",
+            "protocol": "tcp",
+            "srcCIDR": "0.0.0.0/0",
+            "srcPorts": "*"
+          },
+          {
+            "action": "allow",
+            "direction": "inbound",
+            "dstCIDR": "0.0.0.0/0",
+            "dstPorts": "5432",
+            "protocol": "tcp",
+            "srcCIDR": "10.0.1.0/24",
+            "srcPorts": "*"
+          }
+        ],
+        "listeningPorts": [
+          {
+            "protocol": "tcp",
+            "bindAddress": "0.0.0.0",
+            "port": 5432,
+            "processName": "postgres"
+          }
+        ],
+        "os": {
+          "prettyName": "Ubuntu 22.04.3 LTS",
+          "version": "22.04.3 LTS (Jammy Jellyfish)",
+          "name": "Ubuntu",
+          "versionId": "22.04",
+          "versionCodename": "jammy",
+          "id": "ubuntu",
+          "idLike": "debian"
+        },
+        "utilization": {
+          "source": "otel",
+          "windowDays": 14,
+          "cpu": {
+            "avg": 0.52,
+            "p95": 0.81,
+            "max": 0.92
+          },
+          "memory": {
+            "avg": 0.68,
+            "p95": 0.85,
+            "max": 0.91
+          },
+          "disk": {
+            "iops": {
+              "avg": 1200,
+              "p95": 3100,
+              "max": 4200
+            },
+            "throughputMBps": {
+              "avg": 65,
+              "p95": 140,
+              "max": 190
+            }
+          },
+          "netEgressGBPerMonth": 90
+        }
+      }
+    ]
+  }
+}

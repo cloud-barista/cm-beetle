@@ -25,9 +25,8 @@ type BeetleConfig struct {
 	Root              string            `mapstructure:"root"`
 	Self              SelfConfig        `mapstructure:"self"`
 	API               ApiConfig         `mapstructure:"api"`
-	UI                UiConfig          `mapstructure:"ui"`
-	LKVStore          LkvStoreConfig    `mapstructure:"lkvstore"`
 	Artifact          ArtifactConfig    `mapstructure:"artifact"`
+	Postgres          PostgresConfig    `mapstructure:"postgres"`
 	LogFile           LogfileConfig     `mapstructure:"logfile"`
 	LogLevel          string            `mapstructure:"loglevel"`
 	LogWriter         string            `mapstructure:"logwriter"`
@@ -48,11 +47,6 @@ type ApiConfig struct {
 	Password string      `mapstructure:"password"`
 }
 
-type UiConfig struct {
-	Enabled bool   `mapstructure:"enabled"`
-	Path    string `mapstructure:"path"`
-}
-
 type AllowConfig struct {
 	Origins string `mapstructure:"origins"`
 }
@@ -61,12 +55,18 @@ type AuthConfig struct {
 	Mode    string `mapstructure:"mode"` // basic or jwt
 }
 
-type LkvStoreConfig struct {
+type ArtifactConfig struct {
 	Path string `mapstructure:"path"`
 }
 
-type ArtifactConfig struct {
-	Path string `mapstructure:"path"`
+type PostgresConfig struct {
+	Endpoint string `mapstructure:"endpoint"`
+	Host     string `mapstructure:"host"`
+	Port     int    `mapstructure:"port"`
+	Database string `mapstructure:"database"`
+	User     string `mapstructure:"user"`
+	Password string `mapstructure:"password"`
+	SSLMode  string `mapstructure:"sslmode"`
 }
 
 type LogfileConfig struct {
@@ -101,7 +101,7 @@ type TumblebugApiConfig struct {
 // can pace its own calls to stay under it. This is not TB's global limit: TB caps those routes far
 // more tightly. TB applies it per client IP, so it governs the whole Beetle process. State TB's
 // actual limit in RequestsPerSec; Beetle subtracts its own margin. MaxWaitSec is how long a call
-// may wait for a slot before giving up with 503. See pkg/client/tumblebug/call-pacer.go.
+// may wait for a slot before giving up with 503. See pkg/client/tumblebug/call_pacer.go.
 type RetrievalConfig struct {
 	RequestsPerSec float64 `mapstructure:"requests_per_sec"`
 	MaxWaitSec     int     `mapstructure:"max_wait_sec"`
@@ -197,8 +197,13 @@ func recursivePrintMap(m map[string]interface{}, prefix string) {
 			// Recursive call for nested maps
 			recursivePrintMap(nestedMap, fullKey+".")
 		} else {
+			val := v
+			lowerKey := strings.ToLower(fullKey)
+			if strings.Contains(lowerKey, "password") || strings.Contains(lowerKey, "secret") || strings.Contains(lowerKey, "token") {
+				val = "********"
+			}
 			// Print current key-value pair
-			log.Printf("Key: %s, Value: %v\n", fullKey, v)
+			log.Printf("Key: %s, Value: %v\n", fullKey, val)
 		}
 	}
 }
@@ -212,10 +217,14 @@ func bindEnvironmentVariables() {
 	viper.BindEnv("beetle.api.auth.mode", "BEETLE_API_AUTH_MODE")
 	viper.BindEnv("beetle.api.username", "BEETLE_API_USERNAME")
 	viper.BindEnv("beetle.api.password", "BEETLE_API_PASSWORD")
-	viper.BindEnv("beetle.ui.enabled", "BEETLE_UI_ENABLED")
-	viper.BindEnv("beetle.ui.path", "BEETLE_UI_PATH")
-	viper.BindEnv("beetle.lkvstore.path", "BEETLE_LKVSTORE_PATH")
 	viper.BindEnv("beetle.artifact.path", "BEETLE_ARTIFACT_PATH")
+	viper.BindEnv("beetle.postgres.endpoint", "BEETLE_POSTGRES_ENDPOINT")
+	viper.BindEnv("beetle.postgres.host", "BEETLE_POSTGRES_HOST")
+	viper.BindEnv("beetle.postgres.port", "BEETLE_POSTGRES_PORT")
+	viper.BindEnv("beetle.postgres.database", "BEETLE_POSTGRES_DATABASE")
+	viper.BindEnv("beetle.postgres.user", "BEETLE_POSTGRES_USER")
+	viper.BindEnv("beetle.postgres.password", "BEETLE_POSTGRES_PASSWORD")
+	viper.BindEnv("beetle.postgres.sslmode", "BEETLE_POSTGRES_SSLMODE")
 	viper.BindEnv("beetle.logfile.path", "BEETLE_LOGFILE_PATH")
 	viper.BindEnv("beetle.logfile.maxsize", "BEETLE_LOGFILE_MAXSIZE")
 	viper.BindEnv("beetle.logfile.maxbackups", "BEETLE_LOGFILE_MAXBACKUPS")

@@ -81,6 +81,7 @@ type CreateMetadata struct {
 	Stage         Stage                    `json:"stage,omitempty"`
 	SchemaType    string                   `json:"schemaType,omitempty"`
 	ParentId      string                   `json:"parentId,omitempty"`
+	Relations     []ArtifactRelation       `json:"relations,omitempty"`
 	SourceGroupId string                   `json:"sourceGroupId,omitempty"`
 	Lineage       lineage.MigrationLineage `json:"lineage,omitempty"`
 }
@@ -95,6 +96,7 @@ type CreateReq struct {
 	Stage         Stage                    `json:"stage" validate:"required" enums:"source,planning,target" example:"source"`
 	SchemaType    string                   `json:"schemaType,omitempty" example:"OnpremInfra"`
 	ParentId      string                   `json:"parentId,omitempty" example:"art-src-01"`
+	Relations     []ArtifactRelation       `json:"relations,omitempty"`
 	SourceGroupId string                   `json:"sourceGroupId,omitempty" example:"sg-ecommerce-prod"`
 	Lineage       lineage.MigrationLineage `json:"lineage,omitempty"`
 	Payload       json.RawMessage          `json:"payload" validate:"required"`
@@ -166,6 +168,7 @@ type UpdateReq struct {
 	Stage         Stage                    `json:"stage,omitempty" enums:"source,planning,target" example:"planning"`
 	SchemaType    string                   `json:"schemaType,omitempty" example:"OnpremInfra"`
 	ParentId      string                   `json:"parentId,omitempty"`
+	Relations     []ArtifactRelation       `json:"relations,omitempty"`
 	SourceGroupId string                   `json:"sourceGroupId,omitempty"`
 	Lineage       lineage.MigrationLineage `json:"lineage,omitempty"`
 	Payload       json.RawMessage          `json:"payload,omitempty"`
@@ -207,6 +210,8 @@ type LineageGraph struct {
 	PlanningArtifact *RawArtifact             `json:"planningArtifact,omitempty"`
 	TargetArtifact   *RawArtifact             `json:"targetArtifact,omitempty"`
 	GroupArtifacts   []RawArtifact            `json:"groupArtifacts,omitempty"`
+	Nodes            []LineageNode            `json:"nodes,omitempty"`
+	Edges            []LineageEdge            `json:"edges,omitempty"`
 }
 
 // ListResponse wraps a slice of artifacts for consistent REST API responses.

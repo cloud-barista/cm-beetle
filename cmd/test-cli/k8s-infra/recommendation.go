@@ -212,7 +212,7 @@ func evaluate(exp Expect, statusCode int, body []byte) (checks []string, outcome
 		outcome = outcomeAsExpected
 	default:
 		checks = append(checks,
-			fmt.Sprintf("✅ input rejected as expected"),
+			"✅ input rejected as expected",
 			fmt.Sprintf("⚠️  status code %d, but the API declares %d for this case", statusCode, exp.StatusCode))
 		outcome = outcomeDeviation
 	}

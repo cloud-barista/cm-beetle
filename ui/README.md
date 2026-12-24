@@ -63,6 +63,25 @@ npm run build
 npm start
 ```
 
+### Demo Video Recording (Playwright)
+
+Automated demo videos can be captured at 1080p using Playwright and converted to MP4 via `ffmpeg`:
+
+```bash
+# Install Chromium browser binary once
+npx playwright install chromium
+
+# Record the default walkthrough against http://localhost:3000
+npm run demo:record
+```
+
+Recorded videos are written to `ui/demo-videos/` (gitignored). You can customize the run with environment variables:
+
+- `DEMO_BASE_URL` (default: `http://localhost:3000`)
+- `DEMO_NAME` (default: `beetle-ux-lab-demo`)
+- `DEMO_WIDTH` / `DEMO_HEIGHT` (default: `1920` / `1080`)
+- Pass `--no-mp4` to keep the raw `.webm` file without `ffmpeg` conversion.
+
 ### Docker
 
 ```bash

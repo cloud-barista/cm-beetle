@@ -1,0 +1,59 @@
+# 1. CM-Beetle and CB-Tumblebug connectivity
+beetle:
+  endpoint: http://localhost:8056
+  tumblebugEndpoint: http://localhost:1323 # used when scenarios.autoDiscoverRegions is true
+  namespaceId: mig01
+  authConfigFile: testconf/auth-config.json
+
+# 2. Execution control (tier, parallelism, polling protection, budget/orphan guardrails)
+execution:
+  tier: dry-run              # dry-run ($0, all pipelines) | live (budget-capped provisioning + 2-stage cleanup)
+  validateInDryRun: true     # true calls /beetle/validation after recommendation in dry-run tier
+  allowExpensiveLive: false  # true required to allow GPU/K8s in live mode
+  abortCspOnOrphan: true     # immediately halt CSP if orphans > 0 remain after cleanup
+  parallel:
+    enabled: false
+    maxWorkers: 2
+    startDelaySeconds: 10
+  pollIntervalSeconds: 10    # minimum 10s enforced
+  maxConsecutiveFailures: 5
+  budget:
+    maxTotalCases: 20
+    maxTotalVcpuPerCase: 16
+
+# 3. Target CSP / Region / Zone selection
+targets:
+  - csp: aws
+    regions: [ap-northeast-2, us-east-1]
+    zones: []
+    enabled: true
+  - csp: azure
+    regions: [koreasouth, koreacentral]
+    zones: []
+    enabled: true
+  - csp: gcp
+    regions: [asia-northeast3]
+    zones: []
+    enabled: false
+
+# 4. Fixed and variable test scenarios
+scenarios:
+  modes: [fixed, vertical, horizontal, random] # fixed | vertical (depth) | horizontal (breadth) | random (mixed)
+  baseRequestFile: testconf/recommendation-request.json
+  autoDiscoverRegions: false # dry-run only: true expands regions registered in Tumblebug
+  seed: 20261209             # deterministic seed for 1-line -replay
+  randomCases: 10
+  ranges:
+    nodes:         { min: 1, max: 3 }
+    vcpu:          { min: 1, max: 8 }
+    memoryGb:      { min: 2, max: 16 }
+    rootDiskGb:    { min: 30, max: 100 }
+    dataDiskCount: { min: 0, max: 2 }
+    dataDiskGb:    { min: 10, max: 50 }
+
+# 5. Output and pure 5W1H Markdown issue drafts
+report:
+  outputDir: testresult
+  generateIssueDrafts: true  # generates pure 5W1H Markdown files for manual review
+  saveToBeetleDb: false      # true uploads runs, cases, and 5W1H issues to Beetle PostgreSQL API
+  saveArtifactsOnFail: false # true archives failed input/output models into Beetle artifacts DAG

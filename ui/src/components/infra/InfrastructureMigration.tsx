@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useMigrationStore } from '@/store/migrationStore';
 import { SourceMetadataExtraction } from '@/components/source/SourceMetadataExtraction';
 import { SourceInfraRefinement } from '@/components/refine/SourceInfraRefinement';
@@ -8,20 +8,24 @@ import { CloudInfraOptimizer } from '@/components/design/CloudInfraOptimizer';
 import { MigrationExecution } from '@/components/center/MigrationExecution';
 import { Database, Sliders, Compass, Play } from 'lucide-react';
 
-export const InfrastructureMigration: React.FC = () => {
-  const { activeTab } = useMigrationStore();
-  const [subTab, setSubTab] = useState<'source' | 'refine' | 'design' | 'migrate'>(() => {
-    if (['source', 'refine', 'design', 'migrate'].includes(activeTab)) {
-      return activeTab as any;
-    }
-    return 'source';
-  });
+type InfraSubTab = 'source' | 'refine' | 'design' | 'migrate';
 
-  useEffect(() => {
-    if (['source', 'refine', 'design', 'migrate'].includes(activeTab)) {
-      setSubTab(activeTab as 'source' | 'refine' | 'design' | 'migrate');
+const isInfraSubTab = (tab: string): tab is InfraSubTab =>
+  tab === 'source' || tab === 'refine' || tab === 'design' || tab === 'migrate';
+
+export const InfrastructureMigration: React.FC = () => {
+  const activeTab = useMigrationStore((s) => s.activeTab);
+  const [subTab, setSubTab] = useState<InfraSubTab>(() =>
+    isInfraSubTab(activeTab) ? activeTab : 'source'
+  );
+  const [prevActiveTab, setPrevActiveTab] = useState(activeTab);
+
+  if (prevActiveTab !== activeTab) {
+    setPrevActiveTab(activeTab);
+    if (isInfraSubTab(activeTab)) {
+      setSubTab(activeTab);
     }
-  }, [activeTab]);
+  }
 
   const subSteps = [
     { id: 'source', label: '1. Source Analysis', icon: Database, desc: 'Register hosts & extract metadata' },

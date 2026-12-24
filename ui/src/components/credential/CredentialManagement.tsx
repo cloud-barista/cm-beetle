@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMigrationStore } from '@/store/migrationStore';
 import { CspCredentialForm } from '../common/CspCredentialForm';
-import { Key, Plus, Trash2, RefreshCw, CheckCircle2, Lock, Eye, EyeOff, AlertCircle, X } from 'lucide-react';
+import { Key, Plus, Trash2, RefreshCw, CheckCircle2, Lock, AlertCircle, X } from 'lucide-react';
 
 interface CredentialProfile {
   id: string;
@@ -63,10 +64,14 @@ const CSP_REGIONS_MAP: Record<string, { id: string; name: string }[]> = {
 };
 
 export const CredentialManagement: React.FC = () => {
-  const { tumblebugProviders, tumblebugRegions, fetchTumblebugRegions } = useMigrationStore();
+  const { tumblebugRegions, fetchTumblebugRegions } = useMigrationStore(
+    useShallow((s) => ({
+      tumblebugRegions: s.tumblebugRegions,
+      fetchTumblebugRegions: s.fetchTumblebugRegions,
+    }))
+  );
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [showSecret, setShowSecret] = useState(false);
   const [isVerifying, setIsVerifying] = useState<string | null>(null);
 
   // Form State

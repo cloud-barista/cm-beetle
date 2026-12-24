@@ -22,7 +22,7 @@ Tracked requests transition through three canonical states aligned with CB-Tumbl
 
 ### Middleware Skip Policy
 
-To prevent read-heavy polling, documentation assets, and health probes from polluting `lkvstore`, `ShouldSkipRequestTracking` (`pkg/api/rest/middlewares/request-skip.go`) excludes:
+To prevent read-heavy polling, documentation assets, and health probes from polluting `lkvstore`, `ShouldSkipRequestTracking` (`pkg/api/rest/middlewares/request_skip.go`) excludes:
 
 - Request inspection endpoints: `/beetle/request`, `/beetle/request/*`, `/beetle/requests`, `/beetle/requests/*`
 - Health and protocol checks: `/beetle/readyz`, `/beetle/httpVersion`
@@ -46,7 +46,7 @@ REST Controller / Middleware (pkg/api/rest/...)
 Core Domain Functions (pkg/core/{recommendation,migration,...})
    │  ctx passed as 1st parameter -> tbclient.NewSession().SetContext(ctx)
    ▼
-Tumblebug HTTP Transport (pkg/client/tumblebug/client-transport.go & client-subrequest.go)
+Tumblebug HTTP Transport (pkg/client/tumblebug/client_transport.go & client_subrequest.go)
    │  TumblebugTransport.RoundTrip -> beginSubRequestTrace
    ▼
 In-Memory Sub-Request Tracker (pkg/core/common/subrequest.go)

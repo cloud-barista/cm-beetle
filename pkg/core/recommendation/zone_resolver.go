@@ -14,12 +14,14 @@ limitations under the License.
 package recommendation
 
 import (
+	"context"
 	"slices"
 	"sort"
 	"strings"
 
 	tbmodel "github.com/cloud-barista/cb-tumblebug/src/core/model"
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
+	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
 	"github.com/cloud-barista/cm-beetle/pkg/csp"
 	"github.com/rs/zerolog/log"
 )
@@ -104,6 +106,58 @@ func availabilityPriority(spec cloudmodel.SpecInfo) int {
 		return 1
 	default:
 		return 2
+	}
+}
+
+// alignAndEnrichCandidateSubnets enriches unverified zonal spec availability and aligns candidate subnets.
+func alignAndEnrichCandidateSubnets(ctx context.Context, candidate *cloudmodel.RecommendedInfra) {
+	enrichCandidateSpecZones(ctx, candidate, nil)
+	alignCandidateSubnetsWithSpecZones(candidate)
+	assignDisjointZoneSubnets(candidate)
+}
+
+// enrichCandidateSpecZones populates zone availability from ReadVmSpec when a zonal spec is Unverified without zone lists.
+func enrichCandidateSpecZones(
+	ctx context.Context,
+	candidate *cloudmodel.RecommendedInfra,
+	readSpecFn func(context.Context, string) (tbmodel.SpecInfo, error),
+) {
+	if candidate == nil || len(candidate.TargetSpecList) == 0 || !IsZonalSubnetCSP(resolveCandidateCSP(*candidate)) {
+		return
+	}
+	if readSpecFn == nil {
+		readSpecFn = func(c context.Context, specId string) (tbmodel.SpecInfo, error) {
+			return tbclient.NewSession().SetContext(c).ReadVmSpec("system", specId)
+		}
+	}
+
+	cache := make(map[string]tbmodel.SpecInfo)
+	for i := range candidate.TargetSpecList {
+		spec := &candidate.TargetSpecList[i]
+		if spec.Id == "" || len(spec.AvailableZones) > 0 || len(spec.UnavailableZones) > 0 {
+			continue
+		}
+		if spec.AvailabilityStatus != "" && spec.AvailabilityStatus != cloudmodel.AvailabilityUnverified {
+			continue
+		}
+
+		fetched, ok := cache[spec.Id]
+		if !ok {
+			var err error
+			fetched, err = readSpecFn(ctx, spec.Id)
+			if err != nil {
+				log.Debug().Err(err).Str("specId", spec.Id).Msg("Failed to enrich unverified spec zone availability")
+				continue
+			}
+			cache[spec.Id] = fetched
+		}
+
+		if fetched.AvailabilityStatus != "" || len(fetched.AvailableZones) > 0 || len(fetched.UnavailableZones) > 0 {
+			spec.AvailabilityStatus = cloudmodel.AvailabilityStatus(fetched.AvailabilityStatus)
+			spec.AvailabilityReason = fetched.AvailabilityReason
+			spec.AvailableZones = slices.Clone(fetched.AvailableZones)
+			spec.UnavailableZones = slices.Clone(fetched.UnavailableZones)
+		}
 	}
 }
 

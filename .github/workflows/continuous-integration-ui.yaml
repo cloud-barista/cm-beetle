@@ -36,9 +36,25 @@ jobs:
         working-directory: ui
         run: npm run lint
 
+      - name: Type-check UI
+        working-directory: ui
+        run: npx tsc --noEmit
+
+      - name: Run unit tests
+        working-directory: ui
+        run: npm run test:unit
+
       - name: Build Next.js app
         working-directory: ui
         run: npm run build
+
+      - name: Install Playwright Chromium
+        working-directory: ui
+        run: npx playwright install --with-deps chromium
+
+      - name: Run mocked-API E2E smoke tests
+        working-directory: ui
+        run: npm run test:e2e
 
   build-container-image:
     name: Build UI container image

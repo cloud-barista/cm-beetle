@@ -17,6 +17,7 @@ package controller
 import (
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/cloud-barista/cm-beetle/pkg/api/rest/model"
@@ -45,8 +46,11 @@ func CreateArtifact(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse("Invalid request body: "+err.Error()))
 	}
 
-	created, err := artifact.Create(req)
+	created, err := artifact.CreateWithContext(c.Request().Context(), req)
 	if err != nil {
+		if errors.Is(err, artifact.ErrInvalidInput) {
+			return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
+		}
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
 	}
 	return c.JSON(http.StatusCreated, model.SuccessResponse(*created))
@@ -76,7 +80,7 @@ func ListArtifacts(c echo.Context) error {
 		SourceGroupId: strings.TrimSpace(c.QueryParam("sourceGroupId")),
 	}
 
-	items, err := artifact.List(filter)
+	items, err := artifact.ListWithContext(c.Request().Context(), filter)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
 	}
@@ -100,7 +104,7 @@ func GetArtifact(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse("Path parameter 'id' is required"))
 	}
 
-	item, err := artifact.Get(id)
+	item, err := artifact.GetWithContext(c.Request().Context(), id)
 	if err != nil {
 		if errors.Is(err, artifact.ErrArtifactNotFound) {
 			return c.JSON(http.StatusNotFound, model.SimpleErrorResponse(err.Error()))
@@ -135,7 +139,7 @@ func UpdateArtifact(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse("Invalid request body: "+err.Error()))
 	}
 
-	updated, err := artifact.Update(id, req)
+	updated, err := artifact.UpdateWithContext(c.Request().Context(), id, req)
 	if err != nil {
 		if errors.Is(err, artifact.ErrArtifactNotFound) {
 			return c.JSON(http.StatusNotFound, model.SimpleErrorResponse(err.Error()))
@@ -162,7 +166,7 @@ func DeleteArtifact(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse("Path parameter 'id' is required"))
 	}
 
-	if err := artifact.Delete(id); err != nil {
+	if err := artifact.DeleteWithContext(c.Request().Context(), id); err != nil {
 		if errors.Is(err, artifact.ErrArtifactNotFound) {
 			return c.JSON(http.StatusNotFound, model.SimpleErrorResponse(err.Error()))
 		}
@@ -189,7 +193,7 @@ func GetArtifactLineage(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse("Path parameter 'id' is required"))
 	}
 
-	graph, err := artifact.GetLineageGraph(id)
+	graph, err := artifact.GetLineageGraphWithContext(c.Request().Context(), id)
 	if err != nil {
 		if errors.Is(err, artifact.ErrArtifactNotFound) {
 			return c.JSON(http.StatusNotFound, model.SimpleErrorResponse(err.Error()))
@@ -197,5 +201,39 @@ func GetArtifactLineage(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse(err.Error()))
 	}
 	return c.JSON(http.StatusOK, model.SuccessResponse(*graph))
+}
+
+// ListArtifactArchives godoc
+// @ID ListArtifactArchives
+// @Summary List masked archive snapshots of deleted artifacts
+// @Description Lists sanitized snapshots persisted in artifact_archives upon artifact deletion, including adjacent DAG edge snapshots.
+// @Tags [Artifact] Migration Artifact Management
+// @Produce json
+// @Param artifactId query string false "Original artifact ID filter"
+// @Param limit query int false "Maximum number of archive records to return"
+// @Param X-Request-Id header string false "Unique request ID"
+// @Success 200 {object} model.ApiResponse[[]artifact.ArchivedArtifactRecord] "Archived artifact snapshots"
+// @Failure 400 {object} model.ApiResponse[any] "Invalid query parameters"
+// @Failure 500 {object} model.ApiResponse[any] "Internal repository error"
+// @Router /artifacts/archives [get]
+func ListArtifactArchives(c echo.Context) error {
+	limit := 0
+	if rawLimit := strings.TrimSpace(c.QueryParam("limit")); rawLimit != "" {
+		parsed, err := strconv.Atoi(rawLimit)
+		if err != nil || parsed < 0 {
+			return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse("Query parameter 'limit' must be a non-negative integer"))
+		}
+		limit = parsed
+	}
+
+	filter := artifact.ArchiveFilter{
+		ArtifactId: strings.TrimSpace(c.QueryParam("artifactId")),
+		Limit:      limit,
+	}
+	items, err := artifact.ListArchivesWithContext(c.Request().Context(), filter)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, model.SimpleErrorResponse(err.Error()))
+	}
+	return c.JSON(http.StatusOK, model.SuccessListResponse(items))
 }
 

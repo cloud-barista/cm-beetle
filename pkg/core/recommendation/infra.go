@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	tbclient "github.com/cloud-barista/cm-beetle/pkg/client/tumblebug"
+	"github.com/cloud-barista/cm-beetle/pkg/disk"
 	"github.com/cloud-barista/cm-beetle/pkg/csp"
 
 	cloudmodel "github.com/cloud-barista/cm-beetle/imdl/cloud-model"
@@ -32,49 +33,6 @@ var supportedInfraCSPs = map[string]bool{
 
 func isSupportedCSP(cspName string) bool {
 	return supportedInfraCSPs[strings.ToLower(strings.TrimSpace(cspName))]
-}
-
-// getCspMinRootDiskSizeGB returns the CSP-specific safe minimum root disk size in GB.
-// Values are conservative to prevent VM creation failures near the lower bound.
-//
-// Notes: IBM/NCP use fixed sizes (API ignores the field); Azure derives size from the image.
-// Ref: https://github.com/cloud-barista/cb-spider/wiki/API-and-features-of-VM-rootfs-volume-configuration
-//
-// TODO: Replace hardcoded values with dynamic lookup via CB-Spider's GET /cloudos/metainfo/{CloudOSName}
-// (returns RootDiskSize as a string enum list). Consider caching at startup to avoid per-request overhead.
-// Ref: https://github.com/cloud-barista/cb-spider/blob/master/cloud-driver-libs/cloudos_meta.yaml
-func getCspMinRootDiskSizeGB(cspName string) int {
-	switch strings.ToLower(cspName) {
-	case csp.IBM:
-		// Fixed at 100 GB by default; root disk size is not configurable via API.
-		return 100
-	case csp.NCP, "ncpvpc":
-		// Fixed at 50 GB for Linux; root disk size cannot be changed via API or console.
-		return 50
-	case csp.Tencent:
-		// Minimum per cloudos_meta.yaml: CLOUD_PREMIUM|50 GB, CLOUD_SSD|50 GB.
-		return 50
-	case csp.KT, "ktvpc":
-		// Minimum per cloudos_meta.yaml: HDD|50 GB, SSD|50 GB.
-		return 50
-	case csp.Alibaba:
-		// Minimum: cloud_essd|20 GB, cloud_efficiency|20 GB; cloud_auto requires 40 GB.
-		return 40
-	case csp.Azure:
-		// Root disk size depends on the selected image and is not configurable via API.
-		return 30
-	case csp.NHN:
-		// Minimum per cloudos_meta.yaml: General_HDD|20 GB, General_SSD|20 GB.
-		return 20
-	case "ktclassic":
-		// Minimum per cloudos_meta.yaml: HDD|20 GB, SSD|20 GB.
-		return 20
-	case csp.AWS, csp.GCP:
-		// AWS: gp2/gp3 practical OS minimum ~8 GB. GCP: pd-standard minimum 10 GB.
-		return 10
-	default:
-		return 50 // Conservative safe default for unknown or future CSPs
-	}
 }
 
 func IsValidCspAndRegion(ctx context.Context, cspName string, region string) (bool, error) {
@@ -316,6 +274,7 @@ func RecommendInfra(ctx context.Context, desiredCsp string, desiredRegion string
 	var recommendedVmSpecList = []cloudmodel.SpecInfo{}
 	var recommendedVmOsImageList = []cloudmodel.ImageInfo{}
 	var recommendedSecurityGroupList = []cloudmodel.SecurityGroupReq{}
+	var recommendedDataDiskList []cloudmodel.DataDiskReq
 
 	firstSubnetId := ""
 	if len(recommendedVmInfra.TargetVNet.SubnetInfoList) > 0 {
@@ -366,43 +325,16 @@ func RecommendInfra(ctx context.Context, desiredCsp string, desiredRegion string
 
 		var selectedVmSpec cloudmodel.SpecInfo
 		var selectedVmOsImage cloudmodel.ImageInfo
-		resolvedCspImageName := "" // set only when review resolves a newer image than the DB value
-		suggestedSystemDisk := ""  // set when specImagePairReview confirms an available disk type
 		if len(recommendedVmSpecInfoList) == 0 || len(recommendedVmOsImageInfoList) == 0 {
 			log.Warn().Msgf("no recommended VM specs or OS images found for node %s", node.MachineId)
 		} else {
-
-			// * Note: (opinion) Find multiple compatible pairs and use them as needed in the later process
-			// Find compatible spec and image pair
 			tempSelectedVmSpec, tempSelectedVmOsImage, err := FindCompatibleSpecAndImage(recommendedVmSpecInfoList, recommendedVmOsImageInfoList, csp)
 			if err != nil {
 				log.Warn().Msgf("failed to find compatible spec-image pair for node %s: %v", node.MachineId, err)
-				// Use fallback selection (first spec, first image)
 			} else {
 				selectedVmSpec = tempSelectedVmSpec
 				selectedVmOsImage = tempSelectedVmOsImage
 
-				// Resolve the latest CSP image name and confirm available system disk.
-				precheck, reviewErr := PreflightCheckCspProvisioning(
-					ctx, selectedVmSpec.Id, selectedVmOsImage.Id, selectedVmOsImage.CspImageName, "",
-				)
-				if reviewErr != nil {
-					log.Warn().Err(reviewErr).Msgf("preflight check failed for node %s; using cached image", node.MachineId)
-				} else if !precheck.IsAvailable {
-					log.Warn().Msgf("image %s may be unavailable for node %s; using cached image", selectedVmOsImage.Id, node.MachineId)
-				} else {
-					if precheck.SuggestedSystemDisk != "" {
-						log.Debug().Msgf("using suggested system disk for node %s: %s", node.MachineId, precheck.SuggestedSystemDisk)
-						suggestedSystemDisk = precheck.SuggestedSystemDisk
-					}
-					if precheck.ResolvedCspImageName != selectedVmOsImage.CspImageName {
-						log.Info().Msgf("image resolved to latest for node %s: %s -> %s", node.MachineId, selectedVmOsImage.CspImageName, precheck.ResolvedCspImageName)
-						selectedVmOsImage.CspImageName = precheck.ResolvedCspImageName
-						resolvedCspImageName = precheck.ResolvedCspImageName
-					}
-				}
-
-				// Log CPU comparison
 				log.Debug().
 					Str("machineId", node.MachineId).
 					Str("specCspName", selectedVmSpec.CspSpecName).
@@ -410,8 +342,6 @@ func RecommendInfra(ctx context.Context, desiredCsp string, desiredRegion string
 					Uint32("originalCPUs", node.CPU.Cpus).
 					Uint32("recommendedVCPU", uint32(selectedVmSpec.VCPU)).
 					Msg("CPU comparison")
-
-				// Log Memory comparison
 				log.Debug().
 					Str("machineId", node.MachineId).
 					Str("specCspName", selectedVmSpec.CspSpecName).
@@ -419,8 +349,6 @@ func RecommendInfra(ctx context.Context, desiredCsp string, desiredRegion string
 					Uint32("originalMemoryGB", uint32(node.Memory.TotalSize)).
 					Float32("recommendedMemoryGiB", selectedVmSpec.MemoryGiB).
 					Msg("Memory comparison")
-
-				// Log OS comparison
 				log.Debug().
 					Str("machineId", node.MachineId).
 					Str("imageCspName", selectedVmOsImage.CspImageName).
@@ -487,41 +415,41 @@ func RecommendInfra(ctx context.Context, desiredCsp string, desiredRegion string
 		 */
 		// TODO: Select a subnet by the node's network information (for now, select the first one)
 
-		// Ref: https://github.com/cloud-barista/cb-spider/blob/master/cloud-driver-libs/cloudos_meta.yaml
-		// Note: "TYPE1" for RootDiskType is the first in the list
-		// - AWS: ["standard", "gp2", "gp3"],
-		// - Azure: ["PremiumSSD", "StandardSSD", "StandardHDD"],
-		// - GCP: [ "pd-standard", "pd-balanced", "pd-ssd", "pd-extreme"],
-		// - ALIBABA: ["cloud_auto", "cloud_essd", "cloud_efficiency", "cloud", "cloud_ssd"],
-		// - TENCENT: ["CLOUD_PREMIUM", "CLOUD_SSD"]
-		// - NCP: ["HDD"]
-		// - NHN: ["General_HDD", "General_SSD"]
-		// - KT: ["HDD", "SSD"]
-
-		// * Set names to indicate a dependency between resources.
-		// Use the source disk size as the base, with a CSP-specific minimum floor to avoid
-		// over-provisioning and keep costs low (e.g., AWS/GCP support as low as 10 GB).
-		rootDiskSize := max(int(node.RootDisk.TotalSize), getCspMinRootDiskSizeGB(csp))
 		ngName, origMachineId := buildNodeGroupNameAndSrcMachineId(node, shortIds, usedNames)
 		tempCreateNodeGroupReq := cloudmodel.CreateNodeGroupReq{
 			ConnectionName:   fmt.Sprintf("%s-%s", csp, region),
 			Description:      fmt.Sprintf("a recommended virtual machine %02d for %s", i+1, origMachineId),
 			SpecId:           selectedVmSpec.Id,
 			ImageId:          selectedVmOsImage.Id,
-			CspImageName:     resolvedCspImageName, // Set only when review resolved a newer image; TumbleBug sends this to Spider instead of looking up via ImageId.
 			VNetId:           recommendedVmInfra.TargetVNet.Name,
 			SubnetId:         firstSubnetId,
-			SecurityGroupIds: []string{recommendedSg.Name}, // Set the security group ID
+			SecurityGroupIds: []string{recommendedSg.Name},
 			Name:             ngName,
-			RootDiskType:     suggestedSystemDisk,                  // Confirmed-available disk type from specImagePairReview; empty → CSP default
-			RootDiskSize:     rootDiskSize,                         // max(source disk size, CSP minimum) to keep costs low
-			SshKeyId:         recommendedVmInfra.TargetSshKey.Name, // Set the SSH key ID
-			NodeUserName:     "",                                   // TBD: Set the VM user name if needed
-			NodeUserPassword: "",                                   // TBD
-			NodeGroupSize:    1,                                    // TBD
+			RootDiskSize:     int(node.RootDisk.TotalSize),
+			SshKeyId:         recommendedVmInfra.TargetSshKey.Name,
+			NodeUserName:     "",
+			NodeUserPassword: "",
+			NodeGroupSize:    1,
 			Label: map[string]string{
 				lineage.LabelSourceMachineIds: origMachineId,
 			},
+		}
+		if selectedVmSpec.Id != "" && selectedVmOsImage.Id != "" {
+			diskRes, diskErr := resolveAndApplyRootDisk(ctx, disk.DefaultCatalog(), &tempCreateNodeGroupReq, node, selectedVmSpec.Id, selectedVmOsImage.Id, selectedVmOsImage.OSType)
+			if diskErr != nil {
+				return cloudmodel.RecommendedInfra{}, diskErr
+			}
+			if diskRes.Clamped && diskRes.Warning != "" {
+				tempCreateNodeGroupReq.Description += " | " + diskRes.Warning
+			}
+			ddReqs, ddWarnings, ddErr := resolveAndAttachNodeGroupDataDisks(ctx, disk.DefaultCatalog(), &tempCreateNodeGroupReq, node, selectedVmSpec.Id, selectedVmOsImage.OSType)
+			if ddErr != nil {
+				return cloudmodel.RecommendedInfra{}, ddErr
+			}
+			recommendedDataDiskList = append(recommendedDataDiskList, ddReqs...)
+			for _, w := range ddWarnings {
+				tempCreateNodeGroupReq.Description += " | " + w
+			}
 		}
 
 		// Append the VM request to the list
@@ -535,7 +463,9 @@ func RecommendInfra(ctx context.Context, desiredCsp string, desiredRegion string
 	recommendedVmInfra.TargetSpecList = recommendedVmSpecList
 	recommendedVmInfra.TargetOsImageList = recommendedVmOsImageList
 	recommendedVmInfra.TargetSecurityGroupList = recommendedSecurityGroupList
-	alignCandidateSubnetsWithSpecZones(&recommendedVmInfra)
+	recommendedVmInfra.TargetDataDiskList = recommendedDataDiskList
+	alignAndEnrichCandidateSubnets(ctx, &recommendedVmInfra)
+	applyCandidatePreflightChecks(ctx, &recommendedVmInfra, PreflightCheckCspProvisioning)
 
 	log.Trace().Msgf("the recommended infra info: %+v", recommendedVmInfra)
 
@@ -561,62 +491,25 @@ func RecommendInfraCandidates(ctx context.Context, desiredCsp string, desiredReg
 	csp := strings.ToLower(desiredCsp)
 	region := strings.ToLower(desiredRegion)
 
-	// Initialize the response body
-	skeletonVmInfra := cloudmodel.RecommendedInfra{
-		Description: "This is a recommended target infrastructures and resources. Please review and use them.",
-		Status:      "",
-		TargetCloud: cloudmodel.CloudProperty{
-			Csp:    csp,
-			Region: region,
-		},
-		TargetInfra: cloudmodel.InfraReq{
-			Name:       "infra101",
-			NodeGroups: []cloudmodel.CreateNodeGroupReq{},
-			// Description: "Recommended VMs comprising the multi-cloud infrastructure",
-		},
-	}
-
-	/*
-	 * [Process]
-	 */
-
-	// 1. Recommend vNet and subnets (Note: vNet can be a VPC or a VNet depending on the CSP)
-	recommendedVNetInfoList, err := RecommendVNet(ctx, csp, region, srcInfra)
+	// 1. Initialize shared VNet, Subnet, and SSH key skeleton
+	skeletonVmInfra, firstSubnetId, err := initInfraSkeleton(ctx, csp, region, srcInfra, infraSkeletonSpec{
+		SkeletonDesc: "This is a recommended target infrastructures and resources. Please review and use them.",
+		InfraName:    "infra101",
+		VNetName:     "vnet-01",
+		VNetDesc:     "a recommended vNet for migration",
+		SubnetPrefix: "subnet",
+		SubnetDesc:   "a recommended subnet for migration",
+		SshKeyName:   "sshkey-01",
+		SshKeyDesc:   "a SSH Key pair for migration (Note - provided ONLY once, MUST be downloaded",
+		ReturnCtxErr: true,
+		VNetWarnMsg:  "failed to recommend a virtual network for the source computing infrastructure",
+	}, RecommendVNet)
 	if err != nil {
-		if ctxErr := ctx.Err(); ctxErr != nil {
-			return nil, ctxErr
-		}
-		log.Warn().Err(err).Msg("failed to recommend a virtual network for the source computing infrastructure")
+		return nil, err
 	}
-
-	if len(recommendedVNetInfoList) == 0 {
-		log.Warn().Msg("no recommended virtual network found for the source computing infrastructure")
-	}
-
-	if len(recommendedVNetInfoList) > 0 {
-		skeletonVmInfra.TargetVNet = recommendedVNetInfoList[0]
-		skeletonVmInfra.TargetVNet.Name = "vnet-01"
-		skeletonVmInfra.TargetVNet.Description = "a recommended vNet for migration"
-		for i := range skeletonVmInfra.TargetVNet.SubnetInfoList {
-			skeletonVmInfra.TargetVNet.SubnetInfoList[i].Name = fmt.Sprintf("subnet-%02d", i+1)
-			skeletonVmInfra.TargetVNet.SubnetInfoList[i].Description = "a recommended subnet for migration"
-		}
-	}
-
-	// 2. Recommend(?) SSH key pair
-	// var recommendedSshKey = tbmodel.SshKeyReq{}
-	// * Set a name to indicate a dependency between resources.
-	skeletonVmInfra.TargetSshKey.Name = "sshkey-01"
-	skeletonVmInfra.TargetSshKey.ConnectionName = fmt.Sprintf("%s-%s", csp, region)
-	skeletonVmInfra.TargetSshKey.Description = "a SSH Key pair for migration (Note - provided ONLY once, MUST be downloaded"
 
 	// 3. Generate a skeleton of NodeGroup List for VMs
 	var skeletonNodegroupList = []cloudmodel.CreateNodeGroupReq{}
-
-	firstSubnetId := ""
-	if len(skeletonVmInfra.TargetVNet.SubnetInfoList) > 0 {
-		firstSubnetId = skeletonVmInfra.TargetVNet.SubnetInfoList[0].Name
-	}
 
 	// TODO: Select a subnet by the node's network information (for now, select the first one)
 	// Ref: https://github.com/cloud-barista/cb-spider/blob/master/cloud-driver-libs/cloudos_meta.yaml
@@ -635,10 +528,6 @@ func RecommendInfraCandidates(ctx context.Context, desiredCsp string, desiredReg
 
 	// * Set names to indicate a dependency between resources.
 	for i, node := range srcInfra.Nodes {
-		// * Set names to indicate a dependency between resources.
-		// Use the source disk size as the base, with a CSP-specific minimum floor to avoid
-		// over-provisioning and keep costs low (e.g., AWS/GCP support as low as 10 GB).
-		rootDiskSize := max(int(node.RootDisk.TotalSize), getCspMinRootDiskSizeGB(csp))
 		ngName, origMachineId := buildNodeGroupNameAndSrcMachineId(node, shortIds, usedNames)
 		tempCreateNodeGroupReq := cloudmodel.CreateNodeGroupReq{
 			ConnectionName:   fmt.Sprintf("%s-%s", csp, region),
@@ -646,12 +535,12 @@ func RecommendInfraCandidates(ctx context.Context, desiredCsp string, desiredReg
 			VNetId:           skeletonVmInfra.TargetVNet.Name,
 			SubnetId:         firstSubnetId,
 			Name:             ngName,
-			RootDiskType:     "",                                // Set "" or default to use CSP's default
-			RootDiskSize:     rootDiskSize,                      // max(source disk size, CSP minimum) to keep costs low
-			SshKeyId:         skeletonVmInfra.TargetSshKey.Name, // Set the SSH key ID
-			NodeUserName:     "",                                // TBD: Set the VM user name if needed
-			NodeUserPassword: "",                                // TBD
-			NodeGroupSize:    1,                                 // Default: 1
+			RootDiskType:     "",
+			RootDiskSize:     int(node.RootDisk.TotalSize),
+			SshKeyId:         skeletonVmInfra.TargetSshKey.Name,
+			NodeUserName:     "",
+			NodeUserPassword: "",
+			NodeGroupSize:    1,
 			Label: map[string]string{
 				lineage.LabelSourceMachineIds: origMachineId,
 			},
@@ -786,18 +675,7 @@ func RecommendInfraCandidates(ctx context.Context, desiredCsp string, desiredReg
 		}
 	}
 
-	// Calculate the actual limit based on the maximum number of compatible pairs across all servers
-	actualLimit := 0
-	for _, compatiblePairs := range compatiblePairsForEachServer {
-		if len(compatiblePairs) > actualLimit {
-			actualLimit = len(compatiblePairs)
-		}
-	}
-
-	// Use the smaller value between requested limit and available pairs
-	if actualLimit > limit {
-		actualLimit = limit
-	}
+	actualLimit := determineMaxCandidates(compatiblePairsForEachServer, limit)
 
 	log.Debug().
 		Int("requestedLimit", limit).
@@ -813,159 +691,21 @@ func RecommendInfraCandidates(ctx context.Context, desiredCsp string, desiredReg
 	}
 
 	// Generate multiple infrastructure candidates based on Pareto efficiency principles.
-	// For each source node, compatible spec-image pairs are ranked by match rate
-	// (CPU, Memory, Image similarity to the original node).
-	// - Candidate 0: Best match pairs (highest similarity to source servers)
-	// - Candidate i: i-th ranked pairs (alternative solutions with different characteristics)
-	// This provides a Pareto frontier of solutions exploring performance-availability trade-offs.
-	// Note: Cost optimization is planned for future implementation.
-
-	// For each candidate up to the actual limit
 	for i := 0; i < actualLimit; i++ {
-
-		// Create a copy of the skeleton NodeGroup List
-		tempNodeGroupList := make([]cloudmodel.CreateNodeGroupReq, len(skeletonNodegroupList))
-		copy(tempNodeGroupList, skeletonNodegroupList)
-
-		deduplicatedVmSpecList := []cloudmodel.SpecInfo{}
-		deduplicatedVmOsImageList := []cloudmodel.ImageInfo{}
-
-		var selectedVmSpec cloudmodel.SpecInfo
-		var selectedVmOsImage cloudmodel.ImageInfo
-
-		// For each node, select the i-th compatible pair of VM spec and OS image
-		for j, node := range srcInfra.Nodes {
-
-			// Select compatible pairs for the j-th node
-			compatiblePairs := compatiblePairsForEachServer[j]
-			if len(compatiblePairs) == 0 {
-				log.Warn().Msgf("no compatible VM spec and OS image pairs found for node %s", node.MachineId)
-				continue
-			}
-
-			// Pareto optimal selection: Select the i-th ranked pair for this candidate.
-			// Pairs are ranked by match rate to the source node (CPU, Memory, Image similarity).
-			// This explores alternative solutions in the multi-dimensional space.
-
-			// Select the i-th pair, or reuse the optimal pair (Rank 1) when alternatives are exhausted
-			pairIdx := i
-			var pair CompatibleSpecImagePair
-			if i < len(compatiblePairs) {
-				pair = compatiblePairs[i]
-			} else {
-				pairIdx = 0
-				pair = compatiblePairs[0]
-				log.Debug().Msgf("candidate %d: node %s has only %d pairs available, reusing optimal pair", i+1, node.MachineId, len(compatiblePairs))
-			}
-
-			selectedVmSpec = pair.Spec
-			selectedVmOsImage = pair.Image
-
-			// Calculate match rate vector for this node-VM pair
-			matchRateVec := calculateMatchRateVector(csp, node, selectedVmSpec, selectedVmOsImage)
-
-			// Log candidate and spec selection details with match rate
-			log.Debug().
-				Str("machineId", node.MachineId).
-				Int("candidateIndex", i).
-				Int("serverIndex", j).
-				Int("pairIndex", pairIdx).
-				Int("totalPairsForServer", len(compatiblePairs)).
-				Str("selectedSpecId", selectedVmSpec.Id).
-				Str("selectedSpecName", selectedVmSpec.CspSpecName).
-				Str("selectedImageId", selectedVmOsImage.Id).
-				Str("selectedImageName", selectedVmOsImage.CspImageName).
-				Float64("cpuMatchRate", matchRateVec.CPU).
-				Float64("memoryMatchRate", matchRateVec.Memory).
-				Float64("imageMatchRate", matchRateVec.Image).
-				Msg("Selected spec-image pair for candidate")
-
-			// Log CPU comparison
-			log.Debug().
-				Str("machineId", node.MachineId).
-				Str("specCspName", selectedVmSpec.CspSpecName).
-				Str("specId", selectedVmSpec.Id).
-				Uint32("originalCPUs", node.CPU.Cpus).
-				Uint32("recommendedVCPU", uint32(selectedVmSpec.VCPU)).
-				Msg("CPU comparison")
-
-			// Log Memory comparison
-			log.Trace().
-				Str("machineId", node.MachineId).
-				Str("specCspName", selectedVmSpec.CspSpecName).
-				Str("specId", selectedVmSpec.Id).
-				Uint32("originalMemoryGB", uint32(node.Memory.TotalSize)).
-				Float32("recommendedMemoryGiB", selectedVmSpec.MemoryGiB).
-				Msg("Memory comparison")
-
-			// Log OS comparison
-			log.Trace().
-				Str("machineId", node.MachineId).
-				Str("imageCspName", selectedVmOsImage.CspImageName).
-				Str("imageId", selectedVmOsImage.Id).
-				Str("originalOS", node.OS.Name+" "+node.OS.Version).
-				Str("recommendedOSImage", selectedVmOsImage.CspImageName).
-				Msg("OS comparison")
-
-			// * Set the selected spec and image IDs to the corresponding NodeGroup
-			tempNodeGroupList[j].SpecId = selectedVmSpec.Id
-			tempNodeGroupList[j].ImageId = selectedVmOsImage.Id
-
-			// Resolve the latest CSP image name and confirm available system disk.
-			precheck, reviewErr := PreflightCheckCspProvisioning(
-				ctx, selectedVmSpec.Id, selectedVmOsImage.Id, selectedVmOsImage.CspImageName, "",
-			)
-			if reviewErr != nil {
-				log.Warn().Err(reviewErr).Msgf("preflight check failed for node %s; using cached image", node.MachineId)
-			} else {
-				if precheck.SuggestedSystemDisk != "" {
-					log.Debug().Msgf("using suggested system disk for node %s: %s", node.MachineId, precheck.SuggestedSystemDisk)
-					tempNodeGroupList[j].RootDiskType = precheck.SuggestedSystemDisk
-				}
-				if precheck.ResolvedCspImageName != selectedVmOsImage.CspImageName {
-					log.Info().Msgf("image resolved to latest for node %s: %s -> %s", node.MachineId, selectedVmOsImage.CspImageName, precheck.ResolvedCspImageName)
-					tempNodeGroupList[j].CspImageName = precheck.ResolvedCspImageName
-				}
-			}
-
-			// Include match rate vector in NodeGroup description for transparency
-			tempNodeGroupList[j].Description = fmt.Sprintf(
-				"Recommended VM for %s | %s",
-				node.MachineId,
-				matchRateVec.FormatMatchRateSummary(),
-			)
-
-			// Check duplicates and append the recommended VM specs
-			// * Note: Use the name of the VM spec managed by Tumblebug
-			exists := false
-			// If the recommended VM spec already exists in the list, select the existing spec
-			for _, vmSpec := range deduplicatedVmSpecList {
-				if vmSpec.CspSpecName == selectedVmSpec.CspSpecName {
-					exists = true
-					selectedVmSpec = vmSpec
-					break
-				}
-			}
-			if !exists {
-				deduplicatedVmSpecList = append(deduplicatedVmSpecList, selectedVmSpec)
-			}
-
-			// Check duplicates and append the recommended VM OS images
-			// * Note: Use the name of the VM OS image managed by Tumblebug
-			log.Debug().Msgf("selectedVmOsImage: %+v", selectedVmOsImage)
-			exists = false
-			// If the recommended VM OS image already exists in the list, select the existing OS image
-			for _, vmOsImage := range deduplicatedVmOsImageList {
-				if vmOsImage.CspImageName == selectedVmOsImage.CspImageName {
-					exists = true
-					selectedVmOsImage = vmOsImage
-					break
-				}
-			}
-			if !exists {
-				deduplicatedVmOsImageList = append(deduplicatedVmOsImageList, selectedVmOsImage)
-			}
+		assembled, asmErr := assembleCandidateNodeGroups(
+			ctx, disk.DefaultCatalog(), csp, skeletonNodegroupList, srcInfra.Nodes, compatiblePairsForEachServer, i,
+			func(_ string, node onpremmodel.NodeProperty, matchSummary string) string {
+				return fmt.Sprintf("Recommended VM for %s | %s", node.MachineId, matchSummary)
+			},
+		)
+		if asmErr != nil {
+			return nil, asmErr
 		}
+		tempNodeGroupList := assembled.NodeGroups
+		deduplicatedVmSpecList := assembled.Specs
+		deduplicatedVmOsImageList := assembled.Images
+		candidateDataDiskList := assembled.DataDisks
+		diskWarnings := assembled.Warnings
 
 		// Create a candidate infrastructure based on skeleton and current tempNodeGroupList
 		candidateInfra := skeletonVmInfra
@@ -973,11 +713,13 @@ func RecommendInfraCandidates(ctx context.Context, desiredCsp string, desiredReg
 		candidateInfra.TargetSpecList = deduplicatedVmSpecList
 		candidateInfra.TargetOsImageList = deduplicatedVmOsImageList
 		candidateInfra.TargetSecurityGroupList = deduplicatedSecurityGroupList
+		candidateInfra.TargetDataDiskList = candidateDataDiskList
 		candidateInfra.TargetInfra.Description = "Recommended VMs comprising multi-cloud infrastructure"
-		alignCandidateSubnetsWithSpecZones(&candidateInfra)
+		alignAndEnrichCandidateSubnets(ctx, &candidateInfra)
+		applyCandidatePreflightChecks(ctx, &candidateInfra, PreflightCheckCspProvisioning)
 
 		// Calculate overall match rate with detailed information
-		overallStatus, overallStatusDesc, infraMatchRateSummary := calculateCandidateMatchRateWithDetails(csp, tempNodeGroupList, srcInfra, deduplicatedVmSpecList, deduplicatedVmOsImageList, minMatchRate)
+		overallStatus, overallStatusDesc, infraMatchRateSummary := calculateCandidateMatchRateWithDetails(csp, candidateInfra.TargetInfra.NodeGroups, srcInfra, deduplicatedVmSpecList, deduplicatedVmOsImageList, minMatchRate)
 
 		// Skip duplicate candidate if all node groups match an existing candidate
 		if isDuplicateInfraCandidate(recommendedVmInfraCandidates, candidateInfra) {
@@ -996,6 +738,9 @@ func RecommendInfraCandidates(ctx context.Context, desiredCsp string, desiredReg
 			infraMatchRateSummary.AvgMatchRate,
 			overallStatusDesc,
 		)
+		if len(diskWarnings) > 0 {
+			candidateInfra.Description += fmt.Sprintf(" | Disk notices: %s", strings.Join(diskWarnings, "; "))
+		}
 
 		recommendedVmInfraCandidates = append(recommendedVmInfraCandidates, candidateInfra)
 	}

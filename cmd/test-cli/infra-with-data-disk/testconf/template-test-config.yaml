@@ -1,0 +1,43 @@
+test:
+  set:
+    mode: sequential # sequential or parallel
+    startDelaySeconds: 10 # stagger delay in seconds between parallel test cases
+  cases:
+    - csp: aws
+      region: ap-northeast-2
+      name: AWS-Seoul
+      execute: true
+    - csp: azure
+      region: koreasouth
+      name: Azure-Busan
+      execute: false
+    - csp: gcp
+      region: asia-northeast3
+      name: GCP-Seoul
+      execute: false
+    - csp: alibaba
+      region: ap-northeast-2
+      name: Alibaba-Seoul
+      execute: false
+    - csp: ibm
+      region: au-syd
+      name: IBMCloud-Sydney
+      execute: false
+    - csp: ncp
+      region: kr
+      name: NCP-Seoul
+      execute: false
+    - csp: tencent
+      region: ap-seoul
+      name: Tencent-Seoul
+      execute: false
+    - csp: nhn
+      region: kr1
+      name: NHNCloud-Pangyo
+      execute: false
+
+beetle:
+  endpoint: http://localhost:8056
+  namespaceId: mig01
+  authConfigFile: testconf/auth-config.json
+  requestBodyFile: testconf/recommendation-request.json
