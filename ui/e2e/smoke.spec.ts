@@ -397,4 +397,39 @@ test.describe('Beetle UX Lab smoke navigation (mocked APIs)', () => {
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('loads sample source model in Migration Planning, filters clusters, edits spec, and opens summary modal', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await installMockBackendRoutes(page);
+    await page.goto('/');
+
+    await page.getByRole('button', { name: /^2\. Migration Planning/ }).click();
+    await expect(page.getByRole('heading', { name: 'Migration Planning' })).toBeVisible();
+
+    await page.getByRole('combobox').first().selectOption('sample-source-15node-dc-1');
+    await page.getByRole('button', { name: 'Load Model', exact: true }).click();
+
+    await expect(page.getByText('1. Network Configuration')).toBeVisible();
+    await expect(page.getByText(/2\. Node List/)).toBeVisible();
+    await expect(page.getByText(/3\. Server Details/)).toBeVisible();
+    await expect(page.getByText('4. Network Load Balancer (NLB) Configuration')).toBeVisible();
+
+    await page.getByRole('button', { name: /^AI Inference/ }).click();
+    await page.getByRole('button', { name: /^All Nodes/ }).click();
+
+    await page.getByRole('button', { name: /Edit Server Spec/ }).click();
+    await expect(page.getByRole('button', { name: /Done Editing Spec/ })).toBeVisible();
+    await page.getByRole('button', { name: /Done Editing Spec/ }).click();
+
+    await page.getByRole('button', { name: 'JSON View', exact: true }).click();
+    await expect(page.locator('pre').filter({ hasText: 'machineId' }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'JSON View', exact: true }).click();
+
+    await page.getByRole('button', { name: /Source Summary/ }).click();
+    await expect(page.getByRole('heading', { name: /Source Infrastructure Summary/ })).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+  });
 });
