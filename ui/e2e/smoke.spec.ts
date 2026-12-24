@@ -432,4 +432,34 @@ test.describe('Beetle UX Lab smoke navigation (mocked APIs)', () => {
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('loads sample infra in Source Analysis, toggles preview, switches groups, and opens create modal', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await installMockBackendRoutes(page);
+    await page.goto('/');
+
+    await expect(page.getByRole('heading', { name: 'Source Infra Analysis' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Source Infrastructure Groups' })).toBeVisible();
+
+    await page.getByRole('button', { name: /Load Sample Infra/ }).click();
+    await expect(page.getByText('[Sample] migration-testbed', { exact: true })).toBeVisible();
+    await expect(page.getByText('[Sample] ai-stack-testbed', { exact: true })).toBeVisible();
+    await expect(page.getByText('5 Nodes', { exact: true })).toBeVisible();
+    await expect(page.getByText('1 NLB Detected')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Raw JSON', exact: true }).click();
+    await expect(page.locator('pre').filter({ hasText: 'machineId' }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Summary View', exact: true }).click();
+
+    await page.getByText('[Sample] ai-stack-testbed', { exact: true }).click();
+    await expect(page.getByText('9 Nodes', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: /New Source Group/ }).click();
+    await expect(page.getByRole('heading', { name: 'New Source Group' })).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+    expect(pageErrors).toEqual([]);
+  });
 });

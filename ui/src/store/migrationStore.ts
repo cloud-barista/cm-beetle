@@ -14,6 +14,12 @@ import {
   SAMPLE_AI_STACK_TESTBED_CLOUD_MODEL,
 } from '../data/sample15NodeInfra';
 
+const LOCAL_SAMPLE_SOURCE_GROUP_IDS = new Set(['sg-sample', 'sg-sample-mig-testbed']);
+
+function isLocalSourceGroupId(id: string): boolean {
+  return LOCAL_SAMPLE_SOURCE_GROUP_IDS.has(id) || id.startsWith('sg-demo-');
+}
+
 // ----------------------------------------------------------------------------
 // HIGH QUALITY DEMO / SOURCE INFRA MODEL DATA
 // Cloned exactly from: cmd/test-cli/infra-with-nlb/testconf/recommendation-request.json
@@ -489,17 +495,34 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
     try {
       const response = await honeybeeApi.getSourceGroups();
       // ListSourceGroupRes: { source_group: [], connection_info_status_count: {} }
-      const list = response?.source_group || (Array.isArray(response) ? response : []);
-      if (list.length > 0) {
-        // Real data from Honeybee — clear any stale selection
-        set({ sourceGroups: list, activeSgId: '', connections: [] });
-        return;
-      }
-      // Honeybee is up but has no groups yet — show empty state
-      set({ sourceGroups: [], activeSgId: '', connections: [] });
+      const rawList = response?.source_group || (Array.isArray(response) ? response : []);
+      const remoteList = Array.isArray(rawList) ? rawList : [];
+      const current = get();
+      const localGroups = current.sourceGroups.filter((g) => isLocalSourceGroupId(g.id));
+      const mergedGroups = [
+        ...localGroups,
+        ...remoteList.filter((g) => !isLocalSourceGroupId(g.id)),
+      ];
+      const keepActive = Boolean(
+        current.activeSgId && mergedGroups.some((g) => g.id === current.activeSgId)
+      );
+      set({
+        sourceGroups: mergedGroups,
+        activeSgId: keepActive ? current.activeSgId : '',
+        connections: keepActive ? current.connections : [],
+      });
     } catch {
-      // Honeybee unreachable — stay with current state (no crash)
-      set({ sourceGroups: [], activeSgId: '', connections: [] });
+      // Keep loaded local/sample groups when Honeybee is unreachable
+      const current = get();
+      const localGroups = current.sourceGroups.filter((g) => isLocalSourceGroupId(g.id));
+      const keepActive = Boolean(
+        current.activeSgId && localGroups.some((g) => g.id === current.activeSgId)
+      );
+      set({
+        sourceGroups: localGroups,
+        activeSgId: keepActive ? current.activeSgId : '',
+        connections: keepActive ? current.connections : [],
+      });
     }
   },
 
@@ -519,7 +542,7 @@ const storeInitializer: StateCreator<MigrationState> = (set, get) => ({
   },
 
   deleteSourceGroup: async (sgId) => {
-    if (sgId !== 'sg-sample' && sgId !== 'sg-sample-mig-testbed') {
+    if (!isLocalSourceGroupId(sgId)) {
       try {
         await honeybeeApi.deleteSourceGroup(sgId);
       } catch {
