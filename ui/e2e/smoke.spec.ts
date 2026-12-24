@@ -358,4 +358,43 @@ test.describe('Beetle UX Lab smoke navigation (mocked APIs)', () => {
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('navigates Object Storage workflow steps, modals, and sample model loaders', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await installMockBackendRoutes(page);
+    await page.goto('/');
+
+    await page.locator('nav button').filter({ hasText: 'Object Storage' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Object Storage Migration Workflow' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Source Object Storage Analysis' })).toBeVisible();
+
+    await page.getByRole('button', { name: /New Credential Profile/ }).click();
+    await expect(page.getByRole('heading', { name: 'Register New CSP Credential Profile' })).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+    await page.getByRole('button', { name: /^2\. Refinement/ }).click();
+    await expect(page.getByRole('heading', { name: 'Source Object Storage Refinement' })).toBeVisible();
+    await page.getByRole('button', { name: 'Load Model', exact: true }).click();
+    await expect(page.getByText(/Bucket Details \(/)).toBeVisible();
+
+    await page.getByRole('button', { name: /CORS Rule Guide/ }).click();
+    await expect(page.getByRole('heading', { name: 'CORS Specification & Configuration Rules Guide' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close Guide', exact: true }).click();
+
+    await page.getByRole('button', { name: /^3\. Target Object Storage Optimization/ }).click();
+    await expect(page.getByRole('heading', { name: 'Target Cloud Optimization' })).toBeVisible();
+    await page.getByRole('button', { name: 'Load Saved Target Object Storage Model', exact: true }).click();
+    await page.getByRole('button', { name: 'Load Model', exact: true }).click();
+    await expect(page.getByText('Target Object Storage Specification Ready')).toBeVisible();
+
+    await page.getByRole('button', { name: /^4\. Migration Execution/ }).click();
+    await expect(page.getByRole('heading', { name: 'Target Cloud Migration' })).toBeVisible();
+    await page.getByRole('button', { name: /Launch New Migration/ }).click();
+    await expect(page.getByRole('heading', { name: 'Launch New Object Storage Migration' })).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+    expect(pageErrors).toEqual([]);
+  });
 });
