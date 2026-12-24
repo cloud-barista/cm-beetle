@@ -171,6 +171,14 @@ func MigrateData(c echo.Context) error {
 		log.Warn().Msg("rejected: destination uses local filesystem")
 		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse("Local filesystem access not allowed for destination; use SSH or object storage"))
 	}
+	if req.Source.Filesystem != nil && req.Source.Filesystem.SSH != nil && strings.TrimSpace(req.Source.Filesystem.SSH.PrivateKeyPath) != "" {
+		log.Warn().Msg("rejected: source uses SSH privateKeyPath over API")
+		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse("SSH privateKeyPath is not allowed over API; provide privateKey content instead"))
+	}
+	if req.Destination.Filesystem != nil && req.Destination.Filesystem.SSH != nil && strings.TrimSpace(req.Destination.Filesystem.SSH.PrivateKeyPath) != "" {
+		log.Warn().Msg("rejected: destination uses SSH privateKeyPath over API")
+		return c.JSON(http.StatusBadRequest, model.SimpleErrorResponse("SSH privateKeyPath is not allowed over API; provide privateKey content instead"))
+	}
 
 	log.Info().
 		Str("sourceType", req.Source.StorageType).
@@ -212,14 +220,18 @@ func MigrateData(c echo.Context) error {
 				"Too many requests to the underlying infrastructure provider; retry after the given time"))
 		}
 		log.Error().Err(err).Msg("Data migration failed")
+		clientMsg := "Data migration failed"
+		if result.SourceRecovered {
+			clientMsg = "Data migration failed (source unquiesced via postCmd)"
+		}
 		if result.PreserveOnError() {
 			return c.JSON(http.StatusInternalServerError, model.ApiResponse[transx.MigrationResult]{
 				Success: false,
-				Error:   err.Error(),
+				Error:   clientMsg,
 				Data:    result,
 			})
 		}
-		return c.JSON(http.StatusInternalServerError, model.SimpleErrorResponse(err.Error()))
+		return c.JSON(http.StatusInternalServerError, model.SimpleErrorResponse(clientMsg))
 	}
 	return c.JSON(http.StatusOK, model.SuccessResponseWithMessage(result, "Data migrated successfully"))
 }

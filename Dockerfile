@@ -80,9 +80,7 @@ ENV BEETLE_SELF_ENDPOINT=localhost:8056
 # Set BEETLE_API_AUTH_MODE=basic or jwt (default: basic)
 ENV BEETLE_API_ALLOW_ORIGINS=* \
   BEETLE_API_AUTH_ENABLED=true \
-  BEETLE_API_AUTH_MODE=basic \
-  BEETLE_API_USERNAME=default \
-  BEETLE_API_PASSWORD=default
+  BEETLE_API_AUTH_MODE=basic
 
 ## UI Dashboard is served separately by the Next.js UI service (see ui/Dockerfile).
 ## Beetle runs as an API-only server, so UI serving is disabled.
