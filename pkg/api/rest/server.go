@@ -153,6 +153,9 @@ func RunServer(port string) {
 	if enableAuth {
 		switch authMode {
 		case "basic":
+			if strings.TrimSpace(apiUser) == "" || strings.TrimSpace(apiPass) == "" {
+				log.Fatal().Msg("BEETLE_API_USERNAME and BEETLE_API_PASSWORD must be set when API authentication is enabled")
+			}
 			e.Use(middleware.BasicAuthWithConfig(middleware.BasicAuthConfig{
 				// Skip authentication for some routes that do not require authentication
 				Skipper: func(c echo.Context) bool {

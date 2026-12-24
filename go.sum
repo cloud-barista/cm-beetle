@@ -93,6 +93,8 @@ github.com/cloud-barista/cm-beetle/imdl v0.1.22 h1:zZ5iMVN7OBLHatHq54WRIlskZymJ9
 github.com/cloud-barista/cm-beetle/imdl v0.1.22/go.mod h1:RfpzPB67XRW5TDGs5f4Cv/W/zJ3c+eU8eV291oj+ns0=
 github.com/cloud-barista/cm-beetle/transx v0.1.5 h1:Fc81izzMEG0ox7wklK3epaxOhDHxbw8M/Zb35zXQZpk=
 github.com/cloud-barista/cm-beetle/transx v0.1.5/go.mod h1:sSTMRD9Qxnz2ZW/ZPwlx6OG8wSg4qMEafYOklOFNoqU=
+github.com/cloud-barista/cm-beetle/transx v0.1.6 h1:KGcTRPv9owy38HJsss6k8V3mW0rlrsDGOmyW/dvC3Rw=
+github.com/cloud-barista/cm-beetle/transx v0.1.6/go.mod h1:4t9LpW9vFVBcjOiUl3RxFPlQrsag41gM8tFbUdEV9ug=
 github.com/cloud-barista/ktcloudvpc-sdk-go v0.0.0-20260713072217-58ff4a0ab139 h1:4vZeAomyjMJKUVzseDoUaLkrQIXwN1eeqDSq3dhacWE=
 github.com/cloud-barista/ktcloudvpc-sdk-go v0.0.0-20260713072217-58ff4a0ab139/go.mod h1:KTct9zIiho4yDWKGVDz1Wde20bqXkH51o8EKfLzoyG8=
 github.com/cloud-barista/mc-terrarium v0.1.4 h1:w60hp6lEquL41/f1L08E9qchm7qL9hfiyr3AXASZIdI=
