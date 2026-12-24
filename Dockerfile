@@ -80,9 +80,7 @@ ENV BEETLE_SELF_ENDPOINT=localhost:8056
 # Set BEETLE_API_AUTH_MODE=basic or jwt (default: basic)
 ENV BEETLE_API_ALLOW_ORIGINS=* \
   BEETLE_API_AUTH_ENABLED=true \
-  BEETLE_API_AUTH_MODE=basic \
-  BEETLE_API_USERNAME=default \
-  BEETLE_API_PASSWORD=default
+  BEETLE_API_AUTH_MODE=basic
 
 ## Legacy artifact directory (auto-imported once into PostgreSQL on startup)
 ENV BEETLE_ARTIFACT_PATH=/app/db/artifacts
