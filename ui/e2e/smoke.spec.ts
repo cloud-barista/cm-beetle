@@ -323,4 +323,39 @@ test.describe('Beetle UX Lab smoke navigation (mocked APIs)', () => {
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('navigates Overview infra and object storage views, switches sub-tabs, and inspects sample details', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await installMockBackendRoutes(page);
+    await page.goto('/');
+
+    await page.locator('nav button').filter({ hasText: 'Overview' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Cloud Infra Overview' })).toBeVisible();
+    await expect(page.locator('#overview-namespace-select')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Table', exact: true }).click();
+    await page.getByRole('button', { name: 'Cards', exact: true }).click();
+
+    await page.getByRole('button', { name: /Load Detail|Loaded/ }).first().click();
+
+    for (const tabRegex of [
+      /^1\. VNet & Subnets/,
+      /^2\. Security Groups/,
+      /^3\. SSH Key/,
+      /^4\. Nodes/,
+      /^5\. Managed NLB/,
+      /^6\. Data Disks/,
+    ]) {
+      await page.getByRole('button', { name: tabRegex }).click();
+    }
+
+    await page.getByRole('button', { name: /^Object Storages/ }).click();
+    await page.getByRole('button', { name: 'Table', exact: true }).click();
+    await page.getByRole('button', { name: 'Cards', exact: true }).click();
+    await expect(page.getByText('Object Storage Identifiers & Spec Details')).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+  });
 });
