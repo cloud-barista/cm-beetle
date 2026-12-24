@@ -105,7 +105,10 @@ func TestRsyncQuotingAndEndOfOptions(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewRsyncExecutor(local) failed: %v", err)
 	}
-	localArgs := execLocal.buildLocalRsyncArgs(localSrc, localDst)
+	localArgs, err := execLocal.buildLocalRsyncArgs(localSrc, localDst)
+	if err != nil {
+		t.Fatalf("buildLocalRsyncArgs(local) failed: %v", err)
+	}
 	if len(localArgs) < 3 || localArgs[len(localArgs)-3] != "--" || localArgs[len(localArgs)-2] != "-dash-src/" || localArgs[len(localArgs)-1] != "-dash-dst/" {
 		t.Errorf("Expected '--' right before source/dest in localArgs, got %v", localArgs)
 	}
@@ -248,5 +251,167 @@ func TestTumblebugProviderListObjectsTruncated(t *testing.T) {
 	truncated = true
 	if _, err := p.ListObjects(""); err == nil || !strings.Contains(err.Error(), "truncated") {
 		t.Errorf("Expected truncated error, got: %v", err)
+	}
+}
+
+func TestSSHValidationRejectsUnsafeInputs(t *testing.T) {
+	badInputs := []struct {
+		name  string
+		value string
+	}{
+		{"leading dash", "-oProxyCommand='id'"},
+		{"space", "host name"},
+		{"single quote", "host'name"},
+		{"double quote", `host"name`},
+		{"newline", "host\nname"},
+		{"carriage return", "host\rname"},
+		{"null byte", "host\x00name"},
+		{"semicolon", "host;id"},
+		{"pipe", "host|id"},
+		{"ampersand", "host&id"},
+		{"dollar", "$(id)"},
+		{"backtick", "`id`"},
+		{"parens", "host(a)"},
+		{"redirect", "host>out"},
+	}
+
+	for _, tc := range badInputs {
+		if err := validateSSHHost(tc.value); err == nil {
+			t.Errorf("validateSSHHost(%s) expected error for %q", tc.name, tc.value)
+		}
+		if err := validateSSHUsername(tc.value); err == nil {
+			t.Errorf("validateSSHUsername(%s) expected error for %q", tc.name, tc.value)
+		}
+		if err := validatePrivateKeyPath(tc.value); err == nil {
+			t.Errorf("validatePrivateKeyPath(%s) expected error for %q", tc.name, tc.value)
+		}
+	}
+
+	if err := validateSSHHost(""); err == nil {
+		t.Errorf("validateSSHHost expected error for empty string")
+	}
+	if err := validateSSHUsername(""); err == nil {
+		t.Errorf("validateSSHUsername expected error for empty string")
+	}
+	for _, traversal := range []string{"../id_rsa", "/home/user/../secret", "keys/../../id_rsa"} {
+		if err := validatePrivateKeyPath(traversal); err == nil {
+			t.Errorf("validatePrivateKeyPath expected error for traversal %q", traversal)
+		}
+	}
+
+	if err := validateSSHHost("10.0.0.1:2222"); err != nil {
+		t.Errorf("validateSSHHost rejected valid host: %v", err)
+	}
+	if err := validateSSHUsername("ec2-user"); err != nil {
+		t.Errorf("validateSSHUsername rejected valid username: %v", err)
+	}
+	if err := validatePrivateKeyPath("/home/user/.ssh/id_rsa"); err != nil {
+		t.Errorf("validatePrivateKeyPath rejected valid path: %v", err)
+	}
+
+	model := DataMigrationModel{
+		Source: DataLocation{
+			StorageType: StorageTypeFilesystem,
+			Path:        "/data",
+			Filesystem: &FilesystemAccess{
+				AccessType: AccessTypeSSH,
+				SSH: &SSHConfig{
+					Host:           "10.0.0.1",
+					Username:       "ubuntu",
+					PrivateKeyPath: "/dev/null -oProxyCommand='touch /tmp/pwned'",
+				},
+			},
+		},
+		Destination: DataLocation{
+			StorageType: StorageTypeFilesystem,
+			Path:        "/dst",
+			Filesystem:  &FilesystemAccess{AccessType: AccessTypeLocal},
+		},
+	}
+	if err := Validate(model); err == nil {
+		t.Errorf("Validate expected error for injected privateKeyPath")
+	}
+}
+
+func TestBuildLocalRsyncArgsPrivateKeyPathIsolation(t *testing.T) {
+	dstLoc := DataLocation{
+		StorageType: StorageTypeFilesystem,
+		Path:        "/dst",
+		Filesystem:  &FilesystemAccess{AccessType: AccessTypeLocal},
+	}
+
+	maliciousSrc := DataLocation{
+		StorageType: StorageTypeFilesystem,
+		Path:        "/src",
+		Filesystem: &FilesystemAccess{
+			AccessType: AccessTypeSSH,
+			SSH: &SSHConfig{
+				Host:           "10.0.0.1",
+				Username:       "ubuntu",
+				PrivateKeyPath: "/dev/null -oProxyCommand='id'",
+			},
+		},
+	}
+	execBad, err := NewRsyncExecutor(maliciousSrc, dstLoc)
+	if err != nil {
+		t.Fatalf("NewRsyncExecutor failed: %v", err)
+	}
+	defer execBad.cleanupTempKeyFile()
+	if _, err := execBad.buildLocalRsyncArgs(maliciousSrc, dstLoc); err == nil {
+		t.Fatalf("Expected buildLocalRsyncArgs to reject malicious PrivateKeyPath")
+	}
+
+	tmpDir := t.TempDir()
+	keyFile := filepath.Join(tmpDir, "test_key.pem")
+	keyContent := "-----BEGIN TEST KEY-----\nfake-key-body\n-----END TEST KEY-----\n"
+	if err := os.WriteFile(keyFile, []byte(keyContent), 0600); err != nil {
+		t.Fatalf("Failed to write temp key file: %v", err)
+	}
+
+	validSrc := DataLocation{
+		StorageType: StorageTypeFilesystem,
+		Path:        "/src",
+		Filesystem: &FilesystemAccess{
+			AccessType: AccessTypeSSH,
+			SSH: &SSHConfig{
+				Host:           "10.0.0.1",
+				Username:       "ubuntu",
+				PrivateKeyPath: keyFile,
+			},
+		},
+	}
+	execGood, err := NewRsyncExecutor(validSrc, dstLoc)
+	if err != nil {
+		t.Fatalf("NewRsyncExecutor failed: %v", err)
+	}
+	defer execGood.cleanupTempKeyFile()
+
+	args, err := execGood.buildLocalRsyncArgs(validSrc, dstLoc)
+	if err != nil {
+		t.Fatalf("buildLocalRsyncArgs failed for valid key file: %v", err)
+	}
+
+	var sshCmd string
+	for i := 0; i < len(args)-1; i++ {
+		if args[i] == "-e" {
+			sshCmd = args[i+1]
+			break
+		}
+	}
+	if sshCmd == "" {
+		t.Fatalf("Expected -e ssh command in args: %v", args)
+	}
+	if strings.Contains(sshCmd, keyFile) {
+		t.Errorf("Expected raw PrivateKeyPath not to appear in sshCmd: %s", sshCmd)
+	}
+	if execGood.tempKeyFile == "" || !strings.Contains(sshCmd, "-i "+execGood.tempKeyFile) {
+		t.Errorf("Expected sshCmd to use tempKeyFile %q, got %q", execGood.tempKeyFile, sshCmd)
+	}
+	loaded, err := os.ReadFile(execGood.tempKeyFile)
+	if err != nil {
+		t.Fatalf("Failed to read generated tempKeyFile: %v", err)
+	}
+	if string(loaded) != keyContent {
+		t.Errorf("Temp key content mismatch: got %q", string(loaded))
 	}
 }

@@ -204,12 +204,14 @@ func (e *RsyncExecutor) executePull(source, destination DataLocation) error {
 	e.ResolvedMode = TransferModePull
 	e.ensureLocalDirectory(destination)
 
-	args := e.buildLocalRsyncArgs(source, destination)
+	args, err := e.buildLocalRsyncArgs(source, destination)
+	if err != nil {
+		return err
+	}
 	return e.runWithRetry(func() error {
 		cmd := exec.Command("rsync", args...)
-		output, err := cmd.CombinedOutput()
-		if err != nil {
-			return fmt.Errorf("rsync pull failed: %w\nOutput: %s", err, string(output))
+		if _, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("rsync pull failed: %w", err)
 		}
 		return nil
 	})
@@ -230,12 +232,14 @@ func (e *RsyncExecutor) executePush(source, destination DataLocation) error {
 		e.ensureRemoteDirectory(destination)
 	}
 
-	args := e.buildLocalRsyncArgs(source, destination)
+	args, err := e.buildLocalRsyncArgs(source, destination)
+	if err != nil {
+		return err
+	}
 	return e.runWithRetry(func() error {
 		cmd := exec.Command("rsync", args...)
-		output, err := cmd.CombinedOutput()
-		if err != nil {
-			return fmt.Errorf("rsync push failed: %w\nOutput: %s", err, string(output))
+		if _, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("rsync push failed: %w", err)
 		}
 		return nil
 	})
@@ -639,10 +643,13 @@ func (e *RsyncExecutor) buildRemoteSSHOptions(peerSSH *SSHConfig) string {
 // ============================================================================
 
 // buildLocalRsyncArgs constructs rsync command arguments for local execution.
-func (e *RsyncExecutor) buildLocalRsyncArgs(source, destination DataLocation) []string {
+func (e *RsyncExecutor) buildLocalRsyncArgs(source, destination DataLocation) ([]string, error) {
 	args := e.buildBaseRsyncFlags()
 
-	sshCmd := e.buildSSHCommand(source, destination)
+	sshCmd, err := e.buildSSHCommand(source, destination)
+	if err != nil {
+		return nil, err
+	}
 	if sshCmd != "" {
 		args = append(args, "-e", sshCmd)
 	}
@@ -654,7 +661,7 @@ func (e *RsyncExecutor) buildLocalRsyncArgs(source, destination DataLocation) []
 	args = append(args, e.buildPath(source))
 	args = append(args, e.buildPath(destination))
 
-	return args
+	return args, nil
 }
 
 // shellQuote wraps s in POSIX single quotes, escaping embedded single quotes.
@@ -691,23 +698,23 @@ func (e *RsyncExecutor) buildPath(loc DataLocation) string {
 }
 
 // buildSSHCommand constructs the SSH command for rsync's -e option.
-func (e *RsyncExecutor) buildSSHCommand(source, destination DataLocation) string {
+func (e *RsyncExecutor) buildSSHCommand(source, destination DataLocation) (string, error) {
 	var cfg *SSHConfig
 	switch e.Mode {
 	case TransferModePull:
-		// Pull: remote source → local, use source SSH config
+		// Pull: remote source -> local, use source SSH config
 		if source.Filesystem != nil {
 			cfg = source.Filesystem.SSH
 		}
 	case TransferModePush:
-		// Push: local → remote destination, use destination SSH config
+		// Push: local -> remote destination, use destination SSH config
 		if destination.Filesystem != nil {
 			cfg = destination.Filesystem.SSH
 		}
 	}
 
 	if cfg == nil {
-		return ""
+		return "", nil
 	}
 
 	parts := []string{"ssh"}
@@ -725,19 +732,30 @@ func (e *RsyncExecutor) buildSSHCommand(source, destination DataLocation) string
 
 	// Priority: PrivateKey > PrivateKeyPath
 	if cfg.PrivateKey != "" {
-		// Create temporary file for PrivateKey content
 		tempPath, err := e.createTempKeyFile(cfg.PrivateKey)
-		if err == nil {
-			parts = append(parts, fmt.Sprintf("-i %s", tempPath))
+		if err != nil {
+			return "", fmt.Errorf("failed to create temp SSH key file: %w", err)
 		}
+		parts = append(parts, fmt.Sprintf("-i %s", tempPath))
 	} else if cfg.PrivateKeyPath != "" {
-		parts = append(parts, fmt.Sprintf("-i %s", cfg.PrivateKeyPath))
+		if err := validatePrivateKeyPath(cfg.PrivateKeyPath); err != nil {
+			return "", err
+		}
+		keyBytes, err := os.ReadFile(filepath.Clean(cfg.PrivateKeyPath))
+		if err != nil {
+			return "", fmt.Errorf("failed to read SSH private key file: %w", err)
+		}
+		tempPath, err := e.createTempKeyFile(string(keyBytes))
+		if err != nil {
+			return "", fmt.Errorf("failed to create temp SSH key file: %w", err)
+		}
+		parts = append(parts, fmt.Sprintf("-i %s", tempPath))
 	}
 
 	// Disable strict host key checking for automation
 	parts = append(parts, "-o StrictHostKeyChecking=no", "-o UserKnownHostsFile=/dev/null")
 
-	return strings.Join(parts, " ")
+	return strings.Join(parts, " "), nil
 }
 
 // buildFilterArgs constructs rsync filter arguments from Filter.

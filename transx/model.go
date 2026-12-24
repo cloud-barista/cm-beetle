@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"unicode"
 )
 
 // ============================================================================
@@ -452,20 +453,84 @@ func validateFilesystemAccess(fs *FilesystemAccess, context string) error {
 		if fs.SSH == nil {
 			return fmt.Errorf("%s: SSH config required for ssh access", context)
 		}
-		if strings.TrimSpace(fs.SSH.Host) == "" {
-			return fmt.Errorf("%s: SSH host is required", context)
+		if err := validateSSHHost(fs.SSH.Host); err != nil {
+			return fmt.Errorf("%s: %w", context, err)
 		}
-		if strings.TrimSpace(fs.SSH.Username) == "" {
-			return fmt.Errorf("%s: SSH username is required", context)
+		if err := validateSSHUsername(fs.SSH.Username); err != nil {
+			return fmt.Errorf("%s: %w", context, err)
 		}
 		if fs.SSH.Port < 0 || fs.SSH.Port > 65535 {
 			return fmt.Errorf("%s: SSH port out of range", context)
+		}
+		if fs.SSH.PrivateKeyPath != "" {
+			if err := validatePrivateKeyPath(fs.SSH.PrivateKeyPath); err != nil {
+				return fmt.Errorf("%s: %w", context, err)
+			}
 		}
 		return nil
 
 	default:
 		return fmt.Errorf("%s: unsupported filesystem access type: %s", context, fs.AccessType)
 	}
+}
+
+// hasUnsafeSSHChars reports whether s contains whitespace, control chars, quotes, or shell metacharacters.
+func hasUnsafeSSHChars(s string) bool {
+	for _, r := range s {
+		if r < 0x20 || r == 0x7f || unicode.IsSpace(r) {
+			return true
+		}
+		if strings.ContainsRune("'\"`;|&$()<>", r) {
+			return true
+		}
+	}
+	return false
+}
+
+// validateSSHHost rejects empty values, leading dashes, and unsafe characters in SSH hosts.
+func validateSSHHost(host string) error {
+	if strings.TrimSpace(host) == "" {
+		return fmt.Errorf("SSH host is required")
+	}
+	if strings.HasPrefix(host, "-") {
+		return fmt.Errorf("SSH host must not start with '-'")
+	}
+	if hasUnsafeSSHChars(host) {
+		return fmt.Errorf("SSH host contains invalid characters")
+	}
+	return nil
+}
+
+// validateSSHUsername rejects empty values, leading dashes, and unsafe characters in SSH usernames.
+func validateSSHUsername(user string) error {
+	if strings.TrimSpace(user) == "" {
+		return fmt.Errorf("SSH username is required")
+	}
+	if strings.HasPrefix(user, "-") {
+		return fmt.Errorf("SSH username must not start with '-'")
+	}
+	if hasUnsafeSSHChars(user) {
+		return fmt.Errorf("SSH username contains invalid characters")
+	}
+	return nil
+}
+
+// validatePrivateKeyPath rejects leading dashes, unsafe characters, and '..' traversal segments.
+func validatePrivateKeyPath(path string) error {
+	if strings.HasPrefix(path, "-") {
+		return fmt.Errorf("SSH privateKeyPath must not start with '-'")
+	}
+	if hasUnsafeSSHChars(path) {
+		return fmt.Errorf("SSH privateKeyPath contains invalid characters")
+	}
+	for _, seg := range strings.FieldsFunc(path, func(r rune) bool {
+		return r == '/' || r == '\\'
+	}) {
+		if seg == ".." {
+			return fmt.Errorf("SSH privateKeyPath must not contain '..' path traversal")
+		}
+	}
+	return nil
 }
 
 func validateObjectStorageAccess(os *ObjectStorageAccess, context string) error {
