@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
   const storageMap = new Map<string, string>();
@@ -25,6 +25,7 @@ vi.hoisted(() => {
   });
 });
 
+import { honeybeeApi } from '../api/client';
 import { extractErrorMessage } from '../types/beetleApi';
 import { calculateJobElapsedSeconds, useMigrationStore, type MigrationJob } from './migrationStore';
 
@@ -135,5 +136,115 @@ describe('useMigrationStore core state transitions', () => {
     });
     store.removeInfraTeardown('infra-a');
     expect(useMigrationStore.getState().deletingInfrasMap['infra-a']).toBeUndefined();
+  });
+});
+
+function createDeferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+describe('useMigrationStore fetchSourceGroups race safety', () => {
+  const sampleMigGroup = { id: 'sg-sample-mig-testbed', name: '[Sample] migration-testbed' };
+  const sampleAiGroup = { id: 'sg-sample', name: '[Sample] ai-stack-testbed' };
+  const sampleConnections = [{ id: 'mig-c1', name: 'vm1' }];
+
+  beforeEach(() => {
+    useMigrationStore.setState({
+      sourceGroups: [],
+      activeSgId: '',
+      connections: [],
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('preserves sample groups and active selection when an in-flight request resolves empty', async () => {
+    const deferred = createDeferred<{ source_group: Array<{ id: string; name: string }> }>();
+    vi.spyOn(honeybeeApi, 'getSourceGroups').mockReturnValue(deferred.promise);
+
+    const fetchPromise = useMigrationStore.getState().fetchSourceGroups();
+    useMigrationStore.setState({
+      sourceGroups: [sampleMigGroup, sampleAiGroup],
+      activeSgId: 'sg-sample-mig-testbed',
+      connections: sampleConnections,
+    });
+
+    deferred.resolve({ source_group: [] });
+    await fetchPromise;
+
+    const next = useMigrationStore.getState();
+    expect(next.sourceGroups.map((g) => g.id)).toEqual(['sg-sample-mig-testbed', 'sg-sample']);
+    expect(next.activeSgId).toBe('sg-sample-mig-testbed');
+    expect(next.connections).toEqual(sampleConnections);
+  });
+
+  it('merges remote groups while preserving loaded sample groups and active sample selection', async () => {
+    const deferred = createDeferred<{ source_group: Array<{ id: string; name: string }> }>();
+    vi.spyOn(honeybeeApi, 'getSourceGroups').mockReturnValue(deferred.promise);
+
+    const fetchPromise = useMigrationStore.getState().fetchSourceGroups();
+    useMigrationStore.setState({
+      sourceGroups: [sampleMigGroup, sampleAiGroup],
+      activeSgId: 'sg-sample-mig-testbed',
+      connections: sampleConnections,
+    });
+
+    deferred.resolve({ source_group: [{ id: 'sg-real-1', name: 'prod-group' }] });
+    await fetchPromise;
+
+    const next = useMigrationStore.getState();
+    expect(next.sourceGroups.map((g) => g.id)).toEqual([
+      'sg-sample-mig-testbed',
+      'sg-sample',
+      'sg-real-1',
+    ]);
+    expect(next.activeSgId).toBe('sg-sample-mig-testbed');
+    expect(next.connections).toEqual(sampleConnections);
+  });
+
+  it('preserves loaded sample groups and active selection when Honeybee request rejects', async () => {
+    const deferred = createDeferred<{ source_group: Array<{ id: string; name: string }> }>();
+    vi.spyOn(honeybeeApi, 'getSourceGroups').mockReturnValue(deferred.promise);
+
+    const fetchPromise = useMigrationStore.getState().fetchSourceGroups();
+    useMigrationStore.setState({
+      sourceGroups: [sampleMigGroup, sampleAiGroup],
+      activeSgId: 'sg-sample-mig-testbed',
+      connections: sampleConnections,
+    });
+
+    deferred.reject(new Error('Honeybee unreachable'));
+    await fetchPromise;
+
+    const next = useMigrationStore.getState();
+    expect(next.sourceGroups.map((g) => g.id)).toEqual(['sg-sample-mig-testbed', 'sg-sample']);
+    expect(next.activeSgId).toBe('sg-sample-mig-testbed');
+    expect(next.connections).toEqual(sampleConnections);
+  });
+
+  it('clears a stale non-sample selection when absent from the remote response', async () => {
+    vi.spyOn(honeybeeApi, 'getSourceGroups').mockResolvedValue({
+      source_group: [{ id: 'sg-real-2', name: 'fresh' }],
+    });
+    useMigrationStore.setState({
+      sourceGroups: [{ id: 'sg-stale', name: 'stale' }],
+      activeSgId: 'sg-stale',
+      connections: [{ id: 'c1' }],
+    });
+
+    await useMigrationStore.getState().fetchSourceGroups();
+
+    const next = useMigrationStore.getState();
+    expect(next.sourceGroups.map((g) => g.id)).toEqual(['sg-real-2']);
+    expect(next.activeSgId).toBe('');
+    expect(next.connections).toEqual([]);
   });
 });
